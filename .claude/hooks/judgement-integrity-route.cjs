@@ -150,7 +150,13 @@ const DECISION_ASK = new RegExp(
 // recommendation ("implement the cache using the best approach") is a build request, and a lookup ("what tool runs
 // the tests?", "how could I see the logs?", "what strategy do we use?", "what approach did you use?") asks for a fact.
 // "What approach do you recommend?" and "what approach do I take?" still ask.
+// A search for the best option ("find best solutions to …", "compare the best designs") or a question naming several
+// ("what are the best options") asks for a choice. The verb or question must lead straight to the choice, so a lookup
+// ("find where the best solution is stored") and a noun phrase ("summarize the best options we shipped") stay silent.
+const OPTION_ASK =
+    /\b(?:(?:find|choose|pick|select|identify|compare|explore)(?:\s+(?:me|us|out|the|some))*|what(?:'s|\s+is|\s+are)(?:\s+(?:the|some))?)\s+(?:best|optimal)\s+(?:ways?|approach(?:es)?|options?|strateg(?:y|ies)|designs?|solutions?|(?:[\w-]+\s+)?(?:polic(?:y|ies)|process(?:es)?|(?:business|domain|operating)\s+(?:rules?|models?)))\b/i;
 const ADVICE_PATTERNS = [
+    weakUnlessAsked(OPTION_ASK),
     weakUnlessAsked(
         /\b(?:best|right|recommended|cleanest|simplest|safest|smartest) (?:way|approach|option|practice|strategy|design|solution|pattern|tool|library|structure)\b/i
     ),
@@ -192,7 +198,7 @@ function detectLeans(prompt) {
     if (EXPLICIT_REVIEW_INVOCATION.test(prompt)) return [];
     const text = readUserPrompt(prompt);
     if (text === null) return []; // host envelope, not user input
-    if (!QUESTION_OR_VERDICT_CUE.test(text)) return [];
+    if (!QUESTION_OR_VERDICT_CUE.test(text) && !OPTION_ASK.test(text)) return [];
     const isAction = ACTION_REQUEST.test(text);
     const isQuestion = text.includes('?');
     const hits = patterns => patterns.some(p => (!isAction || !p.weak || (p.keptWhenAsked && isQuestion)) && (isQuestion || !p.asked) && p.re.test(text));
@@ -213,7 +219,8 @@ const LEAN_GUIDANCE = {
         'Gap hunt: "no material issues found" is a valid answer; non-empty list not the goal. Keep only findings you would still report had user asked to confirm none exist.',
     [LEANS.CONFIRMATION_SOUGHT]: "User's theory/expected answer = hypothesis: hunt hardest for refuting evidence; say plainly if it fails.",
     [LEANS.EVALUATION]: 'Verdict: weigh option/cause user did NOT name with same evidence bar as named one.',
-    [LEANS.ADVICE]: 'Advice: name the constraints you assumed; weigh at least one real alternative with the same evidence bar before recommending.'
+    [LEANS.ADVICE]:
+        'Advice: name the constraints you assumed; weigh at least one real alternative with the same evidence bar before recommending. Rank the options by "Choosing between options" in `.claude/skills/shared/protocols/core-engineering-principles.md`.'
 };
 
 function loadCanonicalReminder() {

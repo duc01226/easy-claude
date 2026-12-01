@@ -30,7 +30,7 @@ Architecture = the set of decisions **expensive to reverse**. Everything cheap t
 | **Accidental vs essential complexity**       | Essential = the problem; accidental = what we added    | Every layer, framework, service and indirection must be BOUGHT with a named quality attribute          |
 | **Conceptual integrity**                     | One coherent idea-set beats many locally-optimal ones  | Two competing paradigms in one codebase cost more than either paradigm's weakness                      |
 | **YAGNI vs option value**                    | Skip the feature; KEEP the seam                        | A boundary is cheap; a wrong abstraction is not                                                        |
-| **Simplicity is the goal, not the fallback** | Simplest design meeting the QUANTIFIED attributes wins | Complexity justified only by a measured requirement, NEVER a hypothetical future                       |
+| **Simplicity is the goal, not the fallback** | Simplest design that delivers the chosen option and the QUANTIFIED attributes | Complexity justified only by a measured requirement, NEVER a hypothetical future                       |
 | **Conservation of complexity (Tesler)**      | Complexity moves, it does not vanish                   | "We simplified the service" usually means it moved to the client / runbook / data layer — say WHERE    |
 
 **One-way doors (ADR mandatory):** data model + primary-key strategy · tenancy model · consistency model per read path · sync-vs-async at a boundary · public API/event contract · service boundary lines · cloud-primitive lock-in · auth/identity model · data residency + retention.
@@ -233,7 +233,7 @@ Strategy: **reduce degree, improve locality, weaken strength.**
 
 1. Quantify the top 3 driving quality attributes (§2) and name what is sacrificed.
 2. ELIMINATE styles that cannot meet them.
-3. Among survivors take the **SIMPLEST**.
+3. Pick among survivors by "Choosing between options" in `.claude/skills/shared/protocols/core-engineering-principles.md`, then take the simplest design that delivers the pick.
 4. Record an ADR naming the rejected alternative AND the measurable trigger that would revisit it.
 
 Styles can compose when each solves a demonstrated concern. For example, a modular application can use asynchronous events at selected boundaries. Do not prescribe a fixed number of services or a stock combination.

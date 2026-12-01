@@ -89,6 +89,11 @@ surface encoded decisions — each surfaced decision that is NON-OBVIOUS/CONFLIC
 - **Audit prompts:** Is each `[HARD]` marker correct, or is a `[SOFT]` actually hard (or vice versa)? Every threshold
   / limit / window — was the exact value confirmed or guessed? Any existing invariant from the landscape this rule
   could violate? Any rule whose boundary (`<` vs `<=`, inclusive/exclusive) is unstated?
+  Does each rule serve every real user group, role, context, exception, existing record and case in progress, or
+  leave one out without saying so? Is a value that varies by user group, context or time fixed, rather than a policy
+  with an owner, allowed range and default? Which version applies to existing records and cases in progress, and how
+  is the rule changed or withdrawn? Where more than one option works, pick the recommendation by
+  "Choosing between options" in `.claude/skills/shared/protocols/core-engineering-principles.md`.
 
 ### 4. Data Model, Lifecycle & States (§5)
 - **Audits:** entity states and transitions; what is persisted; uniqueness/identity; deletion/archival semantics;

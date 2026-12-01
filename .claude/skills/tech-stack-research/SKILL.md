@@ -131,7 +131,7 @@ Set a total search cap before searching: default at most 10 queries for this pas
 
 ## Step 4: Deep Comparison Matrix
 
-For each OPEN-REQUIRED layer, produce a comparison table; record FIXED and N/A layers by rationale only:
+For each OPEN-REQUIRED layer, drop options that miss a must-have, then produce a comparison table; record FIXED and N/A layers by rationale only:
 
 | Criteria             | Option A          | Option B | Option C | Weight |
 | -------------------- | ----------------- | -------- | -------- | ------ |
@@ -171,7 +171,7 @@ For each option, document:
 
 ## Step 5: Weighted Score & Ranking
 
-Calculate weighted total per option per OPEN-REQUIRED layer. Present ranking:
+Calculate weighted total per option per OPEN-REQUIRED layer. The score ranks the options left. Separate close scores by "Choosing between options" in `.claude/skills/shared/protocols/core-engineering-principles.md`; to recommend a lower-scoring option, name the criterion that outweighs its score. Present ranking:
 
 ```markdown
 ### {Layer} Ranking

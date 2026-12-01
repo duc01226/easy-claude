@@ -239,12 +239,12 @@
       "group": "design",
       "summary": "Consolidated essential working and discovery contract",
       "when": "concise universal delivery",
-      "chars": 8935,
+      "chars": 8951,
       "file": ".claude/skills/shared/protocols/concise-agent-core.md",
       "parts": [
         {
           "file": ".claude/skills/shared/protocols/concise-agent-core.md",
-          "chars": 8935
+          "chars": 8951
         }
       ]
     },
@@ -279,14 +279,14 @@
     {
       "tag": "core-engineering-principles",
       "group": "design",
-      "summary": "Core quality gate: easy to change, easy to scale, easy to maintain, judged by future change cost",
-      "when": "planning, implementing or reviewing any change",
-      "chars": 4341,
+      "summary": "Core quality gate: easy to change, easy to scale, easy to maintain, and how to choose between options, judged by future change cost",
+      "when": "planning, implementing or reviewing any change, or choosing between options, technical or business",
+      "chars": 8826,
       "file": ".claude/skills/shared/protocols/core-engineering-principles.md",
       "parts": [
         {
           "file": ".claude/skills/shared/protocols/core-engineering-principles.md",
-          "chars": 4341
+          "chars": 8826
         }
       ]
     },
@@ -295,12 +295,12 @@
       "group": "universal",
       "summary": "Critical and sequential thinking with traced proof for every claim",
       "when": "delivered by the universal hook",
-      "chars": 1912,
+      "chars": 2353,
       "file": ".claude/skills/shared/protocols/critical-thinking-mindset.md",
       "parts": [
         {
           "file": ".claude/skills/shared/protocols/critical-thinking-mindset.md",
-          "chars": 1912
+          "chars": 2353
         }
       ]
     },
@@ -351,12 +351,12 @@
       "group": "workflow-task",
       "summary": "Brief the user, then ask every material decision as a decision card in dependency-ordered rounds",
       "when": "asking the user to confirm, choose or validate decisions",
-      "chars": 3170,
+      "chars": 3310,
       "file": ".claude/skills/shared/protocols/decision-interview.md",
       "parts": [
         {
           "file": ".claude/skills/shared/protocols/decision-interview.md",
-          "chars": 3170
+          "chars": 3310
         }
       ]
     },
@@ -449,12 +449,12 @@
       "group": "design",
       "summary": "DDD entity, value object and aggregate change gate",
       "when": "planning, implementing or reviewing a domain model change",
-      "chars": 2012,
+      "chars": 2032,
       "file": ".claude/skills/shared/protocols/domain-entity-change-gate.md",
       "parts": [
         {
           "file": ".claude/skills/shared/protocols/domain-entity-change-gate.md",
-          "chars": 2012
+          "chars": 2032
         }
       ]
     },
@@ -1097,12 +1097,12 @@
       "group": "design",
       "summary": "Scale-ready foundation and brownfield fit",
       "when": "running greenfield init or a big feature",
-      "chars": 7063,
+      "chars": 7138,
       "file": ".claude/skills/shared/protocols/scale-ready-foundation.md",
       "parts": [
         {
           "file": ".claude/skills/shared/protocols/scale-ready-foundation.md",
-          "chars": 7063
+          "chars": 7138
         }
       ]
     },

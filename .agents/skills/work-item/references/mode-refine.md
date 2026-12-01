@@ -208,6 +208,8 @@ Validate hypothesis with user via ask user question tool. 42% of startups fail f
 - Workshops: Define agenda + 90 min timebox → neutral facilitator → round-robin/silent voting → document decisions AND dissent
 - Observation: Shadow users → note workarounds/pain points → don't interrupt → ask clarifying questions afterward
 
+**Business options:** when a scope boundary, rule, policy, role, process, state or limit has more than one workable version and no governing spec or decision settles it, list the real cases it must serve, including exceptions and cases in progress. Compare 2–4 options in the project's own domain terms and pick the recommendation by "Choosing between options" in `.claude/skills/shared/protocols/core-engineering-principles.md`. Ask material choices in Phase 7 within its question limit, highest impact first. Until a choice is answered, keep it out of rules and acceptance criteria and list it under **Open Items**, with the options and the recommendation.
+
 ---
 
 ## Phase 5: Acceptance Criteria (BDD Format)
@@ -330,7 +332,7 @@ Effort: Effort points (1, 2, 3, 5, 8, 13, 21)
 
 Generate 3-5 questions covering assumptions, scope, dependencies, edge cases. Use ask user question tool. Document in task. **NOT optional.**
 
-**Reuse the initiative interview:** when the input initiative artifact carries a `## Discovery Interview` (Phase 1), do NOT re-ask a category its answers already settle (scope boundaries, business impact, constraints, persona) — record those answers in the Validation Summary as `(from initiative Discovery Interview)` and spend the 3-5 questions on the categories it never asks (Assumptions, Dependencies, Edge Cases, Entities, Prod Readiness, Authorization, Seed Data, Data Migration). With no initiative artifact and no governing spec, or an initiative without that section (standalone `$work-item --mode=refine` on a raw request), run the full interview below.
+**Reuse the initiative interview:** when the input initiative artifact carries a `## Discovery Interview` (Phase 1), do NOT re-ask a category its answers already settle (scope boundaries, business impact, constraints, persona) — record those answers in the Validation Summary as `(from initiative Discovery Interview)` and spend the 3-5 questions on the categories it never asks (Assumptions, Dependencies, Edge Cases, Business Options, Entities, Prod Readiness, Authorization, Seed Data, Data Migration). With no initiative artifact and no governing spec, or an initiative without that section (standalone `$work-item --mode=refine` on a raw request), run the full interview below.
 
 **From a governing spec** (Phase 3): the spec and the run's decision log are the settled sources. Record what they answer as `(from {spec path})` or `(from decision log)` and ask only the categories both leave open for this task, often Dependencies, Entities, Prod Readiness, Seed Data and Data Migration. With fewer open decisions, ask those and say so; with none, record `Validation interview: nothing open — {cited sources}`.
 
@@ -341,6 +343,7 @@ Generate 3-5 questions covering assumptions, scope, dependencies, edge cases. Us
 | **Dependencies**    | "This requires Z. Is that available?"                                       |
 | **Edge Cases**      | "What happens when data is empty/null?"                                     |
 | **Business Impact** | "Will this affect existing reports/workflows?"                              |
+| **Business Options** | "Which rule should apply, who can change it, and what happens to cases in progress?" |
 | **Entities**        | "Create new entity or extend existing X?"                                   |
 | **Prod Readiness**  | "Does this feature need linting, error handling, loading, or Docker setup?" |
 | **Authorization**   | "Who can perform this action? What roles/permissions are needed?"           |

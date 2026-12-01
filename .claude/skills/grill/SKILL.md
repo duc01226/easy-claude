@@ -77,7 +77,7 @@ Brief per the protocol, citing the file or evidence behind each statement.
 
 ## Phase 2: Build the Decision Tree
 
-List every material decision, silent default, assumption and conflict, each with what it depends on. Probe these areas, skipping one only with a reason: goal and who it serves · scope and non-goals · the alternative not taken · data and state · failure, recovery and rollback · access and safety · dependencies and order · cost of the next change · how it is tested and proved · what would make the user regret this choice in six months.
+List every material decision, silent default, assumption and conflict, each with what it depends on. Probe these areas, skipping one only with a reason: goal and who it serves · scope and non-goals · the alternative not taken · business rules, who may change them and what happens to cases in progress · every domain case to serve · what must be configurable · data and state · old and new versions side by side · failure, fallback, recovery and rollback · access and safety · dependencies and order · cost of the next change · how it is tested and proved · what would make the user regret this choice in six months.
 
 ## Phase 3: Interview in Rounds
 

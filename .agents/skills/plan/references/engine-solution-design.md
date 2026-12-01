@@ -6,7 +6,7 @@
 #### Core Principles
 
 - **YAGNI** (You Aren't Gonna Need It) - Don't add functionality until necessary
-- **KISS** (Keep It Simple, Stupid) - Prefer simple solutions over complex ones
+- **KISS** (Keep It Simple, Stupid) - Pick the option by "Choosing between options" in `.claude/skills/shared/protocols/core-engineering-principles.md`, then build it simply
 - **DRY** (Don't Repeat Yourself) - Avoid code duplication
 
 #### Design Activities

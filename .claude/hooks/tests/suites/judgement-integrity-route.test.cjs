@@ -133,6 +133,25 @@ const ADVICE_ASKS = [
     'I would like your recommendation on the logger',
     'What would you do about the flaky test',
     'Which solution is the best fit here?',
+    // A search for the best option, or a question naming several, asks for a choice.
+    'Analyze the skills, find best solutions to update this',
+    'find the best solution to update this',
+    'Find me the best options for storing user settings',
+    'What are the best options for retries?',
+    'compare the best strategies for the migration',
+    // A business choice asks the same way, with at most one word naming the subject.
+    'What is the best retention policy for closed records?',
+    'find the best operating model for shared data',
+    'compare the best domain rules for late requests',
+    // Every search verb, and "optimal" as well as "best".
+    'choose the best design for the importer',
+    'pick the best solution for flaky uploads',
+    'select the optimal strategy for retries',
+    'identify the optimal approach for token caching',
+    'explore the best options for storing logs',
+    'What is the best process for late requests?',
+    'compare the best business rules for shared access',
+    'find the best ways to archive records',
     // A build request that also asks a question still asks for advice.
     'Run the tests. What is the best way to speed them up?'
 ];
@@ -180,6 +199,18 @@ const ADVICE_BUILD_WORK = [
     'What design is safe mode built on?',
     'Which design has the most tests?',
     'What approach is the best-effort sender using?',
+    // Build work, a lookup and a noun phrase that name the best option choose nothing.
+    'Implement the best solutions from the report',
+    'Summarize the best options we shipped last week',
+    'Find where the best solution is stored',
+    'Read the best practices doc',
+    'find the best-effort sender class',
+    'Implement the best retention policy from the spec',
+    'Find the retention policy section',
+    'Explain the current operating model',
+    // Build work stays build work when it also names a search for the best option.
+    'Fix the importer and choose the best retention policy',
+    'Implement the cache: find the best options and build them',
     // An explicit grill call on an ask that would otherwise route: the exemption is what keeps these silent.
     '/grill what is the best way to cache tokens?',
     '$grill should we use a queue or a cron job?'
@@ -220,6 +251,8 @@ module.exports = {
                 const text = hook.evaluate(event(ADVICE_ASKS[0]), ISOLATED);
                 assertContains(text, 'Verdict or advice ask (lean: advice)');
                 assertContains(text, 'name the constraints you assumed');
+                // Every choice is ranked by the one owner of the option criteria (TC-RVQ-013).
+                assertContains(text, 'Rank the options by "Choosing between options" in `.claude/skills/shared/protocols/core-engineering-principles.md`');
                 // The sentence and item openers never cross a line break, so a flood of blank or affirmation lines stays linear.
                 const started = Date.now();
                 hook.detectLeans(`${'\r\n'.repeat(100000)}any gaps?`);

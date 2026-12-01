@@ -21,6 +21,6 @@
 | Behavioral risk | What breaks in happy, error, edge, and rollback paths? |
 | Cross-boundary impact | Does a changed contract break a consumer on the other client↔server tier (BE↔FE), or a loosely-coupled/external service or event consumer? (tier seam + service/event) |
 | Test/spec/doc sync | Does evidence prove tests/specs/docs protect the intended invariant and avoid stale claims? |
-| Future change cost | Is each change needed, and is it the smallest change at the root cause? Was an existing helper, module or pattern searched for (cite the search and 3 siblings)? Does the recommendation reduce coupling, hidden state, duplication, unclear intent? |
+| Future change cost | Is each change needed, and is it the smallest change at the root cause that delivers the option chosen by "Choosing between options" in `.claude/skills/shared/protocols/core-engineering-principles.md`? Was an existing helper, module or pattern searched for (cite the search and 3 siblings)? Does the recommendation reduce coupling, hidden state, duplication, unclear intent? |
 | Outsider read | Write the list of terms, assumptions and context the artifact relies on but does not define or link — what this session knows that the page does not say. Each item is a finding; its fix adds the item to the artifact or links it. |
 | Decision readiness | Is every product, public-contract, data or irreversible choice settled or explicitly blocked, so the builder guesses none? Local mechanics stay with the builder. |

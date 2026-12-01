@@ -2,6 +2,7 @@
 
 ## Contents
 
+- [Business Choices](#business-choices)
 - [Native Profile Procedure](#native-profile-procedure)
 - [Strict Default Feature-Spec Procedure](#strict-default-feature-spec-procedure)
 - [Source Resolution (code vs idea) — resolve BEFORE Project Pattern Discovery](#source-resolution-code-vs-idea--resolve-before-project-pattern-discovery)
@@ -20,6 +21,17 @@
 - [Phase 3.5: Verification (4 Passes)](#phase-35-verification-4-passes)
 - [Quality Checklist](#quality-checklist)
 - [Standalone Chain](#standalone-chain)
+
+## Business Choices
+
+Applies to every profile, in `draft`, and in `update` or `amend` when the intended behavior changes. Before you write a scope boundary, rule, policy, role, process, state or limit that the source leaves open:
+
+1. **List the cases.** Name each real user group, role, context, exception, existing record and case in progress, with its source. A missing business fact is a question, never a guess.
+2. **Compare the options.** Describe 2–4 workable options in the project's own domain terms and pick the recommendation by "Choosing between options" in `.claude/skills/shared/protocols/core-engineering-principles.md`. With only one workable option, say why.
+3. **State how the choice adapts.** Where they apply, state which values can change, who may change them, their allowed range and default, the exceptions, what happens to existing records and cases in progress, and how the rule is changed or withdrawn.
+4. **Let the user settle it.** When a later `[mode=clarify]` step of the same run will ask, or no user can answer, do not ask here: record each material choice as an open question, with its options and the recommendation. Otherwise put it to the user now. Until it is answered, keep it as an open question and never write it as settled behavior. Record the choice, the alternatives and the reason in the run's decision log, or in the run report when there is none.
+
+`init` and `audit` describe the system as it is and never choose a new rule. They add no checks: among the rules they already read, list each one that is undecided, or fixed where real cases vary, in a separate part of the report. An audit keeps that list outside its drift list and its `N rules checked, M divergent` totals.
 
 ## Native Profile Procedure
 
@@ -594,7 +606,7 @@ Audit is read-only for existing docs. Use the root already resolved by `SKILL.md
     | Section 4 (Business Rules) | ✅ Current | —                               | —                   |
     ```
 
-5. **Meaning-level drift pass (stale sections only).** For each module or section step 3 flagged stale, open one todo and check every business rule and invariant it states (§4 rules, §5 invariants) against the code that should enforce it, closing the todo with tool evidence (a search you ran, a `file:line`). Record each rule `PASS`, `MISSING` (no enforcement found) or `VIOLATED` (the code does the opposite). The audit report lists only the divergent rules with their evidence and ends each section with `N rules checked, M divergent`. A module with no change since `last_updated` is not checked (`0 rules checked`). The pass edits no spec; each divergence is adjudicated afterwards by its owner per the drift gates (CODE-WRONG / SPEC-STALE / AMBIGUOUS). `workflow-code-to-spec` audit reaches this pass through its `/spec [mode=audit]` step.
+5. **Meaning-level drift pass (stale sections only).** For each module or section step 3 flagged stale, open one todo and check every business rule and invariant it states (§4 rules, §5 invariants) against the code that should enforce it, closing the todo with tool evidence (a search you ran, a `file:line`). Record each rule `PASS`, `MISSING` (no enforcement found) or `VIOLATED` (the code does the opposite). The drift list holds only the divergent rules with their evidence and ends each section with `N rules checked, M divergent`. A module with no change since `last_updated` is not checked (`0 rules checked`). The pass edits no spec; each divergence is adjudicated afterwards by its owner per the drift gates (CODE-WRONG / SPEC-STALE / AMBIGUOUS). `workflow-code-to-spec` audit reaches this pass through its `/spec [mode=audit]` step.
 
     ```markdown
     ## Meaning-level drift — {FeatureName}

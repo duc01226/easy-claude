@@ -368,6 +368,8 @@ PIVOT: If hypothesis invalidated — which alternative from Phase 3 do we try ne
 
 **Goal:** Present one clear, opinionated recommendation with trade-offs—not a menu—so the team knows what to do and why.
 
+RICE and Kano rank which idea comes first. Compare how each option would be done, and separate close scores, by "Choosing between options" in `.claude/skills/shared/protocols/core-engineering-principles.md`.
+
 ### 6.1 — Top 3 Options Table
 
 Present final shortlist as a decision table:
@@ -383,7 +385,7 @@ Present final shortlist as a decision table:
 ```
 RECOMMENDED: [Option Name]
 
-Why: [1–2 sentences on RICE + Kano + strategic fit]
+Why: [1–2 sentences on RICE + Kano + strategic fit + the option criteria that separate it]
 Risk: [Primary risk + mitigation]
 First step: [Cheapest test to validate before full commitment]
 Time to validation: [Days/weeks]
