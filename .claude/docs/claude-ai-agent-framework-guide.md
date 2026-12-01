@@ -287,7 +287,7 @@ Why hybrid: a rule already in context beats a rule the model must go read, but r
 2. **Validate findings** — `why-review --validate-findings` checks every finding against evidence before any fix. It is terminal: it never recurses, so validation cannot loop.
 3. **Fix** — `fix --target=review` fixes validated findings at the owning layer and records FIXED / REJECTED / DEFERRED with reasons; an unexplained defect is traced with `investigate --mode=debug` first.
 4. **Receipt** — a converged `--fix-loop` mints a review receipt bound to the exact changeset; any later edit invalidates it.
-5. **Commit** — `/commit` prepares only the requested scope, runs applicable checks and resolves `commit.reviewMode` through `commit-review-policy.cjs`. The default selects `/commit-review --fix-loop`; configured `risk-based` selects Low skip, Medium `/why-review` or High `/changes-review`. Reuse matching current evidence, require the exact-candidate receipt, and write a concise Conventional Commit. `review-commit-gate` blocks any agent `git commit` without a review receipt or a skip receipt.
+5. **Commit** — `/commit` prepares only the requested scope, runs applicable checks and resolves `commit.reviewMode` through `commit-review-policy.cjs`. The default selects `/commit-review --fix-loop`; configured `risk-based` selects Low skip, Medium `/why-review` or High `/changes-review`. Reuse matching current evidence, require the exact-candidate receipt, and write a concise Conventional Commit subject plus the summary-first teaching body in `commit/references/message-guide.md` (What changed, Why, How it works, example, terms). `review-commit-gate` blocks any agent `git commit` without a review receipt or a skip receipt.
 6. **Pull request** — `/pull-request` puts the work on a branch at the latest target (new branch if the old one was merged, rebase if it is unpushed and behind), decides tests and the whole-branch review by risk without asking ([its whole-branch policy](../skills/pull-request/references/check-policy.md)), runs fresh gates, commits, pushes, opens a ready PR and automatically checks CI repairs until green. It never merges; it force-pushes only its own rebased PR branch, with an explicit lease, when `pullRequest.pushedBranchUpdate` is `rebase`. Target: `pullRequest.targetBranch` (default `main`).
 7. **Doc sync** — reviewers flag spec/doc gaps read-only; `docs-manager --mode=update` applies them. `doc-sync-gate` warns when enforced areas change without their spec.
 
@@ -385,11 +385,11 @@ Codex transforms `/skill` into `$skill`, `Agent` into `spawn_agent` and strips C
 | Runner                                  | Tests  | Covers                                                                 |
 | --------------------------------------- | ------ | ---------------------------------------------------------------------- |
 | `test-all-hooks.cjs` (primary gate)  | **133** | Hook behaviors, bridged suites and the count guard                     |
-| `run-all-tests.cjs` (full aggregate) | **2406** | 143 `tests/suites/*.test.cjs` files; primary gate runs separately |
+| `run-all-tests.cjs` (full aggregate) | **2412** | 144 `tests/suites/*.test.cjs` files; primary gate runs separately |
 | `node --test .claude/scripts/codex/tests` | —      | Mirror generators and verifiers                                        |
 | `run-codex-sync.mjs --verify-only`      | —      | Every read-only gate before a commit                                   |
 
-> Source-declared inventory: `test-all-hooks.cjs` = 133; `run-all-tests.cjs` = 2406 executors across 143 suite files. Both runners fail when these numbers drift from the docs. Counts do not establish runtime results; read the actual runner output for outcomes.
+> Source-declared inventory: `test-all-hooks.cjs` = 133; `run-all-tests.cjs` = 2412 executors across 144 suite files. Both runners fail when these numbers drift from the docs. Counts do not establish runtime results; read the actual runner output for outcomes.
 
 **Portable test contract** — shipped tests must pass in any project layout on Windows, macOS and Linux: build a temp fixture project instead of reading this repository's config or git state; blank inherited feature switches and provider keys; point `HOME`, `USERPROFILE`, `TMPDIR`, `TEMP` and `TMP` at the temp dir; name OS differences explicitly (paths, symlinks, `py -3` vs `python3`); run the full suite twice to prove repeatability.
 
