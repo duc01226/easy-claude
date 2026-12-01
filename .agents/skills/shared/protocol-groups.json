@@ -460,8 +460,8 @@
           "when": "designing or reviewing code"
         },
         "core-engineering-principles": {
-          "summary": "Core quality gate: easy to change, easy to scale, easy to maintain, judged by future change cost",
-          "when": "planning, implementing or reviewing any change"
+          "summary": "Core quality gate: easy to change, easy to scale, easy to maintain, and how to choose between options, judged by future change cost",
+          "when": "planning, implementing or reviewing any change, or choosing between options"
         },
         "cross-cutting-quality": {
           "summary": "Check cross-cutting concerns on changed paths against the declared architecture",

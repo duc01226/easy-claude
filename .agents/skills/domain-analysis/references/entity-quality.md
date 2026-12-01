@@ -30,6 +30,7 @@ Record only applicable decisions in the existing plan/checklist or, for a direct
 | --- | --- |
 | Classification and fit | Entity/VO/root or simpler model; context, paradigm and existing pattern evidence. |
 | Invariants and failures | Named rules, enforcing owner, allowed transitions, rejection result and valid-state preservation. |
+| Domain cases and variation | Real variants, roles, states, historical data and in-flight work, plus evidenced upcoming cases; what varies as data, policy or type; how a new case is added without rewriting existing ones; cases left out, with the reason. |
 | Consistency and concurrency | Aggregate/transaction boundary; cross-instance enforcement and conflict/retry behavior where contention is possible. |
 | Creation, load and evolution | Valid construction, historical reconstitution, compatibility/data-change effects and deletion rules. |
 | Events and dependencies | Side-effect owner, dispatch/commit boundary, delivery/replay guarantees and contract ownership when events exist. |

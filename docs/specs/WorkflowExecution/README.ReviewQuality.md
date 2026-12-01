@@ -5,7 +5,7 @@ feature_code: RVQ
 entities: [ReviewDimension, DimensionCheck, PlanProfile, FixRound, DriftCheck]
 status: active
 owner: Framework maintainers
-last_updated: '2026-10-27'
+last_updated: '2026-12-01'
 scope_mode: FRAMEWORK-LIBRARY
 large_idea_decomposition:
     outcome_slices:
@@ -22,8 +22,8 @@ large_idea_decomposition:
           releasable_when: TC-WFR-029 passes
           owning_artifact: Workflow Routing spec, US-WFR-06
         - id: RVQ-S4
-          outcome: After a consequential answer the assistant offers a deeper check in the form each person chose, advice questions get the same self-review as verdict questions, and a standalone plan ends with one next-step question
-          releasable_when: TC-RVQ-009, TC-RVQ-010, TC-RVQ-011 and TC-RVQ-012 pass
+          outcome: After a consequential answer the assistant offers a deeper check in the form each person chose, advice questions get the same self-review as verdict questions, recommended options follow one set of long-term criteria, and a standalone plan ends with one next-step question
+          releasable_when: TC-RVQ-009 to TC-RVQ-013 pass
           owning_artifact: this spec, US-RVQ-06
     dependencies_order:
         - before: RVQ-S1
@@ -135,7 +135,7 @@ The decomposition lives in the frontmatter block `large_idea_decomposition`: fou
 
 - **AC-RVQ-01** — **Given** a rationale review or a plan review **When** the reviewer prepares its checks **Then** both read the same single list of review dimensions, and no second list of dimensions exists elsewhere
 - **AC-RVQ-02** — **Given** the dimension list **When** the reviewer starts **Then** it creates one tracked check per applicable dimension, closes each with its verdict and tool evidence before the next, and counts a check closed without evidence as unchecked
-- **AC-RVQ-03** — **Given** the dimension list **When** a reader inspects it **Then** it includes outsider read, decision readiness, and a change-cost dimension that asks whether each change is needed, whether it is the smallest change at the root cause, and whether an existing part was searched for
+- **AC-RVQ-03** — **Given** the dimension list **When** a reader inspects it **Then** it includes outsider read, decision readiness, and a change-cost dimension that asks whether each change is needed, whether it is the smallest change at the root cause that delivers the chosen option, and whether an existing part was searched for
 
 ### US-RVQ-02: Pay for review in proportion to the plan
 
@@ -194,6 +194,7 @@ The decomposition lives in the frontmatter block `large_idea_decomposition`: fou
 - **AC-RVQ-15** — **Given** a consequential answer to any request — a question, an investigation, a design, a fix, or work in which the assistant chose an approach by itself **When** the answer ends **Then** the offer follows from the answer, never from how the request was worded; the assistant learns the rule and the active mode once per session, and again after the conversation is condensed, never in a helper agent
 - **AC-RVQ-16** — **Given** each decision-support mode **When** a consequential answer ends **Then** ask asks one question; suggest closes with one line naming the checks and asks nothing; auto runs the adversarial review on the draft before replying, folds its validated findings in, and asks about the decision interview only when choices that only the user can make remain; off makes no offer while the self-review stays; auto reads as ask while automatic skill selection is restricted, and a team default yields to a person's own choice
 - **AC-RVQ-17** — **Given** the first offer in a session **When** it names its checks **Then** each check gets one short clause on what it does, who does the work and its rough cost, plus how to change the mode; later offers stay one line; a saved plan may be offered its validation interview, decisions spanning sessions a decision map, and an irreversible high-stakes choice an adversarial advisor council, never more than two checks at once
+- **AC-RVQ-18** — **Given** any choice with more than one workable option, such as a brainstorm, plan, interview, domain model, feature, refactor, fix or upgrade **When** the assistant recommends an option or asks the user to choose **Then** the user still decides, and the assistant first drops any that misses a must-have and ranks the rest by long-term gain, domain coverage, flexible configuration, fit and fallback, safe upgrade and migration, and rollback; it builds flexibility only for real and evidenced cases, adds nothing beyond the request silently, decides a trivial, reversible choice without a comparison, and leaves the choice to a more specific rule that already sets the options, the recommendation or their order
 - **AC-RVQ-14** — **Given** a plan created standalone, with a user present **When** its self-review and validation chain end (or the chain exits) **Then** the assistant asks one question — execute now, deeper review first (up to five rounds), or stop — recommends one with its reason, and acts only on the answer; inside a workflow, when another skill runs plan creation, or when no user can be reached, no question is asked and the hand-back names the same three next steps
 
 ---
@@ -216,6 +217,7 @@ The decomposition lives in the frontmatter block `large_idea_decomposition`: fou
 | BR-RVQ-10 | A consequential answer offers a deeper check | Answer review  | [HARD]      |
 | BR-RVQ-11 | A standalone plan ends with one next-step question | Answer review | [HARD] |
 | BR-RVQ-12 | Each person chooses how a deeper check is offered | Answer review | [HARD] |
+| BR-RVQ-13 | Recommended options follow one set of criteria | Answer review | [HARD] |
 
 ### BR-RVQ-01: One owner for review dimensions [HARD]
 
@@ -228,7 +230,7 @@ IF a second list of review dimensions exists
 
 ### BR-RVQ-02: Every dimension check closes with evidence [HARD]
 
-**Statement:** The reviewer creates one tracked check per applicable dimension and closes it with a verdict and tool evidence before starting the next. A check closed without evidence counts as unchecked. A dimension that does not apply closes as not applicable with a one-line reason. The list includes outsider read, decision readiness and a change-cost dimension covering necessity, smallest change and a search for an existing part.
+**Statement:** The reviewer creates one tracked check per applicable dimension and closes it with a verdict and tool evidence before starting the next. A check closed without evidence counts as unchecked. A dimension that does not apply closes as not applicable with a one-line reason. The list includes outsider read, decision readiness and a change-cost dimension covering necessity, the smallest change that delivers the chosen option, and a search for an existing part.
 
 ### BR-RVQ-03: Plan review scales with the plan profile [HARD]
 
@@ -291,9 +293,21 @@ auto    → adversarial review of the draft first; ask about the interview only 
 off     → no offer, no plan question; the self-review stays
 ```
 
+### BR-RVQ-13: Recommended options follow one set of criteria [HARD]
+
+**Statement:** When the assistant compares, recommends or settles an option, or asks the user to choose one, in a brainstorm or anywhere else, the criteria shape the options it offers and the one it recommends; the user still decides. It first drops any option that misses the required outcome, an invariant, security or a stated constraint. It ranks the rest on evidence by six criteria: long-term gain net of upkeep; coverage of every real and evidenced domain case, existing data and work in flight included; flexible configuration whose default keeps today's behavior; fit with the current application plus a defined, visible and safe fallback; upgrade and migration with old and new versions working side by side; and rollback without breaking the application or losing data. A step that cannot be undone goes last, on its own, with a recovery plan and the user's confirmation. Invariants and security controls are never made optional, and a fallback never hides an error. A case that is only plausible gets a cheap extension point, not a build. Work beyond the request follows the task's scope rules and is never added silently. The chosen option is then built with the smallest change that delivers it. Simplicity rules shape how it is built and choose it only as a must-have, such as the lowest AI autonomy that works. In a review fix round, BR-RVQ-06 still sets the size of each fix. A skill's required scoring still ranks the options left after the must-have check; the criteria separate close scores, and a pick that overrides the score names the criterion that decides it. Except for simplicity rules, a more specific rule that sets which options to offer, which one to recommend or their order still decides, such as a workflow's activation tier (Workflow Routing spec) or the plan's closing question (BR-RVQ-11). A material choice shows how the options differ, what the pick sacrifices and what would change it. Each setting, fallback and compatibility path must earn its test and upkeep cost, and a temporary one names its removal condition. A criterion that does not apply is skipped, and a trivial, reversible choice needs no comparison. A question for a fact, an approval or a next step with nothing to weigh stays plain. One owner holds the criteria. Their short form reaches every session and helper agent in both delivery profiles, on the Protocol Delivery schedule (BR-PDL-18), and the planning, interview, brainstorm, domain-modeling and technology-research steps point to the owner.
+
+```
+IF a more specific rule (other than a simplicity rule) sets the options, the recommendation or their order → follow it
+IF an option misses a must-have → drop it, whatever else it offers
+ELSE rank by the six criteria → recommend the best long-term balance
+IF the best option is too large for now → recommend its first safe step
+IF the choice is trivial AND reversible → decide without a comparison
+```
+
 <!-- machine-only carrier — ignore when reading as BA/QA -->
 
-> **Evidence:** `[Source: constraint/skills/review-dimensions]` · `[Source: constraint/skills/review-policy]` · `[Source: operation/skills/spec-audit]` · `[Source: constraint/skills/judgement-integrity]` · `[Source: operation/hooks/judgement-integrity-route]` · `[Source: operation/scripts/workflow-routing-config]`
+> **Evidence:** `[Source: constraint/skills/review-dimensions]` · `[Source: constraint/skills/review-policy]` · `[Source: operation/skills/spec-audit]` · `[Source: constraint/skills/judgement-integrity]` · `[Source: operation/hooks/judgement-integrity-route]` · `[Source: operation/scripts/workflow-routing-config]` · `[Source: constraint/skills/core-engineering-principles]`
 
 ---
 
@@ -424,9 +438,9 @@ This capability enforces no permission boundary of its own. Anyone may ask for a
 | Priority  | Count | Automated | Manual |
 | --------- | ----- | --------- | ------ |
 | P0        | 3      | 3         | 0      |
-| P1        | 7      | 7         | 0      |
+| P1        | 9      | 9         | 0      |
 | P2        | 1      | 1         | 0      |
-| **Total** | **11** | **11**    | **0**  |
+| **Total** | **13** | **13**    | **0**  |
 
 Every rule in §4 is `[HARD]`, so each case below carries a property block under its Test Data: the input domain, the invariant that holds across it and the boundary counter-case. The cases are grouped by category; the Invariant / Property section indexes them by rule.
 
@@ -501,7 +515,7 @@ And closes each with a verdict and tool evidence before the next
 And a check closed without evidence counts as unchecked
 And a dimension that does not apply closes as not applicable with a one-line reason
 And the list contains outsider read and decision readiness
-And its change-cost dimension asks about necessity, the smallest change and a search for an existing part
+And its change-cost dimension asks about necessity, the smallest change that delivers the chosen option, and a search for an existing part
 ```
 
 **Expected Result:**
@@ -933,11 +947,11 @@ And an explicit call of the decision interview or the rationale review gets no r
 - ✅ Each advice phrasing in the test set is recognized as advice.
 - ❌ A build request that names a recommendation being prompted fails the case.
 
-**Test Data:** Thirty-one advice phrasings, and thirty-eight build, stated-plan, lookup or explicit-call phrasings.
+**Test Data:** Thirty-six advice phrasings, and forty-three build, stated-plan, lookup or explicit-call phrasings.
 
 ```yaml
 inputDomain: 'any user prompt: advice asks; build requests with or without a question; stated plans; lookups of facts or of choices already made; explicit calls of either deeper check'
-invariant: 'for ALL advice asks in the phrasings the test set enumerates (a best or right way; how or what would you; an approach or design question naming a decision; recommend, suggest, propose or advise; any suggestions as a question; your advice) the answer self-review prompt is added, naming the assumed constraints and a weighed alternative; for ALL build requests that ask no question, stated plans, lookups and explicit calls no review prompt is added'
+invariant: 'for ALL advice asks in the phrasings the test set enumerates (a best or right way; a search for the best option or a question naming several; how or what would you; an approach or design question naming a decision; recommend, suggest, propose or advise; any suggestions as a question; your advice) the answer self-review prompt is added, naming the assumed constraints and a weighed alternative; for ALL build requests that ask no question, stated plans, lookups and explicit calls no review prompt is added'
 boundaryCounterCase: '"Implement the cache using the best approach" → build work, no prompt; "Run the tests. What is the best way to speed them up?" → still an advice ask'
 ```
 
@@ -1059,6 +1073,68 @@ boundaryCounterCase: 'auto with automatic skill selection restricted → the ask
 > **Related Behaviors:** `constraint/skills/judgement-integrity`
 > **CoveredBy:** `.claude/hooks/tests/suites/judgement-integrity-route.test.cjs::TC-JIR-014`; `.claude/hooks/tests/suites/judgement-integrity-route.test.cjs::TC-JIR-015`; `.claude/hooks/tests/suites/workflow-route-modes.test.cjs::TC-WFR-032` · **Status:** Tested
 
+#### TC-RVQ-013: Recommended options follow one set of criteria [P1]
+
+**Objective:** Make every recommendation favor lasting value, full domain coverage and safe change without inviting speculative building.
+
+**Business Intent / Invariant Guarded:** BR-RVQ-13 / AC-RVQ-18 — for every decision step, the same owned criteria rank the options, must-haves come first, and flexibility stays evidence-based.
+
+**Preconditions:** The shared engineering principles, the guidance every session receives in both delivery profiles, and the planning, decision-interview, brainstorm, domain-modeling and technology-research guidance.
+
+**Real-World Reachability:** A team changes a pricing rule on a live system that has old orders, older clients and several customer types.
+
+**Demo Flow:** Ask for a plan to change the pricing rule. The recommended option covers every customer type and old order, keeps today's prices by default, lets old and new clients work side by side and says how each step rolls back; a one-line patch that misses old orders is dropped.
+
+```gherkin
+Given any choice with more than one workable option, such as a brainstorm, plan, interview, domain model, feature, refactor, fix or upgrade
+When the assistant recommends one or asks the user to choose
+Then the user still decides
+And an option that misses the required outcome, an invariant, security or a stated constraint is dropped first
+And the rest are ranked by long-term gain, domain coverage, flexible configuration, fit and fallback, safe upgrade and migration, and rollback
+And a case that is only plausible gets a cheap extension point, not a build
+And when the best option is too large for now, its first safe step is recommended
+And a material choice shows how the options differ, what the pick sacrifices and what would change it
+And each setting, fallback and compatibility path earns its upkeep, and a temporary one names its removal condition
+And a workflow marked manual is never the recommended option, and the plan's closing question follows the plan's state
+And work beyond the request follows the task's scope rules and is never added silently
+And a rule that favors the simplest or smallest option shapes how the pick is built, and chooses it only as a must-have
+And a fix in a review round stays the smallest proportionate one
+And a trivial, reversible choice is decided without a comparison
+And a skill's required scoring still ranks the options left, the criteria separate close scores, and a pick that overrides the score names the deciding criterion
+And a question for a fact, an approval or a next step with nothing to weigh stays plain
+And the planning, interview, brainstorm, domain-modeling and technology-research steps point to the one owner of these criteria
+```
+
+**Expected Result:**
+
+| Dimension               | Expectation                                                                     |
+| ----------------------- | ------------------------------------------------------------------------------- |
+| **UI**                  | Not applicable — the observable surface is the assistant's recommendation        |
+| **System behavior**     | Every session receives the criteria in short form; decision steps read their owner |
+| **Business data state** | Not applicable — no data changes                                                |
+| **Data shown on UI**    | For a material choice: what separates the options, the sacrifice and what would change the pick |
+
+**Acceptance Criteria:**
+
+- ✅ One owner states all six criteria and their limits; both delivery profiles and each decision step carry or point to them.
+- ❌ A second full copy in the shared guidance, a missing criterion, an optional security control or a lost limit on speculative building fails the case.
+
+**Test Data:** The shared guidance, both delivery profiles and the decision steps of planning, interviews, brainstorms, domain modeling and technology research.
+
+```yaml
+inputDomain: 'any choice recommended or put to the user, in any skill or none; any session in either delivery profile'
+invariant: 'for ALL of them the criteria come from one owner, must-haves filter before ranking, and flexibility is built only for real or evidenced cases'
+boundaryCounterCase: 'the most flexible option misses an invariant → dropped; a case is only plausible → a cheap extension point, not a build; a plain approval question → no ranking; a more specific rule sets the recommendation → that rule decides'
+```
+
+**Edge Cases (boundary counter-case):** The most flexible option breaks an invariant: it is dropped before the ranking.
+
+<!-- machine-only carrier — ignore when reading as BA/QA -->
+
+> **Evidence:** `[Source: constraint/skills/core-engineering-principles]`
+> **Related Behaviors:** `constraint/skills/core-engineering-principles` · `constraint/skills/decision-interview`
+> **CoveredBy:** `.claude/hooks/tests/suites/review-quality.test.cjs::TC-RVQ-013`; `.claude/hooks/tests/suites/judgement-integrity-route.test.cjs::TC-JIR-012` · **Status:** Tested
+
 ### Invariant / Property Tests
 
 Every rule in §4 is `[HARD]`. Each case above carries its property block under its Test Data; this index names the case that guards each rule.
@@ -1077,5 +1153,6 @@ Every rule in §4 is `[HARD]`. Each case above carries its property block under 
 | BR-RVQ-10 | TC-RVQ-009 |
 | BR-RVQ-11 | TC-RVQ-011 |
 | BR-RVQ-12 | TC-RVQ-012 |
+| BR-RVQ-13 | TC-RVQ-013 |
 
 ---

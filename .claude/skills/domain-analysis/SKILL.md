@@ -84,6 +84,8 @@ Per bounded context: classify each concept using the Entity vs VO matrix in `ref
 
 Record applicable **roots, entity identity or value semantics, lifecycle, owned children, invariants and consistency boundaries**. Read `references/entity-quality.md` for construction/load, concurrency, events and proof decisions; use the project's paradigm and justified boundaries.
 
+Before settling a model, list the domain cases it must serve, as the **Domain cases and variation** row of `references/entity-quality.md` asks. When more than one model fits, pick the recommendation by "Choosing between options" in `.claude/skills/shared/protocols/core-engineering-principles.md`.
+
 ### Entity Detail Template
 
 | Entity | Classification                         | Identity                | Key Fields | Lifecycle States | Invariants       |
@@ -122,7 +124,7 @@ Verify ownership, cardinality, optionality and compatibility against domain evid
 
 **MANDATORY** present domain model and ask 5-8 questions via `ask user question tool`. With fewer genuine open decisions, ask those and say so; never pad, and never re-ask an answer the run's decision log holds.
 
-Cover context boundaries, aggregate roots, entity/VO classification, relationship type/cardinality, missing concepts and event recipients/payloads. For boundaries offer Correct (Recommended), Need changes or Explain more.
+Cover context boundaries, aggregate roots, entity/VO classification, relationship type/cardinality, missing concepts, domain cases not served and event recipients/payloads. For boundaries offer Correct (Recommended), Need changes or Explain more.
 
 Pick 2-3 deep dives according to complexity: separate aggregate versus eventual consistency; VO versus identity/lifecycle; process transitions; edge-case invariants; concurrent writes; or implicit expert concepts. Keep the interview within 5-8 questions by combining related topics.
 

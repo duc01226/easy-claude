@@ -218,7 +218,7 @@ Activate the `workflow-big-feature` workflow. Run `$start-workflow workflow-big-
 
 <!-- SYNC:scale-ready-foundation:reminder -->
 
-**IMPORTANT MUST ATTENTION** evidence-backed lifecycle/scale/criticality; smallest fitting architecture; preserve brownfield decisions. Make applicable module/auth/external-boundary/dependency/execution/CI-operations/UI contracts explicit. Verify supported run/test modes; require dual host/container only when supported/required. Greenfield warranted omissions block handoff; brownfield gaps need owner/trigger/next step or evidenced `NOT-APPLICABLE`/`BLOCKED`. Require no absent Docker/database/UI/distributed capability.
+**IMPORTANT MUST ATTENTION** evidence-backed lifecycle/scale/criticality; smallest architecture that delivers the chosen option; preserve brownfield decisions. Make applicable module/auth/external-boundary/dependency/execution/CI-operations/UI contracts explicit. Verify supported run/test modes; require dual host/container only when supported/required. Greenfield warranted omissions block handoff; brownfield gaps need owner/trigger/next step or evidenced `NOT-APPLICABLE`/`BLOCKED`. Require no absent Docker/database/UI/distributed capability.
 
 <!-- /SYNC:scale-ready-foundation:reminder -->
 

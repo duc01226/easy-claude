@@ -21,6 +21,8 @@
  *   TC-RVQ-010 — advice asks get the answer self-review: judgement-integrity-route.test.cjs, TC-JIR-012.
  *   TC-RVQ-011 — a standalone plan creation ends with one question: execute, deeper review or stop;
  *                workflows, calling skills and headless runs ask nothing.
+ *   TC-RVQ-013 — recommended options are ranked by one owned set of criteria that every session and both
+ *                delivery profiles carry, and the planning, interview and domain steps point to it.
  *
  * Portability: every row asserts this framework repository's own skills and is skipped in any
  * other project (framework-repo signal). Paths use node:path; text is read with LF line endings.
@@ -385,6 +387,216 @@ const tests = [
             );
             // And plan creation still never runs review or execute on its own
             assert.match(plan, /plan creation never chains into them; the Standalone Close question offers them, and the user's answer starts one/);
+        }
+    },
+    {
+        name: 'TC-RVQ-013 recommended options are ranked by one owned set of criteria at every decision step',
+        skip: SKIP,
+        fn: () => {
+            const protocol = tag => read(SKILLS, 'shared', 'protocols', `${tag}.md`);
+            const body = protocol('core-engineering-principles');
+            // Any option put to the user counts, a brainstorm included, and the user still decides
+            assert.match(
+                body,
+                /compare, recommend or settle an option, or ask the user to choose one: a brainstorm, [^\n]*or any other choice\. It shapes the options you offer and the one you recommend; the user still decides/
+            );
+            // Specialist scoring keeps its job, and a question with nothing to weigh stays plain
+            assert.match(
+                body,
+                /required scoring [^\n]*still ranks the options left; these criteria separate close scores, and a pick that overrides the score names the criterion that decides it/
+            );
+            assert.match(body, /ask for a fact, an approval or a next step with nothing to weigh as a plain question/);
+            // Must-haves filter first: no criterion can buy back a missed outcome, invariant or security rule
+            assert.match(
+                body,
+                /First drop any option that misses the required outcome, an invariant, security or a stated constraint\. Rank the rest on evidence/
+            );
+            // Each criterion states its requirement, not only its name
+            for (const rule of [
+                /\*\*Long-term gain\*\* — [^\n]*The smallest first diff does not win by itself/,
+                /\*\*Domain coverage\*\* — [^\n]*existing data, work in flight[^\n]*serves them all and takes a new case by addition; name any case left out/,
+                /\*\*Flexible configuration\*\* — [^\n]*default keeps today's behavior\. Invariants and security controls are never switches/,
+                /\*\*Fit and fallback\*\* — [^\n]*defined, visible and safe fallback applies; it never hides an error or weakens a control/,
+                /\*\*Safe upgrade and migration\*\* — [^\n]*old and new code, data and clients work side by side[^\n]*Remove the old path only when evidence shows nothing uses it/,
+                /\*\*Rollback\*\* — [^\n]*without breaking the app or losing data written since[^\n]*the user's confirmation/
+            ])
+                assert.match(body, rule);
+            // Boundary: flexibility is evidenced, scope never grows silently and a trivial choice needs no comparison
+            assert.match(body, /neither the smallest patch nor the most machinery, then build it with the smallest change that delivers it/);
+            // Simplicity rules never choose the option, except as a must-have (an AI autonomy limit stays binding)
+            assert.match(
+                body,
+                /Simplicity rules \(YAGNI, KISS, "simplest", "smallest"\) shape how the pick is built; they choose it only as a must-have, such as the lowest AI autonomy that works/
+            );
+            for (const [where, text, oldRule] of [
+                [
+                    'architecture design',
+                    read(SKILLS, 'architecture', 'references', 'mode-design.md'),
+                    /Among survivors take the \*\*SIMPLEST|choose the simplest architecture that satisfies|Simplest architecture that meets requirements/
+                ],
+                [
+                    'architecture knowledge',
+                    read(REPO_ROOT, '.claude', 'docs', 'architecture-knowledge.md'),
+                    /Among survivors take the \*\*SIMPLEST|QUANTIFIED attributes wins/
+                ],
+                ['plan solution design', read(SKILLS, 'plan', 'references', 'engine-solution-design.md'), /Prefer simple solutions over complex ones/]
+            ]) {
+                assert.match(
+                    text,
+                    /[Pp]ick (?:among survivors|the option) by "Choosing between options" in `\.claude\/skills\/shared\/protocols\/core-engineering-principles\.md`, then/,
+                    where
+                );
+                assert.doesNotMatch(text, oldRule, where);
+            }
+            assert.match(
+                canonical('scale-ready-foundation'),
+                /Smallest architecture that delivers the chosen option and measured needs\.\*\* Pick the option by "Choosing between options"/
+            );
+            assert.match(canonical('scale-ready-foundation:reminder'), /smallest architecture that delivers the chosen option/);
+            // Reviews and the architect agents judge the size of the chosen option, never a smaller option in its place
+            assert.match(owner(), /smallest change at the root cause that delivers the option chosen by "Choosing between options"/);
+            for (const agent of ['architect.md', 'solution-architect.md']) {
+                const text = read(REPO_ROOT, '.claude', 'agents', agent);
+                assert.match(text, /[Pp]ick the option by "Choosing between options", then the simplest (?:design|architecture) that delivers it/, agent);
+                assert.doesNotMatch(text, /choose the simplest solution that works|recommend (?:the )?simplest viable architecture/, agent);
+            }
+            // Technology research applies the criteria in its scoring step, after the score
+            const stack = read(SKILLS, 'tech-stack-research', 'SKILL.md');
+            const matrix = stack.slice(stack.indexOf('\n## Step 4: '), stack.indexOf('\n## Step 5: '));
+            assert.match(matrix, /drop options that miss a must-have/);
+            assert.doesNotMatch(matrix, /Choosing between options/);
+            assert.match(
+                stack.slice(stack.indexOf('\n## Step 5: '), stack.indexOf('\n## Step 6: ')),
+                /The score ranks the options left\. Separate close scores by "Choosing between options"[^\n]*to recommend a lower-scoring option, name the criterion that outweighs its score/
+            );
+            // The domain gate names the domain-case decision
+            assert.match(canonical('domain-entity-change-gate'), /invariants\/failures, domain cases\/variation, consistency\/concurrency/);
+            assert.match(body, /for a case that is only plausible, keep a cheap seam open instead of building it/);
+            assert.match(body, /Work beyond the request follows the task's scope rules and is never added silently/);
+            // A specific recommendation rule keeps its say; a simplicity rule never gains one
+            assert.match(
+                body,
+                /Except for simplicity rules, a more specific rule that sets which options to offer, which one to recommend or their order still decides \(such as a workflow's activation tier or the plan's closing question\)/
+            );
+            // Every other clause of BR-RVQ-13: upkeep, coming cases, the evidence limit, one-way steps, first steps, disclosure
+            for (const clause of [
+                /\*\*Long-term gain\*\* — [^\n]*minus the cost to build, run and maintain it/,
+                /\*\*Domain coverage\*\* — [^\n]*and the ones its rules, specs or roadmap show coming/,
+                /\*\*Rollback\*\* — [^\n]*A step that cannot be undone goes last, on its own, with a recovery plan/,
+                /Build flexibility for real and evidenced cases;/,
+                /Each setting, fallback and compatibility path must earn its test and upkeep cost, and a temporary one names its removal condition/,
+                /When the best option is too large for now, recommend its first safe step/,
+                /For a material choice, show how the options differ on the criteria that separate them, what the pick sacrifices and what would change it/,
+                /Skip a criterion that does not apply/
+            ])
+                assert.match(body, clause);
+            assert.match(body, /Decide a trivial, reversible choice without a comparison/);
+            assert.match(body, /Judge a recommended option by the option criteria above/);
+            // A review fix keeps its own size rule (BR-RVQ-06)
+            assert.match(body, /In a review fix round, `SYNC:review-policy` sets the size of each fix/);
+            // One owner: the canonical source states the criteria exactly once
+            assert.equal(read(SKILLS, 'shared', 'sync-inline-versions.md').split('**Domain coverage** — ').length - 1, 1, 'one canonical copy of the criteria');
+            // The always-delivered digest and the concise profile name every criterion
+            for (const [tag, source] of [
+                ['critical-thinking-mindset', protocol('critical-thinking-mindset')],
+                ['concise-agent-core', protocol('concise-agent-core')],
+                ['the reminder', canonical('core-engineering-principles:reminder')]
+            ]) {
+                const line = source.split('\n').find(text => /long-term gain/.test(text));
+                assert.ok(line, `${tag} carries the option criteria`);
+                assert.match(
+                    line,
+                    /ask the user to choose \(brainstorms included\)|user choices included|any choice you put to the user included/,
+                    `${tag} covers choices put to the user`
+                );
+                assert.match(
+                    line,
+                    /[Uu]nless a (?:more specific )?rule sets them|a more specific rule that sets them still decides/,
+                    `${tag} yields to a specific rule`
+                );
+                for (const term of [
+                    /viable|fails a must-have/,
+                    /domain (?:case|coverage)/,
+                    /configura(?:tion|bility)/,
+                    /\bfit\b/,
+                    /fallback/,
+                    /old(?: and |\/)new/,
+                    /rollback/
+                ])
+                    assert.match(line, term, tag);
+            }
+            // The guide line, also the concise profile's lookup key, names option choice in its summary and trigger
+            const tags = JSON.parse(read(SKILLS, 'shared', 'protocol-groups.json')).groups.design.tags;
+            assert.match(tags['core-engineering-principles'].summary, /how to choose between options/);
+            assert.match(tags['core-engineering-principles'].when, /choosing between options/);
+            // Each step that settles an option points at the owner instead of keeping its own list
+            const pointer = '"Choosing between options" in `.claude/skills/shared/protocols/core-engineering-principles.md`';
+            const plan = read(SKILLS, 'plan', 'SKILL.md');
+            const decisions = plan.slice(plan.indexOf('\n### 2. Important technical decisions\n'), plan.indexOf('\n### 3. Areas and owners to touch\n'));
+            for (const [where, text] of [
+                ['decision-interview', protocol('decision-interview')],
+                ['plan decisions', decisions],
+                ['domain-analysis', read(SKILLS, 'domain-analysis', 'SKILL.md')],
+                ['brainstorm', read(SKILLS, 'brainstorm', 'SKILL.md')],
+                ['brainstorm, several opportunities', read(SKILLS, 'brainstorm', 'references', 'brainstorm-multi-opportunity-mode.md')],
+                ['tech-stack-research', read(SKILLS, 'tech-stack-research', 'SKILL.md')]
+            ])
+                assert.ok(text.includes(pointer), `${where} points to the option criteria`);
+            // Each step keeps its own rule beside the pointer: the cases to list, the scoring that still ranks, the size of the pick
+            for (const [rel, rules] of [
+                [
+                    '.claude/skills/domain-analysis/SKILL.md',
+                    [
+                        'list the domain cases it must serve',
+                        'When more than one model fits, pick the recommendation by "Choosing between options"',
+                        'domain cases not served'
+                    ]
+                ],
+                [
+                    '.claude/skills/domain-analysis/references/entity-quality.md',
+                    ['plus evidenced upcoming cases', 'what varies as data, policy or type', 'how a new case is added without rewriting existing ones']
+                ],
+                [
+                    '.claude/skills/brainstorm/SKILL.md',
+                    [
+                        'RICE and Kano rank which idea comes first. Compare how each option would be done, and separate close scores, by "Choosing between options"',
+                        'the option criteria that separate it'
+                    ]
+                ],
+                [
+                    '.claude/skills/brainstorm/references/brainstorm-multi-opportunity-mode.md',
+                    ['RICE sets the order; say what separates close scores by "Choosing between options"']
+                ],
+                ['.claude/skills/plan/SKILL.md', ['Pick each choice by "Choosing between options"']],
+                ['.claude/skills/plan/references/engine-solution-design.md', ['then build it simply']],
+                [
+                    '.claude/skills/architecture/references/mode-design.md',
+                    [
+                        'then take the simplest design that delivers the pick',
+                        'Simplest architecture that delivers the chosen option',
+                        'pick the architecture by "Choosing between options", then the simplest design that delivers it within measured needs'
+                    ]
+                ],
+                [
+                    '.claude/docs/architecture-knowledge.md',
+                    ['then take the simplest design that delivers the pick', 'Simplest design that delivers the chosen option and the QUANTIFIED attributes']
+                ],
+                ['.claude/agents/solution-architect.md', ['- **YAGNI/KISS/DRY** — pick the option', '**IMPORTANT MUST ATTENTION** pick the option']]
+            ]) {
+                const text = read(REPO_ROOT, ...rel.split('/'));
+                for (const rule of rules) assert.ok(text.includes(rule), `${rel} keeps "${rule}"`);
+            }
+            // Decision cards cover every kind of choice, not only engineering or domain ones
+            assert.match(protocol('decision-interview'), /Pick the options and the recommended one by "Choosing between options"/);
+            assert.match(decisions, /how old and new work side by side, the fallback, and how each step rolls back, or `N\/A` with a reason/);
+            assert.match(
+                read(SKILLS, 'grill', 'SKILL.md'),
+                /every domain case to serve · what must be configurable · data and state · old and new versions side by side · failure, fallback, recovery and rollback/
+            );
+            assert.match(
+                read(SKILLS, 'domain-analysis', 'references', 'entity-quality.md'),
+                /\| Domain cases and variation \| [^\n]*historical data and in-flight work[^\n]*cases left out, with the reason\. \|/
+            );
         }
     }
 ];

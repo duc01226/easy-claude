@@ -1,14 +1,14 @@
 {
   "version": 6,
-  "policyVersion": "cbcd6ed45fa55e1a36054358f4081e5b1c4e45b9a15e8dca80789f482e8213b9",
+  "policyVersion": "bed4aa4636530947a2766322d99346b8fbc7e7ba7a56d60a62669ed385e18294",
   "sourceHashes": {
-    "universal-1": "dfc0605fdce45f2064f405f4f997ad2c07c772e78c3d5925226a988276d1ee28",
+    "universal-1": "667e85871b757264d7faffa9d2b2336c04ec74999d26d8e000a9ac13938b4786",
     "universal-2": "aedefcc3140aa8420ee8029cda2d0f02347f0a4e701f580a1ecae326a3563ce0",
     "universal-3": "41fdaf3823b742fd6665cb96b1d38ad6bf08916b5fa97a3c201cc8faa298e769",
     "universal-4": "19c26f376c0b10dbe27a79e52abfb363d8fb94c71bd52533180fb46a73ac7006",
     "route": "46422fdacf61e11928a242baf5170b8d56abe1f5652d1cb524554b971ce3e994",
     "catalog": "43f14950fbdfeb4d38d6cf41962a8cec74157d180ce8d619a189e9d366665936",
-    "core": "8f07a0dcf0c4b4c945e920de0ca0a08d23d4e24c644238f9ed00c823d185d3cd"
+    "core": "8eb0fbae482251bf2436a2d91578d9b0cdd2b71d8de7797cc15f860e74b31dd3"
   },
   "unit": "Every nonblank line of the seven frozen compatible payloads: `id` is `<payload>:<line>` and `sha256` hashes its text. `policyVersion` is the sha256 of the concise core and route texts the dispositions were reviewed against.",
   "dispositions": {
@@ -137,6 +137,22 @@
       "id": "universal-1:10",
       "source": "universal-1",
       "line": 10,
+      "sha256": "53d083650f0e2a551d1a9992880f0e9147e79fbec7711fd92540281cd1d4f06d",
+      "disposition": "merge",
+      "destination": ".claude/skills/shared/protocols/concise-agent-core.md",
+      "fullSources": [
+        ".claude/skills/shared/protocols/critical-thinking-mindset.md"
+      ],
+      "note": "The criteria are stated in the Design bullet, which also bars speculative infrastructure; what each criterion requires is read from the core engineering principles.",
+      "anchors": [
+        "Unless a rule sets them, rank viable options, user choices included, by long-term gain, domain coverage, configurability, fit, fallback, old/new compatibility and rollback",
+        "avoid speculative infrastructure or pass-through wrappers"
+      ]
+    },
+    {
+      "id": "universal-1:11",
+      "source": "universal-1",
+      "line": 11,
       "sha256": "9b7a6d785c9d92c6456cd68b1f9788bbaec465e8b2ce5eb62823de94893ed0f2",
       "disposition": "merge-and-relax-method",
       "destination": ".claude/skills/shared/protocols/concise-agent-core.md",
@@ -152,17 +168,17 @@
       ]
     },
     {
-      "id": "universal-1:12",
+      "id": "universal-1:13",
       "source": "universal-1",
-      "line": 12,
+      "line": 13,
       "sha256": "bd007fb125fe5165de21835396e83117e13b5de1e764df0f6bfe7a6306441f8c",
       "disposition": "remove-wrapper",
       "destination": null
     },
     {
-      "id": "universal-1:14",
+      "id": "universal-1:15",
       "source": "universal-1",
-      "line": 14,
+      "line": 15,
       "sha256": "71dccb7623d6f986ad28a5d0ea5c31bec728b809c828d4c85d30753a8de7a9df",
       "disposition": "merge",
       "destination": ".claude/skills/shared/protocols/concise-agent-core.md",
@@ -178,26 +194,26 @@
       ]
     },
     {
-      "id": "universal-1:16",
+      "id": "universal-1:17",
       "source": "universal-1",
-      "line": 16,
+      "line": 17,
       "sha256": "91a0f7b3616c87fbd6eae7decb9ab1590c9a7e421c4f68e821636fc917f44efb",
       "disposition": "defer",
       "destination": ".claude/skills/shared/protocols/discovery-and-first-principles.md",
       "readWhen": "writing or updating a document an agent reads, or shipping code, a dependency or a platform choice"
     },
     {
-      "id": "universal-1:18",
+      "id": "universal-1:19",
       "source": "universal-1",
-      "line": 18,
+      "line": 19,
       "sha256": "859bc8fdcfad99975ccefdbca97087495f389f184531652b6c9e8fc85fd930ee",
       "disposition": "remove-wrapper",
       "destination": null
     },
     {
-      "id": "universal-1:20",
+      "id": "universal-1:21",
       "source": "universal-1",
-      "line": 20,
+      "line": 21,
       "sha256": "88b2cca7245e84810a79b1ea8ce84b87b3d4d362d7ce77fce56e6fb8da6fdd2a",
       "disposition": "merge-and-relax-method",
       "destination": ".claude/skills/shared/protocols/concise-agent-core.md",
@@ -214,18 +230,18 @@
       ]
     },
     {
-      "id": "universal-1:22",
+      "id": "universal-1:23",
       "source": "universal-1",
-      "line": 22,
+      "line": 23,
       "sha256": "74764e61566379d9c893c15bf3acf92440fdff84b0eb16440b81e31643c1a6d4",
       "disposition": "defer",
       "destination": ".claude/skills/shared/protocols/discovery-and-first-principles.md",
       "readWhen": "writing or updating a document an agent reads, or shipping code, a dependency or a platform choice"
     },
     {
-      "id": "universal-1:24",
+      "id": "universal-1:25",
       "source": "universal-1",
-      "line": 24,
+      "line": 25,
       "sha256": "efcea6680d0823a1775b66857906b9214eb3413a3b371d2c950e06f4d06443aa",
       "disposition": "merge",
       "destination": ".claude/skills/shared/protocols/concise-agent-core.md",
@@ -239,26 +255,26 @@
       ]
     },
     {
-      "id": "universal-1:25",
+      "id": "universal-1:26",
       "source": "universal-1",
-      "line": 25,
+      "line": 26,
       "sha256": "62b67e1f685b7fef51102005dddd27774be3fee38c42965c53aab035d0b6b221",
       "disposition": "remove-wrapper",
       "destination": null
     },
     {
-      "id": "universal-1:26",
+      "id": "universal-1:27",
       "source": "universal-1",
-      "line": 26,
+      "line": 27,
       "sha256": "ae45b346dd0b509629b0f6a09e2967119008062118ea352a213db4b82a3cc10a",
       "disposition": "defer",
       "destination": ".claude/skills/shared/protocols/project-reference-docs-guide.md",
       "readWhen": "choosing which project reference documents to read for the phase about to start"
     },
     {
-      "id": "universal-1:27",
+      "id": "universal-1:28",
       "source": "universal-1",
-      "line": 27,
+      "line": 28,
       "sha256": "c000cf2f4e1ba38ecffd53cf7bb1bf7776bd7f27c2c85fc8c28a908829e70ee3",
       "disposition": "merge",
       "destination": ".claude/skills/shared/protocols/concise-agent-core.md",
@@ -273,9 +289,9 @@
       ]
     },
     {
-      "id": "universal-1:28",
+      "id": "universal-1:29",
       "source": "universal-1",
-      "line": 28,
+      "line": 29,
       "sha256": "42f249a8ae095422cfc0c0902bac581536bb08a44ae5269330cadf493d30a7f9",
       "disposition": "merge",
       "destination": ".claude/skills/shared/protocols/concise-agent-core.md",
@@ -288,53 +304,44 @@
       ]
     },
     {
-      "id": "universal-1:29",
+      "id": "universal-1:30",
       "source": "universal-1",
-      "line": 29,
+      "line": 30,
       "sha256": "af5a3e40511de848b7a6658a9e6c9d8cdd0bf5f43db68ee5fe308fec492e0b26",
       "disposition": "defer",
       "destination": ".claude/skills/shared/protocols/project-reference-docs-guide.md",
       "readWhen": "choosing which project reference documents to read for the phase about to start"
     },
     {
-      "id": "universal-1:30",
+      "id": "universal-1:31",
       "source": "universal-1",
-      "line": 30,
+      "line": 31,
       "sha256": "62b67e1f685b7fef51102005dddd27774be3fee38c42965c53aab035d0b6b221",
       "disposition": "remove-wrapper",
       "destination": null
     },
     {
-      "id": "universal-1:31",
+      "id": "universal-1:32",
       "source": "universal-1",
-      "line": 31,
+      "line": 32,
       "sha256": "07a09f76c1a123827e75ec525086c512d6125634ade3b1db3dc36f731cf9ec4d",
       "disposition": "defer",
       "destination": ".claude/skills/shared/protocols/project-reference-docs-guide.md",
       "readWhen": "choosing which project reference documents to read for the phase about to start"
     },
     {
-      "id": "universal-1:32",
+      "id": "universal-1:33",
       "source": "universal-1",
-      "line": 32,
+      "line": 33,
       "sha256": "f5e0babf727c5dcbaf72948f51e20fb9b79574e7e7e3bd06e8c06b582f28d3c9",
       "disposition": "remove-wrapper",
       "destination": null
     },
     {
-      "id": "universal-1:33",
-      "source": "universal-1",
-      "line": 33,
-      "sha256": "ac21d1f7d38953bb8a46ef14f8b95e566ea3cb072676b2e688c3c350bad6369e",
-      "disposition": "defer",
-      "destination": ".claude/skills/shared/protocols/project-reference-docs-guide.md",
-      "readWhen": "choosing which project reference documents to read for the phase about to start"
-    },
-    {
       "id": "universal-1:34",
       "source": "universal-1",
       "line": 34,
-      "sha256": "565729c3d60cc62c211fce19bc09df92c8d356c387d2028de8670f2ac62cd6d6",
+      "sha256": "ac21d1f7d38953bb8a46ef14f8b95e566ea3cb072676b2e688c3c350bad6369e",
       "disposition": "defer",
       "destination": ".claude/skills/shared/protocols/project-reference-docs-guide.md",
       "readWhen": "choosing which project reference documents to read for the phase about to start"
@@ -343,7 +350,7 @@
       "id": "universal-1:35",
       "source": "universal-1",
       "line": 35,
-      "sha256": "30cd3eaebc0b2f11830fc4e6036887d6ee6cbfc280bbe1cbf52a8bd0ae7b6d45",
+      "sha256": "565729c3d60cc62c211fce19bc09df92c8d356c387d2028de8670f2ac62cd6d6",
       "disposition": "defer",
       "destination": ".claude/skills/shared/protocols/project-reference-docs-guide.md",
       "readWhen": "choosing which project reference documents to read for the phase about to start"
@@ -352,7 +359,7 @@
       "id": "universal-1:36",
       "source": "universal-1",
       "line": 36,
-      "sha256": "a167187c904d59b9060b5b0c2978add6f5aaeff24f8c4d0fa704102bacd483cb",
+      "sha256": "30cd3eaebc0b2f11830fc4e6036887d6ee6cbfc280bbe1cbf52a8bd0ae7b6d45",
       "disposition": "defer",
       "destination": ".claude/skills/shared/protocols/project-reference-docs-guide.md",
       "readWhen": "choosing which project reference documents to read for the phase about to start"
@@ -361,7 +368,7 @@
       "id": "universal-1:37",
       "source": "universal-1",
       "line": 37,
-      "sha256": "00ce086aaf80c84365f4637008d233d9434e1a798800d5109be407b55d4da0b6",
+      "sha256": "a167187c904d59b9060b5b0c2978add6f5aaeff24f8c4d0fa704102bacd483cb",
       "disposition": "defer",
       "destination": ".claude/skills/shared/protocols/project-reference-docs-guide.md",
       "readWhen": "choosing which project reference documents to read for the phase about to start"
@@ -370,14 +377,23 @@
       "id": "universal-1:38",
       "source": "universal-1",
       "line": 38,
-      "sha256": "62b67e1f685b7fef51102005dddd27774be3fee38c42965c53aab035d0b6b221",
-      "disposition": "remove-wrapper",
-      "destination": null
+      "sha256": "00ce086aaf80c84365f4637008d233d9434e1a798800d5109be407b55d4da0b6",
+      "disposition": "defer",
+      "destination": ".claude/skills/shared/protocols/project-reference-docs-guide.md",
+      "readWhen": "choosing which project reference documents to read for the phase about to start"
     },
     {
       "id": "universal-1:39",
       "source": "universal-1",
       "line": 39,
+      "sha256": "62b67e1f685b7fef51102005dddd27774be3fee38c42965c53aab035d0b6b221",
+      "disposition": "remove-wrapper",
+      "destination": null
+    },
+    {
+      "id": "universal-1:40",
+      "source": "universal-1",
+      "line": 40,
       "sha256": "128b4137a275d4e7e7a98bf80e45c5ed46da26b89d684a414e17d4e332a64580",
       "disposition": "merge",
       "destination": ".claude/skills/shared/protocols/concise-agent-core.md",
@@ -389,9 +405,9 @@
       ]
     },
     {
-      "id": "universal-1:40",
+      "id": "universal-1:41",
       "source": "universal-1",
-      "line": 40,
+      "line": 41,
       "sha256": "d34ec0443d7d868d5d255efccdfd7e433a6589efe07b8172a874605865c41b8d",
       "disposition": "merge-and-relax-method",
       "destination": ".claude/skills/shared/protocols/concise-agent-core.md",
@@ -408,9 +424,9 @@
       ]
     },
     {
-      "id": "universal-1:41",
+      "id": "universal-1:42",
       "source": "universal-1",
-      "line": 41,
+      "line": 42,
       "sha256": "a061482225790ee5e1520ebfb29ad4a24b198b9bbe0e3706a9634a24cd62d6aa",
       "disposition": "merge-and-relax-method",
       "destination": ".claude/skills/shared/protocols/concise-agent-core.md",
@@ -426,17 +442,17 @@
       ]
     },
     {
-      "id": "universal-1:42",
+      "id": "universal-1:43",
       "source": "universal-1",
-      "line": 42,
+      "line": 43,
       "sha256": "62b67e1f685b7fef51102005dddd27774be3fee38c42965c53aab035d0b6b221",
       "disposition": "remove-wrapper",
       "destination": null
     },
     {
-      "id": "universal-1:43",
+      "id": "universal-1:44",
       "source": "universal-1",
-      "line": 43,
+      "line": 44,
       "sha256": "764b5e393079896f486445c5b674e23bf7c0cf40edc76ba5392dd6346724b2aa",
       "disposition": "merge-and-relax-method",
       "destination": ".claude/skills/shared/protocols/concise-agent-core.md",
@@ -452,17 +468,17 @@
       ]
     },
     {
-      "id": "universal-1:45",
+      "id": "universal-1:46",
       "source": "universal-1",
-      "line": 45,
+      "line": 46,
       "sha256": "d7f854cdd16fd31eae26be5450da4b08606749bdd1567827834543151cf49f09",
       "disposition": "remove-wrapper",
       "destination": null
     },
     {
-      "id": "universal-1:47",
+      "id": "universal-1:48",
       "source": "universal-1",
-      "line": 47,
+      "line": 48,
       "sha256": "8743fa8fdea8f9dead649d9bc320263a920ef936eb30ca020a21b3ce5ea06f71",
       "disposition": "merge",
       "destination": ".claude/skills/shared/protocols/concise-agent-core.md",
@@ -1859,15 +1875,15 @@
       "id": "core:8",
       "source": "core",
       "line": 8,
-      "sha256": "b05726f946a3090469f083bfb0ee56dfd2902184d3f136570ff95fdf8a805795",
+      "sha256": "28aaac1b00394e17aee2e09ccf51659693077a9360ee9b2c7e9f5a0b3e6dac72",
       "disposition": "merge",
       "destination": ".claude/skills/shared/protocols/concise-agent-core.md",
       "fullSources": [
         ".claude/skills/shared/protocols/core-engineering-principles.md"
       ],
+      "note": "Ranking options by the criteria is stated; dropping options that miss a must-have first is read from the source.",
       "anchors": [
-        "trust, state, dependency, or resource boundaries",
-        "first read `.claude/docs/system-design-qa.md`"
+        "Unless a rule sets them, rank viable options, user choices included, by long-term gain, domain coverage, configurability, fit, fallback, old/new compatibility and rollback"
       ]
     },
     {
@@ -1882,41 +1898,149 @@
       "id": "core:10",
       "source": "core",
       "line": 10,
+      "sha256": "3cbc0a24b857057678e0f127acfff344b541315d6313f09e14342bb13cc89b9e",
+      "disposition": "defer",
+      "destination": ".claude/skills/shared/protocols/core-engineering-principles.md",
+      "readWhen": "choosing between options",
+      "note": "The Design bullet names this criterion; what it requires is read from the source."
+    },
+    {
+      "id": "core:11",
+      "source": "core",
+      "line": 11,
+      "sha256": "1c3bc237b9de1307dd1a73012febd01630c824d4d4c17a924dd13aadc4ae274a",
+      "disposition": "defer",
+      "destination": ".claude/skills/shared/protocols/core-engineering-principles.md",
+      "readWhen": "choosing between options",
+      "note": "The Design bullet names this criterion; what it requires is read from the source."
+    },
+    {
+      "id": "core:12",
+      "source": "core",
+      "line": 12,
+      "sha256": "e56f4c1ee6a2cad495242cd44514cf7bb3e98c5744d422bbd7b3798e34b99728",
+      "disposition": "defer",
+      "destination": ".claude/skills/shared/protocols/core-engineering-principles.md",
+      "readWhen": "choosing between options",
+      "note": "The Design bullet names this criterion; what it requires is read from the source."
+    },
+    {
+      "id": "core:13",
+      "source": "core",
+      "line": 13,
+      "sha256": "3dbe306d25af2d85ec051cc4ea0fb74edce95cc4f9336a454033c774ec551393",
+      "disposition": "defer",
+      "destination": ".claude/skills/shared/protocols/core-engineering-principles.md",
+      "readWhen": "choosing between options",
+      "note": "The Design bullet names this criterion; what it requires is read from the source."
+    },
+    {
+      "id": "core:14",
+      "source": "core",
+      "line": 14,
+      "sha256": "ccdfcbbaba824ba8880fd04c1655ac0d0b5f4f3037cc9bffeacd7ae8d9589361",
+      "disposition": "defer",
+      "destination": ".claude/skills/shared/protocols/core-engineering-principles.md",
+      "readWhen": "choosing between options",
+      "note": "The Design bullet names this criterion; what it requires is read from the source."
+    },
+    {
+      "id": "core:15",
+      "source": "core",
+      "line": 15,
+      "sha256": "feea2eb6ac01dcff9b4ece26e0312d26969ae4a95c81be795df6e52f8d45dd97",
+      "disposition": "defer",
+      "destination": ".claude/skills/shared/protocols/core-engineering-principles.md",
+      "readWhen": "choosing between options",
+      "note": "The Design bullet names this criterion; what it requires is read from the source."
+    },
+    {
+      "id": "core:16",
+      "source": "core",
+      "line": 16,
+      "sha256": "62b67e1f685b7fef51102005dddd27774be3fee38c42965c53aab035d0b6b221",
+      "disposition": "remove-wrapper",
+      "destination": null
+    },
+    {
+      "id": "core:17",
+      "source": "core",
+      "line": 17,
+      "sha256": "242c7f77e4ca039f34158e66db94f7342baaa87f721e2f770b7237de6d106b2f",
+      "disposition": "defer",
+      "destination": ".claude/skills/shared/protocols/core-engineering-principles.md",
+      "readWhen": "choosing between options"
+    },
+    {
+      "id": "core:18",
+      "source": "core",
+      "line": 18,
+      "sha256": "62b67e1f685b7fef51102005dddd27774be3fee38c42965c53aab035d0b6b221",
+      "disposition": "remove-wrapper",
+      "destination": null
+    },
+    {
+      "id": "core:19",
+      "source": "core",
+      "line": 19,
+      "sha256": "b05726f946a3090469f083bfb0ee56dfd2902184d3f136570ff95fdf8a805795",
+      "disposition": "merge",
+      "destination": ".claude/skills/shared/protocols/concise-agent-core.md",
+      "fullSources": [
+        ".claude/skills/shared/protocols/core-engineering-principles.md"
+      ],
+      "anchors": [
+        "trust, state, dependency, or resource boundaries",
+        "first read `.claude/docs/system-design-qa.md`"
+      ]
+    },
+    {
+      "id": "core:20",
+      "source": "core",
+      "line": 20,
+      "sha256": "62b67e1f685b7fef51102005dddd27774be3fee38c42965c53aab035d0b6b221",
+      "disposition": "remove-wrapper",
+      "destination": null
+    },
+    {
+      "id": "core:21",
+      "source": "core",
+      "line": 21,
       "sha256": "6d72f63fd3aae7f03929925cfd800ead6a1766f00363265dcd3fdeebeb36e743",
       "disposition": "defer",
       "destination": ".claude/skills/shared/protocols/core-engineering-principles.md",
       "readWhen": "planning, implementing or reviewing any change"
     },
     {
-      "id": "core:11",
+      "id": "core:22",
       "source": "core",
-      "line": 11,
+      "line": 22,
       "sha256": "f9022de895e36c53cce43c89299133e1ed053b086d15eb343a57dac5d531804d",
       "disposition": "defer",
       "destination": ".claude/skills/shared/protocols/core-engineering-principles.md",
       "readWhen": "planning, implementing or reviewing any change"
     },
     {
-      "id": "core:12",
+      "id": "core:23",
       "source": "core",
-      "line": 12,
-      "sha256": "0049b3794cc4763e81d732814f28c98de4328f354bba8038bde9eb8fc64b3af4",
+      "line": 23,
+      "sha256": "f2346fbd496e39389114bfcaee7d9331632d1aff3c0dc1c21ce5f0aeddb79b2e",
       "disposition": "defer",
       "destination": ".claude/skills/shared/protocols/core-engineering-principles.md",
       "readWhen": "planning, implementing or reviewing any change"
     },
     {
-      "id": "core:13",
+      "id": "core:24",
       "source": "core",
-      "line": 13,
+      "line": 24,
       "sha256": "62b67e1f685b7fef51102005dddd27774be3fee38c42965c53aab035d0b6b221",
       "disposition": "remove-wrapper",
       "destination": null
     },
     {
-      "id": "core:14",
+      "id": "core:25",
       "source": "core",
-      "line": 14,
+      "line": 25,
       "sha256": "b32f0cd6084dcc654c39cdbb6fc496fd869068819971b6b4b4f746e946c2715c",
       "disposition": "merge",
       "destination": ".claude/skills/shared/protocols/concise-agent-core.md",
@@ -1928,9 +2052,9 @@
       ]
     },
     {
-      "id": "core:15",
+      "id": "core:26",
       "source": "core",
-      "line": 15,
+      "line": 26,
       "sha256": "27c277e202976b1088bbc3304d054ce15dd976acf98b31d838ae8ab93d6533ad",
       "disposition": "remove-wrapper",
       "destination": null
