@@ -1,14 +1,14 @@
 {
   "version": 6,
-  "policyVersion": "bed4aa4636530947a2766322d99346b8fbc7e7ba7a56d60a62669ed385e18294",
+  "policyVersion": "63c4bf701d76e1e55bb98c8cf95464f116fde8d3da3dea2f8058bd9e3577d433",
   "sourceHashes": {
-    "universal-1": "667e85871b757264d7faffa9d2b2336c04ec74999d26d8e000a9ac13938b4786",
+    "universal-1": "4079becf9d9430f7e8559bc42c60b013ad77a34ee343c93f199581578a89ae1a",
     "universal-2": "aedefcc3140aa8420ee8029cda2d0f02347f0a4e701f580a1ecae326a3563ce0",
     "universal-3": "41fdaf3823b742fd6665cb96b1d38ad6bf08916b5fa97a3c201cc8faa298e769",
     "universal-4": "19c26f376c0b10dbe27a79e52abfb363d8fb94c71bd52533180fb46a73ac7006",
     "route": "46422fdacf61e11928a242baf5170b8d56abe1f5652d1cb524554b971ce3e994",
     "catalog": "43f14950fbdfeb4d38d6cf41962a8cec74157d180ce8d619a189e9d366665936",
-    "core": "8eb0fbae482251bf2436a2d91578d9b0cdd2b71d8de7797cc15f860e74b31dd3"
+    "core": "5091d68377dbf90dd21b3a670db5114e0a64c94a3e74235c9c76fb289b51b8f6"
   },
   "unit": "Every nonblank line of the seven frozen compatible payloads: `id` is `<payload>:<line>` and `sha256` hashes its text. `policyVersion` is the sha256 of the concise core and route texts the dispositions were reviewed against.",
   "dispositions": {
@@ -137,7 +137,7 @@
       "id": "universal-1:10",
       "source": "universal-1",
       "line": 10,
-      "sha256": "53d083650f0e2a551d1a9992880f0e9147e79fbec7711fd92540281cd1d4f06d",
+      "sha256": "70004f2365f9699ff06d9b09581520a60035f7dfa1967d8ea6a63656c3184684",
       "disposition": "merge",
       "destination": ".claude/skills/shared/protocols/concise-agent-core.md",
       "fullSources": [
@@ -145,7 +145,7 @@
       ],
       "note": "The criteria are stated in the Design bullet, which also bars speculative infrastructure; what each criterion requires is read from the core engineering principles.",
       "anchors": [
-        "Unless a rule sets them, rank viable options, user choices included, by long-term gain, domain coverage, configurability, fit, fallback, old/new compatibility and rollback",
+        "Unless a rule sets them, rank viable options, user/business choices included, by long-term gain, domain coverage, configurability, fit, fallback, old/new compatibility and rollback",
         "avoid speculative infrastructure or pass-through wrappers"
       ]
     },
@@ -1875,7 +1875,7 @@
       "id": "core:8",
       "source": "core",
       "line": 8,
-      "sha256": "28aaac1b00394e17aee2e09ccf51659693077a9360ee9b2c7e9f5a0b3e6dac72",
+      "sha256": "12dcca797c7d58e13cd7b396027adbd8cc7041b1b80d7393753f7dda29af327a",
       "disposition": "merge",
       "destination": ".claude/skills/shared/protocols/concise-agent-core.md",
       "fullSources": [
@@ -1883,7 +1883,7 @@
       ],
       "note": "Ranking options by the criteria is stated; dropping options that miss a must-have first is read from the source.",
       "anchors": [
-        "Unless a rule sets them, rank viable options, user choices included, by long-term gain, domain coverage, configurability, fit, fallback, old/new compatibility and rollback"
+        "Unless a rule sets them, rank viable options, user/business choices included, by long-term gain, domain coverage, configurability, fit, fallback, old/new compatibility and rollback"
       ]
     },
     {
@@ -1918,7 +1918,7 @@
       "id": "core:12",
       "source": "core",
       "line": 12,
-      "sha256": "e56f4c1ee6a2cad495242cd44514cf7bb3e98c5744d422bbd7b3798e34b99728",
+      "sha256": "cf727318a97aae61bc990475be5f4eab03dd26767550a2b6b387f2f329441851",
       "disposition": "defer",
       "destination": ".claude/skills/shared/protocols/core-engineering-principles.md",
       "readWhen": "choosing between options",
@@ -1928,7 +1928,7 @@
       "id": "core:13",
       "source": "core",
       "line": 13,
-      "sha256": "3dbe306d25af2d85ec051cc4ea0fb74edce95cc4f9336a454033c774ec551393",
+      "sha256": "aa4a62370079560d3e8dec7ab2e0b5eafca10c2fafb07899282e4608f0740810",
       "disposition": "defer",
       "destination": ".claude/skills/shared/protocols/core-engineering-principles.md",
       "readWhen": "choosing between options",
@@ -1938,7 +1938,7 @@
       "id": "core:14",
       "source": "core",
       "line": 14,
-      "sha256": "ccdfcbbaba824ba8880fd04c1655ac0d0b5f4f3037cc9bffeacd7ae8d9589361",
+      "sha256": "5fe6709b7f1ef50caa8143a4b01af6d4429396fd042a14bec7882f3f3b5be0a5",
       "disposition": "defer",
       "destination": ".claude/skills/shared/protocols/core-engineering-principles.md",
       "readWhen": "choosing between options",
@@ -1948,7 +1948,7 @@
       "id": "core:15",
       "source": "core",
       "line": 15,
-      "sha256": "feea2eb6ac01dcff9b4ece26e0312d26969ae4a95c81be795df6e52f8d45dd97",
+      "sha256": "8de9128800367d4537f3f5d59ed22a108656a8a7dabeb4ad62e956ecf993a91e",
       "disposition": "defer",
       "destination": ".claude/skills/shared/protocols/core-engineering-principles.md",
       "readWhen": "choosing between options",
@@ -1966,10 +1966,10 @@
       "id": "core:17",
       "source": "core",
       "line": 17,
-      "sha256": "242c7f77e4ca039f34158e66db94f7342baaa87f721e2f770b7237de6d106b2f",
+      "sha256": "629470b6afa96b92236423946977236819560088d65b869d7cc52095c9a8ceaf",
       "disposition": "defer",
       "destination": ".claude/skills/shared/protocols/core-engineering-principles.md",
-      "readWhen": "choosing between options"
+      "readWhen": "choosing between business or spec options"
     },
     {
       "id": "core:18",
@@ -1983,16 +1983,10 @@
       "id": "core:19",
       "source": "core",
       "line": 19,
-      "sha256": "b05726f946a3090469f083bfb0ee56dfd2902184d3f136570ff95fdf8a805795",
-      "disposition": "merge",
-      "destination": ".claude/skills/shared/protocols/concise-agent-core.md",
-      "fullSources": [
-        ".claude/skills/shared/protocols/core-engineering-principles.md"
-      ],
-      "anchors": [
-        "trust, state, dependency, or resource boundaries",
-        "first read `.claude/docs/system-design-qa.md`"
-      ]
+      "sha256": "f18b87643c0f45ce00bc906346386ab9babc5096d92736678e7c4e184ba833a5",
+      "disposition": "defer",
+      "destination": ".claude/skills/shared/protocols/core-engineering-principles.md",
+      "readWhen": "choosing between options"
     },
     {
       "id": "core:20",
@@ -2006,25 +2000,30 @@
       "id": "core:21",
       "source": "core",
       "line": 21,
-      "sha256": "6d72f63fd3aae7f03929925cfd800ead6a1766f00363265dcd3fdeebeb36e743",
-      "disposition": "defer",
-      "destination": ".claude/skills/shared/protocols/core-engineering-principles.md",
-      "readWhen": "planning, implementing or reviewing any change"
+      "sha256": "b05726f946a3090469f083bfb0ee56dfd2902184d3f136570ff95fdf8a805795",
+      "disposition": "merge",
+      "destination": ".claude/skills/shared/protocols/concise-agent-core.md",
+      "fullSources": [
+        ".claude/skills/shared/protocols/core-engineering-principles.md"
+      ],
+      "anchors": [
+        "trust, state, dependency, or resource boundaries",
+        "first read `.claude/docs/system-design-qa.md`"
+      ]
     },
     {
       "id": "core:22",
       "source": "core",
       "line": 22,
-      "sha256": "f9022de895e36c53cce43c89299133e1ed053b086d15eb343a57dac5d531804d",
-      "disposition": "defer",
-      "destination": ".claude/skills/shared/protocols/core-engineering-principles.md",
-      "readWhen": "planning, implementing or reviewing any change"
+      "sha256": "62b67e1f685b7fef51102005dddd27774be3fee38c42965c53aab035d0b6b221",
+      "disposition": "remove-wrapper",
+      "destination": null
     },
     {
       "id": "core:23",
       "source": "core",
       "line": 23,
-      "sha256": "f2346fbd496e39389114bfcaee7d9331632d1aff3c0dc1c21ce5f0aeddb79b2e",
+      "sha256": "6d72f63fd3aae7f03929925cfd800ead6a1766f00363265dcd3fdeebeb36e743",
       "disposition": "defer",
       "destination": ".claude/skills/shared/protocols/core-engineering-principles.md",
       "readWhen": "planning, implementing or reviewing any change"
@@ -2033,14 +2032,32 @@
       "id": "core:24",
       "source": "core",
       "line": 24,
-      "sha256": "62b67e1f685b7fef51102005dddd27774be3fee38c42965c53aab035d0b6b221",
-      "disposition": "remove-wrapper",
-      "destination": null
+      "sha256": "f9022de895e36c53cce43c89299133e1ed053b086d15eb343a57dac5d531804d",
+      "disposition": "defer",
+      "destination": ".claude/skills/shared/protocols/core-engineering-principles.md",
+      "readWhen": "planning, implementing or reviewing any change"
     },
     {
       "id": "core:25",
       "source": "core",
       "line": 25,
+      "sha256": "f2346fbd496e39389114bfcaee7d9331632d1aff3c0dc1c21ce5f0aeddb79b2e",
+      "disposition": "defer",
+      "destination": ".claude/skills/shared/protocols/core-engineering-principles.md",
+      "readWhen": "planning, implementing or reviewing any change"
+    },
+    {
+      "id": "core:26",
+      "source": "core",
+      "line": 26,
+      "sha256": "62b67e1f685b7fef51102005dddd27774be3fee38c42965c53aab035d0b6b221",
+      "disposition": "remove-wrapper",
+      "destination": null
+    },
+    {
+      "id": "core:27",
+      "source": "core",
+      "line": 27,
       "sha256": "b32f0cd6084dcc654c39cdbb6fc496fd869068819971b6b4b4f746e946c2715c",
       "disposition": "merge",
       "destination": ".claude/skills/shared/protocols/concise-agent-core.md",
@@ -2052,9 +2069,9 @@
       ]
     },
     {
-      "id": "core:26",
+      "id": "core:28",
       "source": "core",
-      "line": 26,
+      "line": 28,
       "sha256": "27c277e202976b1088bbc3304d054ce15dd976acf98b31d838ae8ab93d6533ad",
       "disposition": "remove-wrapper",
       "destination": null

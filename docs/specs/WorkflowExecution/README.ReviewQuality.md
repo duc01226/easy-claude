@@ -22,8 +22,8 @@ large_idea_decomposition:
           releasable_when: TC-WFR-029 passes
           owning_artifact: Workflow Routing spec, US-WFR-06
         - id: RVQ-S4
-          outcome: After a consequential answer the assistant offers a deeper check in the form each person chose, advice questions get the same self-review as verdict questions, recommended options follow one set of long-term criteria, and a standalone plan ends with one next-step question
-          releasable_when: TC-RVQ-009 to TC-RVQ-013 pass
+          outcome: After a consequential answer the assistant offers a deeper check in the form each person chose, advice questions get the same self-review as verdict questions, recommended options, technical or business, follow one set of long-term criteria, and a standalone plan ends with one next-step question
+          releasable_when: TC-RVQ-009 to TC-RVQ-014 pass
           owning_artifact: this spec, US-RVQ-06
     dependencies_order:
         - before: RVQ-S1
@@ -194,7 +194,8 @@ The decomposition lives in the frontmatter block `large_idea_decomposition`: fou
 - **AC-RVQ-15** — **Given** a consequential answer to any request — a question, an investigation, a design, a fix, or work in which the assistant chose an approach by itself **When** the answer ends **Then** the offer follows from the answer, never from how the request was worded; the assistant learns the rule and the active mode once per session, and again after the conversation is condensed, never in a helper agent
 - **AC-RVQ-16** — **Given** each decision-support mode **When** a consequential answer ends **Then** ask asks one question; suggest closes with one line naming the checks and asks nothing; auto runs the adversarial review on the draft before replying, folds its validated findings in, and asks about the decision interview only when choices that only the user can make remain; off makes no offer while the self-review stays; auto reads as ask while automatic skill selection is restricted, and a team default yields to a person's own choice
 - **AC-RVQ-17** — **Given** the first offer in a session **When** it names its checks **Then** each check gets one short clause on what it does, who does the work and its rough cost, plus how to change the mode; later offers stay one line; a saved plan may be offered its validation interview, decisions spanning sessions a decision map, and an irreversible high-stakes choice an adversarial advisor council, never more than two checks at once
-- **AC-RVQ-18** — **Given** any choice with more than one workable option, such as a brainstorm, plan, interview, domain model, feature, refactor, fix or upgrade **When** the assistant recommends an option or asks the user to choose **Then** the user still decides, and the assistant first drops any that misses a must-have and ranks the rest by long-term gain, domain coverage, flexible configuration, fit and fallback, safe upgrade and migration, and rollback; it builds flexibility only for real and evidenced cases, adds nothing beyond the request silently, decides a trivial, reversible choice without a comparison, and leaves the choice to a more specific rule that already sets the options, the recommendation or their order
+- **AC-RVQ-18** — **Given** any choice with more than one workable option, such as a brainstorm, plan, interview, domain model, feature, refactor, fix or upgrade **When** the assistant recommends an option or asks the user to choose **Then** the user still decides, and the assistant first drops any that misses a must-have and ranks the rest by long-term gain, domain coverage, flexible configuration, fit and fallback, safe upgrade and migration, and rollback; it builds flexibility only for real and evidenced cases, adds nothing beyond the request silently, decides a trivial, reversible choice without a comparison, and leaves the choice to the project's own rules and accepted decisions, then to a more specific rule, when one already sets the options, the recommendation or their order
+- **AC-RVQ-19** — **Given** a scope, rule, policy, role, process, state or limit that the source leaves open **When** the assistant writes or questions a specification, refines a task, shapes a roadmap or interviews the user **Then** it lists the real cases, compares workable options in the project's own domain terms and recommends one by the same criteria, and the specification states, where they apply, what can change and who may change it, the exceptions, what happens to existing records and cases in progress, and how the rule is withdrawn; an unanswered material choice stays an open question and no business fact is invented
 - **AC-RVQ-14** — **Given** a plan created standalone, with a user present **When** its self-review and validation chain end (or the chain exits) **Then** the assistant asks one question — execute now, deeper review first (up to five rounds), or stop — recommends one with its reason, and acts only on the answer; inside a workflow, when another skill runs plan creation, or when no user can be reached, no question is asked and the hand-back names the same three next steps
 
 ---
@@ -218,6 +219,7 @@ The decomposition lives in the frontmatter block `large_idea_decomposition`: fou
 | BR-RVQ-11 | A standalone plan ends with one next-step question | Answer review | [HARD] |
 | BR-RVQ-12 | Each person chooses how a deeper check is offered | Answer review | [HARD] |
 | BR-RVQ-13 | Recommended options follow one set of criteria | Answer review | [HARD] |
+| BR-RVQ-14 | Business and specification choices use the same criteria | Answer review | [HARD] |
 
 ### BR-RVQ-01: One owner for review dimensions [HARD]
 
@@ -295,9 +297,10 @@ off     → no offer, no plan question; the self-review stays
 
 ### BR-RVQ-13: Recommended options follow one set of criteria [HARD]
 
-**Statement:** When the assistant compares, recommends or settles an option, or asks the user to choose one, in a brainstorm or anywhere else, the criteria shape the options it offers and the one it recommends; the user still decides. It first drops any option that misses the required outcome, an invariant, security or a stated constraint. It ranks the rest on evidence by six criteria: long-term gain net of upkeep; coverage of every real and evidenced domain case, existing data and work in flight included; flexible configuration whose default keeps today's behavior; fit with the current application plus a defined, visible and safe fallback; upgrade and migration with old and new versions working side by side; and rollback without breaking the application or losing data. A step that cannot be undone goes last, on its own, with a recovery plan and the user's confirmation. Invariants and security controls are never made optional, and a fallback never hides an error. A case that is only plausible gets a cheap extension point, not a build. Work beyond the request follows the task's scope rules and is never added silently. The chosen option is then built with the smallest change that delivers it. Simplicity rules shape how it is built and choose it only as a must-have, such as the lowest AI autonomy that works. In a review fix round, BR-RVQ-06 still sets the size of each fix. A skill's required scoring still ranks the options left after the must-have check; the criteria separate close scores, and a pick that overrides the score names the criterion that decides it. Except for simplicity rules, a more specific rule that sets which options to offer, which one to recommend or their order still decides, such as a workflow's activation tier (Workflow Routing spec) or the plan's closing question (BR-RVQ-11). A material choice shows how the options differ, what the pick sacrifices and what would change it. Each setting, fallback and compatibility path must earn its test and upkeep cost, and a temporary one names its removal condition. A criterion that does not apply is skipped, and a trivial, reversible choice needs no comparison. A question for a fact, an approval or a next step with nothing to weigh stays plain. One owner holds the criteria. Their short form reaches every session and helper agent in both delivery profiles, on the Protocol Delivery schedule (BR-PDL-18), and the planning, interview, brainstorm, domain-modeling and technology-research steps point to the owner.
+**Statement:** When the assistant compares, recommends or settles an option, or asks the user to choose one, in a brainstorm or anywhere else, the criteria shape the options it offers and the one it recommends; the user still decides. It first drops any option that misses the required outcome, an invariant, security or a stated constraint. It ranks the rest on evidence by six criteria: long-term gain net of upkeep; coverage of every real and evidenced domain case, existing data and work in flight included; flexible configuration whose default keeps today's behavior; fit with the current project plus a defined, visible and safe fallback; upgrade and migration with old and new versions working side by side where existing use must continue; and rollback without breaking existing use or losing data. A step that cannot be undone goes last, on its own, with a recovery plan and the user's confirmation. Invariants and security controls are never made optional, and a fallback never hides an error. A case that is only plausible gets a cheap extension point, not a build. Work beyond the request follows the task's scope rules and is never added silently. The chosen option is then built with the smallest change that delivers it. Simplicity rules shape how it is built and choose it only as a must-have, such as the lowest AI autonomy that works. In a review fix round, BR-RVQ-06 still sets the size of each fix. A skill's required scoring still ranks the options left after the must-have check; the criteria separate close scores, and a pick that overrides the score names the criterion that decides it. The criteria are opinionated defaults written in general terms, so they fit any kind of project. The project's own rules and accepted decisions come first, but never waive a required gate. Otherwise, except for simplicity rules, a more specific rule that sets which options to offer, which one to recommend or their order still decides, such as a workflow's activation tier (Workflow Routing spec) or the plan's closing question (BR-RVQ-11). A material choice shows how the options differ, what the pick sacrifices and what would change it. Each setting, fallback and compatibility path must earn its test and upkeep cost, and a temporary one names its removal condition. A criterion that does not apply is skipped, and a trivial, reversible choice needs no comparison. A question for a fact, an approval or a next step with nothing to weigh stays plain. One owner holds the criteria. Their short form reaches every session and helper agent in both delivery profiles, on the Protocol Delivery schedule (BR-PDL-18), and the planning, interview, brainstorm, domain-modeling and technology-research steps point to the owner.
 
 ```
+IF the project's own rule or accepted decision sets the choice, and waives no required gate → follow it
 IF a more specific rule (other than a simplicity rule) sets the options, the recommendation or their order → follow it
 IF an option misses a must-have → drop it, whatever else it offers
 ELSE rank by the six criteria → recommend the best long-term balance
@@ -305,9 +308,21 @@ IF the best option is too large for now → recommend its first safe step
 IF the choice is trivial AND reversible → decide without a comparison
 ```
 
+### BR-RVQ-14: Business and specification choices use the same criteria [HARD]
+
+**Statement:** A choice of scope, rule, policy, role, process, state or limit follows BR-RVQ-13, read in the project's own domain terms: lasting value for the people and organization served, after running costs; every real user group, role, context, exception, existing record and case in progress; a value that varies is a policy with an owner, an allowed range and a default that keeps today's rule; fit with current processes and a stated exception or manual path; old and new rules able to run side by side, stating which applies to existing records and cases in progress; and withdrawal without breaking commitments or losing history. Laws, regulations and binding agreements are must-haves, and so is an approved hard rule until its owner changes it. Options are described as behavior, not technology. A missing business fact is asked for, never invented. Writing a specification compares the options before an open rule is written, in every specification format. It states, where they apply, what can change and who may change it, the exceptions, what happens to existing records and cases in progress, and how the rule is changed or withdrawn. A material choice goes to the user once. When a later interview of the same run will ask it, or no user can answer, writing the specification records it with its options and recommendation and does not ask. Until it is answered it stays an open question, never settled behavior. The choice, the alternatives and the reason are recorded. Creating a specification from an existing system, or auditing one, describes the system as it is and never chooses a new rule. It adds no checks: among the rules it already reads, it lists separately each one that is undecided, or fixed where real cases vary. An audit keeps that list outside its divergences and its totals (BR-RVQ-07). Each business step keeps its own question limit: it asks the highest-impact choices first, and task refinement lists an unanswered one as an open item, outside rules and acceptance criteria. Specification questions, task refinement, roadmap decisions and the decision interview analyze the same points. A governing specification or a recorded decision that already settles a choice is reused, not reopened.
+
+```
+IF an obligation or an approved hard rule excludes an option → drop it
+IF a needed business fact is missing → ask; never invent it
+IF a material choice is unanswered → open question, never settled behavior
+IF describing or auditing an existing system → report, choose nothing
+ELSE compare the options in the project's own domain terms → recommend by BR-RVQ-13
+```
+
 <!-- machine-only carrier — ignore when reading as BA/QA -->
 
-> **Evidence:** `[Source: constraint/skills/review-dimensions]` · `[Source: constraint/skills/review-policy]` · `[Source: operation/skills/spec-audit]` · `[Source: constraint/skills/judgement-integrity]` · `[Source: operation/hooks/judgement-integrity-route]` · `[Source: operation/scripts/workflow-routing-config]` · `[Source: constraint/skills/core-engineering-principles]`
+> **Evidence:** `[Source: constraint/skills/review-dimensions]` · `[Source: constraint/skills/review-policy]` · `[Source: operation/skills/spec-audit]` · `[Source: constraint/skills/judgement-integrity]` · `[Source: operation/hooks/judgement-integrity-route]` · `[Source: operation/scripts/workflow-routing-config]` · `[Source: constraint/skills/core-engineering-principles]` · `[Source: operation/skills/spec-author]`
 
 ---
 
@@ -438,9 +453,9 @@ This capability enforces no permission boundary of its own. Anyone may ask for a
 | Priority  | Count | Automated | Manual |
 | --------- | ----- | --------- | ------ |
 | P0        | 3      | 3         | 0      |
-| P1        | 9      | 9         | 0      |
+| P1        | 10      | 10         | 0      |
 | P2        | 1      | 1         | 0      |
-| **Total** | **13** | **13**    | **0**  |
+| **Total** | **14** | **14**    | **0**  |
 
 Every rule in §4 is `[HARD]`, so each case below carries a property block under its Test Data: the input domain, the invariant that holds across it and the boundary counter-case. The cases are grouped by category; the Invariant / Property section indexes them by rule.
 
@@ -947,11 +962,11 @@ And an explicit call of the decision interview or the rationale review gets no r
 - ✅ Each advice phrasing in the test set is recognized as advice.
 - ❌ A build request that names a recommendation being prompted fails the case.
 
-**Test Data:** Thirty-six advice phrasings, and forty-three build, stated-plan, lookup or explicit-call phrasings.
+**Test Data:** Forty-seven advice phrasings, and forty-eight build, stated-plan, lookup or explicit-call phrasings.
 
 ```yaml
 inputDomain: 'any user prompt: advice asks; build requests with or without a question; stated plans; lookups of facts or of choices already made; explicit calls of either deeper check'
-invariant: 'for ALL advice asks in the phrasings the test set enumerates (a best or right way; a search for the best option or a question naming several; how or what would you; an approach or design question naming a decision; recommend, suggest, propose or advise; any suggestions as a question; your advice) the answer self-review prompt is added, naming the assumed constraints and a weighed alternative; for ALL build requests that ask no question, stated plans, lookups and explicit calls no review prompt is added'
+invariant: 'for ALL advice asks in the phrasings the test set enumerates (a best or right way; a search for the best option or a question naming several, policies, processes, and business, domain or operating rules and models included; how or what would you; an approach or design question naming a decision; recommend, suggest, propose or advise; any suggestions as a question; your advice) the answer self-review prompt is added, naming the assumed constraints and a weighed alternative; for ALL build requests that ask no question, stated plans, lookups and explicit calls no review prompt is added'
 boundaryCounterCase: '"Implement the cache using the best approach" → build work, no prompt; "Run the tests. What is the best way to speed them up?" → still an advice ask'
 ```
 
@@ -1081,9 +1096,9 @@ boundaryCounterCase: 'auto with automatic skill selection restricted → the ask
 
 **Preconditions:** The shared engineering principles, the guidance every session receives in both delivery profiles, and the planning, decision-interview, brainstorm, domain-modeling and technology-research guidance.
 
-**Real-World Reachability:** A team changes a pricing rule on a live system that has old orders, older clients and several customer types.
+**Real-World Reachability:** A team changes a rule in a project already in use, with existing records, older consumers and several user groups. A library, tool or internal system follows the same steps and skips what does not apply.
 
-**Demo Flow:** Ask for a plan to change the pricing rule. The recommended option covers every customer type and old order, keeps today's prices by default, lets old and new clients work side by side and says how each step rolls back; a one-line patch that misses old orders is dropped.
+**Demo Flow:** Ask for a plan to change the rule. The recommended option covers every user group and existing record, keeps today's behavior by default, lets old and new consumers work side by side and says how each step rolls back; a one-line patch that misses existing records is dropped.
 
 ```gherkin
 Given any choice with more than one workable option, such as a brainstorm, plan, interview, domain model, feature, refactor, fix or upgrade
@@ -1095,6 +1110,8 @@ And a case that is only plausible gets a cheap extension point, not a build
 And when the best option is too large for now, its first safe step is recommended
 And a material choice shows how the options differ, what the pick sacrifices and what would change it
 And each setting, fallback and compatibility path earns its upkeep, and a temporary one names its removal condition
+And the project's own rules and accepted decisions come first, and never waive a required gate
+And the guidance uses general terms that fit any kind of project
 And a workflow marked manual is never the recommended option, and the plan's closing question follows the plan's state
 And work beyond the request follows the task's scope rules and is never added silently
 And a rule that favors the simplest or smallest option shapes how the pick is built, and chooses it only as a must-have
@@ -1135,6 +1152,66 @@ boundaryCounterCase: 'the most flexible option misses an invariant → dropped; 
 > **Related Behaviors:** `constraint/skills/core-engineering-principles` · `constraint/skills/decision-interview`
 > **CoveredBy:** `.claude/hooks/tests/suites/review-quality.test.cjs::TC-RVQ-013`; `.claude/hooks/tests/suites/judgement-integrity-route.test.cjs::TC-JIR-012` · **Status:** Tested
 
+#### TC-RVQ-014: Business and specification choices use the same criteria [P1]
+
+**Objective:** Give product and business owners flexible, well-analyzed options instead of one rigid rule written as if it were settled.
+
+**Business Intent / Invariant Guarded:** BR-RVQ-14 / AC-RVQ-19 — for every open business choice, the real cases are listed, the options are compared in the project's own domain terms, and nothing unanswered becomes settled behavior.
+
+**Preconditions:** The shared criteria and the guidance for writing and questioning specifications, refining tasks, shaping a roadmap and interviewing the user.
+
+**Real-World Reachability:** An organization changes an approval rule while requests made under the old rule are still in progress, and some user groups have binding agreements.
+
+**Demo Flow:** Ask for a specification of the new approval rule. The assistant lists the user groups, agreements and requests in progress, compares a fixed limit, a policy with limits per user group, and case-by-case approval, and recommends one with its reason. The specification names who may change the limit, its default and range, the exceptions, which rule applies to requests in progress, and how to withdraw the rule. The limit itself is asked, not guessed.
+
+```gherkin
+Given a scope, rule, policy, role, process, state or limit that the source leaves open
+When the assistant writes or questions a specification, refines a task, shapes a roadmap or interviews the user
+Then the real cases are listed, including exceptions, existing records and cases in progress
+And workable options are compared in the project's own domain terms, and one is recommended by the shared criteria
+And laws, regulations, binding agreements and approved hard rules are must-haves
+And the specification states, where they apply, what can change and who may change it, the exceptions, what happens to existing records and cases in progress, and how the rule is withdrawn
+And a missing business fact is asked for, never invented
+And an unanswered material choice stays an open question
+And a choice that a later interview of the same run will ask is recorded with its options, not asked twice
+And each business step keeps its own question limit, highest impact first
+And task refinement lists an unanswered choice as an open item, outside rules and acceptance criteria
+And the choice, the alternatives and the reason are recorded
+Given a specification created from an existing system, or an audit
+Then no new rule is chosen and no check is added
+And undecided or rigid rules among those already read are listed separately, outside the divergences and totals
+```
+
+**Expected Result:**
+
+| Dimension               | Expectation                                                                 |
+| ----------------------- | --------------------------------------------------------------------------- |
+| **UI**                  | Not applicable — the observable surface is the specification and its questions |
+| **System behavior**     | Business options are analyzed before an open rule is written                |
+| **Business data state** | Not applicable — no data changes                                            |
+| **Data shown on UI**    | The cases, the options compared, the recommendation and its reason          |
+
+**Acceptance Criteria:**
+
+- ✅ One owner states every criterion in the project's own domain terms; each business step lists cases, compares options or points to that owner.
+- ❌ An obligation treated as optional, an invented fact, an unanswered choice written as settled, or an audit that chooses a rule fails the case.
+
+**Test Data:** The shared criteria and the guidance of each business step.
+
+```yaml
+inputDomain: 'any open business choice in any specification format, task, roadmap or interview; creating a specification from an existing system; an audit'
+invariant: 'for ALL open business choices the cases are listed and the options compared in the project''s own domain terms before one is recommended, and nothing unanswered is written as settled; for ALL existing-system descriptions and audits no rule is chosen'
+boundaryCounterCase: 'the most flexible policy breaks a binding agreement → dropped; an audit reads a rigid rule → listed separately, not changed or counted as a divergence'
+```
+
+**Edge Cases (boundary counter-case):** The most flexible policy breaks a binding agreement: it is dropped before the comparison.
+
+<!-- machine-only carrier — ignore when reading as BA/QA -->
+
+> **Evidence:** `[Source: constraint/skills/core-engineering-principles]` · `[Source: operation/skills/spec-author]`
+> **Related Behaviors:** `constraint/skills/core-engineering-principles` · `operation/skills/spec-author`
+> **CoveredBy:** `.claude/hooks/tests/suites/review-quality.test.cjs::TC-RVQ-014`; `.claude/hooks/tests/suites/judgement-integrity-route.test.cjs::TC-JIR-012` · **Status:** Tested
+
 ### Invariant / Property Tests
 
 Every rule in §4 is `[HARD]`. Each case above carries its property block under its Test Data; this index names the case that guards each rule.
@@ -1154,5 +1231,6 @@ Every rule in §4 is `[HARD]`. Each case above carries its property block under 
 | BR-RVQ-11 | TC-RVQ-011 |
 | BR-RVQ-12 | TC-RVQ-012 |
 | BR-RVQ-13 | TC-RVQ-013 |
+| BR-RVQ-14 | TC-RVQ-014 |
 
 ---

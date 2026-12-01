@@ -239,12 +239,12 @@
       "group": "design",
       "summary": "Consolidated essential working and discovery contract",
       "when": "concise universal delivery",
-      "chars": 8947,
+      "chars": 8951,
       "file": ".claude/skills/shared/protocols/concise-agent-core.md",
       "parts": [
         {
           "file": ".claude/skills/shared/protocols/concise-agent-core.md",
-          "chars": 8947
+          "chars": 8951
         }
       ]
     },
@@ -280,13 +280,13 @@
       "tag": "core-engineering-principles",
       "group": "design",
       "summary": "Core quality gate: easy to change, easy to scale, easy to maintain, and how to choose between options, judged by future change cost",
-      "when": "planning, implementing or reviewing any change, or choosing between options",
-      "chars": 7729,
+      "when": "planning, implementing or reviewing any change, or choosing between options, technical or business",
+      "chars": 8826,
       "file": ".claude/skills/shared/protocols/core-engineering-principles.md",
       "parts": [
         {
           "file": ".claude/skills/shared/protocols/core-engineering-principles.md",
-          "chars": 7729
+          "chars": 8826
         }
       ]
     },
@@ -295,12 +295,12 @@
       "group": "universal",
       "summary": "Critical and sequential thinking with traced proof for every claim",
       "when": "delivered by the universal hook",
-      "chars": 2311,
+      "chars": 2353,
       "file": ".claude/skills/shared/protocols/critical-thinking-mindset.md",
       "parts": [
         {
           "file": ".claude/skills/shared/protocols/critical-thinking-mindset.md",
-          "chars": 2311
+          "chars": 2353
         }
       ]
     },

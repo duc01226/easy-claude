@@ -113,7 +113,7 @@ Before writing an approved roadmap, use `ask user question tool` for every mater
 - milestone boundaries, especially what MVP explicitly excludes;
 - evidence acceptable for completion and what must be redacted.
 
-Present 2–4 concrete options with a recommendation grounded in the request. Record `confirmed`, `deferred`, or `blocked`; a material `blocked` decision prevents approval.
+Present 2–4 concrete options with a recommendation grounded in the request and picked by "Choosing between options" in `.claude/skills/shared/protocols/core-engineering-principles.md`. Record `confirmed`, `deferred`, or `blocked`; a material `blocked` decision prevents approval.
 
 ## Phase 4: Write the Canonical Roadmap
 

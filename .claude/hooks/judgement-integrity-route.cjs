@@ -154,7 +154,7 @@ const DECISION_ASK = new RegExp(
 // ("what are the best options") asks for a choice. The verb or question must lead straight to the choice, so a lookup
 // ("find where the best solution is stored") and a noun phrase ("summarize the best options we shipped") stay silent.
 const OPTION_ASK =
-    /\b(?:(?:find|choose|pick|select|identify|compare|explore)(?:\s+(?:me|us|out|the|some))*|what(?:'s|\s+is|\s+are)(?:\s+(?:the|some))?)\s+(?:best|optimal)\s+(?:ways?|approach(?:es)?|options?|strateg(?:y|ies)|designs?|solutions?)\b/i;
+    /\b(?:(?:find|choose|pick|select|identify|compare|explore)(?:\s+(?:me|us|out|the|some))*|what(?:'s|\s+is|\s+are)(?:\s+(?:the|some))?)\s+(?:best|optimal)\s+(?:ways?|approach(?:es)?|options?|strateg(?:y|ies)|designs?|solutions?|(?:[\w-]+\s+)?(?:polic(?:y|ies)|process(?:es)?|(?:business|domain|operating)\s+(?:rules?|models?)))\b/i;
 const ADVICE_PATTERNS = [
     weakUnlessAsked(OPTION_ASK),
     weakUnlessAsked(
