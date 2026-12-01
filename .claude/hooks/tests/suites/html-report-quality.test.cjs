@@ -14,8 +14,11 @@
  *     the Status column's markup lives in the template and both status placeholders are plain text;
  *     each Key-changes area sits in its own <tbody> so a rowgroup header labels only its rows;
  *   - watzup skill: a stated quality goal, and a readability check that runs before the report opens;
- *   - release-doc: four gates including the visual-clarity gate, recorded in the final report,
- *     with a source-only record when no renderer exists, never a plain PASS.
+ *   - release-doc: six gates including real-screen evidence, visual clarity and comprehension,
+ *     all recorded in the final report, with a source-only record when no renderer exists,
+ *     never a plain PASS;
+ *   - release-doc and rich-report: real screens before reconstruction, a two-reader contract,
+ *     layered summary-to-detail reading, a priority visualization and a glossary.
  *
  * Portability: reads only files that ship inside `.claude/`, resolved from this file's own
  * location. It spawns no process and reads no environment, home dir, project config or git state,
@@ -33,6 +36,7 @@ const WATZUP_SKILL = () => read('skills', 'watzup', 'SKILL.md');
 const WATZUP_TEMPLATE = () => read('skills', 'watzup', 'references', 'session-report-template.html');
 const RELEASE_SKILL = () => read('skills', 'release-doc', 'SKILL.md');
 const RELEASE_PROCEDURE = () => read('skills', 'release-doc', 'references', 'html-release-report.md');
+const RICH_REPORT_SKILL = () => read('skills', 'rich-report', 'SKILL.md');
 
 /** Body of the `## {heading}` section, up to the next level-2 heading. */
 function section(text, heading) {
@@ -110,16 +114,25 @@ const tests = [
         }
     },
     {
-        name: '[html-report] TC-HRQ-005 release-doc: four gates, the visual-clarity gate among them, all reported',
+        name: '[html-report] TC-HRQ-005 release-doc: six gates, real-screen and comprehension among them, all reported',
         fn: () => {
             const procedure = RELEASE_PROCEDURE();
-            assert.match(procedure, /## R8\. \[BLOCKING\] Gates — run ALL FOUR before reporting done/);
+            assert.match(procedure, /## R8\. \[BLOCKING\] Gates — run ALL SIX before reporting done/);
             assert.match(procedure, /### R8\.4 \[BLOCKING\] Visual clarity gate/);
+            assert.match(procedure, /### R8\.5 \[BLOCKING\] Real-screen evidence gate/);
+            assert.match(procedure, /### R8\.6 \[BLOCKING\] Comprehension & layered-reading gate/);
             const report = section(procedure, 'R10. Report to the user');
-            for (const gate of ['accuracy', 'fidelity', 'audience', 'visual']) {
+            for (const gate of ['accuracy', 'fidelity', 'audience', 'visual', 'real-screen', 'comprehension']) {
                 assert.match(report, new RegExp(`Release ${gate}: PASS`), `R10 reports the ${gate} gate`);
             }
-            assert.match(RELEASE_SKILL(), /Release visual: PASS\\?\|PASS \(source-only\)\\?\|FAIL/, 'the skill table names the visual gate record');
+            const skill = RELEASE_SKILL();
+            for (const record of [
+                'Release visual: PASS|PASS (source-only)|FAIL',
+                'Release real-screen: PASS|PASS (mock-ups only)|PASS (mixed pair)|FAIL|N/A (UI surface: none)',
+                'Release comprehension: PASS|FAIL'
+            ]) {
+                assert.ok(skill.includes(record), `the skill names the "${record}" gate record`);
+            }
         }
     },
     {
@@ -127,10 +140,66 @@ const tests = [
         fn: () => {
             const procedure = RELEASE_PROCEDURE();
             const r65 = procedure.slice(procedure.indexOf('### R6.5'), procedure.indexOf('## R7.'));
-            assert.match(r65, /\*\*No renderer available\*\*[^\n]*source-only[^\n]*never a plain PASS/, 'R6.5.8 states the no-renderer path');
+            assert.match(r65, /\*\*No renderer available\*\*[^\n]*source-only[^\n]*never a plain PASS/, 'R6.5.11 states the no-renderer path');
             const r84 = procedure.slice(procedure.indexOf('### R8.4'), procedure.indexOf('## R9.'));
             assert.match(r84, /Record: `Release visual: PASS \| PASS \(source-only — \{reason\}\) \| FAIL`\./);
             assert.match(r84, /source-only runs list this item as unverified/, 'the screenshot check is listed as unverified, not passed');
+        }
+    },
+    {
+        name: '[html-report] TC-HRQ-007 release-doc: UI changes lead with real screens and ordered story steps, mock-ups only as a labelled fallback',
+        fn: () => {
+            const procedure = RELEASE_PROCEDURE();
+            const r45 = procedure.slice(procedure.indexOf('### R4.5'), procedure.indexOf('## R5.'));
+            assert.match(r45, /Capture REAL screens and story steps/);
+            assert.match(r45, /Where you start/);
+            assert.match(r45, /What you do/);
+            assert.match(r45, /What changed/);
+            assert.match(r45, /e2e-demo/, 'the E2E demo storyboard is the capture owner');
+            assert.match(r45, /`data:` URIs/, 'real captures are embedded offline');
+            assert.match(r45, /Real-screen: N\/A — \{reason\}/, 'capture exceptions are recorded');
+            const r63 = procedure.slice(procedure.indexOf('### R6.3'), procedure.indexOf('### R6.4'));
+            assert.match(r63, /alt text/, 'real captures carry alt text');
+            assert.match(r63, /#### R6\.3\.1 Real captures — the default for a UI highlight/);
+            assert.match(r63, /#### R6\.3\.2 Mock-ups — a labelled fallback only/);
+            assert.match(r63, /📷 Real screen — \{revision\} · \{run\/attempt\}/);
+            assert.match(r63, /⚠ Illustrative mock-up — not a live screenshot/);
+        }
+    },
+    {
+        name: '[html-report] TC-HRQ-008 release-doc: two readers, layered reading, sticky contents, priority visual and glossary',
+        fn: () => {
+            const procedure = RELEASE_PROCEDURE();
+            const r60 = procedure.slice(procedure.indexOf('### R6.0'), procedure.indexOf('### R6.1'));
+            assert.match(r60, /non-technical/i, 'the primary reader is non-technical');
+            assert.match(r60, /junior developer/i, 'the secondary reader is a junior developer');
+            assert.match(r60, /30-second/, 'the first layer is a 30-second answer');
+            assert.match(r60, /deep dive/i, 'the document supports a deep dive');
+            const r62 = procedure.slice(procedure.indexOf('### R6.2'), procedure.indexOf('### R6.3'));
+            assert.match(r62, /sticky table of contents \(`Contents`\)/);
+            assert.match(r62, /reading paths/);
+            assert.match(r62, /priority visualization/);
+            assert.match(r62, /Terms & acronyms/);
+            const r65 = procedure.slice(procedure.indexOf('### R6.5'), procedure.indexOf('## R7.'));
+            assert.match(r65, /Layered reading, each layer complete/);
+            for (const label of ['Why it matters', 'How it works', 'How to use / turn off', 'Example']) {
+                assert.ok(r65.includes(label), `the card anatomy includes "${label}"`);
+            }
+        }
+    },
+    {
+        name: '[html-report] TC-HRQ-009 rich-report: non-technical and junior readers, layered summary-to-detail, priority visual and comprehension gate',
+        fn: () => {
+            const skill = RICH_REPORT_SKILL();
+            assert.match(skill, /## Reader contract/);
+            assert.match(skill, /non-technical reader/i);
+            assert.match(skill, /junior developer/i);
+            assert.match(skill, /At a glance \/ big picture/);
+            assert.match(skill, /priority visualization/i);
+            assert.match(skill, /30-second summary/);
+            assert.match(skill, /## Comprehension gate/i);
+            assert.match(skill, /Comprehension: PASS \| FAIL/);
+            assert.match(skill, /explain the answer, the why and the how back to someone else/);
         }
     }
 ];

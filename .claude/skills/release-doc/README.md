@@ -41,6 +41,15 @@ The release note is saved automatically to `docs/release-notes/YYMMDD-{slug}.md`
 - **Technical Details**: Implementation info for developers
 - **Related Documentation**: Links to feature docs, API refs
 
+## HTML Presentation Contract
+
+The default-on HTML release doc follows the canonical procedure in `references/html-release-report.md`:
+
+- **Real screens first** — for a UI change, reuse verified `/e2e-demo` evidence or capture the running product as ordered story steps: where you start → what you do → what changed. A labelled mock-up is only a fallback with a recorded reason.
+- **Two readers** — a non-technical product user and a junior developer new to the project. Write from a 30-second summary to deep detail, define every term, and add an example per highlight.
+- **Layered reading** — sticky `Contents` with 30-second / 5-minute / full paths, a priority visualization when At a glance has highlights, why-it-matters / how-it-works / how-to-use per highlight, and a Terms & acronyms glossary.
+- **Six blocking gates** — accuracy, fidelity, audience, visual clarity, real-screen evidence, comprehension.
+
 ## Commit Type Mapping
 
 | Commit Type     | Category     |

@@ -1,16 +1,18 @@
-# HTML Release Report — Canonical Procedure (R1–R9)
+# HTML Release Report — Canonical Procedure (R1–R10)
 
 The **single source of truth** for the rich, standalone HTML release presentation. Owned by `release-doc` (Step 6, default-on). Never duplicate this procedure into a skill body — link to it.
 
-**What this produces:** ONE self-contained, offline, professional HTML file that tells **a real user of the product** what's new and what changed in a release, and — when the release touched a user-facing surface — **renders faithful mock-ups of the real screens** using the project's real design tokens, real component patterns, and real domain field names.
+**What this produces:** ONE self-contained, offline, professional HTML file that tells **a real user of the product** what's new and what changed in a release. When the release touched a user-facing surface, it leads with **real captured screens presented as ordered story steps** — where you start → what you do → what changed — and falls back to a clearly labelled mock-up only when no real capture is possible. The page is built for **two readers** — a non-technical product user who knows nothing about the project, and a junior developer who wants to understand it from zero — and follows the same summary → detail, visual, and glossary principles as `/rich-report`.
 
-**Non-negotiable order:** comprehend the whole change set (R1) → investigate each feature end-to-end (R2) → correlate specs (R3) → detect + inventory UI (R4) → **write the temp analysis report (R5)** → assemble HTML from that report (R6) → save (R7) → gates (R8) → auto-open (R9).
+**Non-negotiable order:** comprehend the whole change set (R1) → investigate each feature end-to-end (R2) → correlate specs (R3) → detect + inventory UI (R4) → **capture real screens and story steps (R4.5)** → **write the temp analysis report (R5)** → assemble HTML from that report (R6) → save (R7) → six gates (R8) → auto-open (R9) → report (R10).
 
 > **[BLOCKING] R5 before R6.** The HTML is assembled **from the temp report**, never straight from a diff or from memory. An HTML file produced without a written temp report is a protocol failure — regenerate. — why: the report is external memory; a large diff overflows context and the deck silently degrades into invented claims.
 
 > **[BLOCKING] The HTML is a USER-FACING release announcement, not an engineering report.** Its reader is the person who USES the product, not the person who built it. Full contract: **R6.0**. The engineering view is not lost — it lives in the markdown release notes (the skill's other output) and in the collapsed §7/§8/§9 of this document. — why: a release page padded with refactors and class names buries the two or three things the user actually gained.
 
-> **[BLOCKING] Quality goal: the HTML is beautiful, easy to read and easy to understand.** A reader who scrolls the first screen knows what changed for them and what, if anything, they must do; every highlight after that is understood from its picture plus a few plain sentences. Accurate content in a page that is hard to scan still fails. Full contract: **R6.5**; gate: **R8.4**. — why: nobody reads a wall of correct text, so an unreadable page ships no information.
+> **[BLOCKING] Real screens before reconstruction.** When a highlight has a user-facing surface, capture the running product and show the actual screens as story steps. A mock-up is a fallback for an un-capturable surface, never the default. Full contract: **R4.5** and **R6.3**; gate: **R8.5**. — why: a real screenshot is proof; a reconstruction is an illustration, and readers can tell the difference.
+
+> **[BLOCKING] Quality goal: the HTML is beautiful, easy to read and easy to understand.** A reader who scrolls the first screen knows what changed for them and what, if anything, they must do; every highlight after that is understood from its picture plus a few plain sentences. The page gives a summary-only reader a complete answer and a deep-dive reader a path from zero understanding to full detail. Accurate content in a page that is hard to scan still fails. Full contracts: **R6.0** (audience), **R6.5** (layered reading and visual clarity); gates: **R8.4** and **R8.6**. — why: nobody reads a wall of correct text, so an unreadable page ships no information.
 
 ---
 
@@ -25,7 +27,7 @@ The **single source of truth** for the rich, standalone HTML release presentatio
 - [R5. \[BLOCKING\] Write the temp analysis report — BEFORE any HTML](#r5-blocking-write-the-temp-analysis-report--before-any-html)
 - [R6. Assemble the standalone HTML release document](#r6-assemble-the-standalone-html-release-document)
 - [R7. Save](#r7-save)
-- [R8. \[BLOCKING\] Gates — run ALL FOUR before reporting done](#r8-blocking-gates--run-all-four-before-reporting-done)
+- [R8. \[BLOCKING\] Gates — run ALL SIX before reporting done](#r8-blocking-gates--run-all-six-before-reporting-done)
 - [R9. Auto-open the HTML](#r9-auto-open-the-html)
 - [R10. Report to the user](#r10-report-to-the-user)
 - [Closing Reminders](#closing-reminders)
@@ -41,6 +43,7 @@ The **single source of truth** for the rich, standalone HTML release presentatio
 | **Categorized changes**   | Step 2 `categorize-commits.cjs` JSON · Step 3b thematic area map                                                  |
 | **Canonical specs**       | the business spec root (default `docs/specs/**`; `specRoots.business.path` in `docs/project-config.json` overrides) when the project has them |
 | **Design context**        | design-system docs discovered per R4.2                                                                            |
+| **Real-screen evidence**  | verified `/e2e-demo` capture manifest or fresh story-step captures per R4.5; a written `Real-screen: N/A — {reason}` for any UI highlight that cannot be captured |
 
 If the git artifacts are not yet on disk, STOP and run the owning skill's dump step first. **Never read a full range diff into context.**
 
@@ -127,9 +130,9 @@ Classify each highlight:
 
 Detect by intersecting the changed-file list with the project's frontend roots and file types (`.tsx/.jsx/.vue/.svelte/.html/.scss/.css/.razor/…`) from `docs/project-config.json`, AND by checking each `BEHIND-UI` candidate's consumers found in R2.4.
 
-**Prefer `BEHIND-UI` over `NO-UI` whenever the change surfaces anywhere.** A backend-only diff whose effect a user can see on an existing screen — a new column, a new status value, a changed validation message, a list that now loads — is `BEHIND-UI` and DOES get a mock-up of that existing screen. `NO-UI` is reserved for work with no observable surface at all. — why: "it's a backend change" is the most common excuse for shipping a screenshot-free release page, and it is usually wrong.
+**Prefer `BEHIND-UI` over `NO-UI` whenever the change surfaces anywhere.** A backend-only diff whose effect a user can see on an existing screen — a new column, a new status value, a changed validation message, a list that now loads — is `BEHIND-UI` and DOES get real captures of that existing screen (or a labelled mock-up only when capture is impossible). `NO-UI` is reserved for work with no observable surface at all. — why: "it's a backend change" is the most common excuse for shipping a screenshot-free release page, and it is usually wrong.
 
-**If every highlight is `NO-UI`:** state `UI surface: none — release is internal/backend only` in the report and the HTML, SKIP R4.2–R4.4 and the mock-up sections, and still produce the full HTML doc. Per R6.0.6, if those highlights are also all `INTERNAL`, the document says so plainly and renders §7/§9 only — an honest "no user-facing changes this release" page, never §4 padded with maintenance work. A release doc without UI is still a release doc — never skip the HTML because there is no screen.
+**If every highlight is `NO-UI`:** state `UI surface: none — release is internal/backend only` in the report and the HTML, SKIP R4.2–R4.5 and the screen sections, and still produce the full HTML doc. Per R6.0.6, if those highlights are also all `INTERNAL`, the document says so plainly and renders §7/§9 only — an honest "no user-facing changes this release" page, never §4 padded with maintenance work. A release doc without UI is still a release doc — never skip the HTML because there is no screen.
 
 ### R4.2 Load the project's design context
 
@@ -166,6 +169,39 @@ Per UI highlight, enumerate before writing any HTML:
 - **Components** — which real components appear, at which tier (shell / shared / page).
 - **States** — default · loading · empty · error · success, plus permission/validation states the change introduces. Record `N/A` with a reason for states the change does not touch.
 - **Before / After pair** — for `CHANGED-UI` and `BEHIND-UI`, plan BOTH the previous rendering and the new one; a side-by-side is the single most valuable element in a release doc.
+
+### R4.5 [BLOCKING when a UI highlight exists] Capture REAL screens and story steps
+
+> **[BLOCKING] A reconstruction is the fallback, not the default.** When a `NEW-UI`, `CHANGED-UI` or `BEHIND-UI` highlight exists, capture the **running product** and show the actual screens. A release page that reconstructs a screen it could have photographed weakens every claim on the page.
+
+**Capture precedence — take the first available source:**
+
+1. **Reuse verified E2E evidence.** Read `/e2e-demo`'s storyboard contract (`.claude/skills/e2e-demo/references/storyboard.md`) and reuse its capture manifest when its scope, revision, run/attempt and results match this release. The E2E owner keeps capture and evidence quality; do not re-run or re-label its proof.
+2. **Capture the changed journey now.** Use the project's configured E2E runner (`/e2e-test --mode=verify`, with its visual-review option such as `--visual-review=true` when the project configures it) or the browser/preview tooling available in the session to drive the changed flow and capture the real screens.
+3. **Reuse an existing verified capture** from committed team artifacts or PR media only when it is bound to the same revision and shows the same state. Record how you verified it.
+4. **No capture path available** → record `Real-screen: N/A — {reason}` in the temp report §4, use the R6.3.2 labelled mock-up fallback, and carry the limitation into R8.5. Never silently present a mock-up as a capture.
+
+**Required story-step ledger — one per UI highlight.** A single screenshot rarely explains a change; show the short journey the reader will take:
+
+| Step | What it shows | Capture requirement |
+| ---- | ------------- | ------------------- |
+| **1 — Where you start** | The entry point or default state (route, page, empty state) | Real screen; include the page shell |
+| **2 — What you do** | The user action (filled form, selection, click, command) | Real screen; show the meaningful input |
+| **3 — What changed** | The result or new state the release delivers | Real screen; for `CHANGED-UI`/`BEHIND-UI`, pair with the previous state |
+| **4 — Edge or recovery** | A new validation, permission, empty or error state — only when the change introduces one | Real screen; otherwise record `N/A — not introduced` |
+
+**Capture contract:**
+
+- Bind every capture to one revision/build and one run or attempt. Record route, viewport, state, run/attempt identity, revision and capture time beside the file; never mix unrelated runs within one step.
+- Capture at a consistent viewport and preserve the aspect ratio. Never stretch or clip the demonstrated outcome. For tall pages, use explicit crop/pan steps and caption the actual source viewport.
+- Keep the product screen as the visual authority. Never invent clicks, cursor positions, intermediate UI or outcomes the capture does not show.
+- Redact secrets and personal data under the project's policy without masking the demonstrated outcome.
+- A **before → after pair deliberately uses two sources**: capture the previous state from the parent revision/worktree (or use a labelled reconstruction with its own recorded reason) and label each side with its own revision/run. Never present one side's capture as the other's.
+- Store captures under the configured evidence root or `tmp/` run directory. The HTML embeds them as `data:` URIs; the page must stay offline and self-contained.
+
+**Ownership:** `/e2e-demo` owns E2E capture and storyboard mechanics; `/work-item --mode=mockup` owns the fallback reconstruction contract. This stage selects and binds evidence for the release — it does not replace either owner.
+
+**R4.5 exit bar:** every UI highlight has a step ledger with real capture paths for every real side and a recorded reason for every reconstructed side (including a reconstructed previous state in a before/after pair), or a written `Real-screen: N/A` reason. No UI highlight is left with neither.
 
 ---
 
@@ -210,11 +246,12 @@ Excluded from highlights: {area — reason} …
 - **Action required by users:** {migration/config/none}
 - **Confidence:** {N}% — {what is verified, what is not}
 
-## 4. UI Inventory & Render Plan (R4)
+## 4. UI Inventory, Real Capture & Render Plan (R4 + R4.5)
 
 - Design tokens (real values + source file)
 - Per UI highlight: real route · page shell · real components · real entity fields · connected flows
-- Views / components / states to render; before-after pairs
+- **Real-capture ledger:** source (E2E evidence / fresh capture / verified reuse) · revision + run/attempt · ordered story steps with capture path, route, viewport, state and caption · per-side revision/run for before/after pairs · redaction applied
+- Mock-up fallback: the highlight (or the single previous-state side of a mixed pair), the recorded `Real-screen: N/A — {reason}` or per-side reason, and the reconstruction plan
 - `UI surface: none` when the release is internal — with the reason
 
 ## 5. Statistics (from the diff-stat artifact, not estimated)
@@ -222,7 +259,7 @@ Excluded from highlights: {area — reason} …
 ## 6. Needs Confirmation (confidence <60%, spec CONFLICT, unresolved questions)
 ```
 
-**R5 exit bar:** file exists on disk · every R1 highlight has a §3 entry · **every §2 row carries its `USER-VISIBLE` / `INTERNAL` verdict** · every claim carries evidence · every UI highlight has a §4 render plan · §6 lists everything unproven. **Only now may the HTML be written.**
+**R5 exit bar:** file exists on disk · every R1 highlight has a §3 entry · **every §2 row carries its `USER-VISIBLE` / `INTERNAL` verdict** · every claim carries evidence · every UI highlight has a §4 real-capture ledger or a written `Real-screen: N/A` reason · §6 lists everything unproven. **Only now may the HTML be written.**
 
 ---
 
@@ -235,13 +272,17 @@ Build ONE self-contained file **from the temp report**. Re-read the temp report 
 > **[BLOCKING] The reader is the person who USES the product.** They have one question: *what can I do now that I could not do before?* They did not follow the work, do not know the codebase, and will not read a commit table. Every editorial decision in this document answers to that reader.
 
 1. **Only `USER-VISIBLE` highlights (R1.4b) may appear in §2 At a glance, §4 What's New, §5 What Changed, and §6 Fixes & Improvements.** Everything an `INTERNAL` verdict covers — refactors, renames, tests, CI, build, tooling, dependency bumps, type/lint changes, doc-only edits, logging/metrics plumbing — is confined to the collapsed §7 "Under the Hood" and §9 Technical Appendix. It is reported, never promoted.
-2. **Lead with the visible surface.** A `NEW-UI` / `CHANGED-UI` / `BEHIND-UI` highlight opens with its mock-up (R6.3); the prose explains the picture. A `USER-VISIBLE` highlight with no screen must still be stated as something the user can observe ("exports now finish without a timeout") — if it cannot be stated that way, its verdict was wrong: send it to §7.
+2. **Lead with the visible surface.** A `NEW-UI` / `CHANGED-UI` / `BEHIND-UI` highlight opens with its real story-step screens (R4.5/R6.3.1), or the labelled fallback (R6.3.2); the prose explains the picture. A `USER-VISIBLE` highlight with no screen must still be stated as something the user can observe ("exports now finish without a timeout") — if it cannot be stated that way, its verdict was wrong: send it to §7.
 3. **Prose carries no implementation vocabulary.** No class, component, file, module, table, endpoint, framework, or library names. No commit subjects. No `file:line` inside a sentence. Traceability lives in the evidence chips (R6.2) and the appendix — meaning lives in the sentences. Say "the order list now shows delivery status", never "added `DeliveryStatusColumn` to `OrderGrid.tsx`".
 4. **Describe the outcome, not the mechanism.** A fix is named by the symptom the user no longer hits, not by the defect that caused it. A performance change is named in what the user perceives, not in milliseconds of a query plan.
 5. **Never manufacture user value.** An internal change reworded to sound user-facing is a fabrication and fails R8.1. Honest routing to §7 is always the correct move.
 6. **Honest emptiness beats padding.** A release whose entire change set is `INTERNAL` says so plainly — "no user-facing changes in this release; the work below is maintenance and tooling" — and renders §7/§9 only. Do not inflate §4 to fill the page.
+7. **Write for TWO readers, both starting from zero.** The primary reader is **non-technical**: they use the product and know nothing about the project, its codebase or its jargon. The secondary reader is a junior developer who wants to understand the change deeply but has never seen this repository. Both must be able to start at the first screen and finish with an accurate mental model. Do not write for the person who built the feature.
+8. **Explain from zero, then add depth.** Define every project, business and technical term, acronym and component the first time it appears, then repeat it in the §10 glossary. Use short sentences and one concrete example per highlight. A useful analogy is welcome only when it stays accurate; never replace a precise explanation with a metaphor.
+9. **Layer the reading experience.** The document must work at four depths, each complete on its own and each linking forward: **30-second answer** (the §1 headline, the §3 "Action required" board when present, and §2 At a glance, in that rendered order) → **5-minute understanding** (§4/§5 outcomes and the fixed list in §6) → **deep dive** (per-highlight Why it matters / How it works / Example) → **technical proof** (collapsed §8/§9 plus evidence chips). A summary-only reader never has to open a detail section; a deep-dive reader never has to guess where to go next.
+10. **Assume no project context.** Open with a 30-second "What is {product}?" primer and a one-sentence "What this release means for you". The reader should not need the README, a ticket, a commit or a colleague to understand the page.
 
-**The gate question for every sentence in §2–§6:** *would a person who never reads code recognise this as something that changed for them?* No → it belongs in §7.
+**The gate question for every sentence in §2–§6:** *would a person who never reads code recognise this as something that changed for them, and could a junior developer new to the project explain it back after one read?* No → rewrite or move it to §7.
 
 ### R6.1 Hard constraints
 
@@ -258,22 +299,38 @@ Sections 2–6 are the **user narrative** — `USER-VISIBLE` highlights only, wr
 
 | # | Section                    | Audience | Content                                                                                                                                                     |
 | - | -------------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1 | **Header / hero**          | user     | Project · version or period · date · `Status: Draft` badge. Headline counts are **user-facing** ones (new / changed / fixed); commit, file and line stats belong in §9. |
-| 2 | **At a glance**            | user     | 3–6 highlight cards, ranked as in R1.4 — each an outcome in the reader's words, not a commit subject                                                          |
+| 1 | **Header / hero + reading guide** | user | Project · version or period · date · `Status: Draft` badge · one-sentence "what this release means for you" · **30-second "What is {product}?" primer** for readers new to the project · **sticky table of contents (`Contents`) with reading paths** (30-second / 5-minute / full deep dive), compact and collapsible on narrow screens, plus a jump link to §10. Headline counts are **user-facing** ones (new / changed / fixed); commit, file and line stats belong in §9. |
+| 2 | **At a glance (big picture)** | user | 3–6 highlight cards ranked as in R1.4 — each an outcome in the reader's words, not a commit subject — plus, when there are highlights, **one priority visualization** (impact/effort matrix, severity bars, before/after comparison or a simple flow diagram) that makes relative importance visible. Add one line for what stayed the same. |
 | 3 | **⚠ Action required**      | user     | Breaking changes + migrations, with before→after and the concrete step the user takes. Rendered FIRST and visually distinct. Omit the section entirely when there are none. |
-| 4 | **What's New**             | user     | One block per new-capability `USER-VISIBLE` highlight: **UI mock-up first when the highlight has a screen** · narrative · evidence chips                      |
-| 5 | **What Changed**           | user     | One block per changed-behavior `USER-VISIBLE` highlight: **before → after**, side-by-side render for UI changes                                                |
+| 4 | **What's New**             | user     | One block per new-capability `USER-VISIBLE` highlight: **real story-step screens first when the highlight has a UI** (R4.5/R6.3) · outcome · **Why it matters** · **How it works** · **How to use / turn off** · **Example** · evidence chips |
+| 5 | **What Changed**           | user     | One block per changed-behavior `USER-VISIBLE` highlight: **real before → after screens**, side-by-side, delta marked · why it matters · how it works · example · evidence chips |
 | 6 | **Fixes & Improvements**   | user     | Grouped, each named by the **user-visible symptom that is now gone** — never by the defect or the code that caused it                                          |
 | 7 | **Under the Hood**         | technical | Every `INTERNAL` highlight (R1.4b), one line each, collapsed by default (`<details>`). This is the ONLY home for refactors, tests, CI, tooling, deps, docs.  |
 | 8 | **Spec & Test Coverage**   | technical | Per highlight: spec verdict + governing §/TC ids + covering tests (or the honest gap) — collapsed by default                                                  |
 | 9 | **Technical Appendix**     | technical | Commit table (hash · type · subject) · file-change table by area · full statistics — collapsed by default                                                     |
-| 10| **Footer**                 | —        | Generated date · branch · range `{OLD}..{HEAD}` · **paths of the temp report and git artifacts**                                                               |
+| 10| **Terms & acronyms**       | user     | Every specialized term, acronym and project component used in §1–§6, expanded and defined in plain language with an example; alphabetical, searchable, linked from each first use. State "no specialized terms" only when true. |
+| 11| **Footer**                 | —        | Generated date · branch · range `{OLD}..{HEAD}` · **paths of the temp report and git artifacts**                                                               |
 
 Every claim in sections 3–8 carries an **evidence chip** — a small inline `commit • file:line` marker. A section with no chip is unsourced and must be removed or sourced. Chips are **markers, not prose**: they sit beside the sentence, they never replace it, and R6.0.3 still forbids implementation names inside the sentence itself.
 
-### R6.3 Rendering the mock-ups (the part that must look real)
+### R6.3 Rendering UI evidence — real screens first, mock-ups only as a labelled fallback
 
-For every `NEW-UI` / `CHANGED-UI` / `BEHIND-UI` highlight, render a **faithful HTML reproduction of the real screen** inside the doc.
+For every `NEW-UI` / `CHANGED-UI` / `BEHIND-UI` highlight, show the screen the reader will actually meet. **Prefer the real capture from R4.5; reconstruct only when the real surface cannot be captured.**
+
+#### R6.3.1 Real captures — the default for a UI highlight
+
+Render the ordered story-step captures from R4.5 inside the section:
+
+1. **One frame per story step**, in the order `Where you start` → `What you do` → `What changed` → `Edge or recovery` (include the edge step only when R4.5 recorded one). Label each frame `Step {n} — {state}` and show its real route.
+2. **Caption the actual state**, not the intention: "Step 2 — the export dialog with a date range selected", not "Step 2 — user configures export". Caption the source viewport and, for tall pages, the crop/pan region.
+3. **Before → after for `CHANGED-UI` / `BEHIND-UI`** — place the previous capture (real, or the R6.3.2 labelled reconstruction with its recorded reason), labelled with its own revision/run, beside the new one and mark the delta with a text label plus a highlight ring; colour alone must never carry the meaning.
+4. **Embed the image as a `data:` URI** — no remote image, no hotlink, no network request. Preserve the aspect ratio; never stretch or clip the demonstrated outcome. Keep the image legible at 1440px and 375px; a full-page image may scroll inside its own `overflow-x:auto` frame.
+5. **Label it `📷 Real screen — {revision} · {run/attempt}`**, give every image alt text that states its step and outcome, and keep the capture identity in the evidence chips/footer. A real screenshot is evidence; do not apply the mock-up warning to it.
+6. **Redact** secrets and personal data under the project's policy without hiding the demonstrated outcome. Never include an unredacted capture in the HTML.
+
+#### R6.3.2 Mock-ups — a labelled fallback only
+
+When R4.5 recorded `Real-screen: N/A — {reason}`, render a **faithful HTML reproduction of the real screen** and carry the reason into R8.5. A mock-up is never silent: the `⚠ Illustrative mock-up — not a live screenshot` label from rule 8 below is mandatory.
 
 > **[BLOCKING] The mock-up procedure is the `work-item --mode=mockup` protocol — do not invent a second one.** How a screen is reproduced is owned by `.claude/skills/work-item/references/mode-mockup.md`: its **Step 3** (load the design system — canonical doc + the per-app doc matched from `docs/project-config.json`), **Step 3b** (`[BLOCKING]` inventory the existing UI and map connected flows by reading the real shared/module component files), **Step 3c** (real domain entity fields, types, enum values), and its **Step 7 fidelity validation**. R4.2–R4.4 above ARE that contract applied to a release scope — they must never drift from it. Where the two ever read differently, **`work-item --mode=mockup` governs HOW a screen is reproduced; this file governs WHAT gets rendered** (which highlights, before→after pairing, per-highlight scope, and the release document's own chrome).
 
@@ -298,29 +355,32 @@ For every `NEW-UI` / `CHANGED-UI` / `BEHIND-UI` highlight, render a **faithful H
 
 R6.0 sets the audience; this sets the voice. Write for a reader who did not follow the work: business/observable language in all prose ("the record list now shows delivery status"), not framework or class names. Second person and present tense — what *you can now do*, not what *was implemented*. The rendered HTML may use real class names internally — that is implementation, not prose.
 
-### R6.5 [BLOCKING] Visual clarity — beautiful, easy to read, easy to understand
+### R6.5 [BLOCKING] Visual clarity and layered reading — beautiful, easy to read, easy to understand
 
-R6.0 decides WHAT the reader sees; this decides whether they take it in. **Goal:** a reader who scrolls the first screen can say what changed for them and what they must do, and each §4/§5 highlight after that is understood from its visual plus two to four plain sentences. Correct but hard-to-scan content fails this goal.
+R6.0 decides WHAT the reader sees; this decides whether they take it in. **Goal:** a reader who scrolls the first screen can say what changed for them and what they must do; a summary-only reader can stop there with a complete answer; and a reader who wants depth can go from zero understanding to full detail without guessing where to look. Correct but hard-to-scan content fails this goal.
 
-1. **The first screen answers the reader's two questions.** Header with user-facing counts (R6.2 §1), then — immediately after the header, before §2 — §3 "Action required" as a **defaults board** (omitted when nothing requires action, per R6.2 §3): one row per change — *what* · *was → now* (both values visible, marked by text or strike-through, not colour alone) · *the one line that keeps the old behaviour or the step to take*. The reader must not open a section to learn they have work to do.
-2. **Show, then tell — one explanatory visual per `USER-VISIBLE` highlight in §4/§5**, chosen by what it explains (§6 fixes stay a grouped list named by symptom, per R6.2 §6):
+1. **The first screen answers the reader's two questions.** Header with a one-sentence release answer, the 30-second product primer, the sticky `Contents`/reading-path navigator, user-facing counts (R6.2 §1), and — when anything requires action — §3 "Action required" as a **defaults board** immediately after the header, before §2 (omitted when nothing requires action, per R6.2 §3): one row per change — *what* · *was → now* (both values visible, marked by text or strike-through, not colour alone) · *the one line that keeps the old behaviour or the step to take*. The reader must not open a section to learn they have work to do.
+2. **Make priority visible, not implied.** When §2 has highlights, it carries one **priority visualization** built from the temp report: an impact/effort matrix, severity bars, a before/after comparison, or a simple flow diagram that shows what matters most and why. Every value comes from R5 §2/§5; label the axis or order, the unit where applicable, and the comparison or critical path. A decorative chart with no decision behind it is removed. The same visual language — one accent for "new/after", one warning colour for "action required", a muted tone for "before" — repeats through the page so the reader learns it once.
+3. **Show, then tell — one explanatory visual per `USER-VISIBLE` highlight in §4/§5**, chosen by what it explains (§6 fixes stay a grouped list named by symptom, per R6.2 §6):
 
     | The highlight is about…                        | Visual                                                                                    |
     | ---------------------------------------------- | ----------------------------------------------------------------------------------------- |
-    | a screen                                       | the R6.3 mock-up                                                                          |
+    | a screen                                       | the R6.3.1 real story-step captures (or the R6.3.2 labelled mock-up fallback)             |
     | changed text, output or behaviour              | before → after pair, delta marked                                                         |
     | a process, route or ordered steps              | flow / pipeline diagram with the real step names                                          |
     | a quantity that moved (size, time, count)      | paired comparison bars with value labels — measured numbers from the temp report only     |
     | a set of options, tiers or presets             | side-by-side option matrix                                                                |
-    | CLI or chat output (the product's own surface) | terminal / chat frame built from the real source text, labelled per R6.3 rule 8           |
+    | CLI or chat output (the product's own surface) | terminal / chat frame built from the real source text: label it per R6.3.1 rule 5 when it is a real capture, or per R6.3.2 rule 8 when reconstructed |
 
     A visual that explains nothing (decorative icon, stock illustration, chart of invented or rounded-up data) is removed, not kept for colour. A `NO-UI` highlight gets a diagram, comparison or terminal frame when one makes it faster to grasp than prose; when none does, record `no visual — prose is clearer` for it in the temp report (R5 §4) instead of adding filler.
-3. **One card anatomy, repeated (§4/§5).** Each highlight: kind tag from its R1.4 kind (new / changed / perf; a fix lives in §6; add `default change` when a default moved) → outcome title in the reader's words → visual → 2–4 sentences → a "How to use / turn off" box with the exact command or setting → evidence chips. The same order everywhere lets the reader skim by position.
-4. **Group by the reader's goal, not by commit type.** Cluster §4/§5 highlights under 2–4 themes named for what the reader is trying to get done; order themes by impact.
-5. **Readable text.** Line length ≤ ~75 characters; one idea per paragraph of two to four sentences; lists for three or more parallel items; plain words, active voice, second person; every number carries its unit and its "compared to what".
-6. **Hierarchy and restraint.** One focal point per section; generous whitespace instead of extra borders; one accent colour for "new/after", one warning colour reserved for "action required", a muted tone for "before". Apply `DD-1`–`DD-8` to the document chrome and drop the generated-page defaults from `.claude/docs/design-knowledge.md` §4 unless the subject calls for them — a redundant ALL-CAPS label above every heading, one accented word in the headline, numbered markers on items that are not a sequence, `→` appended to link text, a gradient hero.
-7. **Technical detail stays one click away.** §7–§9 collapsed; a jump-link row near the top reaches every section; nothing the reader needs to act on exists only inside a collapsed block.
-8. **Verify the rendered page, not the source.** Render it in a real browser at a wide (~1440px) and a narrow (~375px) viewport and look at the screenshots before R8. Headless browsers can enforce a minimum window width larger than 375px — confirm the actual viewport width (or render inside a fixed 375px frame) before trusting a narrow screenshot. Common narrow-width break: grid or flex children with preformatted blocks need `min-width: 0` so the block scrolls inside its own box instead of widening the page. **No renderer available** — no browser or screenshot tool can run in this session (a headless browser counts as a renderer, so CI and sub-agents with one must take the screenshots): run every R8.4 check that the source can answer, record `Release visual: PASS (source-only — screenshots unavailable: {reason})` or FAIL, and list each render check left unverified under Needs confirmation (R5 §6) and in the R10 report — never a plain PASS.
+4. **One card anatomy, repeated (§4/§5).** Each highlight: kind tag from its R1.4 kind (new / changed / perf; a fix lives in §6; add `default change` when a default moved) → outcome title in the reader's words → visual → **2–4 plain sentences** → **Why it matters** (the problem it removes or the opportunity it creates, in the reader's life) → **How it works** (the mechanism in plain language, short enough for a junior developer to follow) → **How to use / turn off** with the exact command or setting → **Example** (one concrete before/after command, screen path or snippet) → evidence chips. The same order everywhere lets the reader skim by position and stop at the depth they need.
+5. **Layered reading, each layer complete.** The 30-second answer is the §1 header, the §3 "Action required" board when present, and §2 At a glance — in that rendered order (rule 1). §4–§6 are the 5-minute understanding; each highlight's Why / How / Example is the deep dive; §7–§9 are the technical proof. No section may require a later section to make sense, and every layer links forward to the next. A reader who only reads headings, the priority visual and the "How to use" boxes can still say what changed and what to do.
+6. **Group by the reader's goal, not by commit type.** Cluster §4/§5 highlights under 2–4 themes named for what the reader is trying to get done; order themes by impact.
+7. **Readable text.** Line length ≤ ~75 characters; one idea per paragraph of two to four sentences; lists for three or more parallel items; plain words, active voice, second person; every number carries its unit and its "compared to what".
+8. **Explain from zero, with examples and a glossary.** Define each project, business and technical term on first use; give one concrete example per highlight; link the term to §10. A junior developer new to the project must be able to follow the "How it works" explanation without opening the code, and a non-technical reader must be able to skip it without losing the outcome.
+9. **Hierarchy and restraint.** One focal point per section; generous whitespace instead of extra borders; one accent colour for "new/after", one warning colour reserved for "action required", a muted tone for "before". Apply `DD-1`–`DD-8` to the document chrome and drop the generated-page defaults from `.claude/docs/design-knowledge.md` §4 unless the subject calls for them — a redundant ALL-CAPS label above every heading, one accented word in the headline, numbered markers on items that are not a sequence, `→` appended to link text, a gradient hero.
+10. **Technical detail and glossary stay one click away.** §7–§9 collapsed; §10 linked from every first use and reachable from the sticky `Contents`; a jump-link row near the top reaches every section; nothing the reader needs to act on exists only inside a collapsed block.
+11. **Verify the rendered page, not the source.** Render it in a real browser at a wide (~1440px) and a narrow (~375px) viewport and look at the screenshots before R8. Headless browsers can enforce a minimum window width larger than 375px — confirm the actual viewport width (or render inside a fixed 375px frame) before trusting a narrow screenshot. Common narrow-width break: grid or flex children with preformatted blocks need `min-width: 0` so the block scrolls inside its own box instead of widening the page. **No renderer available** — no browser or screenshot tool can run in this session (a headless browser counts as a renderer, so CI and sub-agents with one must take the screenshots): run every R8.4/R8.6 check that the source can answer, record `Release visual: PASS (source-only — screenshots unavailable: {reason})` or FAIL, and list each render check left unverified under Needs confirmation (R5 §6) and in the R10 report — never a plain PASS.
 
 ---
 
@@ -336,7 +396,7 @@ Deriving the HTML path from the markdown stem keeps the pair together and makes 
 
 ---
 
-## R8. [BLOCKING] Gates — run ALL FOUR before reporting done
+## R8. [BLOCKING] Gates — run ALL SIX before reporting done
 
 ### R8.1 Accuracy gate
 
@@ -349,17 +409,19 @@ Deriving the HTML path from the markdown stem keeps the pair together and makes 
 - [ ] Spec `CONFLICT` verdicts are surfaced to the user, not smoothed over
 - [ ] No `TODO`, no unfilled placeholder, no invented API/class/method name
 - [ ] No `INTERNAL` change reworded into invented user value (R6.0.5)
+- [ ] Every real capture resolves to its R4.5 ledger row and the recorded revision/run; no capture from another revision or run is presented as this release
 
 Record: `Release accuracy: PASS | FAIL`.
 
 ### R8.2 Fidelity & presentation gate
 
-- [ ] Each mock-up matches the R4.3 inventory — real tokens, real component structure, real class names, real route, real page shell
+- [ ] Each mock-up fallback matches the R4.3 inventory — real tokens, real component structure, real class names, real route, real page shell
 - [ ] Real domain field names and realistic data throughout — zero Lorem ipsum, zero `Item 1`
 - [ ] Every `CHANGED-UI` / `BEHIND-UI` highlight shows a before→after pair with the delta marked by more than colour
 - [ ] Every new state introduced by the change is rendered
-- [ ] `⚠ Illustrative mock-up` label present on every render
-- [ ] Single file, opens offline with the network disabled, no console errors, no external requests
+- [ ] `⚠ Illustrative mock-up` label present on every mock-up; `📷 Real screen` label present on every real capture
+- [ ] Every real capture and mock-up has alt text naming its step and outcome
+- [ ] Single file, opens offline with the network disabled, no console errors, no external requests; real captures embedded as `data:` URIs
 - [ ] Responsive at 1440px and 375px; no horizontal body scroll; wide blocks scroll in their own container
 - [ ] Contrast 4.5:1, one `h1`, ordered headings, visible focus ring, reduced-motion honoured
 - [ ] `NO-UI` release: `UI surface: none` stated and no empty/broken mock-up frame rendered
@@ -374,7 +436,7 @@ Read the rendered §2–§6 as someone who uses the product and has never seen t
 - [ ] Every §2/§4/§5/§6 entry names something the reader can observe — a capability, a screen, a symptom that is gone, an action they must take
 - [ ] Zero implementation vocabulary in prose: no class, component, file, module, table, endpoint, framework, or library names; no commit subjects; no `file:line` inside a sentence (R6.0.3)
 - [ ] Every `INTERNAL` highlight (R1.4b) appears ONLY in §7/§9 — none promoted into the user narrative
-- [ ] Every `USER-VISIBLE` highlight with a UI verdict of `NEW-UI` / `CHANGED-UI` / `BEHIND-UI` carries its mock-up, placed before its prose
+- [ ] Every `USER-VISIBLE` highlight with a UI verdict of `NEW-UI` / `CHANGED-UI` / `BEHIND-UI` carries its real story-step screens (or the recorded labelled fallback), placed before its prose
 - [ ] §7, §8 and §9 are collapsed by default; nothing the user needs is buried inside them
 - [ ] Fixes are named by symptom, not by cause; performance is named by what the user perceives
 - [ ] An all-`INTERNAL` release says so plainly instead of padding §4 (R6.0.6)
@@ -383,18 +445,43 @@ Record: `Release audience: PASS | FAIL`.
 
 ### R8.4 [BLOCKING] Visual clarity gate — beautiful, easy to read, easy to understand
 
-Run against the rendered screenshots from R6.5.8 — or, only when no renderer is available, against the source under the R6.5.8 source-only record.
+Run against the rendered screenshots from R6.5.11 — or, only when no renderer is available, against the source under the R6.5.11 source-only record.
 
-- [ ] First screen: user-facing counts plus the "Action required" defaults board (was → now → keep-old / step) — or no board because nothing requires action
-- [ ] Every `USER-VISIBLE` §4/§5 highlight has one explanatory visual chosen per the R6.5.2 table, or (`NO-UI` only) a recorded `no visual — prose is clearer`; no decorative-only visual; every chart value comes from the temp report
-- [ ] Every §4/§5 highlight follows the R6.5.3 card anatomy, including a "How to use / turn off" line where a command or setting exists
-- [ ] §4/§5 are grouped by reader goal (R6.5.4), not by commit type
+- [ ] First screen: one-sentence release answer, product primer, sticky `Contents`, user-facing counts, and the "Action required" defaults board (was → now → keep-old / step) — or no board because nothing requires action
+- [ ] Every `USER-VISIBLE` §4/§5 highlight has one explanatory visual chosen per the R6.5.3 table, or (`NO-UI` only) a recorded `no visual — prose is clearer`; no decorative-only visual; every chart value comes from the temp report
+- [ ] Every §4/§5 highlight follows the R6.5.4 card anatomy, including **Why it matters**, **How it works**, a "How to use / turn off" line where a command or setting exists, and a concrete **Example**
+- [ ] When §2 has highlights, it carries one priority visualization that makes relative importance visible, with a labelled takeaway and units/source where applicable
+- [ ] §4/§5 are grouped by reader goal (R6.5.6), not by commit type
 - [ ] Text: line length ≤ ~75ch, one idea per paragraph of 2–4 sentences, numbers with unit and comparison
-- [ ] None of the R6.5.6 generated-page defaults remain without a subject reason; one accent, one warning colour, a muted "before"
+- [ ] None of the R6.5.9 generated-page defaults remain without a subject reason; one accent, one warning colour, a muted "before"
 - [ ] Wide and narrow screenshots viewed; the narrow one taken at a verified ~375px viewport; no clipped text, overlap or horizontal page scroll (source-only runs list this item as unverified)
 - [ ] A reader skimming headings, visuals and "How to use" boxes alone can say what changed and what to do
 
 Record: `Release visual: PASS | PASS (source-only — {reason}) | FAIL`.
+
+### R8.5 [BLOCKING] Real-screen evidence gate
+
+- [ ] Every `NEW-UI` / `CHANGED-UI` / `BEHIND-UI` highlight shows the ordered R4.5 story steps (`Where you start` → `What you do` → `What changed`, plus an edge step only when the change introduces one), or a recorded `Real-screen: N/A — {reason}`; a fallback still runs every check below, and a mixed pair records the previous side's reconstruction reason
+- [ ] The default for a UI highlight is a real captured screen, not a reconstruction; every mock-up carries its fallback reason from R5 §4
+- [ ] Each capture is bound to its own revision and run/attempt, and its route, viewport and state are labelled; a before/after pair labels both sides
+- [ ] Real captures are embedded as `data:` URIs, preserve their aspect ratio, and show no unredacted secret or personal data
+- [ ] No invented click, cursor, intermediate screen or outcome appears between the real steps; `/e2e-demo` evidence was reused rather than restaged when it matched this revision
+- [ ] A reader can follow the story steps without opening the collapsed technical sections
+
+Record: `Release real-screen: PASS | PASS (mock-ups only — {reason}) | PASS (mixed pair — previous reconstructed: {reason}) | FAIL | N/A (UI surface: none)`.
+
+### R8.6 [BLOCKING] Comprehension & layered-reading gate
+
+- [ ] A non-technical reader who knows nothing about the project can read the first screen (header, §3 Action required when present, §2 At a glance) and state what changed and what they must do
+- [ ] A summary-only reader can stop after the first screen (header, §3 Action required when present, §2 At a glance) without losing any information they need to act; a deep-dive reader has a linked path to §4/§5 detail and §8/§9 proof
+- [ ] Every §4/§5 highlight follows the R6.5.4 card anatomy, including **Why it matters**, **How it works**, **How to use**, and a concrete **Example**
+- [ ] Every specialized term, acronym and component is defined on first use and appears in §10; no unexplained project jargon remains
+- [ ] The sticky `Contents` covers every section, its links work, and the three reading paths (30-second / 5-minute / full) lead somewhere useful
+- [ ] When §2 has highlights, it carries one priority visualization with a labelled takeaway and units/source where applicable; every chart value comes from the temp report
+- [ ] The page opens with a 30-second product primer and a one-sentence "what this release means for you"
+- [ ] A junior developer new to the project can read the "How it works" explanation and explain the change back without opening the code
+
+Record: `Release comprehension: PASS | FAIL`.
 
 **On FAIL:** fix and re-run the gate. Never hand over a FAIL, and never downgrade a check to force a pass.
 
@@ -435,12 +522,14 @@ Git artifacts:    docs/release-notes/tmp/git-log-{PERIOD}.txt, docs/release-note
 Range: {BASE}..{HEAD} | {N} commits | {N} files | +{N}/−{N}
 Highlights: {N} ({N} breaking, {N} new, {N} changed, {N} fixes)
 Audience split: {N} user-visible (in the narrative) | {N} internal (Under the Hood only)
-UI surface: {N} screens rendered ({N} before/after pairs) | or: none — internal release
+UI surface: {N} real captures in {N} story steps ({N} before/after pairs) | {N} labelled mock-up fallbacks | none — internal release
 Spec correlation: {N} aligned, {N} code-ahead, {N} spec-ahead, {N} conflict
 Release accuracy: PASS | FAIL
 Release fidelity: PASS | FAIL
 Release audience: PASS | FAIL
 Release visual: PASS | PASS (source-only — {reason}) | FAIL
+Release real-screen: PASS | PASS (mock-ups only — {reason}) | PASS (mixed pair — previous reconstructed: {reason}) | FAIL | N/A (UI surface: none)
+Release comprehension: PASS | FAIL
 Needs confirmation: {N} items (see temp report §6)
 Auto-open: opened | skipped ({reason})
 ```
@@ -449,6 +538,8 @@ Auto-open: opened | skipped ({reason})
 
 ## Closing Reminders
 
-Complete R1–R10 in order: preserve breadth-first evidence in the temp report, surface spec/code conflicts, and route INTERNAL versus USER-VISIBLE work honestly. Reproduce real UI through the declared mock-up contract; label reconstructions, use realistic data, and keep traceability in evidence chips.
+Complete R1–R10 in order: preserve breadth-first evidence in the temp report, surface spec/code conflicts, and route INTERNAL versus USER-VISIBLE work honestly. Capture real UI through the `/e2e-demo` evidence path first; reconstruct only under the declared mock-up contract, label reconstructions, use realistic data, and keep traceability in evidence chips.
 
-R8 accuracy, fidelity, audience and visual gates all remain blocking; source-only rendering follows its explicit limitation record. A NO-UI release still receives the full HTML report. R9 auto-open is best-effort and never blocks delivery.
+Write for a non-technical product user and a junior developer who knows nothing about the project: summary first, then detail, with why-it-matters and a concrete example per highlight. Keep the sticky `Contents`, reading paths, priority visualization and §10 glossary intact.
+
+R8 accuracy, fidelity, audience, visual, real-screen and comprehension gates all remain blocking; source-only rendering follows its explicit limitation record. A NO-UI release still receives the full HTML report. R9 auto-open is best-effort and never blocks delivery.

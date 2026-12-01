@@ -12,13 +12,13 @@ disable-model-invocation: true
 > - Preserve protocol order unless the user approves a deviation. Workflows use `$start-workflow`: gates stay fixed; other steps may flex with logged reasons and evidence.
 ## Quick Summary
 
-**Goal:** Generate a professional release document from git history at **any scope** — tag-to-tag, branch-to-branch, or a time range ("last 30 days") — with automated categorization, thematic AI analysis, service detection, and validation, **plus a rich standalone HTML release presentation written FOR REAL USERS** — user-visible features and enhancements only, with faithful mock-ups of the project's REAL screens for any UI change — which auto-opens in the browser. Both outputs are produced by default; the markdown carries the engineering detail, the HTML carries the user story.
+**Goal:** Generate a professional release document from git history at **any scope** — tag-to-tag, branch-to-branch, or a time range ("last 30 days") — with automated categorization, thematic AI analysis, service detection, and validation, **plus a rich standalone HTML release presentation written FOR REAL USERS** — user-visible features and enhancements only, with **real captured screens shown as ordered story steps** for any UI change and a labelled mock-up only when capture is impossible — which auto-opens in the browser. Both outputs are produced by default; the markdown carries the engineering detail, the HTML carries the user story for a non-technical reader and a junior developer new to the project, from a 30-second summary to a full deep dive.
 
 **Summary:**
 
 - Resolve refs or freeze the exact time inventory, then save Git evidence before parsing and categorizing changes.
 - Analyze significant diffs and any requested focus; render and validate Draft markdown with honest empty-scope results.
-- Unless `--no-html`, map the release, trace highlights, correlate specs and real UI, write the analysis report, assemble/save HTML, run its four gates, open best-effort and report. Keep review and approval before publication; honor `--no-open` and configured defaults.
+- Unless `--no-html`, map the release, trace highlights, correlate specs and real UI, capture real story-step screens, write the analysis report, assemble/save HTML, run its six gates, open best-effort and report. Keep review and approval before publication; honor `--no-open` and configured defaults.
 
 > **This is the single release skill.** Use `$release-doc` for every release-summary need.
 
@@ -31,7 +31,7 @@ disable-model-invocation: true
 3. **Analyze Key Diffs** — read the most significant changes per category via `git show` / `git diff`
 4. **Render** — `render-template.cjs --version vX.Y.Z` generates markdown with Summary, What's New, Improvements, Bug Fixes, Breaking Changes, Technical Details
 5. **Validate** — `validate-notes.cjs` scores against quality rules (100 points)
-6. **[BLOCKING] HTML Presentation (R1–R9, default-on)** — run the canonical procedure in `references/html-release-report.md`: comprehend the whole change set → investigate each highlight end-to-end → correlate spec changes → inventory the real existing UI → **write the temp analysis report** → assemble ONE standalone HTML doc **written for real users**, with real-UI mock-ups and one explanatory visual per highlight, **beautiful and easy to read** → save → accuracy + fidelity + audience + visual-clarity gates → **auto-open**
+6. **[BLOCKING] HTML Presentation (R1–R10, default-on)** — run the canonical procedure in `references/html-release-report.md`: comprehend the whole change set → investigate each highlight end-to-end → correlate spec changes → inventory the real existing UI → **capture real screens as story steps** (or record why capture is impossible) → **write the temp analysis report** → assemble ONE standalone HTML doc **written for two readers** (non-technical user and junior developer), with summary → detail layers, sticky `Contents`, a priority visualization, real story-step screens (or labelled mock-ups), why-it-matters + example per highlight, and a glossary → save → accuracy + fidelity + audience + visual + real-screen + comprehension gates → **auto-open**
 
 **Key Rules:**
 
@@ -42,16 +42,16 @@ disable-model-invocation: true
 - **Human Review**: Generated notes are Draft status, require review/enhance/approve before publish
 - **Validation**: `validate-notes.cjs` scores against quality rules (100 points)
 - **The HTML presentation is DEFAULT-ON** — Step 6 always runs; `--no-html` is the explicit opt-out. Never ask the user to request it and never treat it as optional polish.
-- **The HTML stage is model work, not a script** — the scripted pipeline (steps 1–5) produces the markdown; the HTML presentation requires reading the actual diffs, tracing each feature end-to-end, and reproducing real UI, so it is executed by following `references/html-release-report.md`, NOT by piping another `lib/*.cjs`
+- **The HTML stage is model work, not a script** — the scripted pipeline (steps 1–5) produces the markdown; the HTML presentation requires reading the actual diffs, tracing each feature end-to-end, capturing real UI and assembling a reader-first document, so it is executed by following `references/html-release-report.md`, NOT by piping another `lib/*.cjs`
 - **Breadth before depth** — map the WHOLE change set before opening any single feature (R1); diving into the first interesting commit under-reports the rest
 - **[BLOCKING] Temp report before HTML** — the HTML is assembled FROM the temp analysis report, never straight from a diff or from memory (R5)
-- **[BLOCKING] The HTML is written for REAL USERS, not engineers (R6.0)** — its reader USES the product and never reads its code. Only `USER-VISIBLE` outcomes go in At a glance / What's New / What Changed / Fixes; refactors, tests, CI, tooling, dependency bumps, type/lint and doc-only changes are `INTERNAL` and live one line each in the collapsed "Under the Hood". Prose carries no class, component, file, endpoint, or framework names and no commit subjects — evidence chips carry traceability, sentences carry meaning. The engineering view is not lost: it is the markdown notes plus the collapsed §7–§9.
-- **[BLOCKING] Quality goal: the HTML is beautiful, easy to read and easy to understand (R6.5)** — the first screen shows user-facing counts and, when anything requires action, an "Action required" defaults board (was → now → how to keep the old behaviour); each user-visible What's New / What Changed highlight is carried by one explanatory visual (mock-up, before → after pair, flow diagram, comparison bars of measured numbers, option matrix, or a terminal/chat frame of real text) plus 2–4 plain sentences and a "How to use / turn off" line; highlights are grouped by the reader's goal; the page is verified from wide and narrow rendered screenshots, not from the source — with no renderer, a source-only check recorded as such (R8.4)
+- **[BLOCKING] Real screens before reconstruction (R4.5, R6.3, R8.5)** — for every `NEW-UI` / `CHANGED-UI` / `BEHIND-UI` highlight, reuse verified `$e2e-demo` evidence or capture the running product as ordered story steps: where you start → what you do → what changed (plus an edge state when the change introduces one). The picture comes first and the prose explains it (R6.2 §4/§5). A mock-up is the labelled fallback only when capture is impossible, with `Real-screen: N/A — {reason}` recorded. Never present a reconstruction as a live capture.
+- **[BLOCKING] The HTML is written for TWO readers, not engineers (R6.0)** — the primary reader is non-technical, uses the product and knows nothing about the project; the secondary reader is a junior developer new to the codebase. Only `USER-VISIBLE` outcomes go in At a glance / What's New / What Changed / Fixes; refactors, tests, CI, tooling, dependency bumps, type/lint and doc-only changes are `INTERNAL` and live one line each in the collapsed "Under the Hood". Prose carries no class, component, file, endpoint, or framework names and no commit subjects — evidence chips carry traceability, sentences carry meaning. Define every term, add a 30-second product primer, and keep the §10 glossary complete.
+- **[BLOCKING] Quality goal: summary first, then detail, beautiful and easy to understand (R6.5)** — a sticky `Contents` with 30-second / 5-minute / full reading paths; when §2 has highlights, At a glance carries one priority visualization (impact matrix, severity bars, before/after comparison or flow diagram); the first screen shows user-facing counts and, when anything requires action, an "Action required" defaults board (was → now → how to keep the old behaviour); each What's New / What Changed highlight follows one card anatomy — real story-step screen or explanatory visual → 2–4 plain sentences → Why it matters → How it works → How to use / turn off → Example → evidence chips. A summary-only reader can stop after §2; a deep-dive reader can continue to full detail. Verify wide and narrow rendered screenshots, not the source — with no renderer, record a source-only check (R8.4).
 - **Never manufacture user value** — an internal change reworded to sound user-facing is a fabrication (R8.1). An honest "no user-facing changes this release" page beats a padded one.
-- **UI-bearing highlights lead with their mock-up** — the picture first, the prose explaining it second (R6.2 §4/§5)
-- **Mock-ups follow the `work-item --mode=mockup` protocol, not a second invented one (R6.3)** — `work-item --mode=mockup` Steps 3 (design system), 3b (inventory the real existing UI), 3c (real domain entities) and 7 (fidelity gate) govern HOW a screen is reproduced; this skill governs WHAT gets rendered. Real design tokens, real component structure and class names, real route and page shell, real domain field names; never Lorem ipsum, never a generic card layout. Borrow the fidelity contract, not the clickable-prototype machinery.
-- **Backend-only ≠ `NO-UI`** — if the change's effect shows on an existing screen it is `BEHIND-UI` and gets a mock-up of that screen (R4.1)
-- **`NO-UI` release still gets the full HTML** — state `UI surface: none` and omit only the mock-up sections
+- **Mock-ups follow the `work-item --mode=mockup` protocol, not a second invented one (R6.3.2)** — `work-item --mode=mockup` Steps 3 (design system), 3b (inventory the real existing UI), 3c (real domain entities) and 7 (fidelity gate) govern HOW a fallback screen is reproduced; this skill governs WHAT gets rendered. Real design tokens, real component structure and class names, real route and page shell, real domain field names; never Lorem ipsum, never a generic card layout. Borrow the fidelity contract, not the clickable-prototype machinery.
+- **Backend-only ≠ `NO-UI`** — if the change's effect shows on an existing screen it is `BEHIND-UI` and gets real captures of that screen (R4.1)
+- **`NO-UI` release still gets the full HTML** — state `UI surface: none` and omit only the screen sections
 - **Auto-open is best-effort** — a failed browser launch is a warning with the printed path, NEVER a failed run; `--no-open` opts out
 
 **Be skeptical. Apply critical thinking, sequential thinking. Every claim needs traced proof, confidence percentages (Idea should be more than 80%).**
@@ -267,13 +267,13 @@ Category-map and output overrides live in `docs/project-config.json`:
 
 > **[BLOCKING] Runs on every invocation unless the user passed `--no-html`.** Do not ask whether to generate it, and do not treat it as optional polish — the markdown notes alone are an incomplete deliverable.
 
-The markdown from Steps 3–5 is a categorized change summary **for the team**. This step adds the **user-facing release presentation**: one standalone, offline, professional HTML file that tells a person who USES the product what's new and what changed, and renders faithful mock-ups of the project's **real** screens for any UI change.
+The markdown from Steps 3–5 is a categorized change summary **for the team**. This step adds the **user-facing release presentation**: one standalone, offline, professional HTML file that tells a person who USES the product what's new and what changed, leads with **real captured screens as ordered story steps** for any UI change, and uses a clearly labelled mock-up only when capture is impossible. It is written for a non-technical reader and a junior developer new to the project, with a summary → detail structure, sticky `Contents`, priority visualization and glossary.
 
 **The two outputs have different audiences and that is the point.** The markdown keeps every commit, every technical detail, every internal change. The HTML keeps only what a user can observe — new features, enhancements they can see and use, fixes whose symptom they felt — with internal work collapsed into "Under the Hood". Do not let the HTML degrade into a prettier copy of the markdown.
 
-**Execute the canonical procedure in `references/html-release-report.md` (R1–R9), in order.** That file is the single source of truth — read it and follow it; do not improvise the sequence, and do not restate it here.
+**Execute the canonical procedure in `references/html-release-report.md` (R1–R10), in order.** That file is the single source of truth — read it and follow it; do not improvise the sequence, and do not restate it here.
 
-Complete all R1–R9 stages in that owner, including the R8 accuracy, fidelity, audience and visual-clarity result labels and R9 best-effort open. Record `Release visual: PASS|PASS (source-only)|FAIL`.
+Complete all R1–R10 stages in that owner, including all six R8 labels (accuracy, fidelity, audience, visual clarity, real-screen evidence, comprehension) and R9 best-effort open. Record `Release visual: PASS|PASS (source-only)|FAIL`, `Release real-screen: PASS|PASS (mock-ups only)|PASS (mixed pair)|FAIL|N/A (UI surface: none)`, and `Release comprehension: PASS|FAIL`.
 
 **R0 is already satisfied** — Step 0b dumped the git artifacts and Steps 2–3b categorized the changes. Optionally add the structured commit JSON as extra R1 input:
 
@@ -282,15 +282,16 @@ node .claude/skills/release-doc/lib/parse-commits.cjs <base> <head> --with-files
   > docs/release-notes/tmp/commits-{PERIOD}.json
 ```
 
-Run R1–R9 with the temp report at `docs/release-notes/tmp/{PERIOD}-release-analysis.md`.
+Run R1–R10 with the temp report at `docs/release-notes/tmp/{PERIOD}-release-analysis.md`.
 
-**Five rules specific to invoking it from here:**
+**Six rules specific to invoking it from here:**
 
-1. **This stage is model work, not another pipe.** The `lib/*.cjs` scripts categorize commits; they cannot trace a feature end-to-end or reproduce a real screen. Do not attempt to satisfy Step 6 by adding a renderer to the pipeline.
+1. **This stage is model work, not another pipe.** The `lib/*.cjs` scripts categorize commits; they cannot trace a feature end-to-end or capture a real screen. Do not attempt to satisfy Step 6 by adding a renderer to the pipeline.
 2. **`categorize-commits.cjs` output is an input to R1, not a substitute for it.** Its type-based buckets are a starting point; R1.4 still re-ranks into *user outcomes* (merging N commits that ship one outcome, splitting one commit that ships two) and R1.5 still cross-checks that every added/deleted file and every breaking change is accounted for.
 3. **Step 3b's area map feeds R1.3.** When a thematic map was built, reuse it as the change map's `Area` column rather than deriving a second, divergent grouping.
 4. **The categorizer's `User-Facing` column is NOT the audience verdict.** It answers "what type of commit is this"; R1.4b answers "would a user notice this". A `docs` commit is marked user-facing by the table above yet is almost always `INTERNAL` for the HTML; a `refactor` that changes a visible label is `USER-VISIBLE`. Decide from the traced behavior (R2), never from the commit type.
-5. **Mock-ups defer to `$work-item --mode=mockup`.** R6.3 binds screen reproduction to that skill's fidelity contract (Steps 3/3b/3c/7). Read it rather than inventing a rendering procedure here.
+5. **Real captures defer to `$e2e-demo`.** R4.5 takes the first verified source: existing `$e2e-demo` capture evidence, a fresh `$e2e-test --mode=verify` run, or a verified reuse. Read its storyboard contract rather than inventing a second capture procedure.
+6. **Mock-ups defer to `$work-item --mode=mockup`.** R6.3.2 binds fallback screen reproduction to that skill's fidelity contract (Steps 3/3b/3c/7). Read it rather than inventing a rendering procedure here.
 
 ## Complete Pipeline
 
@@ -338,7 +339,8 @@ Generated release notes are **Draft** status by default:
 
 - **`$commit`** - After generating notes, commit them
 - **`/git-manager`** - Create PR for release notes review
-- **`$work-item --mode=mockup`** - **Owns the mock-up protocol this skill's R6.3 defers to** — its Steps 3 (design system), 3b (inventory the real existing UI), 3c (real domain entities) and 7 (fidelity gate) govern HOW a screen is reproduced; R6.3 governs WHAT gets rendered. Borrow the fidelity contract, not the clickable-prototype machinery. And when a shipped feature already has a `tasks/*-mockup.html` under the team-artifacts root (default `team-artifacts/`; `docsRoots.teamArtifacts.path` in `docs/project-config.json` overrides), R6.3 REUSES it via `<iframe srcdoc>` instead of rebuilding the screen.
+- **`$e2e-demo`** - **Owns E2E capture and storyboard evidence this skill's R4.5 reuses.** Its case ledger, run/attempt identity and storyboard rules govern HOW real screens are captured and attributed; R4.5 governs WHICH release highlights need them. Reuse matching evidence instead of re-running the journey.
+- **`$work-item --mode=mockup`** - **Owns the mock-up protocol this skill's R6.3.2 fallback defers to** — its Steps 3 (design system), 3b (inventory the real existing UI), 3c (real domain entities) and 7 (fidelity gate) govern HOW a fallback screen is reproduced; R6.3.2 governs WHAT gets rendered. Borrow the fidelity contract, not the clickable-prototype machinery. And when a shipped feature already has a `tasks/*-mockup.html` under the team-artifacts root (default `team-artifacts/`; `docsRoots.teamArtifacts.path` in `docs/project-config.json` overrides), R6.3.2 REUSES it via `<iframe srcdoc>` instead of rebuilding the screen.
 
 ## Troubleshooting
 
@@ -358,9 +360,13 @@ Commits not following `type(scope): description` format go to "other" category. 
 
 Add scope mappings to `config.yaml` → `services` section for better context labels.
 
+### The HTML shows mock-ups although the app was runnable
+
+R4.5 was skipped, or it treated capture as optional. Reuse matching `$e2e-demo` evidence first, otherwise run the changed journey and capture the real story steps. A mock-up is allowed only with a recorded `Real-screen: N/A — {reason}`. Re-run R4.5 → R6.3.1 → R8.5.
+
 ### HTML mock-ups look generic, not like the project
 
-The R4.3 UI inventory was skipped or done shallowly. The mock-up must be built from the **actual component/template files the diff touched** plus 2–3 real siblings — copying their markup structure and class names — and from **real design tokens**. Re-run R4.3–R4.4, then R6.3, then the R8.2 fidelity gate.
+The R4.3 UI inventory was skipped or done shallowly. A fallback mock-up must be built from the **actual component/template files the diff touched** plus 2–3 real siblings — copying their markup structure and class names — and from **real design tokens**. Re-run R4.3–R4.4, then R6.3.2, then the R8.2 fidelity gate.
 
 ### The HTML doc is full of commit subjects
 
@@ -372,11 +378,15 @@ R1.4b and R6.0 were skipped. Symptoms: refactors, test/CI/tooling work or depend
 
 ### The HTML is accurate but hard to read
 
-R6.5 was skipped. Symptoms: long paragraphs with no visual per highlight; "Action required" below the features; highlights ordered by commit type; charts that decorate rather than explain; a layout checked only in the source. Rebuild per R6.5 — defaults board on the first screen, one explanatory visual per user-visible highlight, the R6.5.3 card anatomy, themes by reader goal — then view wide and verified-narrow screenshots and re-run the R8.4 visual gate.
+R6.5 was skipped. Symptoms: long paragraphs with no visual per highlight; "Action required" below the features; highlights ordered by commit type; charts that decorate rather than explain; a layout checked only in the source. Rebuild per R6.5 — defaults board on the first screen, one explanatory visual per user-visible highlight, the R6.5.4 card anatomy, themes by reader goal — then view wide and verified-narrow screenshots and re-run the R8.4 visual gate.
+
+### A reader new to the project cannot understand the page
+
+R6.0/R6.5/R8.6 were skipped. Symptoms: no product primer, undefined acronyms, no Why it matters or Example, no sticky `Contents` or reading paths, a priority chart nobody can read, a summary that only makes sense after the details. Rewrite §1–§2 for a 30-second read, add the §10 glossary and a concrete example per highlight, then re-run the R8.6 comprehension gate with a reader who has never seen the project.
 
 ### The release "has no UI", so the HTML has no screens
 
-Usually a mis-verdict. R4.1 classifies a backend change whose effect shows on an existing screen as `BEHIND-UI` — it gets a mock-up of that existing screen with the new field, status, or validation visible. `NO-UI` is only for work with no observable surface at all. Re-classify, then run R4.3–R4.4 and R6.3 for the highlights that flipped.
+Usually a mis-verdict. R4.1 classifies a backend change whose effect shows on an existing screen as `BEHIND-UI` — it gets real captures of that existing screen with the new field, status, or validation visible. `NO-UI` is only for work with no observable surface at all. Re-classify, then run R4.3–R4.5 and R6.3.1 for the highlights that flipped.
 
 ### Browser did not open
 
@@ -391,8 +401,8 @@ Auto-open is best-effort by design (R9). A sandbox, headless runner, hook refusa
 **IMPORTANT MUST ATTENTION** break work into small todo tasks using todo tracking BEFORE starting
 **IMPORTANT MUST ATTENTION** search codebase for 3+ similar patterns before creating new code
 **IMPORTANT MUST ATTENTION** cite `file:line` evidence for every claim (confidence >80% to act)
-**IMPORTANT MUST ATTENTION** Step 6 (HTML presentation) is DEFAULT-ON: follow `references/html-release-report.md` R1–R9 verbatim — never restate or improvise that procedure
-**IMPORTANT MUST ATTENTION** preserve the user-audience, real-UI/mock-up notice and BEHIND-UI gates in Key Rules; write R5 analysis before HTML, verify R8 including source-only limitations, then R9 best-effort open. `--no-html`/`--no-open` and config precedence stay explicit.
+**IMPORTANT MUST ATTENTION** Step 6 (HTML presentation) is DEFAULT-ON: follow `references/html-release-report.md` R1–R10 verbatim — never restate or improvise that procedure
+**IMPORTANT MUST ATTENTION** preserve the two-reader audience, real-screen-first + labelled mock-up fallback, BEHIND-UI, layered-reading and glossary gates in Key Rules; write R5 analysis before HTML, verify all six R8 gates including source-only limitations, then R9 best-effort open. `--no-html`/`--no-open` and config precedence stay explicit.
 **IMPORTANT MUST ATTENTION** add a final review todo task to verify work quality
 
 **[TASK-PLANNING]** Before acting, analyze task scope and systematically break it into small todo tasks and sub-tasks using todo tracking.
