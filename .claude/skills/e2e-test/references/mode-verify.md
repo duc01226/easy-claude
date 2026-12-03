@@ -144,8 +144,8 @@ source.
 
 **Workflow:** resolve scope and Goal Contract → read project-config/reference → resolve startup/readiness/auth/data/browser/evidence → select or generate tests → run and inspect → adjudicate failures → fix/review/re-run → require fresh consecutive green runs → report or escalate.
 
-**Visual review mode:** Enable screenshot review only when requested or required
-by the project contract for an applicable visual surface. It changes each round
+**Visual review mode:** Actual UI changes require visual review; outside UI-changing
+work there is no screenshot default. When visual review applies, it changes each round
 to `E2E run → capture the configured matrix, plus opted-in transitions where
 supported → reconcile the capture manifest → open/read and judge every required
 image case by case through /experience-review → synthesize clustered findings →
@@ -189,7 +189,7 @@ Before any test command or edit:
    | Code diff/branch named | The E2E projects/surfaces affected by that explicit change set |
 
 4. Record the scope as a stable list. If no runnable E2E framework exists, record `N/A — <config and scan evidence>` and do not substitute a generic browser runner. If a relevant surface exists but cannot run or be inspected, record `ENVIRONMENT-BLOCKED — <missing capability and evidence>`.
-5. When visual review is requested or required by the project contract, verify that every applicable surface has a configured screenshot matrix, evidence root, and image-inspection path; a missing required capability is `ENVIRONMENT-BLOCKED`.
+5. When the change has actual UI effects (visual review is required) or the project contract requires it, verify that every applicable surface has a configured screenshot matrix, evidence root, and image-inspection path; a missing required capability is `ENVIRONMENT-BLOCKED`.
 6. Create a Goal Contract whose required criterion is:
 
    > A fresh full E2E verification over the fixed scope reports zero failed scenarios across the configured consecutive-green requirement (default 1), with exact runner output, no scope shrink, no test deletion/skip/weakening, and no automatic baseline acceptance.
@@ -243,7 +243,7 @@ For every `APPLICABLE` surface, in order:
 3. Start the surface and poll its declared readiness signal. A started process, open port, or fixed sleep is not readiness.
 4. Attach server logs and browser console/page-error/request capture before the first interaction.
 5. For web, open the configured browser visibly when human-QC is requested. Use semantic/accessible actions and stable locators. Follow the configured runner's native wait strategy or an evidenced bounded project helper for readiness/actionability and expected positive/negative outcomes, including applicable error states. Apply action delay only when the project contract configures it, and observe any real settle signal separately.
-6. Drive the scenario through the real interface using the project's declared test format. Capture trace/video/console/request evidence when configured. When visual review is requested or required, capture each project-declared matrix state and viewport, store evidence under the configured root, open/read every required image, record observations, and redact sensitive content.
+6. Drive the scenario through the real interface using the project's declared test format. Capture trace/video/console/request evidence when configured. When the change has actual UI effects (visual review is required) or the project contract requires it, capture each project-declared matrix state and viewport, store evidence under the configured root, open/read every required image, record observations, and redact sensitive content.
 6a. **Transition capture (visual mode, per the resolved `uiStateCapture.mode`).** Under `declared-only` (the default), capture the matrix and record relevant state-changing actions as transition coverage gaps; under `off`, record transition coverage once as `N/A — uiStateCapture off: {reason}`; the item 6 matrix remains in every mode. Under `every-action` (opt-in), capture transitions only through a source-verified project boundary, after the configured runner observes the expected postcondition and any project-configured pacing. These captures are additive to the matrix. Write manifest rows using the configured owner/case identity and evidence path; include the evidence needed to connect captures to expected outcomes. If the project has no supported boundary, report that limitation instead of inventing one or forcing an object model.
 7. Tear down only processes/services started by this run. Preserve accepted baselines and record candidate evidence separately.
 

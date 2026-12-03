@@ -117,8 +117,21 @@ test('TC-PCI-093: standalone planning, review and PR carriers reach one shared U
     assert.match(e2eEntry, /Actual UI changes require visual review under the shared acceptance contract/);
     assert.match(e2eEntry, /waive a framework- or project-required gate or skip E2E execution/);
     const experience = read('experience-review/SKILL.md');
-    assert.match(experience, /For UI-changing work, an unavailable/);
+    assert.match(experience, /For UI-changing work, classify the surface `ENVIRONMENT-BLOCKED`/);
+    assert.match(experience, /the review handoff status is `UNVERIFIED`/);
+    assert.match(experience, /parent's `\*-e2e` \(UI\) or `\*-observable-review` \(non-UI\)/);
     assert.match(experience, /a non-UI round becomes `ENVIRONMENT-BLOCKED`/);
+    assert.match(experience, /A non-UI round is a round for a surface that is not user-facing/);
+    const prReview = read('pr-review/SKILL.md');
+    assert.match(prReview, /UI verification: UNVERIFIED/);
+    assert.match(prReview, /not a user skip/);
+    assert.match(read('test-review/SKILL.md'), /Static scope override/);
+    assert.match(read('plan/SKILL.md'), /Name the final verifier/);
+    const doc = fs.readFileSync(path.join(repoRoot, '.claude', 'docs', 'configuration', 'experience-verification.md'), 'utf8');
+    assert.match(doc, /The required lenses are `\/ui-design --mode=review`/);
+    assert.match(doc, /real changed-journey E2E/);
+    assert.match(doc, /`\/experience-review`/);
+    assert.match(doc, /UI changes require visual review/);
     const canonical = read('shared/sync-inline-versions.md');
     const contract = canonical.split('## SYNC:experience-acceptance-contract\n')[1].split('\n---')[0];
     assert.match(contract, /Every UI-changing task or pull request plans and performs `\/ui-design --mode=review`/);
@@ -132,4 +145,67 @@ test('TC-PCI-093: standalone planning, review and PR carriers reach one shared U
     assert.doesNotMatch(e2e, /There is no framework-wide (?:visual|screenshot) default/);
     assert.match(e2e, /actual UI changes under `experience-acceptance-contract`/i);
     assert.match(e2e, /cannot waive a framework- or project-required visual gate/);
+});
+
+test('TC-PCI-096: every --tests=defer workflow names its final UI verifier', () => {
+    for (const name of [
+        'workflow-feature',
+        'workflow-bugfix',
+        'workflow-implement-spec',
+        'workflow-refactor',
+        'workflow-greenfield-init',
+        'workflow-big-feature',
+        'workflow-spec-sync',
+        'workflow-code-to-spec'
+    ]) {
+        const workflow = workflows[name];
+        const sequences = (workflow.variants ? Object.values(workflow.variants).map(variant => variant.sequence) : [workflow.sequence]).filter(
+            sequence => Array.isArray(sequence) && sequence.some(step => step?.skill === 'workflow-review-changes')
+        );
+        assert.ok(sequences.length > 0, `${name} must contain a deferred review sequence`);
+        for (const sequence of sequences) {
+            const e2e = sequence.find(step => typeof step === 'object' && /-e2e$/.test(step.id || ''));
+            assert.ok(e2e, `${name} must name a final E2E verifier`);
+            assert.equal(e2e.skill, 'workflow-e2e', `${name} E2E verifier must be workflow-e2e`);
+            assert.equal(e2e.args, '--source=context', `${name} E2E verifier must use --source=context`);
+            assert.ok(e2e.role === 'gate' || e2e.role === 'optional', `${name} E2E verifier must gate or be opt-in`);
+            if (e2e.role === 'optional') {
+                assert.match(e2e.applicability.when, /actual UI effects/, `${name} E2E verifier must trigger on UI effects`);
+            }
+            const reviewIndex = sequence.findIndex(step => step?.skill === 'workflow-review-changes');
+            assert.ok(reviewIndex >= 0 && reviewIndex < sequence.indexOf(e2e), `${name} E2E verifier must follow the review`);
+        }
+    }
+});
+
+test('TC-PCI-097: every deferred workflow names its final non-UI observable verifier', () => {
+    for (const name of [
+        'workflow-feature',
+        'workflow-bugfix',
+        'workflow-implement-spec',
+        'workflow-refactor',
+        'workflow-greenfield-init',
+        'workflow-big-feature',
+        'workflow-spec-sync',
+        'workflow-code-to-spec'
+    ]) {
+        const workflow = workflows[name];
+        const sequences = (workflow.variants ? Object.values(workflow.variants).map(variant => variant.sequence) : [workflow.sequence]).filter(
+            sequence => Array.isArray(sequence) && sequence.some(step => step?.skill === 'workflow-review-changes')
+        );
+        assert.ok(sequences.length > 0, `${name} must contain a deferred review sequence`);
+        for (const sequence of sequences) {
+            const e2e = sequence.find(step => /-e2e$/.test(step?.id || ''));
+            const observable = sequence.find(step => /-observable-review$/.test(step?.id || ''));
+            assert.ok(observable, `${name} must name a non-UI observable verifier`);
+            assert.equal(observable.skill, 'experience-review', `${name} observable verifier must be experience-review`);
+            assert.equal(observable.args, '--rounds=0', `${name} observable verifier must be report-only`);
+            assert.equal(observable.role, 'optional', `${name} observable verifier must be opt-in`);
+            assert.match(observable.applicability.when, /non-UI observable surface/, `${name} observable verifier must trigger on non-UI surfaces`);
+            assert.ok(
+                sequence.indexOf(e2e) >= 0 && sequence.indexOf(e2e) < sequence.indexOf(observable),
+                `${name} observable verifier must follow the UI verifier`
+            );
+        }
+    }
 });

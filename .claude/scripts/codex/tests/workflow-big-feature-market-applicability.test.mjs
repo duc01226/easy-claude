@@ -51,6 +51,7 @@ const expectedSequence = [
     'workflow-review-changes --tests=defer',
     'integration-test --mode=verify',
     'workflow-e2e --source=context',
+    'experience-review --rounds=0',
     'test --proven=@verify',
     'workflow-end',
     'watzup'
@@ -145,7 +146,7 @@ test('market-analysis parity, consumer obligations, and all workflow steps stay 
         workflow.preActions.injectContext,
         /research phase .* is validated with the user once via ask user question tool, and the business case gets one go\/no-go confirmation/
     );
-    assert.equal(sequence.length, 39);
+    assert.equal(sequence.length, 40);
     assert.deepEqual(sequence, expectedSequence);
     assert.equal(sequence[sequence.indexOf('market-analysis') + 1], 'business-evaluation');
     // The registry owns the chain; the skill carries exactly ONE parity line (the verifier parses it) and no display copy.

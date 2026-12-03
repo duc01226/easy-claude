@@ -19,9 +19,9 @@ Mode selection and registry loading prepare tracking; any 'first action' below m
 
 Explicit step-skill calls by mode (registry order; roles and conditions remain owned by the registry):
 
-- Mode `default`: [`/spec [mode=tests]`](../spec/SKILL.md) (core) → [`/work-item --mode=review --type=spec-tests`](../work-item/SKILL.md) (optional; conditional) → [`/integration-test`](../integration-test/SKILL.md) (optional; conditional) → [`/spec [mode=sync]`](../spec/SKILL.md) (gate) → [`/workflow-review-changes --tests=defer`](../workflow-review-changes/SKILL.md) (gate) → [`/integration-test --mode=verify`](../integration-test/SKILL.md) (optional; conditional) → [`/test --proven=@verify`](../test/SKILL.md) (gate) → [`/workflow-end`](../workflow-end/SKILL.md) (gate) → [`/watzup`](../watzup/SKILL.md) (optional; conditional)
-  Phase todos: Specify (2) → Build (2; exit spec-synced) → Review (1; exit review-converged) → Verify (2; exit tests-pass) → Close (2; exit run-closed)
-<!-- workflow-mode:default fingerprint:e5215bb4a91a593011ef37d8d1591c51c807310cdc0a11757a529e19249582ef -->
+- Mode `default`: [`/spec [mode=tests]`](../spec/SKILL.md) (core) → [`/work-item --mode=review --type=spec-tests`](../work-item/SKILL.md) (optional; conditional) → [`/integration-test`](../integration-test/SKILL.md) (optional; conditional) → [`/spec [mode=sync]`](../spec/SKILL.md) (gate) → [`/workflow-review-changes --tests=defer`](../workflow-review-changes/SKILL.md) (gate) → [`/integration-test --mode=verify`](../integration-test/SKILL.md) (optional; conditional) → [`/workflow-e2e --source=context`](../workflow-e2e/SKILL.md) (optional; conditional) → [`/experience-review --rounds=0`](../experience-review/SKILL.md) (optional; conditional) → [`/test --proven=@verify`](../test/SKILL.md) (gate) → [`/workflow-end`](../workflow-end/SKILL.md) (gate) → [`/watzup`](../watzup/SKILL.md) (optional; conditional)
+  Phase todos: Specify (2) → Build (2; exit spec-synced) → Review (1; exit review-converged) → Verify (4; exit tests-pass) → Close (2; exit run-closed)
+<!-- workflow-mode:default fingerprint:c1a9ab728ab5a71bec3565ea7ea539a9335bd4f7a97efdc4a7049533674d5ce0 -->
 
 Regenerate this block with `node .claude/scripts/lib/workflow-skill-contract.cjs --write` after registry edits; [`/sync-codex`](../sync-codex/SKILL.md) refreshes it before mirroring.
 <!-- WORKFLOW-CALLS:END -->
@@ -34,9 +34,9 @@ Regenerate this block with `node .claude/scripts/lib/workflow-skill-contract.cjs
 
 **Use when:** code already changed and its specs, test cases or docs may be stale. To write tests for code nobody changed, use `/workflow-integration-test --mode=write`; to drive a red suite to green, use `/workflow-integration-test --mode=green`; for a change still being built, the feature/bugfix workflows own spec sync themselves.
 
-**IMPORTANT MANDATORY Steps:** /spec [mode=tests] -> /work-item --mode=review --type=spec-tests -> /integration-test -> /spec [mode=sync] -> /workflow-review-changes --tests=defer -> /integration-test --mode=verify -> /test --proven=@verify -> /workflow-end -> /watzup
+**IMPORTANT MANDATORY Steps:** /spec [mode=tests] -> /work-item --mode=review --type=spec-tests -> /integration-test -> /spec [mode=sync] -> /workflow-review-changes --tests=defer -> /integration-test --mode=verify -> /workflow-e2e --source=context -> /experience-review --rounds=0 -> /test --proven=@verify -> /workflow-end -> /watzup
 
-**Steps:** /spec [mode=tests] → /work-item --mode=review --type=spec-tests → /integration-test → /spec [mode=sync] → /workflow-review-changes --tests=defer → /integration-test --mode=verify → /test --proven=@verify → /workflow-end → /watzup
+**Steps:** /spec [mode=tests] → /work-item --mode=review --type=spec-tests → /integration-test → /spec [mode=sync] → /workflow-review-changes --tests=defer → /integration-test --mode=verify → /workflow-e2e --source=context → /experience-review --rounds=0 → /test --proven=@verify → /workflow-end → /watzup
 
 The registry owns the recommended order, gates and optional conditions; see [Recommended Skills](#recommended-skills).
 
@@ -93,6 +93,8 @@ Record the triggering change's triage before choosing depth. Risk and ambiguity 
 | `/spec [mode=sync]` | gate | Always, after the cases and tests it reconciles and before the review that checks it. | `spec-synced` |
 | `/workflow-review-changes --tests=defer` | gate | Always, after the spec sync, INLINE in the main session: one static review of the triggering change and this run's cases, tests and docs (its docs step syncs the docs). A trigger whose converged review report still matches its current commit or diff narrows the review to this run's delta and its interaction with the trigger; a later trigger edit is part of the delta, and the review is never skipped. The verify and test gates below run the tests. | `review-converged` |
 | `/integration-test --mode=verify` | optional | When: Integration test code was written or changed in this run, or an integration test covers behavior the triggering change altered. · Skip reason: No integration test was written or changed and none covers the altered behavior; the test gate proves the remaining suites. | Repeat-policy proof for integration suites. |
+| `/workflow-e2e --source=context` | optional | When: The current target has actual UI effects (rendered templates, assets, configuration, copy or callers) or the user explicitly requests E2E work. · Skip reason: The current target has no actual UI effects and the user did not request E2E work; the optional E2E handoff is disabled by default and the evidence-backed N/A is recorded. | UI journey verified, or an evidence-backed N/A. |
+| `/experience-review --rounds=0` | optional | non-UI observable surface (API, CLI, background service, library output or generated artifact), or an explicit runtime-review request | observable surface verified, or an evidence-backed N/A |
 | `/test --proven=@verify` | gate | Always; runs only the tiers this run's verify report does not cover. | `tests-pass` |
 | `/workflow-end` | gate | Always, last; prints the recap when `/watzup` does not run. | `run-closed` |
 | `/watzup` | optional | When: The user asked for a session report or an HTML wrap-up, or the session spanned several workflows or prompts that need one consolidated handoff. · Skip reason: workflow-end printed the recap, or the short handoff when nothing was built, and every applicable outcome gate passed. | Consolidated session report. |

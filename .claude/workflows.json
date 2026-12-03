@@ -331,6 +331,16 @@
           "role": "gate"
         },
         {
+          "id": "big-feature-observable-review",
+          "skill": "experience-review",
+          "args": "--rounds=0",
+          "role": "optional",
+          "applicability": {
+            "when": "The current target has a non-UI observable surface (API, CLI, background service, library output or generated artifact) or the user explicitly requests runtime experience review. This step is the named final verifier for the deferred non-UI observable exercise.",
+            "skipReason": "The current target has no non-UI observable surface and the user did not request runtime experience review; the evidence-backed N/A is recorded."
+          }
+        },
+        {
           "id": "big-feature-test",
           "skill": "test",
           "role": "gate",
@@ -421,6 +431,7 @@
           "steps": [
             "big-feature-integration-verify",
             "big-feature-e2e",
+            "big-feature-observable-review",
             "big-feature-test"
           ],
           "exit": [
@@ -597,8 +608,18 @@
           "args": "--source=context",
           "role": "optional",
           "applicability": {
-            "when": "The user explicitly requests E2E work, such as asking to include, write, call, run, or do E2E or end-to-end verification.",
-            "skipReason": "No explicit E2E request was found in the user prompt; the optional E2E handoff is disabled by default."
+            "when": "The current target has actual UI effects (rendered templates, assets, configuration, copy or callers) or the user explicitly requests E2E work. This step is the named final verifier for the deferred UI exercise.",
+            "skipReason": "The current target has no actual UI effects and the user did not request E2E work; the optional E2E handoff is disabled by default and the evidence-backed N/A is recorded."
+          }
+        },
+        {
+          "id": "bugfix-observable-review",
+          "skill": "experience-review",
+          "args": "--rounds=0",
+          "role": "optional",
+          "applicability": {
+            "when": "The current target has a non-UI observable surface (API, CLI, background service, library output or generated artifact) or the user explicitly requests runtime experience review. This step is the named final verifier for the deferred non-UI observable exercise.",
+            "skipReason": "The current target has no non-UI observable surface and the user did not request runtime experience review; the evidence-backed N/A is recorded."
           }
         },
         {
@@ -679,6 +700,7 @@
           "steps": [
             "bugfix-test-verify",
             "bugfix-e2e",
+            "bugfix-observable-review",
             "bugfix-demo-guide"
           ],
           "exit": [
@@ -988,8 +1010,18 @@
           "args": "--source=context",
           "role": "optional",
           "applicability": {
-            "when": "The user explicitly requests E2E work, such as asking to include, write, call, run, or do E2E or end-to-end verification.",
-            "skipReason": "No explicit E2E request was found in the user prompt; the optional E2E handoff is disabled by default."
+            "when": "The current target has actual UI effects (rendered templates, assets, configuration, copy or callers) or the user explicitly requests E2E work. This step is the named final verifier for the deferred UI exercise.",
+            "skipReason": "The current target has no actual UI effects and the user did not request E2E work; the optional E2E handoff is disabled by default and the evidence-backed N/A is recorded."
+          }
+        },
+        {
+          "id": "feature-observable-review",
+          "skill": "experience-review",
+          "args": "--rounds=0",
+          "role": "optional",
+          "applicability": {
+            "when": "The current target has a non-UI observable surface (API, CLI, background service, library output or generated artifact) or the user explicitly requests runtime experience review. This step is the named final verifier for the deferred non-UI observable exercise.",
+            "skipReason": "The current target has no non-UI observable surface and the user did not request runtime experience review; the evidence-backed N/A is recorded."
           }
         },
         {
@@ -1077,6 +1109,7 @@
           "steps": [
             "feature-integration-verify",
             "feature-e2e",
+            "feature-observable-review",
             "feature-test",
             "feature-demo-guide"
           ],
@@ -1213,8 +1246,18 @@
               "args": "--source=context",
               "role": "optional",
               "applicability": {
-                "when": "The user explicitly requests E2E work, such as asking to include, write, call, run, or do E2E or end-to-end verification.",
-                "skipReason": "No explicit E2E request was found in the user prompt; the optional E2E handoff is disabled by default."
+                "when": "The current target has actual UI effects (rendered templates, assets, configuration, copy or callers) or the user explicitly requests E2E work. This step is the named final verifier for the deferred UI exercise.",
+                "skipReason": "The current target has no actual UI effects and the user did not request E2E work; the optional E2E handoff is disabled by default and the evidence-backed N/A is recorded."
+              }
+            },
+            {
+              "id": "implement-spec-observable-review",
+              "skill": "experience-review",
+              "args": "--rounds=0",
+              "role": "optional",
+              "applicability": {
+                "when": "The current target has a non-UI observable surface (API, CLI, background service, library output or generated artifact) or the user explicitly requests runtime experience review. This step is the named final verifier for the deferred non-UI observable exercise.",
+                "skipReason": "The current target has no non-UI observable surface and the user did not request runtime experience review; the evidence-backed N/A is recorded."
               }
             },
             {
@@ -1284,6 +1327,7 @@
               "steps": [
                 "implement-spec-integration-verify",
                 "implement-spec-e2e",
+                "implement-spec-observable-review",
                 "implement-spec-test"
               ],
               "exit": [
@@ -1374,6 +1418,16 @@
               "role": "gate"
             },
             {
+              "id": "implement-spec-observable-review",
+              "skill": "experience-review",
+              "args": "--rounds=0",
+              "role": "optional",
+              "applicability": {
+                "when": "The current target has a non-UI observable surface (API, CLI, background service, library output or generated artifact) or the user explicitly requests runtime experience review. This step is the named final verifier for the deferred non-UI observable exercise.",
+                "skipReason": "The current target has no non-UI observable surface and the user did not request runtime experience review; the evidence-backed N/A is recorded."
+              }
+            },
+            {
               "id": "implement-spec-test",
               "skill": "test",
               "role": "gate",
@@ -1439,6 +1493,7 @@
               "steps": [
                 "implement-spec-integration-verify",
                 "implement-spec-e2e",
+                "implement-spec-observable-review",
                 "implement-spec-test"
               ],
               "exit": [
@@ -1533,8 +1588,18 @@
           "args": "--source=context",
           "role": "optional",
           "applicability": {
-            "when": "The user explicitly requests E2E work, such as asking to include, write, call, run, or do E2E or end-to-end verification.",
-            "skipReason": "No explicit E2E request was found in the user prompt; the optional E2E handoff is disabled by default."
+            "when": "The current target has actual UI effects (rendered templates, assets, configuration, copy or callers) or the user explicitly requests E2E work. This step is the named final verifier for the deferred UI exercise.",
+            "skipReason": "The current target has no actual UI effects and the user did not request E2E work; the optional E2E handoff is disabled by default and the evidence-backed N/A is recorded."
+          }
+        },
+        {
+          "id": "implement-spec-observable-review",
+          "skill": "experience-review",
+          "args": "--rounds=0",
+          "role": "optional",
+          "applicability": {
+            "when": "The current target has a non-UI observable surface (API, CLI, background service, library output or generated artifact) or the user explicitly requests runtime experience review. This step is the named final verifier for the deferred non-UI observable exercise.",
+            "skipReason": "The current target has no non-UI observable surface and the user did not request runtime experience review; the evidence-backed N/A is recorded."
           }
         },
         {
@@ -1996,6 +2061,26 @@
           "role": "gate"
         },
         {
+          "id": "greenfield-e2e",
+          "skill": "workflow-e2e",
+          "args": "--source=context",
+          "role": "optional",
+          "applicability": {
+            "when": "The current target has actual UI effects (rendered templates, assets, configuration, copy or callers) or the user explicitly requests E2E work. This step is the named final verifier for the deferred UI exercise.",
+            "skipReason": "The current target has no actual UI effects and the user did not request E2E work; the optional E2E handoff is disabled by default and the evidence-backed N/A is recorded."
+          }
+        },
+        {
+          "id": "greenfield-observable-review",
+          "skill": "experience-review",
+          "args": "--rounds=0",
+          "role": "optional",
+          "applicability": {
+            "when": "The current target has a non-UI observable surface (API, CLI, background service, library output or generated artifact) or the user explicitly requests runtime experience review. This step is the named final verifier for the deferred non-UI observable exercise.",
+            "skipReason": "The current target has no non-UI observable surface and the user did not request runtime experience review; the evidence-backed N/A is recorded."
+          }
+        },
+        {
           "id": "final-test",
           "skill": "test",
           "role": "gate"
@@ -2078,6 +2163,8 @@
         {
           "id": "verify",
           "steps": [
+            "greenfield-e2e",
+            "greenfield-observable-review",
             "final-test"
           ],
           "exit": [
@@ -3170,6 +3257,26 @@
           }
         },
         {
+          "id": "refactor-e2e",
+          "skill": "workflow-e2e",
+          "args": "--source=context",
+          "role": "optional",
+          "applicability": {
+            "when": "The current target has actual UI effects (rendered templates, assets, configuration, copy or callers) or the user explicitly requests E2E work. This step is the named final verifier for the deferred UI exercise.",
+            "skipReason": "The current target has no actual UI effects and the user did not request E2E work; the optional E2E handoff is disabled by default and the evidence-backed N/A is recorded."
+          }
+        },
+        {
+          "id": "refactor-observable-review",
+          "skill": "experience-review",
+          "args": "--rounds=0",
+          "role": "optional",
+          "applicability": {
+            "when": "The current target has a non-UI observable surface (API, CLI, background service, library output or generated artifact) or the user explicitly requests runtime experience review. This step is the named final verifier for the deferred non-UI observable exercise.",
+            "skipReason": "The current target has no non-UI observable surface and the user did not request runtime experience review; the evidence-backed N/A is recorded."
+          }
+        },
+        {
           "id": "refactor-test",
           "skill": "test",
           "role": "gate",
@@ -3229,6 +3336,8 @@
           "id": "verify",
           "steps": [
             "refactor-test-verify",
+            "refactor-e2e",
+            "refactor-observable-review",
             "refactor-test"
           ],
           "exit": [
@@ -3665,7 +3774,7 @@
             "when": "The current target includes a configured experienceVerification surface whose reviewOn trigger intersects the diff, or the diff creates or changes a likely user-facing or externally observable surface; when the latter is true without usable configuration, run the skill and record ENVIRONMENT-BLOCKED.",
             "skipReason": "After inspecting docs/project-config.json and the diff, no configured or likely observable surface is in scope; record NOT-APPLICABLE with evidence citing the inspected paths."
           },
-          "args": "--fix-loop --loop-owner=caller"
+          "args": "--fix-loop --loop-owner=caller --tests=defer"
         },
         {
           "id": "validate-findings",
@@ -3887,7 +3996,7 @@
                 "when": "The current target includes a configured experienceVerification surface whose reviewOn trigger intersects the diff, or the diff creates or changes a likely user-facing or externally observable surface; when the latter is true without usable configuration, run the skill and record ENVIRONMENT-BLOCKED.",
                 "skipReason": "After inspecting docs/project-config.json and the diff, no configured or likely observable surface is in scope; record NOT-APPLICABLE with evidence citing the inspected paths."
               },
-              "args": "--review-only"
+              "args": "--review-only --tests=defer"
             },
             {
               "id": "validate-findings",
@@ -4075,7 +4184,7 @@
                 "when": "The current target includes a configured experienceVerification surface whose reviewOn trigger intersects the diff, or the diff creates or changes a likely user-facing or externally observable surface; when the latter is true without usable configuration, run the skill and record ENVIRONMENT-BLOCKED.",
                 "skipReason": "After inspecting docs/project-config.json and the diff, no configured or likely observable surface is in scope; record NOT-APPLICABLE with evidence citing the inspected paths."
               },
-              "args": "--fix-loop --loop-owner=caller"
+              "args": "--fix-loop --loop-owner=caller --tests=defer"
             },
             {
               "id": "validate-findings",
@@ -4581,6 +4690,26 @@
               }
             },
             {
+              "id": "code-to-spec-e2e",
+              "skill": "workflow-e2e",
+              "args": "--source=context",
+              "role": "optional",
+              "applicability": {
+                "when": "The current target has actual UI effects (rendered templates, assets, configuration, copy or callers) or the user explicitly requests E2E work. This step is the named final verifier for the deferred UI exercise.",
+                "skipReason": "The current target has no actual UI effects and the user did not request E2E work; the optional E2E handoff is disabled by default and the evidence-backed N/A is recorded."
+              }
+            },
+            {
+              "id": "code-to-spec-observable-review",
+              "skill": "experience-review",
+              "args": "--rounds=0",
+              "role": "optional",
+              "applicability": {
+                "when": "The current target has a non-UI observable surface (API, CLI, background service, library output or generated artifact) or the user explicitly requests runtime experience review. This step is the named final verifier for the deferred non-UI observable exercise.",
+                "skipReason": "The current target has no non-UI observable surface and the user did not request runtime experience review; the evidence-backed N/A is recorded."
+              }
+            },
+            {
               "id": "update-end",
               "skill": "workflow-end",
               "role": "gate"
@@ -4619,6 +4748,8 @@
             {
               "id": "close",
               "steps": [
+                "code-to-spec-e2e",
+                "code-to-spec-observable-review",
                 "update-end",
                 "update-watzup"
               ],
@@ -4737,6 +4868,26 @@
           "applicability": {
             "when": "A derived index, README or reference doc that embeds the updated spec must be refreshed.",
             "skipReason": "No derived index or reference doc embeds the updated spec; the spec steps wrote the canonical owner."
+          }
+        },
+        {
+          "id": "code-to-spec-e2e",
+          "skill": "workflow-e2e",
+          "args": "--source=context",
+          "role": "optional",
+          "applicability": {
+            "when": "The current target has actual UI effects (rendered templates, assets, configuration, copy or callers) or the user explicitly requests E2E work. This step is the named final verifier for the deferred UI exercise.",
+            "skipReason": "The current target has no actual UI effects and the user did not request E2E work; the optional E2E handoff is disabled by default and the evidence-backed N/A is recorded."
+          }
+        },
+        {
+          "id": "code-to-spec-observable-review",
+          "skill": "experience-review",
+          "args": "--rounds=0",
+          "role": "optional",
+          "applicability": {
+            "when": "The current target has a non-UI observable surface (API, CLI, background service, library output or generated artifact) or the user explicitly requests runtime experience review. This step is the named final verifier for the deferred non-UI observable exercise.",
+            "skipReason": "The current target has no non-UI observable surface and the user did not request runtime experience review; the evidence-backed N/A is recorded."
           }
         },
         {
@@ -4934,6 +5085,26 @@
           }
         },
         {
+          "id": "spec-sync-e2e",
+          "skill": "workflow-e2e",
+          "args": "--source=context",
+          "role": "optional",
+          "applicability": {
+            "when": "The current target has actual UI effects (rendered templates, assets, configuration, copy or callers) or the user explicitly requests E2E work. This step is the named final verifier for the deferred UI exercise.",
+            "skipReason": "The current target has no actual UI effects and the user did not request E2E work; the optional E2E handoff is disabled by default and the evidence-backed N/A is recorded."
+          }
+        },
+        {
+          "id": "spec-sync-observable-review",
+          "skill": "experience-review",
+          "args": "--rounds=0",
+          "role": "optional",
+          "applicability": {
+            "when": "The current target has a non-UI observable surface (API, CLI, background service, library output or generated artifact) or the user explicitly requests runtime experience review. This step is the named final verifier for the deferred non-UI observable exercise.",
+            "skipReason": "The current target has no non-UI observable surface and the user did not request runtime experience review; the evidence-backed N/A is recorded."
+          }
+        },
+        {
           "id": "spec-sync-test",
           "skill": "test",
           "role": "gate",
@@ -4986,6 +5157,8 @@
           "id": "verify",
           "steps": [
             "spec-sync-integration-verification",
+            "spec-sync-e2e",
+            "spec-sync-observable-review",
             "spec-sync-test"
           ],
           "exit": [

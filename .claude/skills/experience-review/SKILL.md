@@ -52,11 +52,17 @@ Classify from project, repository and tool evidence:
 - `ENVIRONMENT-BLOCKED`: a relevant surface lacks a required capability; name it and preserve diagnostics.
 - `UNVERIFIED`: required observations or judgments remain missing; never relabel this as N/A.
 
+For UI-changing work, a surface that lacks a required capability is classified `ENVIRONMENT-BLOCKED`; the review handoff status is `UNVERIFIED` under `experience-acceptance-contract` clause 11. The two labels describe the surface state and the review verdict; neither is PASS or N/A.
+
 Without `experienceVerification`, use an evidenced existing runner and record the adoption limitation; never invent defaults. Keep disposable reports/evidence under project `tmp/` or `temp/`, including configured evidence storage.
 
 Resolve lifecycle from `experienceVerification.surfaces[].localRun`: dependency/start/readiness/log/teardown. When absent, derive commands from package/task/compose/CI scripts or run instructions, cite `file:line` and propose the derived `localRun` in the report. Unresolved commands, ports, accounts or fixtures remain blocked. **Keep derived commands:** after a run in which the derived commands reached readiness and tore down cleanly, ask once whether to save them as that surface's `localRun` through `/project-config` (consent: yes); save only commands and credential references, never a secret value. A decline is recorded in the report; the next review proposes them again.
 
 When `e2eTesting.execution` exists, match `surfaceIds[]` to the configured surfaces: surface `localRun` owns lifecycle; the E2E profile owns auth/data/browser/evidence/convergence. Fill missing values only from evidenced project references, runner config, scripts and fixture/auth docs.
+
+### 2a. Deferred/static mode (`--tests=defer`)
+
+When the invocation carries `--tests=defer`, stop after this step: plan the matrix and capability, inspect only current existing evidence, and return an explicit `UNVERIFIED` handoff naming the attempted check, missing proof, reason and the named final verifier. Do not launch the app or runner, capture, repair or re-exercise; the parent's `*-e2e` (UI) or `*-observable-review` (non-UI) final verifier owns the exercise. When no parent verifier exists, name the user/next owner as the handoff owner. `--fix-loop` and `--loop-owner=caller` do not override this static boundary.
 
 ### 3. Start, instrument and exercise
 
@@ -83,7 +89,7 @@ Inspect the environment as a competing cause before attributing a defect. Missin
 
 ### 5. Repair and re-exercise
 
-Skip repairs in review-only, report-only, caller-owned passes or `--rounds=0`. Only standalone `--fix-loop` repairs within the selected budget; each round follows this sequence:
+When `--tests=defer` is present, Step 2a owns the pass: plan only and return the handoff; do not enter this repair loop. Skip repairs in review-only, report-only, caller-owned passes or `--rounds=0`. Only standalone `--fix-loop` repairs within the selected budget; each round follows this sequence:
 
 1. Adjudicate BLOCKING findings with observation and `file:line` evidence: `SOURCE-WRONG`, `EXPECTATION-WRONG`, `TEST-CONDITION-INVALID`, `ENVIRONMENT-BLOCKED` or `AMBIGUOUS`. Ask the owner for ambiguity; an expectation issue is routed, not rewritten here.
 2. Use `/fix` at the invariant's owning layer (`--target=ui` for visual/layout defects). Expectations, baselines, snapshots, tests, fixtures, assertions and acceptance criteria remain read-only.
@@ -92,9 +98,9 @@ Skip repairs in review-only, report-only, caller-owned passes or `--rounds=0`. O
 5. **Round Integrity Check:** no dropped surface/state/viewport/condition, applicability downgrade, weakened journey/criterion, omitted required capture or detached/filtered log channel. Restore coverage and rerun if this fails.
 6. Append round number, BLOCKING counts in/out, verdicts, changed paths and review outcome.
 
-For UI-changing work, an unavailable app, runner, fixture or image-inspection capability requires preserving the full matrix and returning an explicit UNVERIFIED handoff with the attempted check, missing proof, reason and next owner; no additional bypass question is required. This does not waive known failures, unresolved intent or stricter parent/project gates.
+For UI-changing work, classify the surface `ENVIRONMENT-BLOCKED` when the capability is unavailable, preserve the full matrix, and return an explicit `UNVERIFIED` handoff with the attempted check, missing proof, reason and next owner; no additional bypass question is required. This does not waive known failures, unresolved intent or stricter parent/project gates.
 
-Convergence requires a fresh full exercise with zero BLOCKING defects AND a passed integrity check. Stop and escalate through the host's question tool when defects remain at the cap, fail to shrink across two consecutive rounds, increase, a non-UI round becomes `ENVIRONMENT-BLOCKED`, or another required gate needs an owner decision. Report `NOT-CONVERGED` or the actual capability limitation, never a partial pass.
+Convergence requires a fresh full exercise with zero BLOCKING defects AND a passed integrity check. Stop and escalate through the host's question tool when defects remain at the cap, fail to shrink across two consecutive rounds, increase, a non-UI round becomes `ENVIRONMENT-BLOCKED`, or another required gate needs an owner decision. A non-UI round is a round for a surface that is not user-facing. Report `NOT-CONVERGED` or the actual capability limitation, never a partial pass.
 
 ### 6. Compare, tear down and hand off
 
