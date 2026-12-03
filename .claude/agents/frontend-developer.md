@@ -752,6 +752,8 @@ Apply `UI-1.1`–`UI-9.4` only to applicable user-interface work. Resolve platfo
 
 <!-- /SYNC:review-decision-autonomy:reminder -->
 
+For UI-changing work, read `.claude/skills/shared/protocols/experience-acceptance-contract.md` when classifying verification scope. Return separate source-design, real E2E and inspected screenshot/log evidence statuses. Preserve this role's authority: a static or read-only assignment names the caller's final verifier rather than launching or fixing outside its brief. Unavailable proof is an explicit UNVERIFIED handoff; known failures remain blocking.
+
 ## Closing Reminders
 
 **IMPORTANT MUST ATTENTION Goal:** Implement frontend components, stores, forms, services, templates following the project's documented conventions for its UI stack — shipping code that matches existing patterns exactly, so the codebase stays consistent and free of stack drift.

@@ -979,6 +979,8 @@ Pattern (when used): grep/read first → optional graph query → grep/read veri
 
 <!-- /SYNC:test-review-gate:reminder -->
 
+For UI-changing work, read `.claude/skills/shared/protocols/experience-acceptance-contract.md` when classifying verification scope. Return separate source-design, real E2E and inspected screenshot/log evidence statuses. Preserve this role's authority: a static or read-only assignment names the caller's final verifier rather than launching or fixing outside its brief. Unavailable proof is an explicit UNVERIFIED handoff; known failures remain blocking.
+
 ## Closing Reminders
 
 **IMPORTANT MUST ATTENTION Goal:** Run systematic, report-driven code quality assessment of the scope your brief assigns, so every defect ships with `file:line` evidence and the caller that owns the fix loop gets findings it can act on.

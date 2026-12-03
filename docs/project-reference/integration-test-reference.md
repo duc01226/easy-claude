@@ -1,6 +1,6 @@
 # Integration Test Reference
 
-<!-- Last scanned: 2026-10-03 -->
+<!-- Last scanned: 2026-12-03 -->
 <!-- This file is referenced by Claude skills and agents for project-specific context. -->
 
 ## Quick Summary
@@ -38,7 +38,7 @@ Tooling and mirror tests use `node:test` under `.claude/scripts/tests/`, `.claud
 
 Antigravity bridge checks run in the scripts-test stage. Read `.claude/scripts/tests/antigravity-hooks.test.cjs` when updating the bridge or its generated group. Each fixture uses a temporary workspace, launches the scripts with Antigravity-shaped input, and asserts the emitted decisions or context.
 
-Integration is process/filesystem based: `runHook` spawns `node`, merges test environment overrides, writes JSON to stdin, captures stdout/stderr, and kills timed-out children (`.claude/hooks/tests/lib/hook-runner.cjs:37-119`). No container, web server, database, broker, or service startup is configured (`docs/project-config.json`, `databases`, `messaging`, `api`, `infrastructure`).
+Integration is process/filesystem based: `runHook` spawns `node`, merges test environment overrides, writes JSON to stdin, captures stdout/stderr, and kills timed-out children (`.claude/hooks/tests/lib/hook-runner.cjs:37-119`). The hook harness needs no container, database or broker (`docs/project-config.json`, `databases`, `messaging`, `api`, `infrastructure`). The optional task-track browser harness starts its own local workspace server through the declared `experienceVerification.surfaces[].localRun` owner; read `e2e-test-reference.md` in the configured reference-docs root when testing that UI.
 
 ## Test Base Classes
 
@@ -73,7 +73,7 @@ A test that asserts something about every live source (a removed name appears no
 
 ## Configuration
 
-Canonical commands live in `docs/project-config.json` (`testing.commands`). There is no host `package.json` script — the framework is self-running by design. No `integrationTestVerify` override, database connection, or startup/system-check command is configured.
+Canonical commands live in `docs/project-config.json` (`testing.commands`). The root `package.json` has no test script — the framework verification entry points are self-running. No `integrationTestVerify` override or database connection is configured; the optional browser harness owns its declared local startup and readiness checks (`docs/project-config.json` → `experienceVerification.surfaces[].localRun`).
 
 The suite runner sets `CLAUDE_PROJECT_DIR` before loading suites (`.claude/hooks/tests/run-all-tests.cjs:16-24`). Child-process helpers merge per-call `env`; parent-process mutations must use `createEnvSaver`/`setupClaudeEnvFile` and restore in `finally` (`.claude/hooks/tests/lib/test-utils.cjs:117-195`).
 

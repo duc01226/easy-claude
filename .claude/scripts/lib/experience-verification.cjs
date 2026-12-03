@@ -41,6 +41,8 @@ const TREE_ID = /^[0-9a-f]{40}(?:[0-9a-f]{24})?$/;
 const CAPTURE_KINDS = Object.freeze(['screenshot', 'video', 'trace', 'log']);
 const ATTACHABLE_KINDS = Object.freeze(['screenshot', 'video']);
 const PR_EVIDENCE_STATUSES = Object.freeze(['MATCHED', 'STALE', 'MISSING', 'INVALID', 'NOT-OBSERVABLE', 'SKIPPED-BY-USER']);
+// Per-call review scopes, not project-size limits. Reconcile larger scopes across explicit batches.
+const UI_EVIDENCE_LIMITS = Object.freeze({ surfaces: 64, records: 256, entriesPerRecord: 512 });
 
 const own = (value, key) => Object.prototype.hasOwnProperty.call(value, key);
 const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -459,11 +461,94 @@ function renderPrEvidence(input = {}) {
     return { status: 'MATCHED', markdown: `${lines.join('\n')}\n`, attachable };
 }
 
+/**
+ * Check supplied runtime metadata, not image authenticity, static design approval or acceptance.
+ * Incomplete proof permits an explicitly UNVERIFIED handoff; a known failure is not waived.
+ * The caller still owns real exercise, complete matrix reconciliation and stricter project gates.
+ */
+function assessUiEvidence(input = {}) {
+    if (!isObject(input)) throw new Error('ui-evidence input must be an object');
+    if (typeof input.uiChange !== 'boolean') throw new Error('uiChange must be boolean after inspecting actual surface effects');
+    if (!input.uiChange) {
+        const errors = [];
+        text(input.reason, 'reason', errors, 4096);
+        if (errors.length) throw new Error(errors.join('; '));
+        return { status: 'NOT-APPLICABLE', complete: false, canHandoff: true, reasons: [input.reason], surfaces: [] };
+    }
+    if (typeof input.candidateTree !== 'string' || !TREE_ID.test(input.candidateTree)) throw new Error('candidateTree must identify the exercised candidate');
+    const errors = [];
+    stringArray(input.surfaceIds, 'surfaceIds', errors, UI_EVIDENCE_LIMITS.surfaces);
+    if (!errors.length) input.surfaceIds.forEach((id, index) => text(id, `surfaceIds[${index}]`, errors, 256));
+    if (errors.length) throw new Error(errors.join('; '));
+    if (new Set(input.surfaceIds).size !== input.surfaceIds.length) throw new Error('surfaceIds must be unique');
+    const records = input.records === undefined ? [] : input.records;
+    if (!Array.isArray(records) || records.length > UI_EVIDENCE_LIMITS.records) {
+        throw new Error(`records must be an array with at most ${UI_EVIDENCE_LIMITS.records} entries`);
+    }
+    const bySurface = new Map();
+    for (const record of records) {
+        if (!isObject(record) || typeof record.surfaceId !== 'string') throw new Error('each record must identify its surfaceId');
+        const rows = bySurface.get(record.surfaceId) || [];
+        rows.push(record);
+        bySurface.set(record.surfaceId, rows);
+    }
+    const surfaces = input.surfaceIds.map(surfaceId => {
+        const reasons = [];
+        const current = (bySurface.get(surfaceId) || []).filter(record => record.candidateTree === input.candidateTree);
+        const checked = current.map(record => {
+            const oversized = ['observations', 'judgments'].find(
+                field => Array.isArray(record[field]) && record[field].length > UI_EVIDENCE_LIMITS.entriesPerRecord
+            );
+            return {
+                record,
+                validation: oversized ? { valid: false, errors: [`${oversized} exceeds the per-record review bound`] } : validateEvidenceRecord(record)
+            };
+        });
+        // A conflicting record cannot hide a known failure in another current record.
+        if (
+            checked.some(
+                ({ record, validation }) =>
+                    validation.valid &&
+                    (record.blockingCount > 0 || (record.applicability === 'APPLICABLE' && record.judgments.some(judgment => judgment.result === 'FAIL')))
+            )
+        ) {
+            return { surfaceId, status: 'FAILED', reasons: ['known blocking finding or failed judgment'] };
+        }
+        if (current.length !== 1) {
+            reasons.push(current.length === 0 ? 'missing evidence for this candidate' : 'conflicting current records; retain one reconciled record');
+            return { surfaceId, status: 'UNVERIFIED', reasons };
+        }
+        const { record, validation } = checked[0];
+        if (!validation.valid) return { surfaceId, status: 'UNVERIFIED', reasons: validation.errors };
+        if (record.applicability !== 'APPLICABLE') {
+            return { surfaceId, status: 'UNVERIFIED', reasons: [`required UI surface is ${record.applicability}: ${record.reason}`] };
+        }
+        if (record.blockingCount !== 0) reasons.push('explicit zero blockingCount is missing');
+        if (record.judgments.some(judgment => judgment.result !== 'PASS')) reasons.push('not every required judgment passed');
+        const screenshots = (record.captures || []).filter(capture => capture.kind === 'screenshot');
+        if (screenshots.length === 0) reasons.push('real screenshot evidence is missing');
+        if (screenshots.some(capture => !capture.read || !capture.redacted)) reasons.push('screenshot evidence is unread or unredacted');
+        return { surfaceId, status: reasons.length ? 'UNVERIFIED' : 'COMPLETE', reasons };
+    });
+    const status = surfaces.some(surface => surface.status === 'FAILED')
+        ? 'FAILED'
+        : surfaces.every(surface => surface.status === 'COMPLETE')
+          ? 'COMPLETE'
+          : 'UNVERIFIED';
+    return {
+        status,
+        complete: status === 'COMPLETE',
+        canHandoff: status !== 'FAILED',
+        reasons: surfaces.flatMap(surface => surface.reasons.map(reason => `${surface.surfaceId}: ${reason}`)),
+        surfaces
+    };
+}
+
 function runCli() {
     try {
         const command = process.argv[2];
-        if (process.argv.length !== 3 || !['validate', 'promote', 'compare', 'pr-evidence'].includes(command)) {
-            throw new Error('Use validate|promote|compare|pr-evidence with a JSON object on stdin');
+        if (process.argv.length !== 3 || !['validate', 'promote', 'compare', 'pr-evidence', 'ui-evidence'].includes(command)) {
+            throw new Error('Use validate|promote|compare|pr-evidence|ui-evidence with a JSON object on stdin');
         }
         const input = JSON.parse(require('node:fs').readFileSync(0, 'utf8'));
         const result =
@@ -473,7 +558,9 @@ function runCli() {
                   ? canPromoteBaseline(input)
                   : command === 'pr-evidence'
                     ? renderPrEvidence(input)
-                    : classifyBaselineComparison(input);
+                    : command === 'ui-evidence'
+                      ? assessUiEvidence(input)
+                      : classifyBaselineComparison(input);
         process.stdout.write(`${JSON.stringify(result)}\n`);
         process.exitCode = 0;
     } catch (error) {
@@ -492,6 +579,8 @@ module.exports = {
     COMPARISON_DECISIONS,
     CAPTURE_KINDS,
     PR_EVIDENCE_STATUSES,
+    UI_EVIDENCE_LIMITS,
+    assessUiEvidence,
     validateEvidenceRecord,
     renderPrEvidence,
     deriveReviewStatus,

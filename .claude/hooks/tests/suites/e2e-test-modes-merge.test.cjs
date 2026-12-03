@@ -135,8 +135,9 @@ const tests = [
             // The opt-in loop and its flags
             assert.match(text, /--fix-loop/);
             assert.match(text, /--visual-review=\{true\|false\}/);
-            assert.match(text, /There is no framework-wide screenshot default/);
-            assert.match(text, /A user-supplied false value cannot waive a project-required visual gate/);
+            assert.match(text, /Actual UI changes require visual review/);
+            assert.match(text, /outside UI-changing work there is no screenshot default/);
+            assert.match(text, /A user-supplied false value cannot waive a framework- or project-required visual gate/);
             assert.match(text, /NEVER self-invoke with the flag/);
             // Runner-evidence contract: exact counts, run identity, fixed scope
             assert.match(text, /## Required output/);

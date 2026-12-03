@@ -472,6 +472,8 @@ Connected contracts:
 
 <!-- /SYNC:test-review-gate:reminder -->
 
+For UI-changing work, read `.claude/skills/shared/protocols/experience-acceptance-contract.md` when classifying verification scope. Return separate source-design, real E2E and inspected screenshot/log evidence statuses. Preserve this role's authority: a static or read-only assignment names the caller's final verifier rather than launching or fixing outside its brief. Unavailable proof is an explicit UNVERIFIED handoff; known failures remain blocking.
+
 ## Closing Reminders
 
 **IMPORTANT MUST ATTENTION Goal:** Run the right test suites, analyze results, surface every failure and coverage gap with proof, and deliver a structured report — read-only, so the caller can fix with confidence.

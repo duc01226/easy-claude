@@ -656,14 +656,15 @@ test('production workflows declare required and opt-in near-end E2E handoffs', (
     }
 });
 
-test('E2E visual review is gated by the project contract and reviews generated screenshots', () => {
+test('E2E visual review covers actual UI changes and required project evidence', () => {
     const skillFiles = ['.claude/skills/e2e-test/SKILL.md', '.claude/skills/workflow-e2e/SKILL.md', '.claude/skills/e2e-test/references/mode-verify.md'];
     for (const relativePath of skillFiles) {
         const source = fs.readFileSync(path.join(root, relativePath), 'utf8');
-        // No framework-wide default: the gate resolves from the request and the project contract.
-        assert.match(source, /no framework-wide screenshot default|requested or required by the project contract/i, relativePath);
-        // An explicit false can never waive a project-required gate.
-        assert.match(source, /false value cannot waive a project-required/i, relativePath);
+        // Actual UI changes require the gate; non-UI scopes retain request/project applicability.
+        assert.match(source, /actual UI changes|UI-changing work/i, relativePath);
+        assert.match(source, /requested or required by the project contract/i, relativePath);
+        // An explicit false can never waive the UI-change or project-required gate.
+        assert.match(source, /false value cannot waive a framework- or project-required/i, relativePath);
         // Each required capture is read case by case before synthesis.
         assert.match(source, /case[- ]by[- ]case|read each case|read and record every/i, relativePath);
         assert.match(source, /experience-review/, relativePath);

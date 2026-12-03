@@ -26,3 +26,15 @@ Then stop and wait for an explicit yes before `gh pr ready`, merging or auto-mer
 **MUST ATTENTION** Core Engineering Principles — every plan, implementation and review must be **Easy to change** (purpose: one place per change — reuse first, one owner per rule, interface/DI at volatile boundaries, adapter/wrapper for libraries, factory/strategy for real variants, no speculative abstraction) · **Easy to scale** (extend by addition, bounded growth, explicit boundaries, sized to the project's real profile) · **Easy to maintain** (intent-named tests that fail when the rule breaks across happy/error/edge paths; harness green locally and in CI). **Choosing between options** (brainstorms, business or spec choices and any choice you put to the user included; a project or more specific rule that sets them still decides): drop any that fails a must-have, then favor long-term gain, coverage of every real domain case, flexible configuration with safe defaults, fit with the current project plus a safe fallback, old and new versions side by side, and rollback at each step; no speculative machinery. Before done: next change → how many edit sites? 10× → what breaks? which test goes red? Full gate: `.claude/skills/shared/protocols/core-engineering-principles.md`.
 
 <!-- /SYNC:core-engineering-principles:reminder -->
+
+<!-- PROTOCOL-GUIDES:START -->
+
+- `experience-acceptance-contract` — Review and evidence contract for a user-facing or observable surface; a change creates or changes a user-facing or observable surface → .claude/skills/shared/protocols/experience-acceptance-contract.md
+
+<!-- PROTOCOL-GUIDES:END -->
+
+<!-- SYNC:experience-acceptance-contract:reminder -->
+
+**MUST ATTENTION** UI changes require source design/UX review, real changed-journey E2E and opened final-candidate screenshots/logs, even when no E2E file changed. Plan the matrix; defer runtime to the named final verifier; reuse its exercise. Unavailable proof permits a clearly marked UNVERIFIED handoff with reason and next owner, never PASS or N/A; actual failures and stricter project gates remain blocking. Classify surfaces, poll readiness, use native waits, capture/read logs and evidence, preserve expectations and keep OBSERVED/JUDGED/HUMAN-ACCEPTED distinct. Structural `ui-evidence` completeness is not design or human approval. Runtime ERRORs are defects; warnings advisory. Never silence logs, invent measurements, upload media without consent or auto-promote baselines; ordinary tests stay model-free.
+
+<!-- /SYNC:experience-acceptance-contract:reminder -->

@@ -463,12 +463,12 @@
       "group": "spec-test",
       "summary": "Evidence and baseline rules for visual review in E2E and human QC",
       "when": "handling visual-review evidence or visual baseline updates",
-      "chars": 4414,
+      "chars": 4709,
       "file": ".claude/skills/shared/protocols/e2e-visual-design-contract.md",
       "parts": [
         {
           "file": ".claude/skills/shared/protocols/e2e-visual-design-contract.md",
-          "chars": 4414
+          "chars": 4709
         }
       ]
     },
@@ -575,12 +575,12 @@
       "group": "spec-test",
       "summary": "Review and evidence contract for a user-facing or observable surface",
       "when": "a change creates or changes a user-facing or observable surface",
-      "chars": 6254,
+      "chars": 8344,
       "file": ".claude/skills/shared/protocols/experience-acceptance-contract.md",
       "parts": [
         {
           "file": ".claude/skills/shared/protocols/experience-acceptance-contract.md",
-          "chars": 6254
+          "chars": 8344
         }
       ]
     },
@@ -925,12 +925,12 @@
       "group": "universal",
       "summary": "Route common work to the project's registered skills first",
       "when": "delivered by the universal hook",
-      "chars": 2947,
+      "chars": 3475,
       "file": ".claude/skills/shared/protocols/quality-skill-routing.md",
       "parts": [
         {
           "file": ".claude/skills/shared/protocols/quality-skill-routing.md",
-          "chars": 2947
+          "chars": 3475
         }
       ]
     },

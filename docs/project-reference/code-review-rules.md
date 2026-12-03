@@ -1,4 +1,4 @@
-<!-- Last scanned: 2026-10-03 -->
+<!-- Last scanned: 2026-12-03 -->
 
 # Code Review Rules
 
@@ -23,14 +23,32 @@
 
 <!-- PROMPT-ENHANCE:QUICK-SUMMARY:END -->
 
+## Contents
+
+- [Quick Summary](#quick-summary)
+- [Critical Rules](#critical-rules)
+- [Backend Rules](#backend-rules)
+- [Frontend Rules](#frontend-rules)
+- [Architecture Rules](#architecture-rules)
+- [Skill Definition Conventions](#skill-definition-conventions)
+- [Agent Definition Conventions](#agent-definition-conventions)
+- [Anti-Patterns](#anti-patterns)
+- [Decision Trees](#decision-trees)
+- [Testing Requirements](#testing-requirements)
+- [Checklists](#checklists)
+- [Lessons-Informed Rules](#lessons-informed-rules)
+- [Red Flags That Should Block a Review](#red-flags-that-should-block-a-review)
+- [Cross-Reference](#cross-reference)
+- [Closing Reminders](#closing-reminders)
+
 ## Critical Rules
 
 1. **Match runtime boundary** — Hooks and hook libraries are strict CommonJS `.cjs`; ESM tooling stays in `.mjs` (`.claude/hooks/graph-session-init.cjs:1-25`; `.claude/scripts/codex/sync-context-workflows.mjs:1-8`).
-2. **Centralize event adaptation** — Use `runHook`/`runHookSync` for standard lifecycle handling; use `runPreToolHookSync`/`runPreToolHook` for stream-safe PreToolUse result and exit control (`.claude/hooks/lib/hook-runner.cjs:292-375`; `.claude/hooks/lib/stdin-parser.cjs:28-97`).
-3. **Separate policy rejection from runtime failure** — Exit `2` only for a proved unsafe operation; malformed input, timeouts, and exceptions remain fail-open unless a tested deny-closed model exists (`.claude/hooks/review-commit-gate.cjs:331-336` opts into deny-closed input/error codes; `.claude/hooks/lib/hook-runner.cjs:241-258` defaults them to `0`).
-4. **Protect output channels** — stdout carries intentional result/context; diagnostics and rejection reasons use stderr (`.claude/hooks/lib/hook-runner.cjs:176-181,199-200`; `.claude/hooks/lib/debug-log.cjs:34-40,60-66`).
-5. **Canonical source before mirrors** — Edit `.claude` owners, then generate `.agents`, `.codex`, and `AGENTS.md`; verify parity and provenance (`.claude/skills/shared/sync-inline-versions.md:3-7`; `package.json:2`).
-6. **Entrypoints depend inward** — Hook files orchestrate lifecycle events and delegate reusable behavior to `hooks/lib` or focused hook-local subsystems (`.claude/hooks/session-end.cjs:15-48`; `.claude/hooks/doc-sync-gate.cjs:39-40,238-260`).
+2. **Centralize event adaptation** — Use `runHook`/`runHookSync` for standard lifecycle handling; use `runPreToolHookSync`/`runPreToolHook` for stream-safe PreToolUse result and exit control (`.claude/hooks/lib/hook-runner.cjs:237-273,288-353`; `.claude/hooks/lib/stdin-parser.cjs:28-97`).
+3. **Separate policy rejection from runtime failure** — Exit `2` only for a proved unsafe operation; malformed input, timeouts, and exceptions remain fail-open unless a tested deny-closed model exists (`.claude/hooks/review-commit-gate.cjs:1047-1053` opts into deny-closed input/error codes; `.claude/hooks/lib/hook-runner.cjs:237-273` defaults them to `0`).
+4. **Protect output channels** — stdout carries intentional result/context; diagnostics and rejection reasons use stderr (`.claude/hooks/lib/hook-runner.cjs:171-196`; `.claude/hooks/lib/debug-log.cjs:80-117`).
+5. **Canonical source before mirrors** — Edit `.claude` owners, then generate `.agents`, `.codex`, `.opencode`, and `AGENTS.md`; verify parity and provenance (`.claude/skills/shared/sync-inline-versions.md:3-7`; `.claude/skills/sync-codex/SKILL.md:89-95`; `package.json:2`).
+6. **Entrypoints depend inward** — Hook files orchestrate lifecycle events and delegate reusable behavior to `hooks/lib` or focused hook-local subsystems (`.claude/hooks/session-end.cjs:15-48`; `.claude/hooks/doc-sync-gate.cjs:44-45,246-260`).
 7. **Evidence before claims** — Every rule, finding, and recommendation needs `file:line`, grep, graph, or command output; completion requires fresh verification.
 
 ---
@@ -59,9 +77,9 @@
 
 ### Golden-Path Examples
 
-- Standard asynchronous lifecycle: `graph-session-init.cjs` uses `runHook`, returns early when configuration or graph prerequisites are absent, and suppresses result output (`.claude/hooks/graph-session-init.cjs:25-44,69-82`).
-- Standard synchronous lifecycle: `session-end.cjs` uses `runHookSync` and delegates cleanup/state operations to shared libraries (`.claude/hooks/session-end.cjs:16-43,60-84`).
-- Explicit blocking policy: `review-commit-gate.cjs` runs through `runPreToolHookSync`, returns `undefined` (allow) for any statement it parses as non-commit, and returns `{ code: 2, stderr }` for a commit whose changeset lacks a review or skip receipt — or for unparsable text that places `commit` right after `git`, which fails closed (`.claude/hooks/review-commit-gate.cjs:288-327,331-336`).
+- Standard asynchronous lifecycle: `graph-session-init.cjs` uses `runHook`, returns early when configuration or graph prerequisites are absent, and suppresses result output (`.claude/hooks/graph-session-init.cjs:27-47,64-84`).
+- Standard synchronous lifecycle: `session-end.cjs` uses `runHookSync` and delegates cleanup/state operations to shared libraries (`.claude/hooks/session-end.cjs:16-38,40-79`).
+- Explicit blocking policy: `review-commit-gate.cjs` runs through `runPreToolHookSync`; irrelevant commands return `undefined` (allow), while unresolved commit candidates, missing review/skip coverage, or an enforced verification failure return `{ code: 2, stderr }`. In enforce mode, its supported non-draft `gh pr create`/`ready` path also checks branch review. These receipts do not grant publication authority (`.claude/hooks/review-commit-gate.cjs:782-894,954-1035,1047-1053`; read its `evaluatePullRequest` owner when reviewing the PR branch).
 
 ### Exit Code Rules
 
@@ -74,21 +92,26 @@
 
 ### Error Handling
 
-Runner-managed hooks inherit fail-open exception and timeout handling from `runHook`/`runHookSync` (`.claude/hooks/lib/hook-runner.cjs:309-318,330-334,371-374`). Blockers must catch runtime failures separately from verified policy rejection, as `review-commit-gate.cjs` does: a capture exception is reported via `reportHookInternalError` and blocked with a distinct reason (`.claude/hooks/review-commit-gate.cjs:305-314`).
+Runner-managed hooks inherit fail-open exception and timeout handling from `runHook`/`runHookSync` (`.claude/hooks/lib/hook-runner.cjs:288-353`). Blockers must catch runtime failures separately from verified policy rejection, as `review-commit-gate.cjs` does: a capture exception is reported via `reportHookInternalError` and blocked with a distinct reason (`.claude/hooks/review-commit-gate.cjs:982-996`).
 
 ### Performance
 
 Read `.claude/skills/shared/protocols/measured-capacity-engineering.md` when changing a hot path, cache or capacity/scaling claim; apply workload/SLO evidence, bounded work, safe reuse and overload/recovery proof. Read `.claude/skills/performance-review/references/performance-knowledge.md` §10.1 for capacity experiments and §6.1 for cache placement.
 
 - Keep latency-sensitive gates local and bounded; lifecycle hooks may perform asynchronous work under their configured budget.
-- Preserve deliberate network/install adapters: configured notification requests have timeout/circuit-breaker handling (`.claude/hooks/notifications/lib/sender.cjs:99-167`); active graph initialization can install missing dependencies (`.claude/hooks/graph-session-init.cjs:43-53`). Review their configuration, authorization, cancellation and failure behavior rather than imposing a blanket network ban.
+- Preserve deliberate network/install adapters: configured notification requests have timeout/circuit-breaker handling (`.claude/hooks/notifications/lib/sender.cjs:99-167`); active graph initialization can install missing dependencies (`.claude/hooks/graph-session-init.cjs:43-59`). Review their configuration, authorization, cancellation and failure behavior rather than imposing a blanket network ban.
 - Minimize context injection — publish concise relevant guidance and verified discovery instead of full documentation dumps (`.claude/docs/hooks/architecture.md`, Context Injection).
 
 ---
 
 ## Frontend Rules
 
-Not applicable to this repository: Phase-0 detection found no frontend application or framework manifest. Skill-local reader/Remotion assets are reviewed within their owning skill boundaries; do not generalize them into application frontend rules (`docs/project-config.json`, `modules` and `styling`; `docs/project-reference/frontend-patterns-reference.md:7-18`).
+No application-wide frontend framework or component-tier convention is declared (`docs/project-config.json`, `modules`, `styling` and `componentSystem`). Preserve that N/A boundary; it does not exempt real skill-local UI from review.
+
+- The task-track workspace is a browser surface: `assets/index.html` loads `app.js` and `style.css`; the loopback server owns session and operation boundaries (`.claude/skills/task-track/assets/index.html:1-49`; `.claude/skills/task-track/lib/workspace-server.cjs:89-125,169-225,297-323`). Review its DOM/state/accessibility and local styling at those owners; do not impose an absent application framework or reuse video/print assets as web design authority.
+- Read `.claude/skills/ui-design/SKILL.md` with `--mode=review` when reviewing a changed visual interface; read `.claude/skills/experience-review/SKILL.md` when judging runtime behavior and inspected screen evidence. Its runtime route drives the actual interface, reads captures/logs and keeps observed behavior separate from owner acceptance (`experience-review/SKILL.md:40,65-75`).
+- Read `docs/project-reference/e2e-test-reference.md` when planning or verifying task-track browser journeys. The configured launcher owns fixtures, native waits, capture and cleanup; configured/source-authored coverage is not evidence that a browser run passed (`.claude/skills/task-track/tests/workspace-browser.test.cjs:6732-6789`; `docs/project-config.json`, `e2eTesting` and `experienceVerification`).
+- Remotion scene scaffolds and PDF print styling remain distinct skill-local assets; read `docs/project-reference/design-system/README.md` (default project-reference root; `docsRoots.projectReference.path` in `docs/project-config.json` overrides it) when reusing them. Their declarations and computed contrast do not certify a rendered interactive UI.
 
 ---
 
@@ -96,10 +119,10 @@ Not applicable to this repository: Phase-0 detection found no frontend applicati
 
 | Rule                      | DO — repository evidence                                                                                                                                                             | DON'T                                                                                         |
 | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
-| Canonical → generated     | Edit `.claude` owners, then run sync + parity/provenance verification (`.claude/skills/shared/sync-inline-versions.md:3-7`; `package.json:2`)                                        | Hand-edit `.agents`, `.codex`, or `AGENTS.md`; those consumers are overwritten                |
-| Entrypoints → libraries   | Register lifecycle handlers declaratively and import reusable helpers inward (`.claude/settings.json`, `hooks`; `.claude/hooks/session-end.cjs:16-43`)                                 | Import top-level hooks from libraries or duplicate reusable infrastructure inside entrypoints |
+| Canonical → generated     | Edit `.claude` owners, then run sync + parity/provenance verification (`.claude/skills/shared/sync-inline-versions.md:3-7`; `.claude/skills/sync-codex/SKILL.md:89-95`; `package.json:2`)                                        | Hand-edit `.agents`, `.codex`, `.opencode`, or `AGENTS.md`; those consumers are overwritten                |
+| Entrypoints → libraries   | Register lifecycle handlers declaratively and import reusable helpers inward (`.claude/settings.json`, `hooks`; `.claude/hooks/session-end.cjs:16-38,40-79`)                                 | Import top-level hooks from libraries or duplicate reusable infrastructure inside entrypoints |
 | One protocol owner        | Own shared protocol bodies in `sync-inline-versions.md`; publish them through `build-protocol-projection.cjs` and verify every carrier                                         | Maintain standalone or copy-pasted protocol bodies without a canonical owner/parity check     |
-| Narrow security blocking  | Prefilter untrusted input; exit `2` on a verified policy breach, or fail closed where a tested deny-closed model owns the input (`.claude/hooks/review-commit-gate.cjs:288-327`) | Treat advisory/context gates as security violations, or fail closed on input the gate does not own |
+| Narrow security blocking  | Prefilter untrusted input; exit `2` on a verified policy breach, or fail closed where a tested deny-closed model owns the input (`.claude/hooks/review-commit-gate.cjs:954-1007,1047-1053`) | Treat advisory/context gates as security violations, or fail closed on input the gate does not own |
 | Isolated tests            | Use temp directories and restore environment state (`.claude/hooks/tests/lib/test-utils.cjs:11-20,156-192`)                                                                          | Leak cwd, environment variables, or shared temp state across suites                           |
 | Schema-driven config/docs | Keep config shape in the shared schema and doc impact in the shared classifier (`.claude/hooks/lib/project-config-schema.cjs`; `.claude/hooks/lib/doc-sync-classify.cjs:24`) | Hardcode module/spec roots, credentials, or doc-impact rules in individual hooks              |
 
@@ -240,6 +263,8 @@ Use a dedicated `## Workflow` when the agent owns an ordered process. Current ro
 ---
 
 ## Testing Requirements
+
+Read `.claude/scripts/framework-ci.cjs` at its header when selecting checks: it owns the local/CI lane commands and affected-change mapping. Changed scope is advisory; full scope is merge evidence. GitHub CI is manual dispatch only; opening/updating/merging a PR starts no run, and dispatch requires the user’s request (`.claude/scripts/framework-ci.cjs:4-41,65-70`; `.github/workflows/ci.yml:1-18,25-43`). Preserve the root instructions and applicable pull-request overlay for final-head merge gates.
 
 ### Hook Testing
 

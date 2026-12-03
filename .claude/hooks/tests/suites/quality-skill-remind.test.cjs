@@ -40,6 +40,7 @@ const ROUTES = [
     'plan',
     'test',
     'e2e-test',
+    'workflow-e2e',
     'integration-test',
     'performance-test',
     'changes-review',
@@ -365,6 +366,13 @@ const tests = [
                     assert.equal(bad.status, 0, `exit 0 for ${JSON.stringify(input)}`);
                     assert.equal(bad.stdout, '', `no stdout for ${JSON.stringify(input)}`);
                 }
+                fs.rmSync(path.join(fx.project, ...CANONICAL_REL));
+                const fallback = run(JSON.stringify(promptEvent(fx, { session_id: 'fallback-reminder' })));
+                assert.equal(fallback.status, 0, fallback.stderr);
+                assert.ok(fallback.stdout.includes(hook.FALLBACK_BODY));
+                assert.match(fallback.stdout, /`e2e-test`/);
+                assert.match(fallback.stdout, /`workflow-e2e`/);
+                assert.match(fallback.stdout, /explicit UNVERIFIED handoff, never PASS/);
             })
     },
     {
@@ -378,7 +386,16 @@ const tests = [
             assert.equal(hook.FALLBACK_PROTOCOLS, protocols, 'shared protocol fallback drifted from canonical');
             assert.ok(protocols.length < 600, 'shared protocol guidance stays short');
             for (const route of ROUTES) assert.ok(reminder.includes('`' + route + '`'), route);
-            assert.ok(reminder.length < 600, 'the digest stays small');
+            assert.ok(reminder.length < 900, 'the digest stays small enough for the added UI verification route');
+            for (const body of [reminder, hook.FALLBACK_BODY]) {
+                assert.match(body, /ui-design[^\n]*--mode=review/);
+                assert.match(body, /E2E/);
+                assert.match(body, /`e2e-test`/);
+                assert.match(body, /`workflow-e2e`/);
+                assert.match(body, /experience-review/);
+                assert.match(body, /UNVERIFIED/);
+                assert.match(body, /never PASS/);
+            }
             const full = readCanonicalProtocol(REPO_ROOT, 'quality-skill-routing');
             for (const route of ROUTES) assert.ok(full.includes('`' + route + '`'), `full protocol names ${route}`);
             for (const route of new Set(ROUTES.map(command => command.split(' ')[0]))) {
