@@ -144,12 +144,12 @@ See [integration-test-reference.md](docs/project-reference/integration-test-refe
 
 | Kind        | Count                                       |
 | ----------- | ------------------------------------------- |
-| Skills      | <!-- COUNT:skills -->113<!-- /COUNT -->     |
+| Skills      | <!-- COUNT:skills -->114<!-- /COUNT -->     |
 | Hooks       | <!-- COUNT:hooks -->38<!-- /COUNT -->       |
 | Agents      | <!-- COUNT:agents -->25<!-- /COUNT -->      |
 | Workflows   | <!-- COUNT:workflows -->17<!-- /COUNT -->   |
 | Shared      | <!-- COUNT:shared -->16<!-- /COUNT -->      |
-| Lib modules | <!-- COUNT:lib-modules -->81<!-- /COUNT --> |
+| Lib modules | <!-- COUNT:lib-modules -->82<!-- /COUNT --> |
 
 ---
 

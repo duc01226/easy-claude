@@ -329,6 +329,8 @@ Find:
 - **isolation level mismatched to the invariant** — lost update at Read Committed, or write skew at Snapshot/Repeatable Read where Serializable (or an explicit lock/version column) is required; read-modify-write done in application code instead of one atomic `UPDATE`
 - inconsistent lock acquisition ORDER across code paths (deadlock source), or no retry on the deadlock error
 - schema/migration change taking a blocking lock proportional to table size instead of an online pattern (nullable add → batched backfill → `NOT VALID` constraint → validate; concurrent index build; expand/contract)
+- Migration lifecycle depth: `migration-safety-gate` (`.claude/skills/shared/protocols/migration-safety-gate.md`); this skill owns the query/index/lock analysis, not the migration verdict.
+- Query monitoring setup/review: `/logging-monitoring` owns the slow-query and query-spam telemetry; this skill owns the plan and index analysis.
 - durability setting silently traded for throughput without the trade named (fsync/commit-sync relaxation)
 
 Prefer fixes: bulk write, chunk, shorten transaction, move remote calls outside transaction, use idempotent commands, create fresh safe scope/context per parallel worker, pick the isolation level the invariant needs (or an explicit `FOR UPDATE`/version column), make write conflicts atomic in one statement, order lock acquisition consistently and retry deadlocks, use the online migration pattern for large tables.

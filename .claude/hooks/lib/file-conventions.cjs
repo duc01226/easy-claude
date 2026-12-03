@@ -476,16 +476,82 @@ const AI_FEATURE_GATE = Object.freeze({
     evidenceSkills: Object.freeze(['ai-engineering-review'])
 });
 
+/**
+ * The migration gate class: any file inside a migration directory, a known runner/config file name,
+ * or a config file whose content declares a migration runner receives the migration-safety contract
+ * before it is edited or read. Membership is deliberately narrow — a stray `.sql` fixture, a docs
+ * sample or a vendor folder is not a migration surface, and a project with no database stays silent:
+ *   IN  files under `migrations/`, `migration/`, `db/migrate/`, `alembic/versions/`, `drizzle/`,
+ *       `flyway/`, `liquibase/` (any extension); runner config by name (`alembic.ini`, `flyway.conf`,
+ *       `liquibase.properties`, `knexfile.*`, `.sequelizerc`, `ormconfig.*`, `drizzle.config.*`,
+ *       `prisma.config.*`); content signals in config file types (Flyway/Liquibase settings, a
+ *       Liquibase `databaseChangeLog`, an `[alembic]` section, migration path/table options, a
+ *       `drizzle-kit` import, a Prisma `datasource` block).
+ *   OUT docs (`docs/**` and Markdown files), framework folders, dependency/build output, `tmp/`/`temp/`.
+ * `.sql` is a signal only under a migration directory: a documentation or seed sample alone must not
+ * produce a reminder. A schema or backfill code file is a signal only under a database/ORM path or a
+ * backfill file name. Setup detection proposes the class from `databases.migrations`, a migration
+ * directory or a database dependency (convention-merge.cjs); a project with NO project config does
+ * NOT get it in the built-in fallback.
+ */
+const MIGRATION_GATE = Object.freeze({
+    name: 'migration-gate',
+    priority: 100,
+    pathRegexes: Object.freeze([
+        '(?:^|/)(?:migrations?|db/migrate|alembic/versions|drizzle|flyway|liquibase)/',
+        '(?:^|/)(?:db|database|prisma|drizzle|orm)/[^/]*schema(?:[-_.][^/]*)?\\.(?:prisma|[cm]?[jt]s|py|rb|php|java|kt|cs|go)$'
+    ]),
+    fileNameRegexes: Object.freeze([
+        '^(?:alembic\\.ini|flyway\\.(?:conf|toml)|liquibase\\.(?:properties|conf)|knexfile\\.[cm]?[jt]s|\\.sequelizerc|ormconfig\\.(?:json|[cm]?[jt]s))$',
+        '^(?:drizzle|prisma)\\.config\\.[cm]?[jt]s$',
+        '^(?:backfill|data[-_]migration)(?:[-_.][^/]+)?\\.(?:sql|[cm]?[jt]s|py|rb|php|java|kt|cs|go)$'
+    ]),
+    contentExtensions: Object.freeze(['.conf', '.ini', '.properties', '.xml', '.yaml', '.yml', '.toml', '.prisma', '.ts', '.js', '.mjs', '.cjs']),
+    contentLabel: 'Migration runner/config',
+    contentRegexes: Object.freeze([
+        '(?:^|\\n)\\s*(?:spring\\.)?flyway[.:]',
+        '(?:^|\\n)\\s*(?:spring\\.)?liquibase[.:]',
+        '\\bdatabaseChangeLog\\b',
+        '(?:^|\\n)\\s*\\[alembic\\]',
+        '\\bmigrations?[-_]?(?:path|dir(?:ectory)?)\\b',
+        '\\bmigrationsTableName\\b',
+        '\\bfrom[ \\t]+["\']drizzle-kit["\']|\\brequire\\([ \\t]*["\']drizzle-kit["\']\\s*\\)',
+        '(?:^|\\n)\\s*datasource[ \\t]+[A-Za-z_][A-Za-z0-9_]*[ \\t]*\\{'
+    ]),
+    // Docs and vendor output are excluded: a documented example is not a migration to run.
+    excludePathGlobs: Object.freeze([...GENERAL_EXCLUDES, '.claude/**', '.agents/**', '.codex/**', '.opencode/**', 'docs/**', '**/*.md']),
+    // Both, like the other gates: the Read delivery puts the contract in context before the first edit.
+    on: TRIGGER_BOTH,
+    // ONE doc to read: the generated protocol file.
+    referenceDocs: Object.freeze(['.claude/skills/shared/protocols/migration-safety-gate.md']),
+    rules: Object.freeze([
+        'Migration gate: name the four clocks (runner wait, statement, start limit, lock) and budget to the smallest enforced one',
+        'Classify from the SQL: O(1) metadata may deploy; O(n) data work runs where it can checkpoint',
+        'Expand → backfill → switch reads → contract in a later release; never drop, rename or narrow with its replacement',
+        'Data work is batch-atomic: keyset cursor, idempotent predicate, bounded batch, resume and a final verify query',
+        'Declare writer safety captured|frozen|stopped for any copy beside live writes; never silently drop a write',
+        'Bound lock waits; retry transient errors only; throttle batches; stop on repeated identical failures',
+        'Evidence: envelope, classification, writer plan, verify, rollback; brownfield baseline + touched-file rule; no engine syntax here',
+        'Deep routes: query/index → performance review; rollout/rollback → readiness; lock/backup → database-admin; no migration surface = say skip'
+    ]),
+    reinjectAfterTokens: 150000,
+    evidenceDocs: Object.freeze(['.claude/skills/shared/protocols/migration-safety-gate.md']),
+    evidenceSkills: Object.freeze(['db-migrate'])
+});
+
 // The framework's own content sources: audited linear (see the perf and lint tests), so they may see the
 // whole 64 KiB sample. A project's copy of the class carries the same source strings and stays trusted.
-const TRUSTED_CONTENT_REGEXES = new Set(AI_FEATURE_GATE.contentRegexes);
+const TRUSTED_CONTENT_REGEXES = new Set([...AI_FEATURE_GATE.contentRegexes, ...MIGRATION_GATE.contentRegexes]);
 const TRUSTED_PATH_REGEXES = new Set([
     ...UI_UX_GATE.pathRegexes,
     ...UI_UX_GATE.fileNameRegexes,
     ...(UI_UX_GATE.excludePathRegexes || []),
     ...AI_FEATURE_GATE.pathRegexes,
     ...AI_FEATURE_GATE.fileNameRegexes,
-    ...(AI_FEATURE_GATE.excludePathRegexes || [])
+    ...(AI_FEATURE_GATE.excludePathRegexes || []),
+    ...MIGRATION_GATE.pathRegexes,
+    ...MIGRATION_GATE.fileNameRegexes,
+    ...(MIGRATION_GATE.excludePathRegexes || [])
 ]);
 
 /**
@@ -1444,6 +1510,7 @@ module.exports = {
     UI_UX_GATE,
     AI_SDK,
     AI_FEATURE_GATE,
+    MIGRATION_GATE,
     builtinFallbackConfig,
     effectiveConfig,
     resolveSettings,

@@ -97,6 +97,20 @@
       "skills": [
         "ai-engineering-review"
       ]
+    },
+    "migration": {
+      "pattern": "\\b(?:migrations?|schema[- ]change|backfill|data[- ]migration|expand[- ]contract|online ddl|zero[- ]downtime|migration runner)\\b",
+      "pathPattern": "(?:^|[\\\\/])(?:migrations?|db[\\\\/]migrate|drizzle|prisma[\\\\/]migrations|alembic[\\\\/]versions|flyway|liquibase)[\\\\/]",
+      "skills": [
+        "db-migrate"
+      ]
+    },
+    "observability": {
+      "pattern": "\\b(?:logs?|logging|log level|logger|monitoring|observability|telemetry|metrics?|alerts?|dashboards?|tracing|correlation id|error id|errorId|reference id|error response|sentry|datadog|new relic|prometheus|grafana|opentelemetry|otel)\\b",
+      "pathPattern": "(?:^|[\\\\/])(?:logs?|logging|monitoring|observability|telemetry|metrics|tracing)[\\\\/]|(?:^|[\\\\/])(?:logger|error[-_]?handler|request[-_]?context|correlation)[^\\\\/]*\\.[a-z]+$",
+      "skills": [
+        "logging-monitoring"
+      ]
     }
   },
   "groups": {
@@ -446,6 +460,16 @@
           "summary": "Thirty-eight AI-engineering clauses, AE-1.1 to AE-9.4: prompt contract, security, agents, retrieval, reliability, evals, operations, governance, UX",
           "when": "planning, building or reviewing a feature that calls a model",
           "trigger": "ai-feature"
+        },
+        "migration-safety-gate": {
+          "summary": "Migration safety for schema and data changes: envelope, growth class, expand-contract, writer safety, resumability and evidence",
+          "when": "planning, writing, running or reviewing a database migration, backfill or schema change",
+          "trigger": "migration"
+        },
+        "observability-gate": {
+          "summary": "Logging and monitoring quality: one structured facade, request context, error reference IDs, expected vs unexpected errors, query slow and spam monitoring, metrics and alerts",
+          "when": "setting up, auditing or reviewing logging, monitoring, observability or error diagnostics",
+          "trigger": "observability"
         },
         "ai-feature-framing-gate": {
           "summary": "Plan-time AI-feature framing AF-1 to AF-6: job and fit, eval first, blast radius, autonomy, data boundaries, operations",

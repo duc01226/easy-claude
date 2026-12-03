@@ -1,10 +1,10 @@
 metadata:
   title: Skills Catalog
   description: Auto-generated catalog of all available skills in ClaudeKit Engineer
-  last_updated: '2026-11-19'
-  total_skills: 113
+  last_updated: '2026-12-03'
+  total_skills: 114
   total_by_status:
-    active: 113
+    active: 114
     deprecated: 0
     experimental: 0
 categories:
@@ -169,10 +169,12 @@ skills:
       removal_after: null
     - name: db-migrate
       path: db-migrate/SKILL.md
-      description: '[DevOps] Use when running or creating database migrations.'
+      description: '[DevOps] Use when a workflow step or the user asks for creating,
+        running or reviewing database migrations. --mode=review audits migration safety
+        read-only; init and adopt set up greenfield and brownfield projects.'
       category: other
       has_scripts: false
-      has_references: false
+      has_references: true
       status: active
       deprecated_by: null
       deprecated_since: null
@@ -504,6 +506,18 @@ skills:
       path: linter-setup/SKILL.md
       description: '[Quality] Use when a workflow step or the user asks for linters,
         formatters, type checks and static analysis in pre-commit and CI gates.'
+      category: other
+      has_scripts: false
+      has_references: true
+      status: active
+      deprecated_by: null
+      deprecated_since: null
+      removal_after: null
+    - name: logging-monitoring
+      path: logging-monitoring/SKILL.md
+      description: '[DevOps] Use when a workflow step or the user asks for setup,
+        audit or review of logging, monitoring, observability, error reference IDs
+        or production diagnostics. --mode=review audits read-only.'
       category: other
       has_scripts: false
       has_references: true

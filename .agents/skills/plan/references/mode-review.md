@@ -112,6 +112,8 @@ The protocols below apply to this mode only; their full text is inline so this r
 
 <!-- /SYNC:category-review-thinking -->
 
+Migration lifecycle: `migration-safety-gate` / `db-migrate --mode=review` owns the migration checks; the category list above stays the generic review sweep.
+
 <!-- SYNC:graph-assisted-investigation -->
 
 > **Graph-Assisted Investigation (optional advice)** — Optional: for high-risk blast radius (shared contract, many callers, cross-module/cross-service flow, public API), `.code-graph/graph.db` may add callers, dependents and impacted tests beyond grep/read. Treat it as a hint, NOT proof: stale or incomplete graphs lag uncommitted edits and unindexed paths. verify anything that matters by reading files/grep. Skip it for low-risk or local changes.

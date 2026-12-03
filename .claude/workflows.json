@@ -3711,6 +3711,26 @@
           }
         },
         {
+          "id": "migration-review",
+          "skill": "db-migrate",
+          "args": "--mode=review --fix-loop --loop-owner=caller",
+          "role": "optional",
+          "applicability": {
+            "when": "The target contains a migration surface: a changed migration path, schema file or migration runner, confirmed by the migration scanner.",
+            "skipReason": "No migration surface in the target; record the scanned paths and scanner status."
+          }
+        },
+        {
+          "id": "logging-monitoring-review",
+          "skill": "logging-monitoring",
+          "args": "--mode=review --fix-loop --loop-owner=caller",
+          "role": "optional",
+          "applicability": {
+            "when": "The diff touches logging, monitoring, telemetry, error handling or middleware, metrics/tracing, or an error response.",
+            "skipReason": "No logging, monitoring, telemetry, error-handling or error-response surface changed; record the triaged paths."
+          }
+        },
+        {
           "id": "tests-review",
           "skill": "test-review",
           "args": "--fix-loop --loop-owner=caller",
@@ -3943,6 +3963,26 @@
               }
             },
             {
+              "id": "migration-review",
+              "skill": "db-migrate",
+              "args": "--mode=review",
+              "role": "optional",
+              "applicability": {
+                "when": "The target contains a migration surface: a changed migration path, schema file or migration runner, confirmed by the migration scanner.",
+                "skipReason": "No migration surface in the target; record the scanned paths and scanner status."
+              }
+            },
+            {
+              "id": "logging-monitoring-review",
+              "skill": "logging-monitoring",
+              "args": "--mode=review",
+              "role": "optional",
+              "applicability": {
+                "when": "The diff touches logging, monitoring, telemetry, error handling or middleware, metrics/tracing, or an error response.",
+                "skipReason": "No logging, monitoring, telemetry, error-handling or error-response surface changed; record the triaged paths."
+              }
+            },
+            {
               "id": "tests-review",
               "skill": "test-review",
               "args": "--prove-tests --review-only",
@@ -4036,6 +4076,8 @@
                 "architecture-compliance-review",
                 "domain-entities-design-review",
                 "performance-review",
+                "migration-review",
+                "logging-monitoring-review",
                 "tests-review",
                 "security-audit",
                 "production-readiness-review",
@@ -4118,6 +4160,26 @@
               "applicability": {
                 "when": "The diff touches data access (queries, loops over collections, paging, indexes), hot paths, caching, concurrency, batch/job throughput, or render-heavy UI.",
                 "skipReason": "No data-access, hot-path, caching, concurrency or render-heavy change is in the diff; record the triage evidence."
+              }
+            },
+            {
+              "id": "migration-review",
+              "skill": "db-migrate",
+              "args": "--mode=review --fix-loop --loop-owner=caller",
+              "role": "optional",
+              "applicability": {
+                "when": "The target contains a migration surface: a changed migration path, schema file or migration runner, confirmed by the migration scanner.",
+                "skipReason": "No migration surface in the target; record the scanned paths and scanner status."
+              }
+            },
+            {
+              "id": "logging-monitoring-review",
+              "skill": "logging-monitoring",
+              "args": "--mode=review --fix-loop --loop-owner=caller",
+              "role": "optional",
+              "applicability": {
+                "when": "The diff touches logging, monitoring, telemetry, error handling or middleware, metrics/tracing, or an error response.",
+                "skipReason": "No logging, monitoring, telemetry, error-handling or error-response surface changed; record the triaged paths."
               }
             },
             {
@@ -4326,6 +4388,8 @@
                 "architecture-compliance-review",
                 "domain-entities-design-review",
                 "performance-review",
+                "migration-review",
+                "logging-monitoring-review",
                 "tests-review",
                 "security-audit",
                 "production-readiness-review",

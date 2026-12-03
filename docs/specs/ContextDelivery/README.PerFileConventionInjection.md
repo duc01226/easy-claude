@@ -5,7 +5,7 @@ feature_code: 'PFCI'
 entities: ['ConventionClass', 'ClassMatcher', 'ContentSignal', 'ConventionDigest', 'DeliveryRecord', 'WorkingContext', 'PromptAdvisory', 'ChangeSetScan']
 status: draft
 owner: 'Framework maintainers'
-last_updated: '2026-11-12'
+last_updated: '2026-12-03'
 scope_mode: FRAMEWORK-LIBRARY
 large_idea_decomposition: null
 roadmap: null
@@ -16,11 +16,11 @@ roadmap_status: null
 
 ## Related Documentation
 
-| Type                 | Path                                                                                                                                                                                                                                              | Description                                                                                  |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| Spec Index (derived) | `docs/specs/ContextDelivery/INDEX.md`                                                                                                                                                                                                              | Generated navigation catalog for this bucket; refresh through the spec index owner.          |
-| Rule owners          | `.claude/hooks/file-convention-inject.cjs`, `.claude/hooks/lib/file-conventions.cjs`, `.claude/hooks/ai-feature-route.cjs`, `.claude/scripts/ai-signal-scan.cjs`                                                                                  | Delivery, membership, prompt advisory and change-set scan behavior.                          |
-| Test suites          | `.claude/hooks/tests/suites/file-convention-inject.test.cjs`, `.claude/hooks/tests/suites/ai-feature-route.test.cjs`, `.claude/hooks/tests/suites/ai-feature-gate-inject.test.cjs`, `.claude/hooks/tests/suites/ai-signal-scan.test.cjs`             | Executable evidence linked from the canonical Section 8 cases.                               |
+| Type                 | Path                                                                                                                                                                                                                                     | Description                                                                         |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Spec Index (derived) | `docs/specs/ContextDelivery/INDEX.md`                                                                                                                                                                                                    | Generated navigation catalog for this bucket; refresh through the spec index owner. |
+| Rule owners          | `.claude/hooks/file-convention-inject.cjs`, `.claude/hooks/lib/file-conventions.cjs`, `.claude/hooks/ai-feature-route.cjs`, `.claude/scripts/ai-signal-scan.cjs`                                                                         | Delivery, membership, prompt advisory and change-set scan behavior.                 |
+| Test suites          | `.claude/hooks/tests/suites/file-convention-inject.test.cjs`, `.claude/hooks/tests/suites/ai-feature-route.test.cjs`, `.claude/hooks/tests/suites/ai-feature-gate-inject.test.cjs`, `.claude/hooks/tests/suites/ai-signal-scan.test.cjs` | Executable evidence linked from the canonical Section 8 cases.                      |
 
 # Per-File Convention Injection — Feature Spec
 
@@ -45,11 +45,13 @@ roadmap_status: null
 
 In long working sessions an AI assistant tends to change a file after the conventions for that kind of file have faded from its attention, so its edits ignore the project's own rules. This capability lets a project describe kinds of files together with the conventions that govern them, and puts a short, non-repeating reminder of exactly those conventions in front of the assistant when it opens or changes such a file — early enough to shape the edit it is about to write, and again whenever the reminder may have been lost or pushed far back. The same conventions stay available through the always-loaded project instructions and an on-demand lookup, so assistants without automatic delivery still get identical guidance.
 
-A kind of file can be recognised by where it lives or what it is called, and — for source-code files — by what it contains, so a file that calls an AI model receives the AI-engineering protocol even when its location says nothing about AI. The framework ships two built-in classes of this kind: one for user-facing surfaces and one for AI features. The AI-feature class also reaches the assistant when a user's prompt asks to build, plan or review an AI feature, and a review-time scan tells a reviewer which files of a change are AI-feature surfaces, using the same class and the same membership decision as delivery. AI-engineering guidance is pay-as-you-go: a task with no AI surface pays nothing, a task with one pays one compact reminder per reminder window, and deeper guidance is read by section only when the work needs it (BR-PFCI-27).
+A kind of file can be recognised by where it lives or what it is called, and — for source-code files — by what it contains, so a file that calls an AI model receives the AI-engineering protocol even when its location says nothing about AI. The framework ships three built-in classes of this kind: one for user-facing surfaces, one for AI features, and one for migration surfaces. The no-config fallback carries the first two; the migration class is proposed by setup detection and stays silent in a project with no database evidence. The AI-feature class also reaches the assistant when a user's prompt asks to build, plan or review an AI feature, and a review-time scan tells a reviewer which files of a change are AI-feature surfaces, using the same class and the same membership decision as delivery. AI-engineering guidance is pay-as-you-go: a task with no AI surface pays nothing, a task with one pays one compact reminder per reminder window, and deeper guidance is read by section only when the work needs it (BR-PFCI-27).
 
 ---
 
 ## 2. Glossary
+
+- **Migration class** — the built-in class that delivers the migration contract on migration directories, schema/backfill code and runner config (AC-PFCI-60).
 
 | Term                | Definition                                                                                                                           | Context                                                                                                                                    |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -76,7 +78,7 @@ A kind of file can be recognised by where it lives or what it is called, and —
 | Content Sample      | The bounded opening part of a file that is examined for content signals                                                              | 64 KiB for the framework's own AI-feature class, 16 KiB for patterns a project supplies; files above 2 MiB are never examined (BR-PFCI-22) |
 | AI-Feature Class    | The framework's built-in class for files that call AI models or hold prompts, retrieval, agents, tools or evaluations                | Delivers one compact gate with a single document to read; carried by the built-in fallback (BR-PFCI-23)                                    |
 | Prompt Advisory     | A short directive shown at most once per reminder window when a user's prompt asks to build, plan or review an AI feature            | An accelerator of the AI-feature class, never the only carrier (BR-PFCI-24)                                                                |
-| Zero-Cost Rule      | The rule that AI-engineering guidance costs nothing where a task has no AI surface and grows only as far as the task needs           | Applies to file reminders, prompt advisories, skills, agents and root instruction files, which carry no AI block (BR-PFCI-27)                                          |
+| Zero-Cost Rule      | The rule that AI-engineering guidance costs nothing where a task has no AI surface and grows only as far as the task needs           | Applies to file reminders, prompt advisories, skills, agents and root instruction files, which carry no AI block (BR-PFCI-27)              |
 | Change-Set Scan     | A review-time listing of the files of a change that belong to the AI-feature class, each with the signals that matched               | Uses the same class and membership decision as delivery (BR-PFCI-25)                                                                       |
 
 ---
@@ -188,7 +190,7 @@ A kind of file can be recognised by where it lives or what it is called, and —
 - **AC-PFCI-31** — **Given** a class that sets no trigger **When** a matching file is read or changed **Then** it behaves as trigger both and is delivered on the same operations as before this story, while a digest delivered on a read uses the conditional wording of AC-PFCI-33
 - **AC-PFCI-32** — **Given** a class whose trigger is read **When** a matching file is changed **Then** that class delivers nothing
 - **AC-PFCI-33** — **Given** a class delivered on a read **When** the digest is shown **Then** its opening line is conditional ("if you will edit this file, read first") and it carries no instruction to follow a protocol
-- **AC-PFCI-34** — **Given** setup detection proposes a new class that carries reference documents or protocols **When** it is merged **Then** it is written with trigger edit (the framework's user-interface design class and AI-feature class keep trigger both, BR-PFCI-19), and a trigger a maintainer set is never changed
+- **AC-PFCI-34** — **Given** setup detection proposes a new class that carries reference documents or protocols **When** it is merged **Then** it is written with trigger edit (the framework's user-interface design class, AI-feature class and migration class keep trigger both, BR-PFCI-19), and a trigger a maintainer set is never changed
 - **AC-PFCI-35** — **Given** a class delivered on a read in this working context, with the conditional wording **When** a matching file is then created, changed or moved **Then** the class is delivered once more with the mandatory wording and its protocol, and after that it is not delivered again on reads or changes while it stays present
 
 ### US-PFCI-09: Recognise a kind of file by what it contains
@@ -219,6 +221,7 @@ A kind of file can be recognised by where it lives or what it is called, and —
 
 - **AC-PFCI-42** — **Given** no project configuration file exists **When** the assistant reads or changes a source file that uses an AI model library or provider, or a text file that sits on an AI-feature location or has an AI-feature file name (an image, document, archive, binary, audio or video file, lock file, source map or minified bundle on such a location does not count) **Then** the built-in AI-feature class is delivered as one compact digest (AC-PFCI-48), a file with none of these signals receives nothing from it, a front-end file that also calls a model receives both built-in classes within the size limit, and the framework's own assistant folders, documentation, prose files and dependency or build output never receive it
 - **AC-PFCI-43** — **Given** setup detection runs **When** a dependency manifest of the project names an AI model library **Then** the AI-feature class is proposed, and when no manifest does — including manifests that are unreadable, malformed, hidden, inside dependency folders or deeper than the shallow search depth — it is not
+- **AC-PFCI-60** — **Given** setup detection runs **When** the project declares `databases.migrations`, contains a recognised migration directory, or names a database dependency **Then** the migration class is proposed; a project with no configuration file, or with none of these signals, receives no migration reminder
 - **AC-PFCI-44** — **Given** a class with content signals **When** the static instructions are regenerated or the convention lookup is run for a file matched by content **Then** the class row and the inline-rules scope state the content signals and the file types scanned, and the lookup prints the class for that file exactly as automatic delivery would
 - **AC-PFCI-57** — **Given** an interactive notebook file **When** a code cell imports an AI model library, or calls a provider **Then** the file belongs to the AI-feature class (each line of a cell's source counts as a line of code, whether the notebook stores it as a list of lines or as one text), and a notebook that only mentions a library in a prose cell or has a look-alike import does not
 
@@ -290,7 +293,7 @@ A kind of file can be recognised by where it lives or what it is called, and —
 
 ### BR-PFCI-01: Explicit opt-in and silence when nothing is deliverable [HARD]
 
-**Statement:** Automatic delivery happens only when the project's delivery switch is explicitly on and at least one class is deliverable. A project whose configuration exists but has never set the switch receives no automatic delivery. A project with no configuration file at all gets a built-in fallback: delivery on, with the framework's two built-in classes — the user-interface design class and the AI-feature class (BR-PFCI-23) — as the only classes, so a front-end file still receives the design rules and a file that calls an AI model still receives the AI-engineering protocol before it is edited. A configuration that exists but cannot be read is not missing — it stays silent (BR-PFCI-10).
+**Statement:** Automatic delivery happens only when the project's delivery switch is explicitly on and at least one class is deliverable. A project whose configuration exists but has never set the switch receives no automatic delivery. A project with no configuration file at all gets a built-in fallback: delivery on, with the framework's two fallback classes — the user-interface design class and the AI-feature class (BR-PFCI-23) — as the only classes, so a front-end file still receives the design rules and a file that calls an AI model still receives the AI-engineering protocol before it is edited. The migration class is detection-only and is not in the fallback. A configuration that exists but cannot be read is not missing — it stays silent (BR-PFCI-10).
 
 ```
 IF no configuration file exists
@@ -367,7 +370,7 @@ ELSE
 
 **Statement:** Merging detection results adds classes whose name is not configured, refreshes a class only when it is marked as detected and is unchanged since it was detected, and leaves every other class untouched. Merging never removes a class.
 
-Detection proposes classes only from project knowledge the configuration already records: the feature-spec root, integration-test and other test file locations, end-to-end test locations, backend and frontend modules, styling file types, and project languages (general code). The one exception is the AI-feature class, which is proposed from the project's dependency manifests (BR-PFCI-23). A proposed class keeps only the reference documents and protocols that exist in the project; a class with nothing deliverable left is not proposed. General classes skip dependency and build output at any depth and the temporary output folders at the project root. Setup switches delivery on only when a maintainer's setup run explicitly asks for it, and never overrides a maintainer's explicit off.
+Detection proposes classes only from project knowledge the configuration already records: the feature-spec root, integration-test and other test file locations, end-to-end test locations, backend and frontend modules, styling file types, and project languages (general code). The exceptions are the AI-feature class, which is proposed from the project's dependency manifests (BR-PFCI-23), and the migration class, which is proposed from `databases.migrations`, a migration directory or a database dependency (AC-PFCI-60). A proposed class keeps only the reference documents and protocols that exist in the project; a class with nothing deliverable left is not proposed. General classes skip dependency and build output at any depth and the temporary output folders at the project root. Setup switches delivery on only when a maintainer's setup run explicitly asks for it, and never overrides a maintainer's explicit off.
 
 | Existing class with same name | Marked detected | Unchanged since detection | Outcome               |
 | ----------------------------- | --------------- | ------------------------- | --------------------- |
@@ -388,7 +391,6 @@ Detection proposes classes only from project knowledge the configuration already
 | Yes               | Yes                            | Yes                                                                                                                                   | Class names and a pointer to the lookup | No                |
 | Yes               | No, or never configured        | any                                                                                                                                   | Every short rule                        | Yes               |
 | Yes               | Yes                            | No — unnamed, duplicated, delivered on reads only, ranked beyond the per-file class limit, or a worst-case digest over the size limit | Every short rule                        | Yes               |
-
 
 **Complete-lookup alternative:** When the project explicitly selects complete pre-action lookup, the compact form requires an available versioned complete reader, active convention delivery, and uniquely named printable rule classes. Every matching read-only or edit class, full rule and required reference is available in ordered bounded pages, independent of automatic reminder limits. The compact root requires all pages and their required references before the first read, search, edit or test, including shell access; it replaces the duplicate path table with this instruction while retaining task-level document routing. A missing capability or unusable class retains full inline rules and the legacy table. Invalid recorded settings or an invalid target/page must never claim a successful complete lookup. The existing matching, exclusions and bounded content-sampling contract still applies.
 
@@ -424,7 +426,7 @@ A blind working context is one where the condensation check in BR-PFCI-05 cannot
 
 ### BR-PFCI-19: Per-class trigger [HARD]
 
-**Statement:** Each class may name the operations that deliver it: read, edit or both. A class that names none behaves as both, so existing configurations are delivered on the same operations as before; the wording of a digest delivered on a read follows BR-PFCI-20 for every class, including those that name no trigger. A read delivers only classes whose trigger is read or both; a creation, change or move delivers only classes whose trigger is edit or both. The project-wide exclusion of reads (BR-PFCI-14) still wins: when reading is excluded, no class is delivered on a read whatever its trigger. The legacy convention lookup answers "what applies before editing this file", so it lists the classes a change would deliver. Explicit complete pre-action lookup includes matching read-only and edit classes together, as required by BR-PFCI-13. A class's trigger is part of its content version (BR-PFCI-05), so changing it re-delivers the class once. Setup detection writes trigger edit on each new class it proposes that carries reference documents or protocols, except the framework's user-interface design class and AI-feature class (see the note below the table), and never changes a trigger on a class it may not refresh (BR-PFCI-12).
+**Statement:** Each class may name the operations that deliver it: read, edit or both. A class that names none behaves as both, so existing configurations are delivered on the same operations as before; the wording of a digest delivered on a read follows BR-PFCI-20 for every class, including those that name no trigger. A read delivers only classes whose trigger is read or both; a creation, change or move delivers only classes whose trigger is edit or both. The project-wide exclusion of reads (BR-PFCI-14) still wins: when reading is excluded, no class is delivered on a read whatever its trigger. The legacy convention lookup answers "what applies before editing this file", so it lists the classes a change would deliver. Explicit complete pre-action lookup includes matching read-only and edit classes together, as required by BR-PFCI-13. A class's trigger is part of its content version (BR-PFCI-05), so changing it re-delivers the class once. Setup detection writes trigger edit on each new class it proposes that carries reference documents or protocols, except the framework's user-interface design class, AI-feature class and migration class (see the note below the table), and never changes a trigger on a class it may not refresh (BR-PFCI-12).
 
 | Class trigger                    | On a read           | On a creation, change or move |
 | -------------------------------- | ------------------- | ----------------------------- |
@@ -434,7 +436,7 @@ A blind working context is one where the condensation check in BR-PFCI-05 cannot
 | edit                             | nothing             | delivered                     |
 | any, reads excluded project-wide | nothing             | per the row above             |
 
-**Framework gates keep trigger both:** the framework's user-interface design class and AI-feature class carry reference documents, yet setup detection proposes each with trigger both, never edit. A class is delivered only after an operation completes, so an edit-only class would first reach the assistant after its first change of an existing file of that kind, while the design rules or the AI-engineering protocol must be in context before that change; the read that precedes the change is what delivers them. Trigger both is also the content version of a class that names no trigger, so the built-in fallback copy (BR-PFCI-01) and the detected copy keep one content version, and a project that runs setup later is not re-sent the class.
+**Framework gates keep trigger both:** the framework's user-interface design class, AI-feature class and migration class carry reference documents, yet setup detection proposes each with trigger both, never edit. A class is delivered only after an operation completes, so an edit-only class would first reach the assistant after its first change of an existing file of that kind, while the design rules, the AI-engineering protocol or the migration contract must be in context before that change; the read that precedes the change is what delivers them. Trigger both is also the content version of a class that names no trigger, so the built-in fallback copy (BR-PFCI-01) and the detected copy keep one content version, and a project that runs setup later is not re-sent the class.
 
 ### BR-PFCI-20: Conditional wording on reads [HARD]
 
@@ -616,7 +618,7 @@ ConventionDigest     1──N DigestSection       (one per delivered class)
 
 | Property           | Type         | Required | Constraints                                                                                                                                                             | Business Meaning                                        |
 | ------------------ | ------------ | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
-| Pattern            | text         | Yes      | Well-formed, not a recognized slow shape (a time limit bounds the rest), letter case ignored, 1–500 characters                                                                                         | What in a file's content sample makes the file a member |
+| Pattern            | text         | Yes      | Well-formed, not a recognized slow shape (a time limit bounds the rest), letter case ignored, 1–500 characters                                                          | What in a file's content sample makes the file a member |
 | Content file types | list of text | Yes      | Source-code file types of the class                                                                                                                                     | Only files of these types are examined (BR-PFCI-21)     |
 | Sample size        | number       | Fixed    | 65,536 bytes for the framework's own AI-feature patterns, 16,384 bytes for any other pattern; files above 2 MiB never examined; links out of the project never followed | How much of a file is examined (BR-PFCI-22)             |
 
@@ -630,15 +632,15 @@ ConventionDigest     1──N DigestSection       (one per delivered class)
 
 ### Entity: ChangeSetScan
 
-| Property         | Type         | Required | Constraints                                                                                                 | Business Meaning                                                                                  |
-| ---------------- | ------------ | -------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| Mode             | enum         | Yes      | Local changes, staged, unstaged, base revision (commits since the merge base plus local changes), file list | Which change set was examined                                                                     |
-| Class source     | enum         | Yes      | Project or built-in                                                                                         | Whose AI-feature class decided membership (BR-PFCI-25)                                            |
-| Files examined   | number       | Yes      | Capped; truncation is stated                                                                                | Size of the change set                                                                            |
+| Property         | Type         | Required | Constraints                                                                                                 | Business Meaning                                                                                       |
+| ---------------- | ------------ | -------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Mode             | enum         | Yes      | Local changes, staged, unstaged, base revision (commits since the merge base plus local changes), file list | Which change set was examined                                                                          |
+| Class source     | enum         | Yes      | Project or built-in                                                                                         | Whose AI-feature class decided membership (BR-PFCI-25)                                                 |
+| Files examined   | number       | Yes      | Capped; truncation is stated                                                                                | Size of the change set                                                                                 |
 | Surface          | list         | Yes      | May be empty                                                                                                | Each member file with its signal names (location matcher, content label); never text taken from a file |
-| In scope         | yes-no       | Yes      | True when the surface is not empty                                                                          | The objective answer to "is an AI feature in scope?"                                              |
-| Status           | enum         | Yes      | Surface, clean or unknown                                                                                   | Whether the answer may be relied on; only clean permits skipping the AI review (BR-PFCI-25)       |
-| Errors, warnings | list of text | Yes      | May be empty                                                                                                | Problems reported without failing the review                                                      |
+| In scope         | yes-no       | Yes      | True when the surface is not empty                                                                          | The objective answer to "is an AI feature in scope?"                                                   |
+| Status           | enum         | Yes      | Surface, clean or unknown                                                                                   | Whether the answer may be relied on; only clean permits skipping the AI review (BR-PFCI-25)            |
+| Errors, warnings | list of text | Yes      | May be empty                                                                                                | Problems reported without failing the review                                                           |
 
 ### Enum: DeliveryWording
 
@@ -737,9 +739,9 @@ Setup never writes an unsafe content pattern: the class it proposes carries the 
 
 ### Flow: Scan a change set for AI-feature surfaces
 
-| Step | Actor    | Action                                            | System Response                                                                                                                                                  | Next |
-| ---- | -------- | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
-| 1    | Reviewer | Asks which files of a change are AI-feature files | The change set of the chosen mode is collected (a base revision: commits since the merge base plus local changes); problems are reported, never raised           | 2    |
+| Step | Actor    | Action                                            | System Response                                                                                                                                                    | Next |
+| ---- | -------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---- |
+| 1    | Reviewer | Asks which files of a change are AI-feature files | The change set of the chosen mode is collected (a base revision: commits since the merge base plus local changes); problems are reported, never raised             | 2    |
 | 2    | System   | Applies the AI-feature class to each file         | Members are listed with their signal names (location matcher, content label); the status says surface, clean or unknown, and an empty clean result says so plainly | end  |
 
 ---
@@ -796,6 +798,7 @@ Setup detection acts on the delivery switch only on a maintainer's explicit requ
 | Invariant / Property Tests                | TC-PFCI-071, TC-PFCI-072, TC-PFCI-073, TC-PFCI-074, TC-PFCI-075, TC-PFCI-076, TC-PFCI-077, TC-PFCI-078, TC-PFCI-079                           |
 | Read/Edit Trigger Tests                   | TC-PFCI-086, TC-PFCI-087, TC-PFCI-088, TC-PFCI-089, TC-PFCI-090, TC-PFCI-091, TC-PFCI-092, TC-PFCI-093                                        |
 | Content Signal and AI-Feature Class Tests | TC-PFCI-094, TC-PFCI-095, TC-PFCI-096, TC-PFCI-097, TC-PFCI-098, TC-PFCI-099, TC-PFCI-100, TC-PFCI-101, TC-PFCI-102, TC-PFCI-103, TC-PFCI-104 |
+| Migration Class Tests                     | TC-PFCI-124                                                                                                                                   |
 | Prompt Advisory and Change-Set Scan Tests | TC-PFCI-105, TC-PFCI-106, TC-PFCI-107, TC-PFCI-108, TC-PFCI-109                                                                               |
 | Zero-Cost Invariant Tests                 | TC-PFCI-110, TC-PFCI-111, TC-PFCI-112, TC-PFCI-113, TC-PFCI-114, TC-PFCI-115, TC-PFCI-116                                                     |
 | Hardening Tests                           | TC-PFCI-117, TC-PFCI-118, TC-PFCI-119, TC-PFCI-120, TC-PFCI-121, TC-PFCI-122, TC-PFCI-123                                                     |
@@ -4712,7 +4715,22 @@ And a later successful complete owned load suppresses the reminder while its evi
 {
     "windowTokens": 150000,
     "sequence": ["read a.ts", "edit a.ts", "edit b.ts", "grow to window minus one byte", "edit b.ts", "grow one byte", "edit b.ts"],
-    "evidence": { "oneDocument": "deliver", "bothCompleteOwnedDocuments": "skip", "unrelatedSkill": "deliver", "completeOwnedReview": "skip", "requestedOnly": "deliver", "failed": "deliver", "partial": "deliver", "foreign": "deliver", "unresolved": "deliver", "launchAcknowledgment": "deliver", "unrecognizedReply": "deliver", "missingOrAmbiguousPair": "deliver", "beforeCondensation": "deliver", "outsideWindow": "deliver" }
+    "evidence": {
+        "oneDocument": "deliver",
+        "bothCompleteOwnedDocuments": "skip",
+        "unrelatedSkill": "deliver",
+        "completeOwnedReview": "skip",
+        "requestedOnly": "deliver",
+        "failed": "deliver",
+        "partial": "deliver",
+        "foreign": "deliver",
+        "unresolved": "deliver",
+        "launchAcknowledgment": "deliver",
+        "unrecognizedReply": "deliver",
+        "missingOrAmbiguousPair": "deliver",
+        "beforeCondensation": "deliver",
+        "outsideWindow": "deliver"
+    }
 }
 ```
 
@@ -5723,12 +5741,12 @@ And the path-scoped class, the floor protocol document and the planning protocol
 
 **Expected Result:**
 
-| Dimension               | Expectation                                                |
-| ----------------------- | ---------------------------------------------------------- |
+| Dimension               | Expectation                                                            |
+| ----------------------- | ---------------------------------------------------------------------- |
 | **UI**                  | Not applicable — the observable surface is the emitted and static text |
-| **System behavior**     | Read-only checks over emitted and static text              |
-| **Business data state** | No change                                                  |
-| **Data shown on UI**    | Existing paths, no AI block in the root file               |
+| **System behavior**     | Read-only checks over emitted and static text                          |
+| **Business data state** | No change                                                              |
+| **Data shown on UI**    | Existing paths, no AI block in the root file                           |
 
 **Acceptance Criteria:**
 
@@ -6189,7 +6207,14 @@ And the plain-text and the machine-readable forms name each member's signals (th
 ```json
 {
     "clean": ["complete scan, no AI file"],
-    "unknown": ["not a repository", "base without a value", "rejected base", "list past the cap with no hit", "explicit list with no path", "explicit list of only outside paths"],
+    "unknown": [
+        "not a repository",
+        "base without a value",
+        "rejected base",
+        "list past the cap with no hit",
+        "explicit list with no path",
+        "explicit list of only outside paths"
+    ],
     "surface": ["one AI file", "list past the cap with a hit"],
     "fileName": "prompts/a\u001b[31m\nb.txt",
     "shownAs": "prompts/a?[31m?b.txt"
@@ -6275,6 +6300,75 @@ And no timeout raises an error or blocks the assistant's work
 > **Evidence:** `[Source: constraint/hooks/bounded-location-matching]`
 > **Related Behaviors:** `constraint/hooks/bounded-location-matching` · `operation/scripts/scan-ai-signals` · `rule/hooks/never-block` · `test/hooks/ai-signal-scan`
 > **CoveredBy:** `.claude/hooks/tests/suites/ai-signal-scan.test.cjs::TC-AIS-014 a hostile content regex in the project class ends on the time budget and matches nothing`, `.claude/hooks/tests/suites/ai-feature-gate-inject.test.cjs::TC-AIG-024 location regex timeouts stay sticky through cache saturation; exact shipped sources run directly`, `.claude/hooks/tests/suites/ai-feature-gate-inject.test.cjs::TC-AIG-025 a timed-out source spends the rest of its file budget whatever the clock reads; no later source runs on a residue`, `.claude/hooks/tests/suites/ai-feature-gate-inject.test.cjs::TC-AIG-026 a location pattern that times out on a part-spent budget is retried on the next file; only a full-budget timeout is sticky` · **Status:** Tested
+
+#### TC-PFCI-124: A configured database project receives the migration class; a non-database project stays silent [P1]
+
+**Objective:** Prove the migration class is detected from database evidence, delivers the migration contract on a migration surface, and never appears in the no-config fallback or a non-database project.
+
+**Business Intent / Invariant Guarded:** A database project receives one migration reminder on migration surfaces and a non-database project receives none; the class never enters the no-config fallback.
+
+**Real-World Reachability:** A team adds Prisma or Drizzle and a migration directory; a developer opens a migration; a second project contains a stray SQL fixture.
+
+**Demo Flow:** Run detection on the database fixture, read the migration file, scan a change set, then repeat with no project config.
+
+```gherkin
+Given a project with a database dependency or a declared migration path
+When setup detection runs and a migration file is read or changed
+Then the migration class is proposed and the migration contract is delivered
+And a non-migration file receives no migration reminder
+And a project with no database evidence, including one with a stray .sql file, stays silent
+```
+
+**Preconditions:** A fixture project with `docs/project-config.json` and a supported database manifest or migration directory; a second fixture with no database evidence and a stray `.sql` file.
+
+**Steps:**
+
+1. Run setup detection on the database fixture and read the proposed classes.
+2. Read and edit a file under the migration directory, then an ordinary source file.
+3. Run the migration scanner on a change set with and without a migration file.
+4. Repeat with no project config and a stray `.sql` file.
+
+**Expected Result:**
+
+| Dimension               | Expectation                                                                                                                                          |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **UI**                  | Not applicable — the observable surface is the reminder or scan report                                                                               |
+| **System behavior**     | The database fixture proposes `migration-gate`; the migration file receives the contract; the ordinary file does not; the scan reports surface/clean |
+| **Business data state** | No migration config or reminder is written for a non-database project                                                                                |
+| **Data shown on UI**    | The scan reports paths and signal names only                                                                                                         |
+
+**Acceptance Criteria:**
+
+- ✅ Detection proposes the class from `databases.migrations`, a migration directory or a database dependency
+- ✅ A migration path receives the contract; a non-migration path does not
+- ✅ The no-config fallback stays at `ui-ux-gate` + `ai-feature-gate`; a stray `.sql` stays silent
+- ❌ A migration reminder on a non-database project or an always-on class
+
+**Test Data:**
+
+```json
+{
+    "databaseFixture": {
+        "manifest": "prisma",
+        "paths": ["db/migrations"],
+        "files": ["db/migrations/001_init.sql"]
+    },
+    "negativeFixture": {
+        "files": ["notes.sql"]
+    },
+    "scanStatuses": ["surface", "clean", "unknown"]
+}
+```
+
+**Edge Cases:** `enabled:false` suppresses detection; a malformed declaration is named and not used; a Windows migration path is matched; a failed scan is `unknown`, never `clean`.
+
+**Traces:** AC-PFCI-60 / BR-PFCI-12 / BR-PFCI-19 / BR-PFCI-27
+
+<!-- machine-only carrier — ignore when reading as BA/QA -->
+
+> **Evidence:** `[Source: constraint/hooks/per-file-convention-injection]`
+> **Related Behaviors:** `operation/hooks/deliver-file-conventions` · `operation/scripts/scan-migration-signals` · `rule/hooks/never-block` · `test/hooks/migration-gate`
+> **CoveredBy:** `.claude/hooks/tests/suites/migration-gate.test.cjs::TC-MIG-001 the migration class matches migration directories and their files, and stays quiet on docs, Markdown, vendor and a stray .sql`, `.claude/hooks/tests/suites/migration-gate.test.cjs::TC-MIG-002 detection proposes the class for Node/Prisma, Node/Drizzle, Python/Alembic, Java/Flyway and .NET/EF evidence, and from a valid declaration`, `.claude/hooks/tests/suites/migration-gate.test.cjs::TC-MIG-003 a non-database project (even with a stray .sql) stays clean; enabled:false suppresses detection; malformed config is named, never used`, `.claude/hooks/tests/suites/migration-gate.test.cjs::TC-MIG-009 a declared custom path is proposed into the class and the merged class scans it as surface`, `.claude/hooks/tests/suites/migration-gate.test.cjs::TC-MIG-010 a deletion-only change scans the deleted migration as surface`, `.claude/hooks/tests/suites/migration-gate.test.cjs::TC-MIG-011 a malformed declaration scans unknown, never clean` · **Status:** Tested
 
 ---
 

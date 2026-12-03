@@ -401,8 +401,8 @@
       "by": "seed-feature-map"
     },
     "skills": {
-      "hash": "8d29ee03e6d2",
-      "by": "voiceover-skill"
+      "hash": "ef40cf63a510",
+      "by": "logging-monitoring-harness"
     },
     "workflow:workflow-architecture-audit": {
       "hash": "a2da7ba0b037",
@@ -457,8 +457,8 @@
       "by": "baseline"
     },
     "workflow:workflow-review-changes": {
-      "hash": "a38bfcc1b0dd",
-      "by": "ui-verification-gate-consistency"
+      "hash": "72bf161d7f36",
+      "by": "logging-monitoring-harness"
     },
     "workflow:workflow-seed-test-data": {
       "hash": "e36f05f1dfbe",

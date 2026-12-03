@@ -475,6 +475,7 @@ AGENT_QUALITY_BLOCKS = {
         "core-engineering-principles",
         "review-decision-autonomy",  # parity with seed-test-data's review mode
         "graph-impact-analysis",
+        "migration-safety-gate",
         # wave 2 (twin: db-migrate)
         "source-test-drift-check",
     ],
@@ -548,6 +549,7 @@ AGENT_QUALITY_BLOCKS = {
         "measured-capacity-engineering",
         "core-engineering-principles",
         "design-patterns-quality", "complexity-prevention",
+        "observability-gate",
         # wave 2 (twin: plan --mode=execute / feature-implement)
         "source-test-drift-check", "graph-assisted-investigation",
         # wave 3 -- authors entities, so it acts on all 6 gate decision points;

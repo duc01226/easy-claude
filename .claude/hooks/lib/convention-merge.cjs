@@ -6,8 +6,11 @@
  *
  * Detection reads only config keys other setup steps already populate
  * (specRoots, testing, integrationTestVerify, e2eTesting, modules, styling,
- * project.languages, framework docs). A detected group keeps only reference docs
- * that exist on disk and is emitted only if it is still deliverable.
+ * project.languages, framework docs), plus two repository-evidence sources for
+ * the gates that cannot be read from config alone: dependency manifests (AI SDK,
+ * database packages) and on-disk migration directories. A detected group keeps
+ * only reference docs that exist on disk and is emitted only if it is still
+ * deliverable.
  *
  * CLI (default: dry run, JSON to stdout):
  *   node .claude/hooks/lib/convention-merge.cjs --detect [--merge] [--write] [--enable] [--config <path>]
@@ -17,8 +20,19 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
-const { isInjectable, skillPath, readBoundedContent, UI_UX_GATE, AI_FEATURE_GATE, AI_SDK, CLASS_TRIGGERS, TRIGGER_EDIT } = require('./file-conventions.cjs');
+const {
+    isInjectable,
+    skillPath,
+    readBoundedContent,
+    UI_UX_GATE,
+    AI_FEATURE_GATE,
+    MIGRATION_GATE,
+    AI_SDK,
+    CLASS_TRIGGERS,
+    TRIGGER_EDIT
+} = require('./file-conventions.cjs');
 const { getDocsRoot } = require('./project-config-loader.cjs');
+const { readMigrationsConfig, MIGRATION_DIRECTORIES, DB_PACKAGES } = require('./migration-config.cjs');
 
 // The three spec-authoring reference docs. Only the FILENAMES are fixed; the root resolves from
 // the same config the caller already passes: default `docs/project-reference`, relocated by a `docsRoots.projectReference.path` entry in docs/project-config.json.
@@ -68,6 +82,9 @@ const MANIFEST_NAME = /^(?:package\.json|requirements[^/\\]*\.txt|pyproject\.tom
 const foldPackage = name => String(name).toLowerCase().replace(/[-_.]/g, '-');
 const AI_SDK_EXACT = new Set(AI_SDK.python.map(foldPackage));
 const AI_SDK_PREFIXES = AI_SDK.pythonPrefixes.concat(AI_SDK.other, AI_SDK.manifestOnly).map(foldPackage);
+const DB_JS_EXACT = new Set(DB_PACKAGES.js.map(foldPackage));
+const DB_OTHER_EXACT = new Set(DB_PACKAGES.python.concat(DB_PACKAGES.other, DB_PACKAGES.manifestOnly).map(foldPackage));
+const DB_OTHER_PREFIXES = DB_PACKAGES.pythonPrefixes.concat(DB_PACKAGES.otherPrefixes).map(foldPackage);
 
 /** Manifest files at the project root and up to MANIFEST_LIMITS.maxDepth levels below it (dot and build folders skipped). */
 function findManifests(projectDir) {
@@ -99,24 +116,47 @@ function findManifests(projectDir) {
     return found.slice(0, MANIFEST_LIMITS.maxManifests);
 }
 
+/** Dependency names of a package.json manifest; null when the text is not a parsed package.json. */
+function packageJsonDependencyNames(text) {
+    let parsed;
+    try {
+        parsed = JSON.parse(text);
+    } catch {
+        return null;
+    }
+    return ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies'].flatMap(section =>
+        isPlainObject(parsed) && isPlainObject(parsed[section]) ? Object.keys(parsed[section]) : []
+    );
+}
+
+/** Lowercased package-like tokens of a manifest (package names, coordinates, module paths). */
+function manifestTokens(text) {
+    return text.toLowerCase().match(/[a-z0-9@_./-]+/g) || [];
+}
+
 /** Whether one manifest's text names an AI SDK (package.json by dependency key, other manifests by package token). */
 function manifestNamesAiSdk(fileName, text) {
     if (/^package\.json$/i.test(fileName)) {
-        let parsed;
-        try {
-            parsed = JSON.parse(text);
-        } catch {
-            return false;
-        }
-        const names = ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies'].flatMap(section =>
-            isPlainObject(parsed) && isPlainObject(parsed[section]) ? Object.keys(parsed[section]) : []
-        );
+        const names = packageJsonDependencyNames(text);
+        if (names === null) return false;
         return names.some(name => AI_SDK.js.includes(name) || AI_SDK.jsScopes.some(scope => name.startsWith(scope)));
     }
-    const tokens = text.toLowerCase().match(/[a-z0-9@_./-]+/g) || [];
-    return tokens.some(token => {
+    return manifestTokens(text).some(token => {
         const folded = foldPackage(token);
         return AI_SDK_EXACT.has(folded) || AI_SDK_PREFIXES.some(prefix => folded.startsWith(prefix));
+    });
+}
+
+/** Whether one manifest's text names a database client, ORM or migration runner (one shared package list). */
+function manifestNamesDbDependency(fileName, text) {
+    if (/^package\.json$/i.test(fileName)) {
+        const names = packageJsonDependencyNames(text);
+        if (names === null) return false;
+        return names.some(name => DB_JS_EXACT.has(foldPackage(name)) || DB_PACKAGES.jsScopes.some(scope => name.startsWith(scope)));
+    }
+    return manifestTokens(text).some(token => {
+        const folded = foldPackage(token);
+        return DB_OTHER_EXACT.has(folded) || DB_OTHER_PREFIXES.some(prefix => folded.startsWith(prefix));
     });
 }
 
@@ -125,6 +165,70 @@ function hasAiSdkEvidence(projectDir) {
     for (const file of findManifests(projectDir)) {
         const text = readBoundedContent(file, MANIFEST_LIMITS.maxBytes);
         if (text && manifestNamesAiSdk(path.basename(file), text)) return true;
+    }
+    return false;
+}
+
+/** Database evidence recorded in the repository's dependency manifests (bounded reads; unreadable files are skipped). */
+function hasDbDependency(projectDir) {
+    for (const file of findManifests(projectDir)) {
+        const text = readBoundedContent(file, MANIFEST_LIMITS.maxBytes);
+        if (text && manifestNamesDbDependency(path.basename(file), text)) return true;
+    }
+    return false;
+}
+
+/**
+ * Migration-directory evidence: a bounded walk (depth 5, 400 directories) that skips dependency,
+ * build, VCS, docs, disposable and test-fixture roots. Depth 5 covers the standard Flyway Java layout
+ * (`src/main/resources/db/migration`). The names are the same suffixes the `migration-gate` class
+ * matches, so a detected class always matches the directory that produced the evidence.
+ */
+const MIGRATION_SCAN_LIMITS = Object.freeze({ maxDepth: 5, maxDirs: 400 });
+const MIGRATION_SCAN_SKIP = new Set([
+    ...MANIFEST_SKIP_DIRS,
+    'docs',
+    'plans',
+    'artifacts',
+    'reports',
+    'test',
+    'tests',
+    '__tests__',
+    'spec',
+    'specs',
+    'fixtures',
+    'e2e',
+    'templates',
+    'examples',
+    'samples',
+    'demo'
+]);
+
+function isMigrationDirectory(relPath) {
+    const normalized = String(relPath).replace(/\\/g, '/').toLowerCase();
+    return MIGRATION_DIRECTORIES.some(suffix => normalized === suffix || normalized.endsWith(`/${suffix}`));
+}
+
+function hasMigrationDirectory(projectDir) {
+    const queue = [[projectDir, '', 0]];
+    let dirs = 0;
+    while (queue.length && dirs < MIGRATION_SCAN_LIMITS.maxDirs) {
+        const [dir, rel, depth] = queue.shift();
+        dirs += 1;
+        let entries;
+        try {
+            entries = fs.readdirSync(dir, { withFileTypes: true });
+        } catch {
+            continue;
+        }
+        for (const entry of entries) {
+            if (!entry.isDirectory()) continue;
+            const name = entry.name.toLowerCase();
+            if (name.startsWith('.') || MIGRATION_SCAN_SKIP.has(name)) continue;
+            const childRel = rel ? `${rel}/${entry.name}` : entry.name;
+            if (isMigrationDirectory(childRel)) return true;
+            if (depth < MIGRATION_SCAN_LIMITS.maxDepth) queue.push([path.join(dir, entry.name), childRel, depth + 1]);
+        }
     }
     return false;
 }
@@ -211,7 +315,8 @@ function filePatternGlobs(value) {
  */
 function detectGroups(config, opts = {}) {
     const cfg = isPlainObject(config) ? config : {};
-    const exists = makeFileExists(opts.projectDir || process.cwd(), opts.fileExists);
+    const projectDir = opts.projectDir || process.cwd();
+    const exists = makeFileExists(projectDir, opts.fileExists);
     const framework = isPlainObject(cfg.framework) ? cfg.framework : {};
     const testing = isPlainObject(cfg.testing) ? cfg.testing : {};
     const filePatterns = isPlainObject(testing.filePatterns) ? testing.filePatterns : {};
@@ -322,7 +427,20 @@ function detectGroups(config, opts = {}) {
         modules.some(m => typeof m.kind === 'string' && m.kind.toLowerCase().startsWith('frontend')) || strings(styling.fileExtensions).length > 0;
     if (hasFrontEnd) push(candidate({ ...UI_UX_GATE, excludePathGlobs: GENERAL_EXCLUDES.slice() }, exists));
     // AI evidence: an AI SDK named in a dependency manifest (same SDK list the class's content signals use).
-    if (hasAiSdkEvidence(opts.projectDir || process.cwd())) push(candidate({ ...AI_FEATURE_GATE }, exists));
+    if (hasAiSdkEvidence(projectDir)) push(candidate({ ...AI_FEATURE_GATE }, exists));
+
+    // Migration evidence: a valid `databases.migrations` declaration (a greenfield project that has no
+    // file yet), a migration directory, or a database dependency. An explicit `enabled: false` is a
+    // maintainer decision and suppresses all three; a malformed declaration is never used as evidence
+    // (the CLI reports the named field) while independent directory/dependency evidence still counts.
+    const migrations = readMigrationsConfig(cfg);
+    const migrationSwitchedOff = migrations.switchedOff;
+    if (!migrationSwitchedOff && (migrations.enabled || hasMigrationDirectory(projectDir) || hasDbDependency(projectDir))) {
+        const declaredPaths = migrations.enabled && isPlainObject(migrations.value) ? strings(migrations.value.paths) : [];
+        const migrationClass = { ...MIGRATION_GATE };
+        if (declaredPaths.length) migrationClass.pathGlobs = declaredPaths.map(p => `${trimSlashes(p)}/**`);
+        push(candidate(migrationClass, exists));
+    }
 
     push(
         candidate(
@@ -499,12 +617,17 @@ function runCli(argv) {
     }
     const config = configMissing ? {} : JSON.parse(fs.readFileSync(configPath, 'utf8'));
     const detected = detectGroups(config, { projectDir });
+    // The nested `databases.migrations` shape has its own owner; report it beside detection so a
+    // malformed declaration is visible by field name and never silently fabricates a class.
+    const migrations = readMigrationsConfig(config);
+    const migrationStatus = { present: migrations.present, enabled: migrations.enabled, errors: migrations.errors, warnings: migrations.warnings };
+    if (migrations.errors.length) process.stderr.write(`convention-merge: ${migrations.errors.join('; ')}\n`);
     if (!args.merge) {
-        process.stdout.write(JSON.stringify({ configPath, configMissing, detected }, null, 2) + '\n');
+        process.stdout.write(JSON.stringify({ configPath, configMissing, detected, migrations: migrationStatus }, null, 2) + '\n');
         return 0;
     }
     const result = mergeDetected(config.contextGroups, detected);
-    const summary = { configPath, added: result.added, refreshed: result.refreshed, kept: result.kept, written: false };
+    const summary = { configPath, migrations: migrationStatus, added: result.added, refreshed: result.refreshed, kept: result.kept, written: false };
     if (args.write) {
         const next = { ...config, contextGroups: result.groups };
         const current = isPlainObject(config.conventionInjection) ? config.conventionInjection : {};
@@ -525,7 +648,21 @@ function runCli(argv) {
     return 0;
 }
 
-module.exports = { detectGroups, fingerprintGroup, mergeDetected, hasAiSdkEvidence, LANGUAGE_EXTENSIONS, UI_UX_GATE, AI_FEATURE_GATE };
+module.exports = {
+    detectGroups,
+    fingerprintGroup,
+    mergeDetected,
+    hasAiSdkEvidence,
+    hasDbDependency,
+    hasMigrationDirectory,
+    manifestNamesAiSdk,
+    manifestNamesDbDependency,
+    isMigrationDirectory,
+    LANGUAGE_EXTENSIONS,
+    UI_UX_GATE,
+    AI_FEATURE_GATE,
+    MIGRATION_GATE
+};
 
 // Launcher-aware entry: Codex runs hooks via `node -e … require()`, where require.main is undefined.
 // hook-runner.cjs isHookEntryPoint (twin of scripts/lib/project-root.cjs isInvokedAsScript)

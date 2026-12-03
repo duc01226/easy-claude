@@ -151,8 +151,10 @@
 - category: other
   deprecated_by: null
   deprecated_since: null
-  description: '[DevOps] Use when running or creating database migrations.'
-  has_references: false
+  description: '[DevOps] Use when a workflow step or the user asks for creating, running
+    or reviewing database migrations. --mode=review audits migration safety read-only;
+    init and adopt set up greenfield and brownfield projects.'
+  has_references: true
   has_scripts: false
   name: db-migrate
   path: db-migrate/SKILL.md
@@ -521,6 +523,18 @@
   has_scripts: false
   name: llm-council
   path: llm-council/SKILL.md
+  removal_after: null
+  status: active
+- category: other
+  deprecated_by: null
+  deprecated_since: null
+  description: '[DevOps] Use when a workflow step or the user asks for setup, audit
+    or review of logging, monitoring, observability, error reference IDs or production
+    diagnostics. --mode=review audits read-only.'
+  has_references: true
+  has_scripts: false
+  name: logging-monitoring
+  path: logging-monitoring/SKILL.md
   removal_after: null
   status: active
 - category: other

@@ -1336,6 +1336,52 @@ Assess quality, error handling, async interaction, runtime/deployment, and integ
 
 ---
 
+## SYNC:migration-safety-gate
+
+> **Migration Safety Gate** — Apply when planning, writing, running or reviewing a database schema or data migration. One contract for greenfield and brownfield projects. Read the project's migration reference for engine syntax and commands.
+>
+> 1. **Budget.** Name the four clocks: the deploy/runner wait, the statement timeout, the start/job limit and the lock/query timeout. The effective budget is the smallest enforced clock minus overhead. A migration that can exceed it is not deploy-path work.
+> 2. **Growth class.** Classify every statement from the SQL, not from a size estimate: metadata/O(1) (new table, nullable column, constant default, comment, new enum value) versus data/O(n) (row update/delete, index build, constraint scan, type rewrite, INSERT ... SELECT). The deploy path runs only O(1) work; O(n) runs where it can checkpoint.
+> 3. **Expand, backfill, contract.** Add the new shape first, backfill, switch reads, then remove the old shape in a later release. Never drop, rename or narrow in the same release that introduces the replacement. Contract only after a verify query proves the data is complete.
+> 4. **Checkpoint.** Schema work may be file-atomic. Data work is batch-atomic: keyset cursor, idempotent predicate, bounded batch, resume after a crash, and a final verify query. A failed file must not restart all completed batches.
+> 5. **Writer safety.** Any copy or backfill that runs beside live writes declares `captured`, `frozen` or `stopped`. Capture only when one source row maps to one target row in a new table or column; otherwise freeze with a dedicated error, or stop writers. Never silently drop a write made during the transition.
+> 6. **Priority and retries.** Bound lock waits and retry transient errors only (lock timeout, deadlock, serialization, server restart); do not retry data, constraint, syntax or statement-timeout errors. Throttle background batches and stop after repeated identical failures; a restart loop is an outage.
+> 7. **Evidence.** Record the envelope, classification, writer plan, verify query, rollback or recovery and, for brownfield, the baseline record (path, hash, accepted-risk reason, owner, date) and the touched-file rule. A clean run reports what ran, duration, rows, quarantine and finalize state.
+> 8. **Scope.** One migration belongs to the owning module and covers every tenant or partition, including inactive ones. Route query and index depth to performance review, release rollout and rollback to production readiness, and lock, backup and permission depth to the database specialist. No engine-specific syntax in this contract.
+>
+> **Skip when:** the change has no schema, migration file, backfill or migration runner. Say so once and continue.
+
+---
+
+## SYNC:migration-safety-gate:reminder
+
+- **MUST ATTENTION** migration work: name the smallest clock; keep only O(1) in the deploy path; expand → backfill → contract; batch + cursor + verify for data; capture or refuse writes; retry only transients; record the evidence. No migration surface = say skip.
+
+---
+
+## SYNC:observability-gate
+
+> **Observability Gate** — Apply when a project adds or changes logging, monitoring, telemetry, error handling or an error response. One contract for setup, audit and review. Read the project's logging/monitoring reference for stack-specific commands.
+>
+> 1. **One log path.** Use the project's existing logger through one facade, middleware or helper; never create a second logger or call `console`/`print` directly in feature code. Emit structured records with stable field names, levels (debug/info/warn/error), and no string-concatenated payloads.
+> 2. **Request context.** Every request, event and job carries a correlation/request ID, actor/user ID, tenant/organization ID when applicable, route or operation, method/event, status, duration, environment and release. Propagate the ID across services, queues, retries and background work.
+> 3. **Error reference ID.** Every unexpected error response returns an opaque `errorId` (or the project's `reference`) that is also written to the error log with the stack and request context. The response never includes a stack, SQL, secret or internal path. The user can quote the ID; support can find the exact log record.
+> 4. **Expected vs unexpected.** Validation, authentication/authorization denial and business-rule failure are expected: log at `warn` or `info` with the field errors, actor and request context, and no stack spam. Unexpected exceptions log once at `error` with the stack and errorId; never swallow, never double-log at every layer.
+> 5. **Safe, useful payload.** Log the bounded, sanitized request payload/params/query shape needed to reproduce the case, plus the actor/tenant and correlation ID. Redact passwords, tokens, cookies, authorization headers, card data, secrets and personal data; cap size and skip binary/large bodies.
+> 6. **Database query monitoring.** Capture the top-N slowest queries with duration, normalized fingerprint, route/operation, request ID and plan/index hint, and count queries per request and per short window. Alert on a single slow query and on query spam or loops (N+1, retry/poll loops); a slow query needs an index or access-path owner.
+> 7. **Metrics, alerts and health.** Implement and wire the signals the owners defined — error rate, latency, saturation, queue depth and dependency health — with actionable alerts, health/readiness checks, dashboards for the top errors/queries, and bounded retention/cardinality/sampling.
+> 8. **Proof and ownership.** Tests prove the errorId round-trip, expected-error warn logs, redaction, correlation propagation and slow/spam thresholds. One owner per signal; a runbook names where logs, metrics and traces live and how to use an errorId.
+>
+> **Skip when:** the change has no request path, error boundary, logging/monitoring configuration or operational surface. Say so once and continue.
+
+---
+
+## SYNC:observability-gate:reminder
+
+- **MUST ATTENTION** logging/monitoring: one structured facade; request/actor/tenant context; errorId in response and log; expected errors warn/info, unexpected error with stack; redact secrets/PII; slow-query and query-spam monitoring; metrics, alerts, health, runbook. No surface = say skip.
+
+---
+
 ## SYNC:security-harness-gate
 
 > **Security Harness Gate (`SH-1`–`SH-8`)** — Apply when creating foundations or changing code, dependencies, data, execution or trust. **Priorities:** protect authority and secrets; prove controls at their boundary; keep feedback proportionate. Read `.claude/docs/security-harness-catalog.md` when selecting controls, setting up CI or handling exceptions. Reuse project policy and tools; this gate grants no permissions and certifies no system secure.
