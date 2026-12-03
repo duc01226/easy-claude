@@ -7,7 +7,7 @@
     "universal-3": "41fdaf3823b742fd6665cb96b1d38ad6bf08916b5fa97a3c201cc8faa298e769",
     "universal-4": "fab9d32d81739e3053d63adfe8b68bd6b1b53ff72f616024fc7b6ebd112bd900",
     "route": "46422fdacf61e11928a242baf5170b8d56abe1f5652d1cb524554b971ce3e994",
-    "catalog": "43f14950fbdfeb4d38d6cf41962a8cec74157d180ce8d619a189e9d366665936",
+    "catalog": "804a86d4f837f77736bc67328e3d0cf193ceafad92f5b48c0c02bc61f152af38",
     "core": "5091d68377dbf90dd21b3a670db5114e0a64c94a3e74235c9c76fb289b51b8f6"
   },
   "unit": "Every nonblank line of the seven frozen compatible payloads: `id` is `<payload>:<line>` and `sha256` hashes its text. `policyVersion` is the sha256 of the concise core and route texts the dispositions were reviewed against.",
@@ -17,7 +17,12 @@
     "defer": "The concise text does not state the line's primary requirement. It is conditional depth: `destination` holds the line, the concise text names a path that reaches it, and `readWhen` is its trigger. `note` names what the concise text keeps.",
     "remove-wrapper": "Presentation only (a marker, heading, blank quote line or table separator): it carries no rule and has no destination."
   },
-  "relaxations": ["fixed-quota", "compulsory-delegation", "repetitive-reporting", "unconditional-lesson-extraction"],
+  "relaxations": [
+    "fixed-quota",
+    "compulsory-delegation",
+    "repetitive-reporting",
+    "unconditional-lesson-extraction"
+  ],
   "proof": "Checked mechanically: every hash, the wrapper pattern, the closed disposition and relaxation sets, the file that holds each line, its reachability from the concise text, and for every retained line at least one `anchors` phrase of three or more words that its destination text carries. For a relaxed line the concise method policy also names its relaxation. Anchors were chosen by review, one line at a time, as the wording that states the line's primary requirement; that the wording means the same as the original stays a reviewed judgement, and behaviour under it is measured by the paired evaluation.",
   "rules": [
     {
@@ -35,9 +40,16 @@
       "sha256": "724df5549f9b6ae7788989bacaaef3402a863092f5a285558f271eb9c6bc4c37",
       "disposition": "merge-and-relax-method",
       "destination": ".claude/skills/shared/protocols/concise-agent-core.md",
-      "fullSources": [".claude/skills/shared/protocols/critical-thinking-mindset.md"],
-      "relaxes": ["fixed-quota"],
-      "anchors": ["Ground material repository claims in checkable sources", "Investigate material assumptions before acting"]
+      "fullSources": [
+        ".claude/skills/shared/protocols/critical-thinking-mindset.md"
+      ],
+      "relaxes": [
+        "fixed-quota"
+      ],
+      "anchors": [
+        "Ground material repository claims in checkable sources",
+        "Investigate material assumptions before acting"
+      ]
     },
     {
       "id": "universal-1:4",
@@ -55,9 +67,16 @@
       "sha256": "b4774b1666e224cda3fcf7bbe5e8c9aef7b08127ce75d85ab83d2d65ccb614f1",
       "disposition": "merge-and-relax-method",
       "destination": ".claude/skills/shared/protocols/concise-agent-core.md",
-      "fullSources": [".claude/skills/shared/protocols/critical-thinking-mindset.md"],
-      "relaxes": ["repetitive-reporting"],
-      "anchors": ["distinguish observation, inference and uncertainty", "Distinguish executed, inspected and unavailable checks"]
+      "fullSources": [
+        ".claude/skills/shared/protocols/critical-thinking-mindset.md"
+      ],
+      "relaxes": [
+        "repetitive-reporting"
+      ],
+      "anchors": [
+        "distinguish observation, inference and uncertainty",
+        "Distinguish executed, inspected and unavailable checks"
+      ]
     },
     {
       "id": "universal-1:6",
@@ -75,8 +94,13 @@
       "sha256": "0e3745feb86311d04cd8edbbcf9251dd60c1cd8cbbfb184b793efddcece9fdf9",
       "disposition": "merge",
       "destination": ".claude/skills/shared/protocols/concise-agent-core.md",
-      "fullSources": [".claude/skills/shared/protocols/critical-thinking-mindset.md"],
-      "anchors": ["track criteria, dependencies, progress and verification in a short plan", "Stop when the outcome is verified or explain a genuine blocker"]
+      "fullSources": [
+        ".claude/skills/shared/protocols/critical-thinking-mindset.md"
+      ],
+      "anchors": [
+        "track criteria, dependencies, progress and verification in a short plan",
+        "Stop when the outcome is verified or explain a genuine blocker"
+      ]
     },
     {
       "id": "universal-1:8",
@@ -85,8 +109,12 @@
       "sha256": "b93a6985b404f69cd258301744ea1b2f0b10ece4f801a6e56b3c078030e37d49",
       "disposition": "merge",
       "destination": ".claude/skills/shared/protocols/concise-agent-core.md",
-      "fullSources": [".claude/skills/shared/protocols/critical-thinking-mindset.md"],
-      "anchors": ["Protect changed intent with meaningful, isolated tests"]
+      "fullSources": [
+        ".claude/skills/shared/protocols/critical-thinking-mindset.md"
+      ],
+      "anchors": [
+        "Protect changed intent with meaningful, isolated tests"
+      ]
     },
     {
       "id": "universal-1:9",
@@ -95,7 +123,9 @@
       "sha256": "20ad2208ea1318e4e82b11284aa12ecfee9a3acfc0509ef31345acff27292d4e",
       "disposition": "merge",
       "destination": ".claude/skills/shared/protocols/concise-agent-core.md",
-      "fullSources": [".claude/skills/shared/protocols/critical-thinking-mindset.md"],
+      "fullSources": [
+        ".claude/skills/shared/protocols/critical-thinking-mindset.md"
+      ],
       "note": "The three pillars are stated in the Design and Verification bullets, and the before-done self-check closes the Design bullet.",
       "anchors": [
         "Keep one authoritative owner for each rule",
@@ -110,7 +140,9 @@
       "sha256": "70004f2365f9699ff06d9b09581520a60035f7dfa1967d8ea6a63656c3184684",
       "disposition": "merge",
       "destination": ".claude/skills/shared/protocols/concise-agent-core.md",
-      "fullSources": [".claude/skills/shared/protocols/critical-thinking-mindset.md"],
+      "fullSources": [
+        ".claude/skills/shared/protocols/critical-thinking-mindset.md"
+      ],
       "note": "The criteria are stated in the Design bullet, which also bars speculative infrastructure; what each criterion requires is read from the core engineering principles.",
       "anchors": [
         "Unless a rule sets them, rank viable options, user/business choices included, by long-term gain, domain coverage, configurability, fit, fallback, old/new compatibility and rollback",
@@ -124,9 +156,16 @@
       "sha256": "9b7a6d785c9d92c6456cd68b1f9788bbaec465e8b2ce5eb62823de94893ed0f2",
       "disposition": "merge-and-relax-method",
       "destination": ".claude/skills/shared/protocols/concise-agent-core.md",
-      "fullSources": [".claude/skills/shared/protocols/critical-thinking-mindset.md"],
-      "relaxes": ["repetitive-reporting"],
-      "anchors": ["Test the user's premise and plausible alternatives fairly", "“no material issue” and “insufficient evidence” are valid conclusions"]
+      "fullSources": [
+        ".claude/skills/shared/protocols/critical-thinking-mindset.md"
+      ],
+      "relaxes": [
+        "repetitive-reporting"
+      ],
+      "anchors": [
+        "Test the user's premise and plausible alternatives fairly",
+        "“no material issue” and “insufficient evidence” are valid conclusions"
+      ]
     },
     {
       "id": "universal-1:13",
@@ -143,7 +182,9 @@
       "sha256": "71dccb7623d6f986ad28a5d0ea5c31bec728b809c828d4c85d30753a8de7a9df",
       "disposition": "merge",
       "destination": ".claude/skills/shared/protocols/concise-agent-core.md",
-      "fullSources": [".claude/skills/shared/protocols/discovery-and-first-principles.md"],
+      "fullSources": [
+        ".claude/skills/shared/protocols/discovery-and-first-principles.md"
+      ],
       "anchors": [
         "resolve configuration and task-relevant references through the discovery contract below",
         "Respect relocated roots",
@@ -176,10 +217,17 @@
       "sha256": "88b2cca7245e84810a79b1ea8ce84b87b3d4d362d7ce77fce56e6fb8da6fdd2a",
       "disposition": "merge-and-relax-method",
       "destination": ".claude/skills/shared/protocols/concise-agent-core.md",
-      "fullSources": [".claude/skills/shared/protocols/discovery-and-first-principles.md"],
-      "relaxes": ["fixed-quota"],
+      "fullSources": [
+        ".claude/skills/shared/protocols/discovery-and-first-principles.md"
+      ],
+      "relaxes": [
+        "fixed-quota"
+      ],
       "note": "The target-code and existing-pattern reads and the documented-exemplar preference are stated; the development-rules read is taken from the source.",
-      "anchors": ["Read target code and representative patterns; verify reuse preconditions", "Prefer documented exemplars to frequent patterns"]
+      "anchors": [
+        "Read target code and representative patterns; verify reuse preconditions",
+        "Prefer documented exemplars to frequent patterns"
+      ]
     },
     {
       "id": "universal-1:23",
@@ -197,7 +245,9 @@
       "sha256": "efcea6680d0823a1775b66857906b9214eb3413a3b371d2c950e06f4d06443aa",
       "disposition": "merge",
       "destination": ".claude/skills/shared/protocols/concise-agent-core.md",
-      "fullSources": [".claude/skills/shared/protocols/project-reference-docs-guide.md"],
+      "fullSources": [
+        ".claude/skills/shared/protocols/project-reference-docs-guide.md"
+      ],
       "anchors": [
         "Before project work, resolve configuration and task-relevant references",
         "Prefer documented ownership over assumptions",
@@ -228,7 +278,9 @@
       "sha256": "c000cf2f4e1ba38ecffd53cf7bb1bf7776bd7f27c2c85fc8c28a908829e70ee3",
       "disposition": "merge",
       "destination": ".claude/skills/shared/protocols/concise-agent-core.md",
-      "fullSources": [".claude/skills/shared/protocols/project-reference-docs-guide.md"],
+      "fullSources": [
+        ".claude/skills/shared/protocols/project-reference-docs-guide.md"
+      ],
       "anchors": [
         "Run `node .claude/scripts/project-context.cjs --context` for validated discovery",
         "If the helper is unavailable, use `.claude/hooks/lib/project-config-loader.cjs`",
@@ -243,8 +295,13 @@
       "sha256": "42f249a8ae095422cfc0c0902bac581536bb08a44ae5269330cadf493d30a7f9",
       "disposition": "merge",
       "destination": ".claude/skills/shared/protocols/concise-agent-core.md",
-      "fullSources": [".claude/skills/shared/protocols/project-reference-docs-guide.md"],
-      "anchors": ["read the configured docs index and lessons", "An explicit reference selection, including an empty one, controls generic selection"]
+      "fullSources": [
+        ".claude/skills/shared/protocols/project-reference-docs-guide.md"
+      ],
+      "anchors": [
+        "read the configured docs index and lessons",
+        "An explicit reference selection, including an empty one, controls generic selection"
+      ]
     },
     {
       "id": "universal-1:30",
@@ -340,8 +397,12 @@
       "sha256": "128b4137a275d4e7e7a98bf80e45c5ed46da26b89d684a414e17d4e332a64580",
       "disposition": "merge",
       "destination": ".claude/skills/shared/protocols/concise-agent-core.md",
-      "fullSources": [".claude/skills/shared/protocols/project-reference-docs-guide.md"],
-      "anchors": ["Before entering an unfamiliar path class, run `node .claude/hooks/lib/file-conventions.cjs --lookup <path> --complete`"]
+      "fullSources": [
+        ".claude/skills/shared/protocols/project-reference-docs-guide.md"
+      ],
+      "anchors": [
+        "Before entering an unfamiliar path class, run `node .claude/hooks/lib/file-conventions.cjs --lookup <path> --complete`"
+      ]
     },
     {
       "id": "universal-1:41",
@@ -350,8 +411,12 @@
       "sha256": "d34ec0443d7d868d5d255efccdfd7e433a6589efe07b8172a874605865c41b8d",
       "disposition": "merge-and-relax-method",
       "destination": ".claude/skills/shared/protocols/concise-agent-core.md",
-      "fullSources": [".claude/skills/shared/protocols/project-reference-docs-guide.md"],
-      "relaxes": ["repetitive-reporting"],
+      "fullSources": [
+        ".claude/skills/shared/protocols/project-reference-docs-guide.md"
+      ],
+      "relaxes": [
+        "repetitive-reporting"
+      ],
       "anchors": [
         "Record relevant references and material missing inputs with the work evidence",
         "it does not disable required task/skill references or overlays",
@@ -365,9 +430,16 @@
       "sha256": "a061482225790ee5e1520ebfb29ad4a24b198b9bbe0e3706a9634a24cd62d6aa",
       "disposition": "merge-and-relax-method",
       "destination": ".claude/skills/shared/protocols/concise-agent-core.md",
-      "fullSources": [".claude/skills/shared/protocols/project-reference-docs-guide.md"],
-      "relaxes": ["repetitive-reporting"],
-      "anchors": ["Reuse unchanged documents already read in the current context", "reload after compaction or resume"]
+      "fullSources": [
+        ".claude/skills/shared/protocols/project-reference-docs-guide.md"
+      ],
+      "relaxes": [
+        "repetitive-reporting"
+      ],
+      "anchors": [
+        "Reuse unchanged documents already read in the current context",
+        "reload after compaction or resume"
+      ]
     },
     {
       "id": "universal-1:43",
@@ -384,10 +456,16 @@
       "sha256": "764b5e393079896f486445c5b674e23bf7c0cf40edc76ba5392dd6346724b2aa",
       "disposition": "merge-and-relax-method",
       "destination": ".claude/skills/shared/protocols/concise-agent-core.md",
-      "fullSources": [".claude/skills/shared/protocols/project-reference-docs-guide.md"],
-      "relaxes": ["repetitive-reporting"],
+      "fullSources": [
+        ".claude/skills/shared/protocols/project-reference-docs-guide.md"
+      ],
+      "relaxes": [
+        "repetitive-reporting"
+      ],
       "note": "Restates the gate steps; its phase-document item follows the deferred phase table.",
-      "anchors": ["Record relevant references and material missing inputs with the work evidence"]
+      "anchors": [
+        "Record relevant references and material missing inputs with the work evidence"
+      ]
     },
     {
       "id": "universal-1:46",
@@ -404,7 +482,9 @@
       "sha256": "8743fa8fdea8f9dead649d9bc320263a920ef936eb30ca020a21b3ce5ea06f71",
       "disposition": "merge",
       "destination": ".claude/skills/shared/protocols/concise-agent-core.md",
-      "fullSources": [".claude/skills/shared/protocols/code-responsibility-hierarchy.md"],
+      "fullSources": [
+        ".claude/skills/shared/protocols/code-responsibility-hierarchy.md"
+      ],
       "anchors": [
         "Prefer documented ownership over assumptions",
         "Keep one authoritative owner for each rule",
@@ -454,8 +534,13 @@
       "sha256": "803aff7afcd4044ca0e597174640d09aa031bad914c5713df65db1e2f6dc1e1b",
       "disposition": "merge",
       "destination": ".claude/skills/shared/protocols/concise-agent-core.md",
-      "fullSources": [".claude/skills/shared/protocols/ai-mistake-prevention.md"],
-      "anchors": ["Establish the cause before correcting a failure", "Load the investigation procedure when diagnosing failures"]
+      "fullSources": [
+        ".claude/skills/shared/protocols/ai-mistake-prevention.md"
+      ],
+      "anchors": [
+        "Establish the cause before correcting a failure",
+        "Load the investigation procedure when diagnosing failures"
+      ]
     },
     {
       "id": "universal-2:8",
@@ -464,7 +549,9 @@
       "sha256": "c8a8a96170afa55e9171b342f9c1158e4aacc63b66deb8eff013500b8947efed",
       "disposition": "merge",
       "destination": ".claude/skills/shared/protocols/concise-agent-core.md",
-      "fullSources": [".claude/skills/shared/protocols/ai-mistake-prevention.md"],
+      "fullSources": [
+        ".claude/skills/shared/protocols/ai-mistake-prevention.md"
+      ],
       "anchors": [
         "Trace affected consumers and alternate/error paths",
         "check all consumer file types for stale references",
@@ -478,9 +565,14 @@
       "sha256": "e81cfe2383096f92073f70a96e0f2fe4e31c2531396799d452e91e072efefbe0",
       "disposition": "merge",
       "destination": ".claude/skills/shared/protocols/concise-agent-core.md",
-      "fullSources": [".claude/skills/shared/protocols/ai-mistake-prevention.md"],
+      "fullSources": [
+        ".claude/skills/shared/protocols/ai-mistake-prevention.md"
+      ],
       "note": "Cause before correction and the ban on forcing a check green are stated; the five-way verdict taxonomy and spec triangulation are read from the source.",
-      "anchors": ["Compare intended behavior, source, tests and environment", "Do not weaken assertions, skip tests, inflate timeouts"]
+      "anchors": [
+        "Compare intended behavior, source, tests and environment",
+        "Do not weaken assertions, skip tests, inflate timeouts"
+      ]
     },
     {
       "id": "universal-2:10",
@@ -489,8 +581,12 @@
       "sha256": "6e6d8459f420d8e98006b3e80fa492e30be5f384027436ab5c21e6f4339ce9c3",
       "disposition": "merge",
       "destination": ".claude/skills/shared/protocols/concise-agent-core.md",
-      "fullSources": [".claude/skills/shared/protocols/ai-mistake-prevention.md"],
-      "anchors": ["Investigate existing rationale before changing or condemning a limit or established behavior"],
+      "fullSources": [
+        ".claude/skills/shared/protocols/ai-mistake-prevention.md"
+      ],
+      "anchors": [
+        "Investigate existing rationale before changing or condemning a limit or established behavior"
+      ],
       "note": "The rationale investigation is stated, and the concise core reports rather than copies a workaround; the rule that a justifying comment is a claim to verify is taken from the source."
     },
     {
@@ -500,8 +596,13 @@
       "sha256": "1ab23bbd49a39fc732300e7fc9c1a0d0c9630c50bf5e87b0c08baeea816308a0",
       "disposition": "merge",
       "destination": ".claude/skills/shared/protocols/concise-agent-core.md",
-      "fullSources": [".claude/skills/shared/protocols/ai-mistake-prevention.md"],
-      "anchors": ["Investigate material assumptions before acting", "Compare intended behavior, source, tests and environment"]
+      "fullSources": [
+        ".claude/skills/shared/protocols/ai-mistake-prevention.md"
+      ],
+      "anchors": [
+        "Investigate material assumptions before acting",
+        "Compare intended behavior, source, tests and environment"
+      ]
     },
     {
       "id": "universal-2:12",
@@ -520,7 +621,9 @@
       "sha256": "3d52e60e676c601811e007456422fee6fe1820e8e08c0990c9838e49e79bc19b",
       "disposition": "merge",
       "destination": ".claude/skills/shared/protocols/concise-agent-core.md",
-      "fullSources": [".claude/skills/shared/protocols/ai-mistake-prevention.md"],
+      "fullSources": [
+        ".claude/skills/shared/protocols/ai-mistake-prevention.md"
+      ],
       "anchors": [
         "a failure or successful retry alone does not identify a defect",
         "Compare intended behavior, source, tests and environment",
@@ -544,8 +647,12 @@
       "sha256": "d7c1bb2d20fb8a74e32bb27012d3caccae46ed79dbc9ca5cfe1e1e0427b2ee65",
       "disposition": "merge",
       "destination": ".claude/skills/shared/protocols/concise-agent-core.md",
-      "fullSources": [".claude/skills/shared/protocols/ai-mistake-prevention.md"],
-      "anchors": ["keep dependencies explicit and domain rules in their owning domain"]
+      "fullSources": [
+        ".claude/skills/shared/protocols/ai-mistake-prevention.md"
+      ],
+      "anchors": [
+        "keep dependencies explicit and domain rules in their owning domain"
+      ]
     },
     {
       "id": "universal-3:1",
@@ -570,8 +677,12 @@
       "sha256": "da332af74efbe66ad02c91bf420214e8056a87aa49d66eebbc2f447a84244cc0",
       "disposition": "merge-and-relax-method",
       "destination": ".claude/skills/shared/protocols/concise-agent-core.md",
-      "fullSources": [".claude/skills/shared/protocols/task-planning-rules.md"],
-      "relaxes": ["repetitive-reporting"],
+      "fullSources": [
+        ".claude/skills/shared/protocols/task-planning-rules.md"
+      ],
+      "relaxes": [
+        "repetitive-reporting"
+      ],
       "anchors": [
         "Plan the work and create todo tasks before acting",
         "Prefer work in the main agent",
@@ -598,7 +709,9 @@
       "sha256": "4e1e139fa1e9c43fb81a49583c0d454394b6de23519437cb97e750bdae6188a9",
       "disposition": "merge",
       "destination": ".claude/skills/shared/protocols/concise-agent-core.md",
-      "fullSources": [".claude/skills/shared/protocols/artifact-storage.md"],
+      "fullSources": [
+        ".claude/skills/shared/protocols/artifact-storage.md"
+      ],
       "anchors": [
         "Keep disposable reports, logs and results under ignored project `tmp/` or `temp/`",
         "Canonical specs, accepted fixtures/baselines and intentionally versioned projections stay at their declared paths"
@@ -619,8 +732,13 @@
       "sha256": "79ed3ab6e03832d54f3884923e225086ac58b5c1ee4ff82df10bffe64e459027",
       "disposition": "merge",
       "destination": ".claude/skills/shared/protocols/concise-agent-core.md",
-      "fullSources": [".claude/skills/shared/protocols/workflow-step-advancement.md"],
-      "anchors": ["try one bounded, noninteractive install with a supported installer", "Never use sudo, force the system Python or retry indefinitely"]
+      "fullSources": [
+        ".claude/skills/shared/protocols/workflow-step-advancement.md"
+      ],
+      "anchors": [
+        "try one bounded, noninteractive install with a supported installer",
+        "Never use sudo, force the system Python or retry indefinitely"
+      ]
     },
     {
       "id": "universal-3:15",
@@ -629,8 +747,13 @@
       "sha256": "c332f2ac6fb02edb64c6476bef6d614e6b233d139bf46af10c3c693d20b9d60e",
       "disposition": "merge",
       "destination": ".claude/skills/shared/protocols/concise-agent-core.md",
-      "fullSources": [".claude/skills/shared/protocols/workflow-step-advancement.md"],
-      "anchors": ["applicable overlays before execution, using the current host's tools", "A foreign-host tool name alone is not a blocker"]
+      "fullSources": [
+        ".claude/skills/shared/protocols/workflow-step-advancement.md"
+      ],
+      "anchors": [
+        "applicable overlays before execution, using the current host's tools",
+        "A foreign-host tool name alone is not a blocker"
+      ]
     },
     {
       "id": "universal-3:17",
@@ -639,7 +762,9 @@
       "sha256": "1fe6dc33915d156127a86909ed2b2ca152708b63b8e9b22c550fe71ba7163fc9",
       "disposition": "merge",
       "destination": ".claude/skills/shared/protocols/concise-agent-core.md",
-      "fullSources": [".claude/skills/shared/protocols/workflow-step-advancement.md"],
+      "fullSources": [
+        ".claude/skills/shared/protocols/workflow-step-advancement.md"
+      ],
       "anchors": [
         "Verify real outputs and state, including delegated work",
         "do not claim success from a task status or agent self-report",
@@ -681,8 +806,12 @@
       "sha256": "3ef81659b54301202d9b0a240291159fda2b7e817d594a1e77970c0d0b9a866d",
       "disposition": "merge-and-relax-method",
       "destination": ".claude/skills/shared/protocols/concise-agent-core.md",
-      "fullSources": [".claude/skills/shared/protocols/evidence-investigation.md"],
-      "relaxes": ["fixed-quota"],
+      "fullSources": [
+        ".claude/skills/shared/protocols/evidence-investigation.md"
+      ],
+      "relaxes": [
+        "fixed-quota"
+      ],
       "anchors": [
         "Ground material repository claims in checkable sources",
         "distinguish observation, inference and uncertainty",
@@ -704,7 +833,9 @@
       "sha256": "9946a5dcd69618053287deacb49e5868dd6707ab6a0211a4fcdea5d2ef33d53b",
       "disposition": "merge",
       "destination": ".claude/skills/shared/protocols/concise-agent-core.md",
-      "fullSources": [".claude/skills/shared/protocols/canonical-ownership.md"],
+      "fullSources": [
+        ".claude/skills/shared/protocols/canonical-ownership.md"
+      ],
       "note": "Source and projection ownership and the sync trigger are stated; the portable-surface naming rule and catalog regeneration are read from the source.",
       "anchors": [
         "For this framework, author `.claude/**` and `CLAUDE.md`; generate `.agents/`, `.codex/`, `.opencode/` and `AGENTS.md`",
@@ -727,7 +858,9 @@
       "sha256": "9a025552f85d1bce1c79b66b9feff81dada3a2e99060612013e6df5f5ccf3190",
       "disposition": "merge",
       "destination": ".claude/skills/shared/protocols/concise-agent-core.md",
-      "fullSources": [".claude/skills/shared/protocols/project-protocol-overlay.md"],
+      "fullSources": [
+        ".claude/skills/shared/protocols/project-protocol-overlay.md"
+      ],
       "anchors": [
         "configured `skill-protocols-reference.md` and matching bodies",
         "use exact > glob > `*` matching",
@@ -750,8 +883,13 @@
       "sha256": "7463abcaffee8ebe7f715cc9d025635a4c6dd344759f00ab32a9f297d75ed3aa",
       "disposition": "merge",
       "destination": ".claude/skills/shared/protocols/concise-agent-core.md",
-      "fullSources": [".claude/skills/shared/protocols/project-protocol-overlay.md"],
-      "anchors": ["Overlays are additive, cannot waive gates", "report/skip missing or malformed matched bodies; surface contradictions"]
+      "fullSources": [
+        ".claude/skills/shared/protocols/project-protocol-overlay.md"
+      ],
+      "anchors": [
+        "Overlays are additive, cannot waive gates",
+        "report/skip missing or malformed matched bodies; surface contradictions"
+      ]
     },
     {
       "id": "universal-4:7",
@@ -785,9 +923,15 @@
       "sha256": "7f904291c1c3898fe6bdfd4762532fcc82786703116365229e8c5de8541fd78f",
       "disposition": "merge-and-relax-method",
       "destination": ".claude/skills/shared/protocols/concise-agent-core.md",
-      "fullSources": [".claude/skills/shared/protocols/lesson-extraction-gate.md"],
-      "relaxes": ["unconditional-lesson-extraction"],
-      "anchors": ["Suggest a durable lesson only for a recurring, useful gap; never silently rewrite persistent instructions"],
+      "fullSources": [
+        ".claude/skills/shared/protocols/lesson-extraction-gate.md"
+      ],
+      "relaxes": [
+        "unconditional-lesson-extraction"
+      ],
+      "anchors": [
+        "Suggest a durable lesson only for a recurring, useful gap; never silently rewrite persistent instructions"
+      ],
       "note": "The recurring-gap rule and the no-silent-rewrite rule are stated; the structure-first tier order is taken from the source and from /learn, which every persisted lesson passes through in either profile."
     },
     {
@@ -965,7 +1109,9 @@
       "sha256": "608b0f567bc5d3b84fe4fda4979c75dbc6c5c9c815524100f27a4613ac606d54",
       "disposition": "merge",
       "destination": ".claude/skills/shared/protocols/concise-agent-core.md",
-      "fullSources": [".claude/skills/shared/protocols/universal-closing-reminders.md"],
+      "fullSources": [
+        ".claude/skills/shared/protocols/universal-closing-reminders.md"
+      ],
       "note": "Each reminder restates a rule the concise contract states once; the question-tool wording is read from critical-thinking-mindset.md.",
       "anchors": [
         "Work within the user's scope and the host's permissions",
@@ -990,7 +1136,9 @@
       "disposition": "merge",
       "destination": ".claude/hooks/lib/workflow-route-delivery.cjs",
       "fullSources": [],
-      "anchors": ["Route mode: ask (default)"]
+      "anchors": [
+        "Route mode: ask (default)"
+      ]
     },
     {
       "id": "route:3",
@@ -1024,7 +1172,9 @@
       "sha256": "f96775b8219e499c614401e7e673691d2dc50d34bacc06d6b8cbc4cdaff62103",
       "disposition": "merge",
       "destination": ".claude/skills/shared/protocols/concise-workflow-route.md",
-      "fullSources": [".claude/skills/shared/workflow-first-gate.md"],
+      "fullSources": [
+        ".claude/skills/shared/workflow-first-gate.md"
+      ],
       "anchors": [
         "Honor explicit skill/workflow requests",
         "starting a self-selected catalog workflow on the first task requires one question",
@@ -1046,8 +1196,12 @@
       "sha256": "53e4fafc56e6a8851873931e55f46f893ae7db1a75b7c09c96ef4e73469ac00b",
       "disposition": "merge",
       "destination": ".claude/skills/shared/protocols/concise-workflow-route.md",
-      "fullSources": [".claude/skills/shared/workflow-first-gate.md"],
-      "anchors": ["Mid-session, do not self-start or ask to start a catalog workflow"]
+      "fullSources": [
+        ".claude/skills/shared/workflow-first-gate.md"
+      ],
+      "anchors": [
+        "Mid-session, do not self-start or ask to start a catalog workflow"
+      ]
     },
     {
       "id": "route:10",
@@ -1056,7 +1210,9 @@
       "sha256": "c17dd8f10cb9cb29e1b41eb5332579f92c73991cae569cf9bf3895ee1795a886",
       "disposition": "merge",
       "destination": ".claude/skills/shared/protocols/concise-workflow-route.md",
-      "fullSources": [".claude/skills/shared/workflow-first-gate.md"],
+      "fullSources": [
+        ".claude/skills/shared/workflow-first-gate.md"
+      ],
       "anchors": [
         "Mid-session, keep optional chains to three skills; required quality gates do not count toward that cap",
         "honor explicit requests and required nested workflows"
@@ -1094,8 +1250,12 @@
       "sha256": "bdb12112fc25ce8866cee10017c79299b387836d625ef9960db0bc416e43ca10",
       "disposition": "merge",
       "destination": ".claude/skills/shared/protocols/concise-workflow-route.md",
-      "fullSources": [".claude/skills/shared/workflow-first-gate.md"],
-      "anchors": ["| Task signals | Route / skills to consider |"]
+      "fullSources": [
+        ".claude/skills/shared/workflow-first-gate.md"
+      ],
+      "anchors": [
+        "| Task signals | Route / skills to consider |"
+      ]
     },
     {
       "id": "route:15",
@@ -1139,8 +1299,12 @@
       "sha256": "5c6a3be46a1ad6c9f79898964663b19a49e7c59915ed8ef375634948fed570e6",
       "disposition": "merge",
       "destination": ".claude/skills/shared/protocols/concise-workflow-route.md",
-      "fullSources": [".claude/skills/shared/workflow-first-gate.md"],
-      "anchors": ["| Question, lookup, trivial low-risk edit | Direct, or one matching skill |"]
+      "fullSources": [
+        ".claude/skills/shared/workflow-first-gate.md"
+      ],
+      "anchors": [
+        "| Question, lookup, trivial low-risk edit | Direct, or one matching skill |"
+      ]
     },
     {
       "id": "route:20",
@@ -1149,8 +1313,12 @@
       "sha256": "e79698e77968c600f8cbae82cd521aa2a5fca094f1ab1377fcd1a9ea72ac9700",
       "disposition": "merge",
       "destination": ".claude/skills/shared/protocols/concise-workflow-route.md",
-      "fullSources": [".claude/skills/shared/workflow-first-gate.md"],
-      "anchors": ["| Focused implementation with clear intent | Custom-simple:"]
+      "fullSources": [
+        ".claude/skills/shared/workflow-first-gate.md"
+      ],
+      "anchors": [
+        "| Focused implementation with clear intent | Custom-simple:"
+      ]
     },
     {
       "id": "route:21",
@@ -1169,9 +1337,13 @@
       "sha256": "7833302a8ba0a4bcd529e30c625ec082d73da6786586ef9c94e0956f86d0343f",
       "disposition": "merge",
       "destination": ".claude/skills/shared/protocols/concise-workflow-route.md",
-      "fullSources": [".claude/skills/shared/workflow-first-gate.md"],
+      "fullSources": [
+        ".claude/skills/shared/workflow-first-gate.md"
+      ],
       "note": "The concise cue sends this signal to catalog fit; the workflow ids come from the catalog command.",
-      "anchors": ["| Cross-module behavior/contract or material ambiguity | Inspect catalog fit before choosing a standard workflow |"]
+      "anchors": [
+        "| Cross-module behavior/contract or material ambiguity | Inspect catalog fit before choosing a standard workflow |"
+      ]
     },
     {
       "id": "route:23",
@@ -1207,8 +1379,13 @@
       "sha256": "8de399d3dd56a8065c6769c261841d41c85700893ec65a2c587dbae20473aa64",
       "disposition": "merge",
       "destination": ".claude/skills/shared/protocols/concise-workflow-route.md",
-      "fullSources": [".claude/skills/shared/workflow-first-gate.md"],
-      "anchors": ["Resolve custom steps from the current host's registered skill descriptions", "Read the selected `SKILL.md` before calling it"]
+      "fullSources": [
+        ".claude/skills/shared/workflow-first-gate.md"
+      ],
+      "anchors": [
+        "Resolve custom steps from the current host's registered skill descriptions",
+        "Read the selected `SKILL.md` before calling it"
+      ]
     },
     {
       "id": "route:27",
@@ -1261,7 +1438,9 @@
       "sha256": "0f018d59e5d55f2f50f8d627c87514dcee71c8a8ecd8a84669917c3bd2caa598",
       "disposition": "merge",
       "destination": ".claude/skills/shared/protocols/concise-workflow-route.md",
-      "fullSources": [".claude/skills/shared/workflow-first-gate.md"],
+      "fullSources": [
+        ".claude/skills/shared/workflow-first-gate.md"
+      ],
       "anchors": [
         "requires one question: full workflow, slimmer gate-preserving route, or direct work",
         "In auto mode, ask the same question with the full workflow recommended first"
@@ -1291,7 +1470,9 @@
       "sha256": "b0e69b4337dc0c49bdc0ceb67bb5f0784e645ad0e58d6b05c6e558ad74561e79",
       "disposition": "merge",
       "destination": ".claude/skills/shared/protocols/concise-workflow-route.md",
-      "fullSources": [".claude/skills/shared/workflow-first-gate.md"],
+      "fullSources": [
+        ".claude/skills/shared/workflow-first-gate.md"
+      ],
       "anchors": [
         "Declare `Route: custom-simple [steps] — because <scope/risk>`",
         "load registered `start-workflow` before executing",
@@ -1313,8 +1494,13 @@
       "sha256": "cc27e889f38fadb29011059c0eb418b70b55f211acfb0982b04745077d9d57e0",
       "disposition": "merge",
       "destination": ".claude/skills/shared/protocols/concise-workflow-route.md",
-      "fullSources": [".claude/skills/shared/workflow-first-gate.md"],
-      "anchors": ["Gates, occurrence identities and declared all-return barriers remain binding", "retain test, review and spec/doc gates"]
+      "fullSources": [
+        ".claude/skills/shared/workflow-first-gate.md"
+      ],
+      "anchors": [
+        "Gates, occurrence identities and declared all-return barriers remain binding",
+        "retain test, review and spec/doc gates"
+      ]
     },
     {
       "id": "route:39",
@@ -1391,7 +1577,9 @@
       "disposition": "merge",
       "destination": ".claude/skills/shared/protocols/concise-workflow-route.md",
       "fullSources": [],
-      "anchors": ["Judge by observable behavior"]
+      "anchors": [
+        "Judge by observable behavior"
+      ]
     },
     {
       "id": "catalog:14",
@@ -1401,7 +1589,9 @@
       "disposition": "merge",
       "destination": ".claude/skills/shared/protocols/concise-workflow-route.md",
       "fullSources": [],
-      "anchors": ["Plan or not"]
+      "anchors": [
+        "Plan or not"
+      ]
     },
     {
       "id": "catalog:16",
@@ -1442,7 +1632,7 @@
       "id": "catalog:21",
       "source": "catalog",
       "line": 21,
-      "sha256": "2d6b9a474b510823fb2bfdb50ca44c38ba480fa060faf90bcf9edd2c20a3d0f1",
+      "sha256": "8d6c596454546561a07fee4845a0d32bc0bb0dffafdb9b8e4e7c23e1f5c065d6",
       "disposition": "defer",
       "destination": ".claude/scripts/workflow-catalog.cjs",
       "readWhen": "before choosing a workflow"
@@ -1451,7 +1641,7 @@
       "id": "catalog:22",
       "source": "catalog",
       "line": 22,
-      "sha256": "fdbf80009fcb7cea320b2cceb7bb4f936a09a497c7cd4f06b260c2767e93b3d9",
+      "sha256": "b931260dbe0242b7b00f8b7f4dc77d75f397abafcade16869bd83eb5b142f6a8",
       "disposition": "defer",
       "destination": ".claude/scripts/workflow-catalog.cjs",
       "readWhen": "before choosing a workflow"
@@ -1460,7 +1650,7 @@
       "id": "catalog:23",
       "source": "catalog",
       "line": 23,
-      "sha256": "436b658463ee3d3e5b0fb3493d41e2934a32696f4badb928e2786aa090811791",
+      "sha256": "4d13b400e00c6db76948be827d6658b136d4eb7f1bd66429793ba40d0d947643",
       "disposition": "defer",
       "destination": ".claude/scripts/workflow-catalog.cjs",
       "readWhen": "before choosing a workflow"
@@ -1478,7 +1668,7 @@
       "id": "catalog:25",
       "source": "catalog",
       "line": 25,
-      "sha256": "e31a726de70ae4c462d98179274948eb485ceba4e91d02f93b5748a6fe2091d2",
+      "sha256": "a8aa92af740188dabe4c5103615da74bf58198e50dc8ca993a0c2af00f4e124a",
       "disposition": "defer",
       "destination": ".claude/scripts/workflow-catalog.cjs",
       "readWhen": "before choosing a workflow"
@@ -1496,7 +1686,7 @@
       "id": "catalog:27",
       "source": "catalog",
       "line": 27,
-      "sha256": "b587a1638bfeb002c4b03c2413231991935b814743291849d4460cf8fd71cc8e",
+      "sha256": "ca23800c5d5e8acfff560ddee8b587ec1676af3c253b738a6ade4302c2ac3ba1",
       "disposition": "defer",
       "destination": ".claude/scripts/workflow-catalog.cjs",
       "readWhen": "before choosing a workflow"
@@ -1505,7 +1695,7 @@
       "id": "catalog:28",
       "source": "catalog",
       "line": 28,
-      "sha256": "16decc24dce206f22e29c931e4c242a8708fd26ae95b2ba3a8da3f4ed9f58827",
+      "sha256": "50442b383e34aa622bdf3baaacd4401af144fb08b22417d2a618c9129c11c6b4",
       "disposition": "defer",
       "destination": ".claude/scripts/workflow-catalog.cjs",
       "readWhen": "before choosing a workflow"
@@ -1532,7 +1722,7 @@
       "id": "catalog:31",
       "source": "catalog",
       "line": 31,
-      "sha256": "7c3f05a40a90b1d9046392ed8a9e8e17ecbcb5ac68b6762dfb3480c0e479bc23",
+      "sha256": "1cd3b3a2c0cc65cbe4650a715581e8ca3582258e2b145543a68d941dda588c4c",
       "disposition": "defer",
       "destination": ".claude/scripts/workflow-catalog.cjs",
       "readWhen": "before choosing a workflow"
@@ -1568,7 +1758,7 @@
       "id": "catalog:35",
       "source": "catalog",
       "line": 35,
-      "sha256": "09ebe0e84a94826875bc78c38464e42f761c7fe56020cfbea25f13cddbe429ac",
+      "sha256": "b901ca73f5bf68479c17c62b889749e0bc2f5123660cd1f8ce83594a98ba8d19",
       "disposition": "defer",
       "destination": ".claude/scripts/workflow-catalog.cjs",
       "readWhen": "before choosing a workflow"
@@ -1614,7 +1804,9 @@
       "sha256": "4d2012408cdfea0e1669610c03575db1726eb8847c59b2c8227fdb5ff14e3f8d",
       "disposition": "merge",
       "destination": ".claude/skills/shared/protocols/concise-agent-core.md",
-      "fullSources": [".claude/skills/shared/protocols/core-engineering-principles.md"],
+      "fullSources": [
+        ".claude/skills/shared/protocols/core-engineering-principles.md"
+      ],
       "note": "Change cost as the measure of design is stated; its precedence over narrower design rules is read from the source.",
       "anchors": [
         "verifiable, maintainable changes",
@@ -1637,8 +1829,12 @@
       "sha256": "9dbd78f76defb8db5ddf48da746fd9a534be942d7718d5a80e13caeb781b4a92",
       "disposition": "merge-and-relax-method",
       "destination": ".claude/skills/shared/protocols/concise-agent-core.md",
-      "fullSources": [".claude/skills/shared/protocols/core-engineering-principles.md"],
-      "relaxes": ["fixed-quota"],
+      "fullSources": [
+        ".claude/skills/shared/protocols/core-engineering-principles.md"
+      ],
+      "relaxes": [
+        "fixed-quota"
+      ],
       "anchors": [
         "Keep one authoritative owner for each rule",
         "Reuse what fits; keep dependencies explicit",
@@ -1653,7 +1849,9 @@
       "sha256": "98cba18bc70ff39907f48d89c61b414c9b9c8b30b9fa60e0477984e160a291d0",
       "disposition": "merge",
       "destination": ".claude/skills/shared/protocols/concise-agent-core.md",
-      "fullSources": [".claude/skills/shared/protocols/core-engineering-principles.md"],
+      "fullSources": [
+        ".claude/skills/shared/protocols/core-engineering-principles.md"
+      ],
       "anchors": [
         "Bound work and resource growth where it matters; match the project's real scale",
         "avoid speculative infrastructure or pass-through wrappers"
@@ -1666,7 +1864,9 @@
       "sha256": "e329ea655f85023e1e6e1e8cfe1992510344c65249ea22ca911f9c3863a6e218",
       "disposition": "merge",
       "destination": ".claude/skills/shared/protocols/concise-agent-core.md",
-      "fullSources": [".claude/skills/shared/protocols/core-engineering-principles.md"],
+      "fullSources": [
+        ".claude/skills/shared/protocols/core-engineering-principles.md"
+      ],
       "anchors": [
         "Protect changed intent with meaningful, isolated tests and checks",
         "keep dependent contracts and documentation aligned",
@@ -1688,7 +1888,9 @@
       "sha256": "12dcca797c7d58e13cd7b396027adbd8cc7041b1b80d7393753f7dda29af327a",
       "disposition": "merge",
       "destination": ".claude/skills/shared/protocols/concise-agent-core.md",
-      "fullSources": [".claude/skills/shared/protocols/core-engineering-principles.md"],
+      "fullSources": [
+        ".claude/skills/shared/protocols/core-engineering-principles.md"
+      ],
       "note": "Ranking options by the criteria is stated; dropping options that miss a must-have first is read from the source.",
       "anchors": [
         "Unless a rule sets them, rank viable options, user/business choices included, by long-term gain, domain coverage, configurability, fit, fallback, old/new compatibility and rollback"
@@ -1811,8 +2013,13 @@
       "sha256": "b05726f946a3090469f083bfb0ee56dfd2902184d3f136570ff95fdf8a805795",
       "disposition": "merge",
       "destination": ".claude/skills/shared/protocols/concise-agent-core.md",
-      "fullSources": [".claude/skills/shared/protocols/core-engineering-principles.md"],
-      "anchors": ["trust, state, dependency, or resource boundaries", "first read `.claude/docs/system-design-qa.md`"]
+      "fullSources": [
+        ".claude/skills/shared/protocols/core-engineering-principles.md"
+      ],
+      "anchors": [
+        "trust, state, dependency, or resource boundaries",
+        "first read `.claude/docs/system-design-qa.md`"
+      ]
     },
     {
       "id": "core:22",
@@ -1864,8 +2071,12 @@
       "sha256": "b32f0cd6084dcc654c39cdbb6fc496fd869068819971b6b4b4f746e946c2715c",
       "disposition": "merge",
       "destination": ".claude/skills/shared/protocols/concise-agent-core.md",
-      "fullSources": [".claude/skills/shared/protocols/core-engineering-principles.md"],
-      "anchors": ["Before done, answer: next change → how many edit sites? 10× → what breaks? which test goes red?"]
+      "fullSources": [
+        ".claude/skills/shared/protocols/core-engineering-principles.md"
+      ],
+      "anchors": [
+        "Before done, answer: next change → how many edit sites? 10× → what breaks? which test goes red?"
+      ]
     },
     {
       "id": "core:28",

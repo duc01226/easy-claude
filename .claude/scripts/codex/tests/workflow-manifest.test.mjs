@@ -567,6 +567,8 @@ test('variants: shipped research/spec/integration-test workflows resolve every c
                 'work-item --mode=review --type=spec-tests --fix-loop',
                 'spec [mode=sync]',
                 'docs-manager --mode=update',
+                'workflow-e2e --source=context',
+                'experience-review --rounds=0',
                 'workflow-end',
                 'watzup'
             ],
@@ -645,7 +647,13 @@ test('production workflows declare required and opt-in near-end E2E handoffs', (
             `${workflowId} E2E must follow a verify step`
         );
         assert.equal(manifest.occurrences[index].args, '--source=context');
-        assert.equal(manifest.occurrences[index + 1].skill, nextSkill);
+        const afterE2e = manifest.occurrences.slice(index + 1);
+        const observable = afterE2e.find(item => item.skill === 'experience-review');
+        assert.ok(observable, `${workflowId} must name the non-UI observable verifier after E2E`);
+        assert.equal(observable.args, '--rounds=0');
+        assert.match(observable.applicability.when, /non-UI observable surface/i);
+        const next = afterE2e.find(item => item.skill !== 'experience-review');
+        assert.equal(next.skill, nextSkill);
         if (required) {
             assert.equal(manifest.occurrences[index].applicability.when, 'always');
             assert.equal(manifest.occurrences[index].applicability.skipReason, null);

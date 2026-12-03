@@ -24,9 +24,9 @@ Mode selection and registry loading prepare tracking; any 'first action' below m
 
 Explicit step-skill calls by mode (registry order; roles and conditions remain owned by the registry):
 
-- Mode `default`: [`$harness-setup --mode=readiness`](../harness-setup/SKILL.md) (optional; conditional) → [`$investigate`](../investigate/SKILL.md) (core) → [`$spec [mode=discovery]`](../spec/SKILL.md) (optional; conditional) → [`$domain-analysis`](../domain-analysis/SKILL.md) (optional; conditional) → [`$why-review`](../why-review/SKILL.md) (optional; conditional) → [`$spec`](../spec/SKILL.md) (core) → [`$scenario`](../scenario/SKILL.md) (optional; conditional) → [`$work-item --mode=mockup --explore`](../work-item/SKILL.md) (optional; conditional) → [`$spec [mode=tests]`](../spec/SKILL.md) (core) → [`$work-item --mode=review --type=spec-tests`](../work-item/SKILL.md) (core) → [`$spec [mode=clarify]`](../spec/SKILL.md) (optional; conditional) → [`$plan`](../plan/SKILL.md) (core) → [`$plan --mode=execute`](../plan/SKILL.md) (core) → [`$seed-test-data`](../seed-test-data/SKILL.md) (optional; conditional) → [`$integration-test`](../integration-test/SKILL.md) (optional; conditional) → [`$spec [mode=sync]`](../spec/SKILL.md) (core) → [`$workflow-review-changes --tests=defer`](../workflow-review-changes/SKILL.md) (gate) → [`$integration-test --mode=verify`](../integration-test/SKILL.md) (gate) → [`$workflow-e2e --source=context`](../workflow-e2e/SKILL.md) (optional; conditional) → [`$test --proven=@verify`](../test/SKILL.md) (gate) → [`$demo-guide`](../demo-guide/SKILL.md) (optional; conditional) → [`$workflow-end`](../workflow-end/SKILL.md) (gate) → [`$watzup`](../watzup/SKILL.md) (optional; conditional)
-  Phase todos: Discover (5) → Specify (6) → Plan (1) → Build (4; exit spec-synced) → Review (1; exit review-converged) → Verify (4; exit tests-pass) → Close (2; exit run-closed)
-<!-- workflow-mode:default fingerprint:bb025c0000e21cad97eca890cb37ff1fcfd41f8195e6ce448a9acfd39257ed6e -->
+- Mode `default`: [`$harness-setup --mode=readiness`](../harness-setup/SKILL.md) (optional; conditional) → [`$investigate`](../investigate/SKILL.md) (core) → [`$spec [mode=discovery]`](../spec/SKILL.md) (optional; conditional) → [`$domain-analysis`](../domain-analysis/SKILL.md) (optional; conditional) → [`$why-review`](../why-review/SKILL.md) (optional; conditional) → [`$spec`](../spec/SKILL.md) (core) → [`$scenario`](../scenario/SKILL.md) (optional; conditional) → [`$work-item --mode=mockup --explore`](../work-item/SKILL.md) (optional; conditional) → [`$spec [mode=tests]`](../spec/SKILL.md) (core) → [`$work-item --mode=review --type=spec-tests`](../work-item/SKILL.md) (core) → [`$spec [mode=clarify]`](../spec/SKILL.md) (optional; conditional) → [`$plan`](../plan/SKILL.md) (core) → [`$plan --mode=execute`](../plan/SKILL.md) (core) → [`$seed-test-data`](../seed-test-data/SKILL.md) (optional; conditional) → [`$integration-test`](../integration-test/SKILL.md) (optional; conditional) → [`$spec [mode=sync]`](../spec/SKILL.md) (core) → [`$workflow-review-changes --tests=defer`](../workflow-review-changes/SKILL.md) (gate) → [`$integration-test --mode=verify`](../integration-test/SKILL.md) (gate) → [`$workflow-e2e --source=context`](../workflow-e2e/SKILL.md) (optional; conditional) → [`$experience-review --rounds=0`](../experience-review/SKILL.md) (optional; conditional) → [`$test --proven=@verify`](../test/SKILL.md) (gate) → [`$demo-guide`](../demo-guide/SKILL.md) (optional; conditional) → [`$workflow-end`](../workflow-end/SKILL.md) (gate) → [`$watzup`](../watzup/SKILL.md) (optional; conditional)
+  Phase todos: Discover (5) → Specify (6) → Plan (1) → Build (4; exit spec-synced) → Review (1; exit review-converged) → Verify (5; exit tests-pass) → Close (2; exit run-closed)
+<!-- workflow-mode:default fingerprint:551ad459e8d875c7321a76fda66d2949173a81fcc697dc2afd01320d1c5548ee -->
 
 Regenerate this block with `node .claude/scripts/lib/workflow-skill-contract.cjs --write` after registry edits; [`$sync-codex`](../sync-codex/SKILL.md) refreshes it before mirroring.
 <!-- WORKFLOW-CALLS:END -->
@@ -120,6 +120,7 @@ The run is not done until each applicable gate holds with its evidence:
 | `$workflow-review-changes --tests=defer` | gate | review-converged |
 | `$integration-test --mode=verify` | gate | tests-pass — the one verify, after the review; runs the mutation check |
 | `$workflow-e2e --source=context` | optional | E2E evidence |
+| `$experience-review --rounds=0` | optional | observable surface verified, or an evidence-backed N/A |
 | `$test --proven=@verify` | gate | tests-pass — runs only the tiers this run's verify report does not cover |
 | `$demo-guide` | optional | demo path |
 | `$workflow-end` | gate | run-closed — prints the recap when `$watzup` does not run |
@@ -129,7 +130,7 @@ The run is not done until each applicable gate holds with its evidence:
 
 The registry's default order, parsed by the workflow verifier — keep it equal to `workflows.json`; the roles above decide what may flex:
 
-**IMPORTANT MANDATORY Steps:** $harness-setup --mode=readiness -> $investigate -> $spec [mode=discovery] -> $domain-analysis -> $why-review -> $spec -> $scenario -> $work-item --mode=mockup --explore -> $spec [mode=tests] -> $work-item --mode=review --type=spec-tests -> $spec [mode=clarify] -> $plan -> $plan --mode=execute -> $seed-test-data -> $integration-test -> $spec [mode=sync] -> $workflow-review-changes --tests=defer -> $integration-test --mode=verify -> $workflow-e2e --source=context -> $test --proven=@verify -> $demo-guide -> $workflow-end -> $watzup
+**IMPORTANT MANDATORY Steps:** $harness-setup --mode=readiness -> $investigate -> $spec [mode=discovery] -> $domain-analysis -> $why-review -> $spec -> $scenario -> $work-item --mode=mockup --explore -> $spec [mode=tests] -> $work-item --mode=review --type=spec-tests -> $spec [mode=clarify] -> $plan -> $plan --mode=execute -> $seed-test-data -> $integration-test -> $spec [mode=sync] -> $workflow-review-changes --tests=defer -> $integration-test --mode=verify -> $workflow-e2e --source=context -> $experience-review --rounds=0 -> $test --proven=@verify -> $demo-guide -> $workflow-end -> $watzup
 
 **On-demand skills (not registry steps):**
 
@@ -137,7 +138,7 @@ The registry's default order, parsed by the workflow verifier — keep it equal 
 - `$performance-review` — the performance route above.
 - `$investigate --mode=debug` — a test fails and its cause is unknown; establish the root cause before editing either side.
 
-`$workflow-e2e --source=context` runs only on an explicit E2E request ("include E2E", "write E2E", "run E2E", "do end-to-end verification"); otherwise it records its registry skip reason. When it runs, its nested workflow keeps default-on screenshot review and records evidence-backed `N/A` or `ENVIRONMENT-BLOCKED` when the repository lacks the capability.
+`$workflow-e2e --source=context` runs when the current target has actual UI effects (rendered templates, assets, configuration, copy or callers) or the user explicitly requests E2E work ("include E2E", "write E2E", "run E2E", "do end-to-end verification"); otherwise it records its registry skip reason. When it runs, its nested workflow keeps default-on screenshot review and records evidence-backed `N/A` or `ENVIRONMENT-BLOCKED` when the repository lacks the capability.
 
 ## Orchestration Freedom
 

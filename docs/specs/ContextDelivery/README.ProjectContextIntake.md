@@ -25,11 +25,11 @@ scope_mode: FRAMEWORK-LIBRARY
 
 ## Related Documentation
 
-| Type | Link | Description |
-|---|---|---|
-| Spec index | [Context Delivery](INDEX.md) | Derived navigation; refresh via `spec [mode=index]` |
-| Integration evidence | `.claude/hooks/tests/suites/init-prompt-gate.test.cjs` | Executable case mapping |
-| Related capability | [Protocol Delivery](README.ProtocolDelivery.md) | Independent framework instruction delivery |
+| Type                 | Link                                                                                                                                                          | Description                                            |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| Spec index           | [Context Delivery](INDEX.md)                                                                                                                                  | Derived navigation; refresh via `spec [mode=index]`    |
+| Integration evidence | `.claude/hooks/tests/suites/init-prompt-gate.test.cjs`                                                                                                        | Executable case mapping                                |
+| Related capability   | [Protocol Delivery](README.ProtocolDelivery.md)                                                                                                               | Independent framework instruction delivery             |
 | Integration evidence | `.claude/scripts/tests/feature-map.test.cjs`, `.claude/scripts/tests/experience-verification.test.cjs`, `.claude/scripts/tests/docs-staleness-check.test.cjs` | Feature map, runtime evidence and docs-staleness cases |
 
 ## 1. Overview
@@ -40,23 +40,23 @@ It also owns two pieces of project context that a runtime review produces and a 
 
 ## 2. Glossary
 
-| Term | Meaning |
-|---|---|
-| Project settings | Project facts the author elects to record at the configured location |
-| Missing | No recorded settings exist at that location |
-| Invalid | Recorded settings exist but cannot be read or do not meet the declared requirements |
-| Repair action | An offered action to re-evaluate project context, initialize it through its alias, or repair recorded settings |
-| Optional setup | Guidance to generate missing root instructions, refresh old references, or build optional project knowledge |
-| Notice record | The time the optional missing-settings reminder was last issued or dismissed |
-| Feature map | A project reference listing, per feature, where it lives and how to drive it |
-| Driver facts | What a driver needs and a spec does not hold: the surface, the entry address or command, the fixture or role, the observable end state and driving notes |
-| Story-linked entry | A feature-map entry named after the spec story that owns the feature; the story keeps the meaning and the user path |
-| Standalone entry | A feature-map entry with its own stable map id, used when the project has no feature specs |
-| Source pattern | A declared pattern naming the files (pages, routes, commands) that each map to exactly one entry; an entry names its file as a repository-relative path with forward slashes |
-| Impacted document | A project document a change can make stale, by the documentation routing rules |
-| Runtime evidence | The surfaces, observed states, judgments, blocking count and acceptance status of a runtime review, written as text for a reviewer |
-| Reviewed version | The exact content version a runtime review exercised; evidence counts only for the same version the pull request publishes |
-| Capture | A screenshot, recording, trace or log kept by a runtime review on the developer's machine |
+| Term               | Meaning                                                                                                                                                                      |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Project settings   | Project facts the author elects to record at the configured location                                                                                                         |
+| Missing            | No recorded settings exist at that location                                                                                                                                  |
+| Invalid            | Recorded settings exist but cannot be read or do not meet the declared requirements                                                                                          |
+| Repair action      | An offered action to re-evaluate project context, initialize it through its alias, or repair recorded settings                                                               |
+| Optional setup     | Guidance to generate missing root instructions, refresh old references, or build optional project knowledge                                                                  |
+| Notice record      | The time the optional missing-settings reminder was last issued or dismissed                                                                                                 |
+| Feature map        | A project reference listing, per feature, where it lives and how to drive it                                                                                                 |
+| Driver facts       | What a driver needs and a spec does not hold: the surface, the entry address or command, the fixture or role, the observable end state and driving notes                     |
+| Story-linked entry | A feature-map entry named after the spec story that owns the feature; the story keeps the meaning and the user path                                                          |
+| Standalone entry   | A feature-map entry with its own stable map id, used when the project has no feature specs                                                                                   |
+| Source pattern     | A declared pattern naming the files (pages, routes, commands) that each map to exactly one entry; an entry names its file as a repository-relative path with forward slashes |
+| Impacted document  | A project document a change can make stale, by the documentation routing rules                                                                                               |
+| Runtime evidence   | The surfaces, observed states, judgments, blocking count and acceptance status of a runtime review, written as text for a reviewer                                           |
+| Reviewed version   | The exact content version a runtime review exercised; evidence counts only for the same version the pull request publishes                                                   |
+| Capture            | A screenshot, recording, trace or log kept by a runtime review on the developer's machine                                                                                    |
 
 ## 3. User Stories & Acceptance Criteria
 
@@ -114,10 +114,10 @@ As a pull-request reviewer, I want every project document a change can make stal
 
 ### BR-PCI-01: Missing settings never impose setup [HARD]
 
-| Trigger | Rule | Failure outcome |
-|---|---|---|
-| Settings missing at their configured location | Use portable defaults and repository evidence; optional project-context setup guidance is not invoked | No settings-required block or automatic context-generation directive |
-| Settings accepted and project contains content | Existing optional setup guidance may run | Guidance remains dismissible |
+| Trigger                                        | Rule                                                                                                  | Failure outcome                                                      |
+| ---------------------------------------------- | ----------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| Settings missing at their configured location  | Use portable defaults and repository evidence; optional project-context setup guidance is not invoked | No settings-required block or automatic context-generation directive |
+| Settings accepted and project contains content | Existing optional setup guidance may run                                                              | Guidance remains dismissible                                         |
 
 **Invariant:** For ALL ordinary requests in a project with missing settings, work proceeds without config-dependent optional setup directives, regardless of existing project content or leftover freshness notices.
 
@@ -127,11 +127,11 @@ As a pull-request reviewer, I want every project document a change can make stal
 
 ### BR-PCI-02: Rejected declared facts stay unverified while work proceeds [HARD]
 
-| Trigger | Rule | Failure outcome |
-|---|---|---|
-| Settings exist but are rejected or cannot be verified | Allow work; name the location and first available validation errors, exclude rejected facts and derive needed facts from independent repository evidence | Warn and offer repair once, never as a precondition for work |
-| A repair action is explicitly invoked first | Suppress redundant guidance for its exact name, ignoring letter case and leading whitespace, followed by end-of-request or whitespace before arguments | Different names and incidental mentions retain the warning; work still proceeds |
-| Optional setup is dismissed | Continue warning that rejected facts cannot be relied on | Work proceeds using independent evidence |
+| Trigger                                               | Rule                                                                                                                                                     | Failure outcome                                                                 |
+| ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| Settings exist but are rejected or cannot be verified | Allow work; name the location and first available validation errors, exclude rejected facts and derive needed facts from independent repository evidence | Warn and offer repair once, never as a precondition for work                    |
+| A repair action is explicitly invoked first           | Suppress redundant guidance for its exact name, ignoring letter case and leading whitespace, followed by end-of-request or whitespace before arguments   | Different names and incidental mentions retain the warning; work still proceeds |
+| Optional setup is dismissed                           | Continue warning that rejected facts cannot be relied on                                                                                                 | Work proceeds using independent evidence                                        |
 
 **Invariant:** For ALL requests with invalid or unverifiable recorded settings, work proceeds without treating rejected sections as project facts. Only an explicit first-token invocation of an offered repair action suppresses the redundant warning; repair is never a precondition for ordinary work.
 
@@ -157,15 +157,15 @@ For ALL recorded settings whose optional work-tracking vocabulary is a safe whol
 
 ### BR-PCI-06: The spec owns a feature's meaning; the map owns how to drive it [HARD]
 
-| Trigger | Rule | Failure outcome |
-|---|---|---|
-| The project has feature specs | Each map entry names a spec story and holds only driver facts | An entry without a valid story, a story that is gone, or a copied user-path step is reported |
-| The project has no feature specs | Each entry carries a stable map id that is never renumbered | An entry without a stable id is reported |
-| A user-facing story has no entry | Report the gap for the map's owner | The gap is reported, never filled by guess |
-| A large map is split into area documents | Check the index and every area document as one map | A duplicate, stale or copied entry in any area document is reported with its document |
-| A value shaped like a credential appears in the map | Name the fixture or credential reference instead | The line is reported without repeating the value |
-| Source patterns are declared | Each matching file maps to exactly one entry naming it as a repository-relative path; paths compare the same on every operating system | A file with no entry is a gap (an error in strict mode); an entry whose source is gone, or two entries naming one source, is an error |
-| A declared source file is added, moved or removed | Flag the selected map for refresh | The change is never treated as leaving the map current |
+| Trigger                                             | Rule                                                                                                                                   | Failure outcome                                                                                                                       |
+| --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| The project has feature specs                       | Each map entry names a spec story and holds only driver facts                                                                          | An entry without a valid story, a story that is gone, or a copied user-path step is reported                                          |
+| The project has no feature specs                    | Each entry carries a stable map id that is never renumbered                                                                            | An entry without a stable id is reported                                                                                              |
+| A user-facing story has no entry                    | Report the gap for the map's owner                                                                                                     | The gap is reported, never filled by guess                                                                                            |
+| A large map is split into area documents            | Check the index and every area document as one map                                                                                     | A duplicate, stale or copied entry in any area document is reported with its document                                                 |
+| A value shaped like a credential appears in the map | Name the fixture or credential reference instead                                                                                       | The line is reported without repeating the value                                                                                      |
+| Source patterns are declared                        | Each matching file maps to exactly one entry naming it as a repository-relative path; paths compare the same on every operating system | A file with no entry is a gap (an error in strict mode); an entry whose source is gone, or two entries naming one source, is an error |
+| A declared source file is added, moved or removed   | Flag the selected map for refresh                                                                                                      | The change is never treated as leaving the map current                                                                                |
 
 **Invariant:** For ALL map entries in a project with specs, the entry's story exists in the spec it names and no step of that story's user path is copied into the map.
 
@@ -191,11 +191,11 @@ When a runtime review had to work out how to start, check and stop a surface, an
 
 ### BR-PCI-10: A pull request keeps impacted documents in step [HARD]
 
-| Trigger | Rule | Failure outcome |
-|---|---|---|
+| Trigger                                    | Rule                                                                                                     | Failure outcome                                                               |
+| ------------------------------------------ | -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
 | A change can make a project document stale | Update the document in the same change, or verify it and record the verification for exactly this change | The check fails, naming the document, the changes that require it and the fix |
-| A recorded change is edited again | The verification no longer counts | The document is checked again |
-| The developer explicitly asks to bypass | Pass with the reason, and record the bypass in the pull request | No automatic or reasonless bypass exists |
+| A recorded change is edited again          | The verification no longer counts                                                                        | The document is checked again                                                 |
+| The developer explicitly asks to bypass    | Pass with the reason, and record the bypass in the pull request                                          | No automatic or reasonless bypass exists                                      |
 
 **Invariant:** For ALL pull requests, every impacted document is updated, verified fresh for that exact change, or covered by a bypass the developer asked for and the pull request records. Guessed routes and documents that do not exist are not held to the check.
 
@@ -224,12 +224,12 @@ No visual effect requires an evidence-backed reason. Captures retain separate sh
 
 ## 5. Domain Model
 
-| Concept | Facts | Ownership |
-|---|---|---|
-| Project settings | Configured location; missing, invalid or accepted state; available validation errors | Project author chooses facts and location; intake evaluates acceptance |
-| Notice record | Time of the latest missing-settings notice or dismissal | Intake owns the one-day reminder window |
-| Feature map entry | Story or map id, owning spec (story-linked only), surface, entry, fixture or role, end state, driving notes, source file (when source patterns are declared) | The map's owner writes it; the spec story owns meaning and user path |
-| Runtime evidence | Reviewed version, per-surface status and judgments, blocking count, acceptance status, captures with inspected and redacted flags | The runtime review records it; the pull request copies it as text |
+| Concept           | Facts                                                                                                                                                        | Ownership                                                              |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------- |
+| Project settings  | Configured location; missing, invalid or accepted state; available validation errors                                                                         | Project author chooses facts and location; intake evaluates acceptance |
+| Notice record     | Time of the latest missing-settings notice or dismissal                                                                                                      | Intake owns the one-day reminder window                                |
+| Feature map entry | Story or map id, owning spec (story-linked only), surface, entry, fixture or role, end state, driving notes, source file (when source patterns are declared) | The map's owner writes it; the spec story owns meaning and user path   |
+| Runtime evidence  | Reviewed version, per-surface status and judgments, blocking count, acceptance status, captures with inspected and redacted flags                            | The runtime review records it; the pull request copies it as text      |
 
 ```mermaid
 erDiagram
@@ -294,16 +294,16 @@ No graphical view or navigation surface is owned here; outcomes appear in the as
 
 ## 7. Permissions & Roles
 
-| Role | Ordinary request with missing/accepted settings | Ordinary request with invalid settings | Exact repair request with invalid settings |
-|---|---|---|---|
-| Developer / project maintainer | Allowed | Allowed with warning | Allowed |
-| Assistant | Follow evidence or accepted facts | Explain rejection; derive needed facts independently | Perform the explicitly requested repair |
+| Role                           | Ordinary request with missing/accepted settings | Ordinary request with invalid settings               | Exact repair request with invalid settings |
+| ------------------------------ | ----------------------------------------------- | ---------------------------------------------------- | ------------------------------------------ |
+| Developer / project maintainer | Allowed                                         | Allowed with warning                                 | Allowed                                    |
+| Assistant                      | Follow evidence or accepted facts               | Explain rejection; derive needed facts independently | Perform the explicitly requested repair    |
 
-| Role | Save worked-out run commands | Attach captures to a pull request | Accept runtime evidence |
-|---|---|---|---|
-| Developer / project maintainer | Decides, once per review | Decides, once per pull request | Allowed |
-| Assistant | Only after a yes | Only after a yes, inspected and redacted captures only | Never; it records judgments only |
-| Pull-request reviewer | — | — | Allowed |
+| Role                           | Save worked-out run commands | Attach captures to a pull request                      | Accept runtime evidence          |
+| ------------------------------ | ---------------------------- | ------------------------------------------------------ | -------------------------------- |
+| Developer / project maintainer | Decides, once per review     | Decides, once per pull request                         | Allowed                          |
+| Assistant                      | Only after a yes             | Only after a yes, inspected and redacted captures only | Never; it records judgments only |
+| Pull-request reviewer          | —                            | —                                                      | Allowed                          |
 
 ## 8. Test Specifications
 
@@ -536,9 +536,9 @@ Then work proceeds without config-dependent setup guidance
 **Test Data:** configured-location and leftover-state domain.
 
 ```yaml
-inputDomain: "ordinary requests with missing settings, default or relocated location, content present and old freshness notice absent or present"
-invariant: "for ALL inputs in this domain, work proceeds with no config-dependent optional setup directives"
-boundaryCounterCase: "settings present but invalid → work proceeds with an invalid-facts warning instead of missing-settings guidance"
+inputDomain: 'ordinary requests with missing settings, default or relocated location, content present and old freshness notice absent or present'
+invariant: 'for ALL inputs in this domain, work proceeds with no config-dependent optional setup directives'
+boundaryCounterCase: 'settings present but invalid → work proceeds with an invalid-facts warning instead of missing-settings guidance'
 ```
 
 **Edge Cases:** Present invalid settings are outside this domain and receive invalid-facts guidance while work proceeds.
@@ -566,9 +566,9 @@ Then only the explicit exact first repair action suppresses the warning; all req
 **Test Data:** three repair names, two supported styles, case/whitespace/argument and nonrepair suffix domains.
 
 ```yaml
-inputDomain: "requests with invalid settings spanning exact offered repair names and ordinary/different-token/incidental-mention requests"
-invariant: "for ALL inputs in this domain, work proceeds and only an explicit first repair token ending at whitespace or request end suppresses the redundant warning"
-boundaryCounterCase: "append a nonwhitespace suffix to a repair token → warning returns while work remains allowed"
+inputDomain: 'requests with invalid settings spanning exact offered repair names and ordinary/different-token/incidental-mention requests'
+invariant: 'for ALL inputs in this domain, work proceeds and only an explicit first repair token ending at whitespace or request end suppresses the redundant warning'
+boundaryCounterCase: 'append a nonwhitespace suffix to a repair token → warning returns while work remains allowed'
 ```
 
 **Edge Cases:** A single extra nonwhitespace character changes a repair name and must retain the warning.
@@ -602,7 +602,6 @@ And tracking remains unavailable while unrelated invalid facts and malformed or 
 **Status:** Tested
 
 ### Feature map
-
 
 #### TC-PCI-074: A story-linked map holds driver facts only [P1]
 
@@ -843,7 +842,6 @@ And a non-matching file, an unselected map or absent patterns do not flag it
 
 ### Runtime evidence
 
-
 #### TC-PCI-078: Matching runtime evidence becomes text in the pull request [P1]
 
 **Objective:** Protect BR-PCI-07.
@@ -1059,7 +1057,6 @@ And a bypass with an explicit reason passes and is recorded, while an empty reas
 **CoveredBy:** `.claude/scripts/tests/docs-staleness-check.test.cjs::TC-PCI-092: a verified-fresh record counts only for the exact change it was made for`, `.claude/scripts/tests/docs-staleness-check.test.cjs::TC-PCI-092: a bypass needs an explicit reason, passes and carries the line for the PR body`, `.claude/scripts/tests/docs-staleness-check.test.cjs::TC-PCI-092: the change fingerprint follows content, not only paths`, `.claude/scripts/tests/docs-staleness-check.test.cjs::TC-PCI-091/092: the CLI checks a real branch: fail, record, edit voids, update passes, bypass is recorded`
 **Status:** Tested
 
-
 #### TC-PCI-093: Every required visual surface needs current inspected proof [P1]
 
 **Objective:** Protect BR-PCI-11 and AC-PCI-21–22.
@@ -1080,14 +1077,14 @@ Then only valid applicable reconciled reviews with no blocking or incomplete jud
 **Edge Cases:** Missing, invalid, conflicting, partial or unread proof remains unverified; old failures do not condemn a newer valid review.
 **Evidence:** `[Source: rule/framework.contextdelivery/UiVerificationCompleteness]`
 **Related Behaviors:** `rule/framework.contextdelivery/RuntimeEvidenceForReviewers`
-**CoveredBy:** `.claude/scripts/tests/experience-verification.test.cjs::TC-PCI-093`
+**CoveredBy:** `.claude/scripts/tests/experience-verification.test.cjs::TC-PCI-093`, `.claude/scripts/codex/tests/experience-routing.test.mjs::TC-PCI-093: UI source applicability follows rendered effects in every review mode`, `.claude/scripts/codex/tests/experience-routing.test.mjs::TC-PCI-093: standalone planning, review and PR carriers reach one shared UI acceptance owner`
 **Status:** Tested
 
 **Property:**
+
 - **inputDomain:** Every required surface set and current, old, missing, conflicting, invalid, incomplete or unread review combination within the supported review scope.
 - **invariant:** Complete proof requires all required surfaces to have valid current inspected proof; completeness never implies owner acceptance.
 - **boundaryCounterCase:** Remove the only inspected screenshot or add one required uncovered surface: the verdict becomes unverified.
-
 
 #### TC-PCI-094: Known failure survives incomplete or conflicting proof [P1]
 
@@ -1112,7 +1109,6 @@ Then the result remains failed and the handoff is denied
 **CoveredBy:** `.claude/scripts/tests/experience-verification.test.cjs::TC-PCI-094`
 **Status:** Tested
 
-
 #### TC-PCI-095: Absence of a visual effect requires a reason [P1]
 
 **Objective:** Protect BR-PCI-11 and AC-PCI-21–22.
@@ -1134,4 +1130,50 @@ Then a nonblank bounded reason is required and no completed visual proof is clai
 **Evidence:** `[Source: rule/framework.contextdelivery/UiVerificationCompleteness]`
 **Related Behaviors:** `rule/framework.contextdelivery/RuntimeEvidenceForReviewers`
 **CoveredBy:** `.claude/scripts/tests/experience-verification.test.cjs::TC-PCI-095`
+**Status:** Tested
+
+#### TC-PCI-096: Every deferred workflow names its final UI verifier [P1]
+
+**Objective:** Protect BR-PCI-11 and AC-PCI-21–22.
+**Business Intent / Invariant Guarded:** A workflow that defers UI proof names the step that owns the runtime exercise, and every variant that defers review exposes that verifier.
+**Preconditions:** The workflow registry and the selected mode are available.
+**Real-World Reachability:** A UI-changing task runs a workflow whose review is static.
+**Demo Flow:** Resolve each `--tests=defer` workflow and read its final E2E verifier.
+
+```gherkin
+Given a workflow whose review defers UI proof
+When its selected sequence is resolved
+Then it names a final `*-e2e` verifier with an actual-UI-effects trigger or a required gate
+```
+
+**Expected Result:** Every deferred workflow names the verifier; no sequence silently omits it.
+**Acceptance Criteria:** The stated outcome holds for every selected variant; a contrary outcome fails.
+**Test Data:** Every deferring workflow and its variants (feature, bugfix, implement-spec, refactor, greenfield, big-feature, spec-sync, code-to-spec).
+**Edge Cases:** A non-UI change records the evidence-backed N/A; the greenfield-slice gate is required.
+**Evidence:** `[Source: rule/framework.contextdelivery/UiVerificationCompleteness]`
+**Related Behaviors:** `rule/framework.contextdelivery/RuntimeEvidenceForReviewers`
+**CoveredBy:** `.claude/scripts/codex/tests/experience-routing.test.mjs::TC-PCI-096: every --tests=defer workflow names its final UI verifier`
+**Status:** Tested
+
+#### TC-PCI-097: Every deferred workflow names its final non-UI observable verifier [P1]
+
+**Objective:** Protect BR-PCI-11 and AC-PCI-21–22.
+**Business Intent / Invariant Guarded:** A workflow that defers non-UI observable proof names the `experience-review` step that owns the runtime exercise.
+**Preconditions:** The workflow registry and the selected mode are available.
+**Real-World Reachability:** An API, CLI, background or generated-output change runs a workflow whose review is static.
+**Demo Flow:** Resolve each `--tests=defer` workflow and read its final non-UI observable verifier.
+
+```gherkin
+Given a workflow whose review defers non-UI observable proof
+When its selected sequence is resolved
+Then it names an optional `experience-review --rounds=0` verifier after the UI verifier
+```
+
+**Expected Result:** Every deferred workflow names the non-UI observable verifier; no sequence silently omits it.
+**Acceptance Criteria:** The stated outcome holds for every selected variant; a contrary outcome fails.
+**Test Data:** Every deferring workflow and its variants.
+**Edge Cases:** A UI-only target records the evidence-backed N/A; a non-UI observable surface runs the verifier.
+**Evidence:** `[Source: rule/framework.contextdelivery/UiVerificationCompleteness]`
+**Related Behaviors:** `rule/framework.contextdelivery/RuntimeEvidenceForReviewers`
+**CoveredBy:** `.claude/scripts/codex/tests/experience-routing.test.mjs::TC-PCI-097: every deferred workflow names its final non-UI observable verifier`
 **Status:** Tested

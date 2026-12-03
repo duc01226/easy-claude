@@ -19,9 +19,9 @@ Mode selection and registry loading prepare tracking; any 'first action' below m
 
 Explicit step-skill calls by mode (registry order; roles and conditions remain owned by the registry):
 
-- Mode `default`: [`/investigate`](../investigate/SKILL.md) (core) → [`/integration-test`](../integration-test/SKILL.md) (optional; conditional) → [`/test`](../test/SKILL.md) (gate) → [`/plan`](../plan/SKILL.md) (core) → [`/plan --mode=validate`](../plan/SKILL.md) (optional; conditional) → [`/plan --mode=execute`](../plan/SKILL.md) (core) → [`/spec [mode=tests]`](../spec/SKILL.md) (optional; conditional) → [`/work-item --mode=review --type=spec-tests`](../work-item/SKILL.md) (optional; conditional) → [`/spec [mode=sync]`](../spec/SKILL.md) (optional; conditional) → [`/workflow-review-changes --tests=defer`](../workflow-review-changes/SKILL.md) (gate) → [`/integration-test --mode=verify`](../integration-test/SKILL.md) (optional; conditional) → [`/test --proven=@verify`](../test/SKILL.md) (gate) → [`/workflow-end`](../workflow-end/SKILL.md) (gate) → [`/watzup`](../watzup/SKILL.md) (optional; conditional)
-  Phase todos: Discover (3) → Plan (2) → Build (4) → Review (1; exit review-converged) → Verify (2; exit tests-pass) → Close (2; exit run-closed)
-<!-- workflow-mode:default fingerprint:213ee934c5defd17dd9e8fc3cfa6f65b1546b085f18ead5475d9d8d643c35b6f -->
+- Mode `default`: [`/investigate`](../investigate/SKILL.md) (core) → [`/integration-test`](../integration-test/SKILL.md) (optional; conditional) → [`/test`](../test/SKILL.md) (gate) → [`/plan`](../plan/SKILL.md) (core) → [`/plan --mode=validate`](../plan/SKILL.md) (optional; conditional) → [`/plan --mode=execute`](../plan/SKILL.md) (core) → [`/spec [mode=tests]`](../spec/SKILL.md) (optional; conditional) → [`/work-item --mode=review --type=spec-tests`](../work-item/SKILL.md) (optional; conditional) → [`/spec [mode=sync]`](../spec/SKILL.md) (optional; conditional) → [`/workflow-review-changes --tests=defer`](../workflow-review-changes/SKILL.md) (gate) → [`/integration-test --mode=verify`](../integration-test/SKILL.md) (optional; conditional) → [`/workflow-e2e --source=context`](../workflow-e2e/SKILL.md) (optional; conditional) → [`/experience-review --rounds=0`](../experience-review/SKILL.md) (optional; conditional) → [`/test --proven=@verify`](../test/SKILL.md) (gate) → [`/workflow-end`](../workflow-end/SKILL.md) (gate) → [`/watzup`](../watzup/SKILL.md) (optional; conditional)
+  Phase todos: Discover (3) → Plan (2) → Build (4) → Review (1; exit review-converged) → Verify (4; exit tests-pass) → Close (2; exit run-closed)
+<!-- workflow-mode:default fingerprint:54708425b5134c82019d61f3cdcf59973cc487a6004460120775330a82da967e -->
 
 Regenerate this block with `node .claude/scripts/lib/workflow-skill-contract.cjs --write` after registry edits; [`/sync-codex`](../sync-codex/SKILL.md) refreshes it before mirroring.
 <!-- WORKFLOW-CALLS:END -->
@@ -94,6 +94,8 @@ Specs normally do not change in a refactor; the spec steps below run only when a
 | `/spec [mode=sync]` | optional | specs/TCs reference moved or renamed code/test paths | specs match |
 | `/workflow-review-changes --tests=defer` | gate | always — INLINE in the main session | review converged |
 | `/integration-test --mode=verify` | optional | integration tests written or changed in this run, or core logic moved — after the review; owns the mutation check | integration tests green, mutants killed |
+| `/workflow-e2e --source=context` | optional | actual UI effects in the refactor, or an explicit E2E request — the named final verifier for the deferred UI exercise | UI journey verified, or an evidence-backed N/A |
+| `/experience-review --rounds=0` | optional | non-UI observable surface (API, CLI, background service, library output or generated artifact), or an explicit runtime-review request | observable surface verified, or an evidence-backed N/A |
 | `/test --proven=@verify` | gate | always — after the change and review fixes, baseline scope; runs only the tiers this run's verify report does not cover | behavior preserved |
 | `/workflow-end` | gate | always | run closed — prints the recap when `/watzup` does not run |
 | `/watzup` | optional | a session report was requested, or several workflows need one handoff | consolidated session report |
@@ -130,7 +132,7 @@ Activate the `workflow-refactor` workflow: run `/start-workflow workflow-refacto
 
 Recommended default order (roles in the table above):
 
-**IMPORTANT MANDATORY Steps:** /investigate -> /integration-test -> /test -> /plan -> /plan --mode=validate -> /plan --mode=execute -> /spec [mode=tests] -> /work-item --mode=review --type=spec-tests -> /spec [mode=sync] -> /workflow-review-changes --tests=defer -> /integration-test --mode=verify -> /test --proven=@verify -> /workflow-end -> /watzup
+**IMPORTANT MANDATORY Steps:** /investigate -> /integration-test -> /test -> /plan -> /plan --mode=validate -> /plan --mode=execute -> /spec [mode=tests] -> /work-item --mode=review --type=spec-tests -> /spec [mode=sync] -> /workflow-review-changes --tests=defer -> /integration-test --mode=verify -> /workflow-e2e --source=context -> /experience-review --rounds=0 -> /test --proven=@verify -> /workflow-end -> /watzup
 
 <!-- PROTOCOL-GUIDES:START -->
 

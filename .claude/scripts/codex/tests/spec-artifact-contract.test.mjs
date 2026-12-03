@@ -144,6 +144,8 @@ test('Given the post-change spec-sync workflow, When the catalog and wrapper are
         'spec [mode=sync]',
         'workflow-review-changes --tests=defer',
         'integration-test --mode=verify',
+        'workflow-e2e --source=context',
+        'experience-review --rounds=0',
         'test --proven=@verify',
         'workflow-end',
         'watzup'

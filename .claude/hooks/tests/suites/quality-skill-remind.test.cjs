@@ -386,7 +386,10 @@ const tests = [
             assert.equal(hook.FALLBACK_PROTOCOLS, protocols, 'shared protocol fallback drifted from canonical');
             assert.ok(protocols.length < 600, 'shared protocol guidance stays short');
             for (const route of ROUTES) assert.ok(reminder.includes('`' + route + '`'), route);
-            assert.ok(reminder.length < 900, 'the digest stays small enough for the added UI verification route');
+            assert.ok(
+                reminder.length < 900,
+                'the digest stays small enough for the added UI verification route (measured 794 at 50d136b4; 900 leaves headroom)'
+            );
             for (const body of [reminder, hook.FALLBACK_BODY]) {
                 assert.match(body, /ui-design[^\n]*--mode=review/);
                 assert.match(body, /E2E/);

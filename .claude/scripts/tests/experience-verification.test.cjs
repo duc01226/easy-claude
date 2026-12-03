@@ -551,6 +551,7 @@ test('TC-PCI-093: every required UI surface needs current inspected redacted scr
         [uiRecord({ candidateTree: undefined })],
         [uiRecord({ captures: [] })],
         [uiRecord({ captures: [{ path: 'log', kind: 'log', read: true, redacted: true }] })],
+        [uiRecord({ captures: [{ path: 'screen.webm', kind: 'video', read: true, redacted: true }] })],
         [uiRecord({ blockingCount: undefined })],
         [uiRecord({ schemaVersion: 99 })],
         [uiRecord(), uiRecord()],
@@ -589,6 +590,16 @@ test('TC-PCI-094: a known UI failure cannot be hidden by missing, duplicate or i
             assert.equal(verdict.canHandoff, false);
             assert.equal(verdict.complete, false);
         }
+    }
+    for (const invalidFailed of [
+        uiRecord({ schemaVersion: 99, blockingCount: 1 }),
+        uiRecord({ schemaVersion: 99, judgments: [{ ...applicable().judgments[0], result: 'FAIL' }] })
+    ]) {
+        assert.equal(validateEvidenceRecord(invalidFailed).valid, false, 'the fixture is invalid on purpose');
+        const verdict = assessUiEvidence(uiInput({ records: [invalidFailed] }));
+        assert.equal(verdict.status, 'FAILED', 'an invalid record that declares a known failure fails closed');
+        assert.equal(verdict.canHandoff, false);
+        assert.equal(verdict.complete, false);
     }
     for (const applicability of ['ENVIRONMENT-BLOCKED', 'NOT-APPLICABLE']) {
         const unavailable = assessUiEvidence(uiInput({ records: [unavailableUiRecord({ applicability })] }));
@@ -663,7 +674,8 @@ test('TC-PCI-093: ui-evidence CLI reports metadata and never writes or promotes 
                 cwd,
                 input: JSON.stringify(input),
                 encoding: 'utf8',
-                windowsHide: true
+                windowsHide: true,
+                timeout: 10000
             });
             assert.equal(run.status, 0, run.stderr);
             assert.equal(JSON.parse(run.stdout).status, expected);
@@ -673,7 +685,8 @@ test('TC-PCI-093: ui-evidence CLI reports metadata and never writes or promotes 
             cwd,
             input: '{}',
             encoding: 'utf8',
-            windowsHide: true
+            windowsHide: true,
+            timeout: 10000
         });
         assert.equal(invalid.status, 2);
         assert.equal(invalid.stdout, '');

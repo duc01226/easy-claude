@@ -409,36 +409,36 @@
       "by": "baseline"
     },
     "workflow:workflow-big-feature": {
-      "hash": "ba9249761f74",
-      "by": "baseline"
+      "hash": "8128f4a36741",
+      "by": "ui-verification-gate-consistency"
     },
     "workflow:workflow-bugfix": {
-      "hash": "52575d2bc61b",
-      "by": "bug-class-prevention"
+      "hash": "7694d244846a",
+      "by": "ui-verification-gate-consistency"
     },
     "workflow:workflow-code-to-spec": {
-      "hash": "40fe9f929301",
-      "by": "baseline"
+      "hash": "50073f7b92ca",
+      "by": "ui-verification-gate-consistency"
     },
     "workflow:workflow-e2e": {
       "hash": "7ef6f5557274",
       "by": "baseline"
     },
     "workflow:workflow-feature": {
-      "hash": "5435e5bd2974",
-      "by": "harness-readiness-active"
+      "hash": "ef7427134509",
+      "by": "ui-verification-gate-consistency"
     },
     "workflow:workflow-feature-spec": {
       "hash": "21bd5744fa81",
       "by": "baseline"
     },
     "workflow:workflow-greenfield-init": {
-      "hash": "c1313ae30b92",
-      "by": "baseline"
+      "hash": "c0185b83c70f",
+      "by": "ui-verification-gate-consistency"
     },
     "workflow:workflow-implement-spec": {
-      "hash": "e139ee8e7307",
-      "by": "harness-readiness-active"
+      "hash": "7e1132669cf6",
+      "by": "ui-verification-gate-consistency"
     },
     "workflow:workflow-integration-test": {
       "hash": "005aa656bfa9",
@@ -449,24 +449,24 @@
       "by": "baseline"
     },
     "workflow:workflow-refactor": {
-      "hash": "f93e2a554aea",
-      "by": "baseline"
+      "hash": "cda90b3ae0a7",
+      "by": "ui-verification-gate-consistency"
     },
     "workflow:workflow-research": {
       "hash": "57f11ffa5773",
       "by": "baseline"
     },
     "workflow:workflow-review-changes": {
-      "hash": "790b76f509cc",
-      "by": "review-harness-opportunities"
+      "hash": "a38bfcc1b0dd",
+      "by": "ui-verification-gate-consistency"
     },
     "workflow:workflow-seed-test-data": {
       "hash": "e36f05f1dfbe",
       "by": "baseline"
     },
     "workflow:workflow-spec-sync": {
-      "hash": "6144b65bf2ce",
-      "by": "baseline"
+      "hash": "56f0e32245ca",
+      "by": "ui-verification-gate-consistency"
     },
     "workflow:workflow-spec-to-mockup": {
       "hash": "a052c92ef3a1",

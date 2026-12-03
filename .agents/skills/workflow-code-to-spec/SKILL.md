@@ -26,13 +26,13 @@ Explicit step-skill calls by mode (registry order; roles and conditions remain o
 
 - Mode `init-full`: [`$investigate`](../investigate/SKILL.md) (core) → [`$plan`](../plan/SKILL.md) (optional; conditional) → [`$plan --mode=validate`](../plan/SKILL.md) (optional; conditional) → [`$spec [mode=init]`](../spec/SKILL.md) (core) → [`$spec [mode=tests]`](../spec/SKILL.md) (optional; conditional) → [`$work-item --mode=review --type=spec-tests --fix-loop`](../work-item/SKILL.md) (gate) → [`$docs-manager --mode=update`](../docs-manager/SKILL.md) (optional; conditional) → [`$workflow-end`](../workflow-end/SKILL.md) (gate) → [`$watzup`](../watzup/SKILL.md) (optional; conditional)
   Phase todos: Discover (3) → Specify (4; exit review-converged, spec-synced) → Close (2; exit run-closed)
-<!-- workflow-mode:init-full fingerprint:afbdb83d606a12fc71e945c0a44ddf08400c70bede4b0598d78d584cede5343d -->
-- Mode `update`: [`$workflow-review-changes --review-only`](../workflow-review-changes/SKILL.md) (gate) → [`$spec [mode=update]`](../spec/SKILL.md) (core) → [`$spec [mode=tests]`](../spec/SKILL.md) (optional; conditional) → [`$work-item --mode=review --type=spec-tests --fix-loop`](../work-item/SKILL.md) (gate) → [`$spec [mode=sync]`](../spec/SKILL.md) (optional; conditional) → [`$docs-manager --mode=update`](../docs-manager/SKILL.md) (optional; conditional) → [`$workflow-end`](../workflow-end/SKILL.md) (gate) → [`$watzup`](../watzup/SKILL.md) (optional; conditional)
-  Phase todos: Discover (1) → Specify (5; exit review-converged, spec-synced) → Close (2; exit run-closed)
-<!-- workflow-mode:update fingerprint:42b3f31e632c9b59f30b0fdd80754581121b7e82f0131bf20594762bcfc85b18 -->
+<!-- workflow-mode:init-full fingerprint:84222e3631beb1d59c2ebf45a8cee2291795383c578f99ef553a74255f9f356d -->
+- Mode `update`: [`$workflow-review-changes --review-only`](../workflow-review-changes/SKILL.md) (gate) → [`$spec [mode=update]`](../spec/SKILL.md) (core) → [`$spec [mode=tests]`](../spec/SKILL.md) (optional; conditional) → [`$work-item --mode=review --type=spec-tests --fix-loop`](../work-item/SKILL.md) (gate) → [`$spec [mode=sync]`](../spec/SKILL.md) (optional; conditional) → [`$docs-manager --mode=update`](../docs-manager/SKILL.md) (optional; conditional) → [`$workflow-e2e --source=context`](../workflow-e2e/SKILL.md) (optional; conditional) → [`$experience-review --rounds=0`](../experience-review/SKILL.md) (optional; conditional) → [`$workflow-end`](../workflow-end/SKILL.md) (gate) → [`$watzup`](../watzup/SKILL.md) (optional; conditional)
+  Phase todos: Discover (1) → Specify (5; exit review-converged, spec-synced) → Close (4; exit run-closed)
+<!-- workflow-mode:update fingerprint:90964be4ea0f6f5630371a2ad4e8b0950bc37887d6896d4cfb50b02b0c0a9170 -->
 - Mode `audit`: [`$investigate`](../investigate/SKILL.md) (core) → [`$spec [mode=audit]`](../spec/SKILL.md) (core) → [`$why-review --validate-findings`](../why-review/SKILL.md) (gate) → [`$workflow-end`](../workflow-end/SKILL.md) (gate) → [`$watzup`](../watzup/SKILL.md) (optional; conditional)
   Phase todos: Discover (1) → Specify (2; exit review-converged, spec-synced) → Close (2; exit run-closed)
-<!-- workflow-mode:audit fingerprint:0c6e431e6ae87e7ab19cee59b4480dc7f90b1617cd3b9d6f1382d522934882aa -->
+<!-- workflow-mode:audit fingerprint:d519b6e06f5ac8850c26f053595ef7a470762b15fbacd015851770cdce3556d5 -->
 
 Regenerate this block with `node .claude/scripts/lib/workflow-skill-contract.cjs --write` after registry edits; [`$sync-codex`](../sync-codex/SKILL.md) refreshes it before mirroring.
 <!-- WORKFLOW-CALLS:END -->
@@ -56,14 +56,14 @@ Regenerate this block with `node .claude/scripts/lib/workflow-skill-contract.cjs
 
 **Use it when** specs must be written from or reconciled with code: first-time specs for a capability or bucket, after significant code changes, onboarding/compliance handoff, before a migration, or a periodic health audit. **Use a sibling instead when:** no code exists yet → `workflow-planned-work` (`idea-to-spec`); one small spec edit → `$spec` or `workflow-feature-spec`; post-change sync inside a delivery run → `workflow-spec-sync`; only a derived index/ERD → `$spec [mode=index]`.
 
-**IMPORTANT MANDATORY Steps:** $workflow-review-changes --review-only -> $spec [mode=update] -> $spec [mode=tests] -> $work-item --mode=review --type=spec-tests --fix-loop -> $spec [mode=sync] -> $docs-manager --mode=update -> $workflow-end -> $watzup
+**IMPORTANT MANDATORY Steps:** $workflow-review-changes --review-only -> $spec [mode=update] -> $spec [mode=tests] -> $work-item --mode=review --type=spec-tests --fix-loop -> $spec [mode=sync] -> $docs-manager --mode=update -> $workflow-e2e --source=context -> $experience-review --rounds=0 -> $workflow-end -> $watzup
 
 That line is the default `update` sequence. Each mode resolves its own manifest (fingerprint + occurrence IDs) through `$start-workflow` before any task is created:
 
 | Mode        | When                                             | Recommended sequence (**gate** in bold)                                                                                                                                                       |
 | ----------- | ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `init-full` | no canonical spec exists for the target scope    | investigate → plan* → plan --mode=validate* → spec [mode=init] → spec [mode=tests]* → **work-item --mode=review --type=spec-tests** → docs-manager --mode=update* → **workflow-end** → watzup* |
-| `update`    | code changed, new requirement or task             | **workflow-review-changes --review-only** → spec [mode=update] → spec [mode=tests]* → **work-item --mode=review --type=spec-tests** → spec [mode=sync]* → docs-manager --mode=update* → **workflow-end** → watzup*                   |
+| `update`    | code changed, new requirement or task             | **workflow-review-changes --review-only** → spec [mode=update] → spec [mode=tests]* → **work-item --mode=review --type=spec-tests** → spec [mode=sync]* → docs-manager --mode=update* → workflow-e2e --source=context* → experience-review --rounds=0* → **workflow-end** → watzup*                   |
 | `audit`     | freshness check before a release or on a cadence | investigate → spec [mode=audit] → **why-review --validate-findings** → **workflow-end** → watzup*                                                                                               |
 
 `*` = optional; apply the registry conditions and skip reasons below verbatim.

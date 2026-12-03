@@ -504,12 +504,16 @@ function assessUiEvidence(input = {}) {
                 validation: oversized ? { valid: false, errors: [`${oversized} exceeds the per-record review bound`] } : validateEvidenceRecord(record)
             };
         });
-        // A conflicting record cannot hide a known failure in another current record.
+        // A known failure is never hidden by another current record, even when the
+        // declaring record is invalid: an invalid record that declares a blocker fails closed.
         if (
-            checked.some(
-                ({ record, validation }) =>
-                    validation.valid &&
-                    (record.blockingCount > 0 || (record.applicability === 'APPLICABLE' && record.judgments.some(judgment => judgment.result === 'FAIL')))
+            current.some(
+                record =>
+                    isObject(record) &&
+                    ((Number.isInteger(record.blockingCount) && record.blockingCount > 0) ||
+                        (record.applicability === 'APPLICABLE' &&
+                            Array.isArray(record.judgments) &&
+                            record.judgments.some(judgment => isObject(judgment) && judgment.result === 'FAIL')))
             )
         ) {
             return { surfaceId, status: 'FAILED', reasons: ['known blocking finding or failed judgment'] };

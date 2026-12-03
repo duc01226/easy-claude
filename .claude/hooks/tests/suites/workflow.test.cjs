@@ -1607,6 +1607,7 @@ const LEAN_ROUTE_SEQUENCE = [
     'workflow-review-changes --tests=defer',
     'integration-test --mode=verify',
     'workflow-e2e --source=context',
+    'experience-review --rounds=0',
     'test --proven=@verify',
     'workflow-end',
     'watzup'
@@ -1634,9 +1635,15 @@ function findLeanRouteShapeGaps(config) {
         // readiness check (BR-GWF-21: it runs only when the readiness check offers setup).
         const expected = isLeanRouteGate(step)
             ? 'gate'
-            : ['harness-setup --mode=readiness', 'spec [mode=sync]', 'integration-test', 'seed-test-data', 'workflow-e2e --source=context', 'watzup'].includes(
-                    commandOf(step)
-                )
+            : [
+                    'harness-setup --mode=readiness',
+                    'spec [mode=sync]',
+                    'integration-test',
+                    'seed-test-data',
+                    'workflow-e2e --source=context',
+                    'experience-review --rounds=0',
+                    'watzup'
+                ].includes(commandOf(step))
               ? 'optional'
               : 'core';
         if (step.role !== expected) gaps.push(`role: ${commandOf(step)} is ${step.role}, expected ${expected}`);
