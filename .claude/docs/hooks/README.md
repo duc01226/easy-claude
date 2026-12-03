@@ -1,6 +1,6 @@
 # Hooks Reference
 
-> <!-- COUNT:hooks -->38<!-- /COUNT --> top-level `.cjs` hooks and <!-- COUNT:lib-modules -->82<!-- /COUNT --> lib modules for context-aware AI behavior (some hooks register on multiple events; the unified notification router lives under `.claude/hooks/notifications/notify.cjs`)
+> <!-- COUNT:hooks -->39<!-- /COUNT --> top-level `.cjs` hooks and <!-- COUNT:lib-modules -->82<!-- /COUNT --> lib modules for context-aware AI behavior (some hooks register on multiple events; the unified notification router lives under `.claude/hooks/notifications/notify.cjs`)
 
 ## Contents
 
@@ -55,10 +55,10 @@ two events is counted once per event).
 | ------------------ | ---------------------------- | ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `SessionStart`     | Session begins/resumes       | 19    | Integrity preflight + guarded startup-install request validation, init state, load docs, init graph, record condensation, re-anchor the prompt ledger, and re-deliver the universal bundle after a compaction (four registered bin handlers, matcher `compact|clear`; concise uses bin 1 only); after a compaction (matcher `compact`) also re-deliver the core principles, the UI reuse reminder, the workflow route and catalog, the verdict and AI-feature directives when the latest recorded prompt asks for one, and knowledge pointers for that prompt's phrases when prompt triggers are on (`knowledge-route.cjs`) |
 | `SessionEnd`       | Session ends                 | 2     | Main-session desktop alert and cleanup temp/swap files                                                                                                    |
-| `UserPromptSubmit` | Before processing user input | 18    | Deliver the universal protocol bundle (four bins in compatible, one in concise), check project readiness and graph state, optionally inject profile-specific routing (compatible gate/catalog outputs or a concise cue with explicit catalog lookup), route commit, verdict and AI-feature prompts, re-deliver the core principles, remind the assistant of common skills, record prompts in the ledger, offer eligible task-tracking guidance, and point at knowledge packs a prompt phrase matches when prompt triggers are on (`knowledge-route.cjs`) |
+| `UserPromptSubmit` | Before processing user input | 19    | Deliver the universal protocol bundle (four bins in compatible, one in concise), check project readiness and graph state, optionally inject profile-specific routing (compatible gate/catalog outputs or a concise cue with explicit catalog lookup), route commit, verdict and AI-feature prompts, re-deliver the core principles, remind the assistant of common skills, remind it of the question-quality gate on question-likely prompts, record prompts in the ledger, offer eligible task-tracking guidance, and point at knowledge packs a prompt phrase matches when prompt triggers are on (`knowledge-route.cjs`) |
 | `PreToolUse`       | Before tool execution        | 6     | Conditional root-cause reminder, direct question notification (Claude AskUserQuestion, Codex request_user_input), commit-operation gates, and document-sync warnings                                                            |
 | `PostToolUseFailure` | Started tool fails         | 1     | Claude-native conditional root-cause reminder; shares the shell preflight dedup record, ignores explicit interruptions |
-| `PostToolUse`      | After tool completes         | 22    | Format code, update graph, per-file convention reminder, re-deliver the prompt ledger and an advisory token checkpoint at task steps, deliver skill protocols and the skill-overlay reminder on a `Skill` load or a `SKILL.md` read, point at knowledge packs bound to a loaded `Skill` and record a read of a delivered pack (`knowledge-route.cjs`), and refresh the common skill digest after tool results when due |
+| `PostToolUse`      | After tool completes         | 23    | Format code, update graph, per-file convention reminder, re-deliver the prompt ledger and an advisory token checkpoint at task steps, deliver skill protocols and the skill-overlay reminder on a `Skill` load or a `SKILL.md` read, point at knowledge packs bound to a loaded `Skill` and record a read of a delivered pack (`knowledge-route.cjs`), refresh the common skill digest after tool results when due, and give a gap-only question-quality reminder after a structurally weak question |
 | `SubagentStart`    | Sub-agent starts             | 15    | Deliver the protocols of the agent's preloaded skills, minus bodies the agent file already carries, the universal bundle (four bins in compatible, one in concise), the skill activation policy, the core principles and the UI reuse reminder to every agent type, plus the verdict and AI-feature directives when the session's latest recorded prompt asks for one, and knowledge pointers for the agent's role and preloaded skills (see [Protocol Delivery](#protocol-delivery)) |
 | `UserPromptExpansion` | Typed `/command` expands  | 7     | Deliver the protocols of the skill a typed command loads, remind the agent to read the skill's project overlay files (see [Protocol Delivery](#protocol-delivery)), and point at knowledge packs bound to the skill (`knowledge-route.cjs`)                                                   |
 | `Notification`     | Idle/waiting events          | 1     | System notification (`.claude/hooks/notifications/notify.cjs`)                                                                                            |
@@ -239,6 +239,7 @@ Prompt hooks may warn, synchronize state, record the prompt ledger, or emit opti
 | `knowledge-route.cjs` | UserPromptSubmit, UserPromptExpansion, PostToolUse:`Skill` (and `Read` of a pack file, records only), SubagentStart, SessionStart:`compact` | `*` / `Skill` / `Read(**/knowledge-base/*.md)` | Knowledge router: a short pointer (at most 3 packs, 700 characters, project first, once per pack per window) to the knowledge packs whose prompt phrase, skill or helper-agent role matches; prompt phrases follow `.claude/knowledge-base/evaluation.json` unless `knowledgeRoute.promptTriggers` is set; never a file trigger; advisory and fail-open |
 | `task-tracking-route.cjs` | UserPromptSubmit (also SessionStart `compact\|clear`) | `*` | Work-claim notice when `workTracking.mode` is `remind` (rule while unclaimed, one status line once claimed); eligible task-tracking purpose and concern notice; preserves actual selection, pending/Skip controls and permissions; no procedure, save, proof or acceptance |
 | `quality-skill-remind.cjs` | UserPromptSubmit | `*` | Delivers the common skill digest as prompt context. Blank and host-generated prompts stay silent. |
+| `question-quality-remind.cjs` | UserPromptSubmit, PostToolUse | `*` / `AskUserQuestion\|request_user_input\|request_user_input_async\|question\|ask_question` | Advisory: a broad question-likely prompt gets the brief/option/recommendation checklist; after a structurally weak question, a gap-only reminder; deduped per scope, fail-open, no prompt content stored. |
 
 ### Gates (PreToolUse)
 
@@ -884,12 +885,12 @@ Doc paths in this file are defaults resolved against the project-reference docs 
 
 ## Testing
 
-The primary runner declares 133 tests. The aggregate runner `run-all-tests.cjs` discovers 2423 tests declared across 145 suite files. Source inventory is not an execution result; read the runner output for observed discovery, outcomes and skips. The aggregate includes eighteen task-tracking suites with 591 declared executors.
+The primary runner declares 133 tests. The aggregate runner `run-all-tests.cjs` discovers 2434 tests declared across 147 suite files. Source inventory is not an execution result; read the runner output for observed discovery, outcomes and skips. The aggregate includes eighteen task-tracking suites with 591 declared executors.
 
 | Test Surface          | Count | File/Location                                                     |
 | --------------------- | ----- | ----------------------------------------------------------------- |
 | Primary hook runner   | 133   | `.claude/hooks/tests/test-all-hooks.cjs`                          |
-| Aggregate runner      | 2423 | `.claude/hooks/tests/run-all-tests.cjs` (all suites, declared)  |
+| Aggregate runner      | 2434 | `.claude/hooks/tests/run-all-tests.cjs` (all suites, declared)  |
 | Standalone test files | TODO  | `tests/test-*.cjs/.js` excluding runner (re-verify before citing) |
 | Lib unit tests        | TODO  | `lib/__tests__/*.test.cjs` (re-verify before citing)              |
 

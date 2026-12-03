@@ -23,7 +23,7 @@
 4. Classify each surfaced item **OBVIOUS / NON-OBVIOUS / CONFLICTS** (per `mode-clarify.md` Step 2). OBVIOUS items are
    documented-and-proceeded; **NON-OBVIOUS + CONFLICTS + high-impact** items become gate questions.
 5. Take gate questions to the user via `ask user question tool`: **ask ≥MIN when ≥MIN real decisions exist**, never
-   exceed MAX in one pass (a further pass needs the user's go-ahead, per `mode-clarify.md` Step 4), ≤4 options per call, recommended option first, issue multiple calls when there are >4 decisions.
+   exceed MAX in one pass (a further pass needs the user's go-ahead, per `mode-clarify.md` Step 4), the universal question-quality gate owns the option fields and the recommendation, issue multiple calls when there are >4 decisions.
    When fewer than MIN genuine decisions exist, ask only the genuine ones and record "below-MIN: only N real
    decisions surfaced" — NEVER invent filler questions to hit MIN. Brief the user before the first question and give
    each question as a decision card, per the Decision Interview protocol in `mode-clarify.md`.

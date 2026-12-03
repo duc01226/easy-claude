@@ -89,20 +89,24 @@ const tests = [
             );
             assert.match(body, /A round is every decision whose prerequisites are settled/);
             assert.match(body, /Recompute after each round: an answer can settle, open or remove decisions/);
-            assert.match(body, /What is decided, in one plain sentence · why it matters · what is assumed now, with evidence · 2-4 concrete options/);
+            // The card details live in the universal gate; this protocol keeps the interview-specific rules
+            assert.match(body, /Render every question as the gate's decision card/);
             assert.match(body, /When the user needs more information, look it up, show it and ask again/);
             assert.match(body, /Play answers back as decision → chosen option → what changes, and record them where the hosting skill says/);
             assert.match(body, /with fewer genuine decisions, ask those and say so/);
             assert.match(body, /Never re-ask a settled decision, restate the artifact as a question, or bundle several decisions into one "proceed\?"/);
             // The user is briefed before the first question and never has to open the artifact
-            assert.match(body, /\*\*Brief first\.\*\* Before the first question/);
+            assert.match(body, /\*\*Brief and cards per the universal question-quality gate\.\*\* Before the first question/);
             assert.match(body, /The user must never need to open the artifact to answer/);
             // Decisions are asked in dependency-ordered rounds
             assert.match(body, /a decision that depends on an open one waits for a later round/);
-            // Each question is a decision card: options with gains and costs, a reasoned recommendation, reversibility
-            assert.match(body, /each with what it gives, what it costs and who or what it affects/);
-            assert.match(body, /recommended option first, marked, with the reason and what would change it/);
-            assert.match(body, /whether the choice is easy to reverse/);
+            // The card format is owned by the universal gate, not duplicated here
+            assert.match(body, /the universal question-quality gate/);
+            assert.match(body, /the gate owns the option fields, the recommendation and the host rendering/);
+            assert.doesNotMatch(body, /gain\/cost\/who pays\/reversibility/);
+            assert.doesNotMatch(body, /each with what it gives, what it costs and who or what it affects/);
+            assert.doesNotMatch(body, /recommended option first, marked, with the reason and what would change it/);
+            assert.doesNotMatch(body, /whether the choice is easy to reverse/);
             // Coverage over count, the hosting skill owns the budget, and nothing is padded
             assert.match(body, /\*\*Every material decision, none invented\.\*\*/);
             assert.match(body, /The hosting skill owns the budget/);
@@ -170,7 +174,7 @@ const tests = [
             assert.match(challenge, /Brief the Dev BA PIC first, per the Decision Interview protocol/);
             const validate = read(SKILLS, 'plan', 'references', 'mode-validate.md');
             assert.match(validate, /### Step 3\.5: Brief the User \(BLOCKING — before the first question\)/);
-            assert.match(validate, /every question is a decision card the user can answer without opening the plan/);
+            assert.match(validate, /every question follows the universal question-quality gate and can be answered without opening the plan/);
         }
     },
     {
@@ -372,6 +376,27 @@ const tests = [
             assert.match(phase5, /A caller that runs this skill as one of its steps gets no offer\./);
             assert.match(text, /skip the fit table, run Phases 0 to 4 and the closing question of Phase 5/);
             assert.doesNotMatch(phase5, /\b(must|always) (run|offer) (the|a) stress pass/i);
+        }
+    },
+    {
+        name: 'TC-DIV-007 the decision card has one owner: carriers and the reminder point at the universal gate instead of restating its fields',
+        skip: SKIP,
+        fn: () => {
+            const reminder = canonical(`${TAG}:reminder`);
+            assert.match(reminder, /universal question-quality gate's decision card/);
+            assert.doesNotMatch(reminder, /options with gains and costs, a reasoned recommendation/);
+            const validate = read(SKILLS, 'plan', 'references', 'mode-validate.md');
+            assert.match(validate, /universal question-quality gate/);
+            assert.doesNotMatch(validate, /2-4 concrete options|what each gives and costs|a reasoned recommendation/);
+            const clarify = read(SKILLS, 'spec', 'references', 'mode-clarify.md');
+            assert.match(clarify, /universal question-quality gate/);
+            assert.doesNotMatch(clarify, /≤4 options per call|recommended option first/);
+            const clarifyInterview = read(SKILLS, 'spec', 'references', 'clarify-interview.md');
+            assert.match(clarifyInterview, /universal question-quality gate/);
+            assert.doesNotMatch(clarifyInterview, /≤4 options per call|recommended option first/);
+            const initiative = read(SKILLS, 'initiative', 'SKILL.md');
+            assert.match(initiative, /universal question-quality gate's decision card/);
+            assert.doesNotMatch(initiative, /2-4 options, what each option gives and costs/);
         }
     }
 ];

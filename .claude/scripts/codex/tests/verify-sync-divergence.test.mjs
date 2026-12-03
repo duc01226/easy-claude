@@ -443,6 +443,8 @@ const EXPECTED_RENDERED_GROUPS = [
     // quality-skill-remind (2026-10-14): the review/test/failure skill digest after any tool result,
     // ~150K-token dedup per scope. The source `*` matcher renders matcherless (every tool).
     ['PostToolUse', null, 1],
+    // question-quality-remind (2026-12-03): gap-only reminder after a structurally weak question.
+    ['PostToolUse', 'AskUserQuestion|request_user_input|request_user_input_async|question|ask_question', 1],
     // Conditional diagnostic reminder before shell commands; native failure events remain unsupported.
     ['PreToolUse', 'Bash|exec_command', 1],
     ['PreToolUse', 'AskUserQuestion|request_user_input|request_user_input_async', 1],
@@ -528,6 +530,8 @@ const EXPECTED_RENDERED_GROUPS = [
     // Concise UI reuse reminder shares its100K window with the pre-tool trigger.
     ['UserPromptSubmit', null, 1],
     // Common skill reminder shares its delivery record with PostToolUse.
+    ['UserPromptSubmit', null, 1],
+    // Question-quality reminder (2026-12-03): broad question-likely prompt trigger, deduped per scope.
     ['UserPromptSubmit', null, 1],
     // Protocol delivery: the five group entries and skill-overlay-remind, which Claude registers on
     // UserPromptExpansion, which Codex lacks. An explicit `$skill` on UserPromptSubmit is the Codex load path, so

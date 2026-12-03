@@ -92,9 +92,11 @@ test('user-question instructions use the ask user question tool', () => {
 });
 
 test('shared question guidance is available to all harnesses', () => {
-    const protocol = readCanonicalProtocol(bundleRoot, 'critical-thinking-mindset');
-    assert.match(protocol, /Ask the user with the host's native question tool/);
+    const protocol = readCanonicalProtocol(bundleRoot, 'question-quality-gate');
+    assert.match(protocol, /Claude Code `AskUserQuestion`/);
+    assert.match(protocol, /Codex `request_user_input`/);
     assert.match(protocol, /OpenCode `question`/);
+    assert.match(protocol, /Antigravity `ask_question`/);
 });
 
 // Intent: Codex names one tracking concept; a list label and a prose mention of the same tool read alike.

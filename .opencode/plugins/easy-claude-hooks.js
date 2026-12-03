@@ -204,6 +204,15 @@ const HOOKS = {
         }
       ],
       "matcher": "*"
+    },
+    {
+      "hooks": [
+        {
+          "type": "command",
+          "command": ".claude/hooks/question-quality-remind.cjs"
+        }
+      ],
+      "matcher": "AskUserQuestion|request_user_input|request_user_input_async|question|ask_question"
     }
   ],
   "PostToolUseFailure": [
@@ -689,6 +698,14 @@ const HOOKS = {
         {
           "type": "command",
           "command": ".claude/hooks/quality-skill-remind.cjs"
+        }
+      ]
+    },
+    {
+      "hooks": [
+        {
+          "type": "command",
+          "command": ".claude/hooks/question-quality-remind.cjs"
         }
       ]
     }

@@ -20,6 +20,9 @@ Antigravity shares the generated skill mirror in `.agents/skills/`. Its workspac
 group is generated separately in `.agents/hooks.json`. Read [Antigravity workspace support](antigravity.md)
 when configuring that host or changing its bridge.
 
+Question tooling differs by host. Read [question quality](question-quality.md) when changing a question
+prompt; the universal `question-quality-gate` owns the brief, the option trade-offs and the host matrix.
+
 ## Contents
 
 - [What counts as a leak](#what-counts-as-a-leak)

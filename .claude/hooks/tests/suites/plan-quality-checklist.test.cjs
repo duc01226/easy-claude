@@ -175,7 +175,7 @@ const tests = [
             assert.match(validate, /which NO row was marked too quickly/);
             assert.match(validate, /which open concern has no settling step/);
             // And the probes are genuine decisions with options, inside the configured question range
-            assert.match(validate, /each with 2-4 concrete options/);
+            assert.match(validate, /under the universal question-quality gate/);
             assert.match(validate, /Count these inside the `questions` range/);
             // And the interview shape is unchanged
             assert.match(validate, /Use `ask user question tool` — NEVER skip or auto-answer/);

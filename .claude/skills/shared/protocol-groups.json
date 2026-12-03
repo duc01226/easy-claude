@@ -606,19 +606,20 @@
       "bins": [
         [
           "critical-thinking-mindset",
-          "discovery-and-first-principles",
           "project-reference-docs-guide",
           "code-responsibility-hierarchy"
         ],
         [
-          "ai-mistake-prevention"
+          "ai-mistake-prevention",
+          "question-quality-gate"
         ],
         [
           "task-planning-rules",
           "artifact-storage",
           "workflow-step-advancement",
           "evidence-investigation",
-          "canonical-ownership"
+          "canonical-ownership",
+          "discovery-and-first-principles"
         ],
         [
           "project-protocol-overlay",
@@ -635,6 +636,10 @@
         },
         "ai-mistake-prevention": {
           "summary": "Failure modes to avoid on every task",
+          "when": "delivered by the universal hook"
+        },
+        "question-quality-gate": {
+          "summary": "Brief before the call, every option's gain and cost, a reasoned recommendation and host-aware rendering",
           "when": "delivered by the universal hook"
         },
         "discovery-and-first-principles": {

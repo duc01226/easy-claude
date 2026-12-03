@@ -12,7 +12,7 @@
 | **Verifying user experience?** | [configuration/experience-verification.md](./configuration/experience-verification.md) - portable evidence and acceptance contract |
 | **Benchmarking the framework?** | Read [framework-benchmark](../skills/framework-benchmark/SKILL.md) when comparing full setup/workflows with raw implementation on matched tasks. |
 | **Reviewing the framework?**   | [framework-review-guide.md](./framework-review-guide.md) - how to measure, intended designs, known limits; read before any audit against vendor guidance |
-| **Understanding hooks?**       | [hooks/README.md](./hooks/README.md) - <!-- COUNT:hooks -->38<!-- /COUNT --> top-level hook files deep-dive                                                           |
+| **Understanding hooks?**       | [hooks/README.md](./hooks/README.md) - <!-- COUNT:hooks -->39<!-- /COUNT --> top-level hook files deep-dive                                                           |
 | **Understanding workflows?**   | `.claude/workflows.json` canonical catalog plus opt-in prompt injection - <!-- COUNT:workflows -->17<!-- /COUNT --> workflows                                             |
 | **Switch machinery off/on?** | [Runtime modes](./configuration/README.md#framework-runtime-mode) — global and checkout settings |
 | **Configuring Claude?**        | [configuration/README.md](./configuration/README.md)                                                                               |
@@ -36,7 +36,7 @@ Project-owned branches below sit at their DEFAULT roots; `docs/project-config.js
 |   |-- README.md             Skills overview + full catalog
 |   +-- (patterns)           → docs/project-reference/
 |
-|-- hooks/                    38 top-level hook files, 81 lib modules
+|-- hooks/                    39 top-level hook files, 81 lib modules
 |   |-- README.md             Hooks overview, lessons system, session lifecycle
 |   +-- extending-hooks.md    How to create custom hooks
 |
@@ -102,6 +102,7 @@ Project-owned branches below sit at their DEFAULT roots; `docs/project-config.js
 | How hooks intercept events                  | [hooks/README.md](./hooks/README.md) — hook catalog + lifecycle                                                 |
 | Hook execution order by event               | [hooks/README.md](./hooks/README.md) — hook catalog + execution order                                           |
 | Antigravity workspace setup and hook parity | [antigravity.md](./antigravity.md) — installation, runtime bridge and supported events                         |
+| How to ask the user a question              | [question-quality.md](./question-quality.md) — brief, per-option trade-offs, host matrix and templates          |
 | Session lifecycle (init → compact → resume) | [hooks/README.md#session-lifecycle](./hooks/README.md#session-lifecycle)                                        |
 | Workflow detection and routing              | Default-on `workflow-route-inject.cjs` (gate) and `workflow-catalog-inject.cjs` (catalog), the only carriers of the route; per-person mode `ask` / `auto` / `off` (project default, `~/.claude/.ck.json`, `.claude/.ck.local.json`, env `CK_WORKFLOW_ROUTE_MODE`); definitions in `.claude/workflows.json` |
 | How to create custom hooks                  | [hooks/extending-hooks.md](./hooks/extending-hooks.md)                                                          |
@@ -173,7 +174,7 @@ Unprefixed filenames resolve inside the project-reference docs root — default 
 | Category               | Count |
 | ---------------------- | ----- |
 | Skills                 | <!-- COUNT:skills -->114<!-- /COUNT --> |
-| Hook files (top-level) | <!-- COUNT:hooks -->38<!-- /COUNT --> |
+| Hook files (top-level) | <!-- COUNT:hooks -->39<!-- /COUNT --> |
 | Lib Modules            | <!-- COUNT:lib-modules -->82<!-- /COUNT --> |
 | Hook Events            | 10     |
 | Agents                 | <!-- COUNT:agents -->25<!-- /COUNT --> |

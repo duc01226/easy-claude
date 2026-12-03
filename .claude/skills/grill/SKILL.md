@@ -146,7 +146,7 @@ Report the subject, rounds and questions, the decisions with chosen options, unc
 
 <!-- SYNC:decision-interview:reminder -->
 
-**MUST ATTENTION** interview: look up facts yourself · brief before the first question · ask every material decision the hosting skill's budget allows, in dependency order, as a decision card (options with gains and costs, a reasoned recommendation) · never pad or self-answer · play answers back and record unasked decisions as unconfirmed.
+**MUST ATTENTION** interview: look up facts yourself · brief before the first question · ask every material decision the hosting skill's budget allows, in dependency order, as the universal question-quality gate's decision card · never pad or self-answer · play answers back and record unasked decisions as unconfirmed.
 
 <!-- /SYNC:decision-interview:reminder -->
 

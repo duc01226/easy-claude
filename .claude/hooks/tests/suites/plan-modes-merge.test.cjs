@@ -200,8 +200,8 @@ const tests = [
                 for (const field of ['Why it matters: ', 'Plan assumes now: ', 'Reversible: '])
                     assert.ok(card.includes('\n' + field), `worked card carries ${field.trim()}`);
             }
-            assert.match(text, /for each option state what it gives, what it costs and what or who it affects/);
-            assert.match(text, /give the reason plus what would change the recommendation/);
+            assert.match(text, /the universal question-quality gate/);
+            assert.match(text, /the gate owns the options and recommendation/);
             assert.match(text, /record every unasked card as an unconfirmed assumption in the Validation Summary/);
             // No sentence may bring back a cap on the whole interview or the retired hard-constraint wording
             assert.doesNotMatch(text, /hard constraints|never go below min|bounded user questions|never exceed MAX/i);
