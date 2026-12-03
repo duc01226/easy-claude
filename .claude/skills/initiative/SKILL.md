@@ -133,7 +133,7 @@ description: '[Project Management] Use when a workflow step or the user asks for
 
 > **Decision log:** inside a workflow, read the run's `## Decisions` first (`/start-workflow` → Step Execution Protocol, Decision log): ask only what it leaves open or new evidence reopened, cite reused answers instead of asking again, and append every new answer.
 
-Apply the Decision Interview protocol: brief the user first on the drafted problem, value, users and scope, then ask. Use `ask user question tool` for 4-6 structured questions, a hard cap for this interview, batched into as few calls as the tool allows; each question MUST ATTENTION be a decision card with 2-4 options, what each option gives and costs, and one marked "(Recommended)" with its reason. Every category is asked AT MOST ONCE across this skill — there is no second question round on the same category. Ask a question only after the answers it depends on: a category that depends on an earlier answer goes in a later call.
+Apply the Decision Interview protocol: brief the user first on the drafted problem, value, users and scope, then ask. Use `ask user question tool` for 4-6 structured questions, a hard cap for this interview, batched into as few calls as the tool allows; each question MUST ATTENTION follow the universal question-quality gate's decision card (brief, priced options, recommendation, no-answer consequence; the gate owns the fields). Every category is asked AT MOST ONCE across this skill — there is no second question round on the same category. Ask a question only after the answers it depends on: a category that depends on an earlier answer goes in a later call.
 
 | Category        | Purpose                           | Example                                   |
 | --------------- | --------------------------------- | ----------------------------------------- |
@@ -269,7 +269,7 @@ Paths below show the default team-artifacts root; a `docsRoots.teamArtifacts.pat
 
 <!-- SYNC:decision-interview:reminder -->
 
-**MUST ATTENTION** interview: look up facts yourself · brief before the first question · ask every material decision the hosting skill's budget allows, in dependency order, as a decision card (options with gains and costs, a reasoned recommendation) · never pad or self-answer · play answers back and record unasked decisions as unconfirmed.
+**MUST ATTENTION** interview: look up facts yourself · brief before the first question · ask every material decision the hosting skill's budget allows, in dependency order, as the universal question-quality gate's decision card · never pad or self-answer · play answers back and record unasked decisions as unconfirmed.
 
 <!-- /SYNC:decision-interview:reminder -->
 

@@ -1,12 +1,12 @@
 {
-  "version": 6,
+  "version": 10,
   "policyVersion": "63c4bf701d76e1e55bb98c8cf95464f116fde8d3da3dea2f8058bd9e3577d433",
   "sourceHashes": {
-    "universal-1": "4079becf9d9430f7e8559bc42c60b013ad77a34ee343c93f199581578a89ae1a",
-    "universal-2": "aedefcc3140aa8420ee8029cda2d0f02347f0a4e701f580a1ecae326a3563ce0",
-    "universal-3": "41fdaf3823b742fd6665cb96b1d38ad6bf08916b5fa97a3c201cc8faa298e769",
+    "universal-1": "e5037decd778b7f383d4d0c0674943476a6550d67b834aeec257eaf112849552",
+    "universal-2": "da3e2365efaefb7e4a7ad4e3fe1e705fefc88a2b819f6d5c756375a0c15ede20",
+    "universal-3": "ed225d70243a003e2f386e0a32aeab3dcf9ed26f09a1a553f001e58062de3d7a",
     "universal-4": "fab9d32d81739e3053d63adfe8b68bd6b1b53ff72f616024fc7b6ebd112bd900",
-    "route": "46422fdacf61e11928a242baf5170b8d56abe1f5652d1cb524554b971ce3e994",
+    "route": "122ff62982f77194e92b5dcb6b12b2b853a30931433b12c7bd98ede4df5d4825",
     "catalog": "4c3eeea3e69f65f33675b1c458e7c7f541d466971f716a887912faa30d6c8c92",
     "core": "5091d68377dbf90dd21b3a670db5114e0a64c94a3e74235c9c76fb289b51b8f6"
   },
@@ -55,7 +55,7 @@
       "id": "universal-1:4",
       "source": "universal-1",
       "line": 4,
-      "sha256": "12e4db7bdc3ffbaa79005e7442762aad9dd86591fe302f96ea6c19a161edaae0",
+      "sha256": "367684aca64a65934278298a1bbe5dc30b2b942f21bcf1fbd98437a088080de5",
       "disposition": "defer",
       "destination": ".claude/skills/shared/protocols/critical-thinking-mindset.md",
       "readWhen": "asking the user a question, or writing or restructuring a long prompt or protocol"
@@ -170,77 +170,6 @@
     {
       "id": "universal-1:13",
       "source": "universal-1",
-      "line": 13,
-      "sha256": "bd007fb125fe5165de21835396e83117e13b5de1e764df0f6bfe7a6306441f8c",
-      "disposition": "remove-wrapper",
-      "destination": null
-    },
-    {
-      "id": "universal-1:15",
-      "source": "universal-1",
-      "line": 15,
-      "sha256": "71dccb7623d6f986ad28a5d0ea5c31bec728b809c828d4c85d30753a8de7a9df",
-      "disposition": "merge",
-      "destination": ".claude/skills/shared/protocols/concise-agent-core.md",
-      "fullSources": [
-        ".claude/skills/shared/protocols/discovery-and-first-principles.md"
-      ],
-      "anchors": [
-        "resolve configuration and task-relevant references through the discovery contract below",
-        "Respect relocated roots",
-        "Use the root Doc Lookup and docs index for task routing",
-        "Read `.claude/docs/README.md` for framework questions",
-        "Do not invent missing guidance"
-      ]
-    },
-    {
-      "id": "universal-1:17",
-      "source": "universal-1",
-      "line": 17,
-      "sha256": "91a0f7b3616c87fbd6eae7decb9ab1590c9a7e421c4f68e821636fc917f44efb",
-      "disposition": "defer",
-      "destination": ".claude/skills/shared/protocols/discovery-and-first-principles.md",
-      "readWhen": "writing or updating a document an agent reads, or shipping code, a dependency or a platform choice"
-    },
-    {
-      "id": "universal-1:19",
-      "source": "universal-1",
-      "line": 19,
-      "sha256": "859bc8fdcfad99975ccefdbca97087495f389f184531652b6c9e8fc85fd930ee",
-      "disposition": "remove-wrapper",
-      "destination": null
-    },
-    {
-      "id": "universal-1:21",
-      "source": "universal-1",
-      "line": 21,
-      "sha256": "88b2cca7245e84810a79b1ea8ce84b87b3d4d362d7ce77fce56e6fb8da6fdd2a",
-      "disposition": "merge-and-relax-method",
-      "destination": ".claude/skills/shared/protocols/concise-agent-core.md",
-      "fullSources": [
-        ".claude/skills/shared/protocols/discovery-and-first-principles.md"
-      ],
-      "relaxes": [
-        "fixed-quota"
-      ],
-      "note": "The target-code and existing-pattern reads and the documented-exemplar preference are stated; the development-rules read is taken from the source.",
-      "anchors": [
-        "Read target code and representative patterns; verify reuse preconditions",
-        "Prefer documented exemplars to frequent patterns"
-      ]
-    },
-    {
-      "id": "universal-1:23",
-      "source": "universal-1",
-      "line": 23,
-      "sha256": "74764e61566379d9c893c15bf3acf92440fdff84b0eb16440b81e31643c1a6d4",
-      "disposition": "defer",
-      "destination": ".claude/skills/shared/protocols/discovery-and-first-principles.md",
-      "readWhen": "writing or updating a document an agent reads, or shipping code, a dependency or a platform choice"
-    },
-    {
-      "id": "universal-1:25",
-      "source": "universal-1",
       "line": 25,
       "sha256": "efcea6680d0823a1775b66857906b9214eb3413a3b371d2c950e06f4d06443aa",
       "disposition": "merge",
@@ -255,15 +184,15 @@
       ]
     },
     {
-      "id": "universal-1:26",
-      "source": "universal-1",
+      "id": "universal-1:14",
+      "source": "core",
       "line": 26,
       "sha256": "62b67e1f685b7fef51102005dddd27774be3fee38c42965c53aab035d0b6b221",
       "disposition": "remove-wrapper",
       "destination": null
     },
     {
-      "id": "universal-1:27",
+      "id": "universal-1:15",
       "source": "universal-1",
       "line": 27,
       "sha256": "ae45b346dd0b509629b0f6a09e2967119008062118ea352a213db4b82a3cc10a",
@@ -272,7 +201,7 @@
       "readWhen": "choosing which project reference documents to read for the phase about to start"
     },
     {
-      "id": "universal-1:28",
+      "id": "universal-1:16",
       "source": "universal-1",
       "line": 28,
       "sha256": "c000cf2f4e1ba38ecffd53cf7bb1bf7776bd7f27c2c85fc8c28a908829e70ee3",
@@ -289,7 +218,7 @@
       ]
     },
     {
-      "id": "universal-1:29",
+      "id": "universal-1:17",
       "source": "universal-1",
       "line": 29,
       "sha256": "42f249a8ae095422cfc0c0902bac581536bb08a44ae5269330cadf493d30a7f9",
@@ -304,7 +233,7 @@
       ]
     },
     {
-      "id": "universal-1:30",
+      "id": "universal-1:18",
       "source": "universal-1",
       "line": 30,
       "sha256": "af5a3e40511de848b7a6658a9e6c9d8cdd0bf5f43db68ee5fe308fec492e0b26",
@@ -313,15 +242,15 @@
       "readWhen": "choosing which project reference documents to read for the phase about to start"
     },
     {
-      "id": "universal-1:31",
-      "source": "universal-1",
-      "line": 31,
+      "id": "universal-1:19",
+      "source": "core",
+      "line": 26,
       "sha256": "62b67e1f685b7fef51102005dddd27774be3fee38c42965c53aab035d0b6b221",
       "disposition": "remove-wrapper",
       "destination": null
     },
     {
-      "id": "universal-1:32",
+      "id": "universal-1:20",
       "source": "universal-1",
       "line": 32,
       "sha256": "07a09f76c1a123827e75ec525086c512d6125634ade3b1db3dc36f731cf9ec4d",
@@ -330,15 +259,15 @@
       "readWhen": "choosing which project reference documents to read for the phase about to start"
     },
     {
-      "id": "universal-1:33",
-      "source": "universal-1",
-      "line": 33,
+      "id": "universal-1:21",
+      "source": "route",
+      "line": 15,
       "sha256": "f5e0babf727c5dcbaf72948f51e20fb9b79574e7e7e3bd06e8c06b582f28d3c9",
       "disposition": "remove-wrapper",
       "destination": null
     },
     {
-      "id": "universal-1:34",
+      "id": "universal-1:22",
       "source": "universal-1",
       "line": 34,
       "sha256": "ac21d1f7d38953bb8a46ef14f8b95e566ea3cb072676b2e688c3c350bad6369e",
@@ -347,7 +276,7 @@
       "readWhen": "choosing which project reference documents to read for the phase about to start"
     },
     {
-      "id": "universal-1:35",
+      "id": "universal-1:23",
       "source": "universal-1",
       "line": 35,
       "sha256": "565729c3d60cc62c211fce19bc09df92c8d356c387d2028de8670f2ac62cd6d6",
@@ -356,7 +285,7 @@
       "readWhen": "choosing which project reference documents to read for the phase about to start"
     },
     {
-      "id": "universal-1:36",
+      "id": "universal-1:24",
       "source": "universal-1",
       "line": 36,
       "sha256": "30cd3eaebc0b2f11830fc4e6036887d6ee6cbfc280bbe1cbf52a8bd0ae7b6d45",
@@ -365,7 +294,7 @@
       "readWhen": "choosing which project reference documents to read for the phase about to start"
     },
     {
-      "id": "universal-1:37",
+      "id": "universal-1:25",
       "source": "universal-1",
       "line": 37,
       "sha256": "a167187c904d59b9060b5b0c2978add6f5aaeff24f8c4d0fa704102bacd483cb",
@@ -374,7 +303,7 @@
       "readWhen": "choosing which project reference documents to read for the phase about to start"
     },
     {
-      "id": "universal-1:38",
+      "id": "universal-1:26",
       "source": "universal-1",
       "line": 38,
       "sha256": "00ce086aaf80c84365f4637008d233d9434e1a798800d5109be407b55d4da0b6",
@@ -383,15 +312,15 @@
       "readWhen": "choosing which project reference documents to read for the phase about to start"
     },
     {
-      "id": "universal-1:39",
-      "source": "universal-1",
-      "line": 39,
+      "id": "universal-1:27",
+      "source": "core",
+      "line": 26,
       "sha256": "62b67e1f685b7fef51102005dddd27774be3fee38c42965c53aab035d0b6b221",
       "disposition": "remove-wrapper",
       "destination": null
     },
     {
-      "id": "universal-1:40",
+      "id": "universal-1:28",
       "source": "universal-1",
       "line": 40,
       "sha256": "128b4137a275d4e7e7a98bf80e45c5ed46da26b89d684a414e17d4e332a64580",
@@ -405,7 +334,7 @@
       ]
     },
     {
-      "id": "universal-1:41",
+      "id": "universal-1:29",
       "source": "universal-1",
       "line": 41,
       "sha256": "d34ec0443d7d868d5d255efccdfd7e433a6589efe07b8172a874605865c41b8d",
@@ -424,7 +353,7 @@
       ]
     },
     {
-      "id": "universal-1:42",
+      "id": "universal-1:30",
       "source": "universal-1",
       "line": 42,
       "sha256": "a061482225790ee5e1520ebfb29ad4a24b198b9bbe0e3706a9634a24cd62d6aa",
@@ -442,15 +371,15 @@
       ]
     },
     {
-      "id": "universal-1:43",
-      "source": "universal-1",
-      "line": 43,
+      "id": "universal-1:31",
+      "source": "core",
+      "line": 26,
       "sha256": "62b67e1f685b7fef51102005dddd27774be3fee38c42965c53aab035d0b6b221",
       "disposition": "remove-wrapper",
       "destination": null
     },
     {
-      "id": "universal-1:44",
+      "id": "universal-1:32",
       "source": "universal-1",
       "line": 44,
       "sha256": "764b5e393079896f486445c5b674e23bf7c0cf40edc76ba5392dd6346724b2aa",
@@ -468,7 +397,7 @@
       ]
     },
     {
-      "id": "universal-1:46",
+      "id": "universal-1:34",
       "source": "universal-1",
       "line": 46,
       "sha256": "d7f854cdd16fd31eae26be5450da4b08606749bdd1567827834543151cf49f09",
@@ -476,7 +405,7 @@
       "destination": null
     },
     {
-      "id": "universal-1:48",
+      "id": "universal-1:36",
       "source": "universal-1",
       "line": 48,
       "sha256": "8743fa8fdea8f9dead649d9bc320263a920ef936eb30ca020a21b3ce5ea06f71",
@@ -653,6 +582,86 @@
       "anchors": [
         "keep dependencies explicit and domain rules in their owning domain"
       ]
+    },
+    {
+      "id": "universal-2:17",
+      "source": "universal-2",
+      "sha256": "89c11521e93aff0d5f830eca0954cdfd8fd39235430cf9148bfc71d961dd203d",
+      "disposition": "defer",
+      "destination": ".claude/skills/shared/protocols/question-quality-gate.md",
+      "readWhen": "When putting a question to the user"
+    },
+    {
+      "id": "universal-2:18",
+      "source": "core",
+      "line": 26,
+      "sha256": "62b67e1f685b7fef51102005dddd27774be3fee38c42965c53aab035d0b6b221",
+      "disposition": "remove-wrapper",
+      "destination": null
+    },
+    {
+      "id": "universal-2:19",
+      "source": "universal-2",
+      "sha256": "570f8133cff7b9000aada20f011a7169f0f33e17a23d3448581834374a7e1dc0",
+      "disposition": "defer",
+      "destination": ".claude/skills/shared/protocols/question-quality-gate.md",
+      "readWhen": "When putting a question to the user"
+    },
+    {
+      "id": "universal-2:20",
+      "source": "universal-2",
+      "sha256": "1b540cf63f7e2e5bd8815693486c64790c8ebd28c5f13cd89602a739e826209e",
+      "disposition": "defer",
+      "destination": ".claude/skills/shared/protocols/question-quality-gate.md",
+      "readWhen": "When putting a question to the user"
+    },
+    {
+      "id": "universal-2:21",
+      "source": "universal-2",
+      "sha256": "f5c2a7861256529ecaaf47e45022c4dabdcf0d5136a8a8461fc5f35f86f6d5c4",
+      "disposition": "defer",
+      "destination": ".claude/skills/shared/protocols/question-quality-gate.md",
+      "readWhen": "When putting a question to the user"
+    },
+    {
+      "id": "universal-2:22",
+      "source": "universal-2",
+      "sha256": "3980d770ee6917647441ab5206e201bfbcde2b337e4f36353564098bb37a0a31",
+      "disposition": "defer",
+      "destination": ".claude/skills/shared/protocols/question-quality-gate.md",
+      "readWhen": "When putting a question to the user"
+    },
+    {
+      "id": "universal-2:23",
+      "source": "universal-2",
+      "sha256": "6800e16d5e8dd6af76156e33ea0b6416cc217daadee41f04c1e12a4ef0cb64bf",
+      "disposition": "defer",
+      "destination": ".claude/skills/shared/protocols/question-quality-gate.md",
+      "readWhen": "When putting a question to the user"
+    },
+    {
+      "id": "universal-2:24",
+      "source": "universal-2",
+      "sha256": "0f3ab04c20e79ddb2d92efc95d918ed2fb8e70a88636c345c84c69991f97c6f7",
+      "disposition": "defer",
+      "destination": ".claude/skills/shared/protocols/question-quality-gate.md",
+      "readWhen": "When putting a question to the user"
+    },
+    {
+      "id": "universal-2:25",
+      "source": "core",
+      "line": 26,
+      "sha256": "62b67e1f685b7fef51102005dddd27774be3fee38c42965c53aab035d0b6b221",
+      "disposition": "remove-wrapper",
+      "destination": null
+    },
+    {
+      "id": "universal-2:26",
+      "source": "universal-2",
+      "sha256": "d9a9de3046fde042c9750c4222f3c8ed1ff83eb47da795fb3104768200fcaa0e",
+      "disposition": "defer",
+      "destination": ".claude/skills/shared/protocols/question-quality-gate.md",
+      "readWhen": "When putting a question to the user"
     },
     {
       "id": "universal-3:1",
@@ -844,6 +853,77 @@
       ]
     },
     {
+      "id": "universal-3:31",
+      "source": "universal-1",
+      "line": 13,
+      "sha256": "bd007fb125fe5165de21835396e83117e13b5de1e764df0f6bfe7a6306441f8c",
+      "disposition": "remove-wrapper",
+      "destination": null
+    },
+    {
+      "id": "universal-3:33",
+      "source": "universal-1",
+      "line": 15,
+      "sha256": "71dccb7623d6f986ad28a5d0ea5c31bec728b809c828d4c85d30753a8de7a9df",
+      "disposition": "merge",
+      "destination": ".claude/skills/shared/protocols/concise-agent-core.md",
+      "fullSources": [
+        ".claude/skills/shared/protocols/discovery-and-first-principles.md"
+      ],
+      "anchors": [
+        "resolve configuration and task-relevant references through the discovery contract below",
+        "Respect relocated roots",
+        "Use the root Doc Lookup and docs index for task routing",
+        "Read `.claude/docs/README.md` for framework questions",
+        "Do not invent missing guidance"
+      ]
+    },
+    {
+      "id": "universal-3:35",
+      "source": "universal-1",
+      "line": 17,
+      "sha256": "91a0f7b3616c87fbd6eae7decb9ab1590c9a7e421c4f68e821636fc917f44efb",
+      "disposition": "defer",
+      "destination": ".claude/skills/shared/protocols/discovery-and-first-principles.md",
+      "readWhen": "writing or updating a document an agent reads, or shipping code, a dependency or a platform choice"
+    },
+    {
+      "id": "universal-3:37",
+      "source": "universal-1",
+      "line": 19,
+      "sha256": "859bc8fdcfad99975ccefdbca97087495f389f184531652b6c9e8fc85fd930ee",
+      "disposition": "remove-wrapper",
+      "destination": null
+    },
+    {
+      "id": "universal-3:39",
+      "source": "universal-1",
+      "line": 21,
+      "sha256": "88b2cca7245e84810a79b1ea8ce84b87b3d4d362d7ce77fce56e6fb8da6fdd2a",
+      "disposition": "merge-and-relax-method",
+      "destination": ".claude/skills/shared/protocols/concise-agent-core.md",
+      "fullSources": [
+        ".claude/skills/shared/protocols/discovery-and-first-principles.md"
+      ],
+      "relaxes": [
+        "fixed-quota"
+      ],
+      "note": "The target-code and existing-pattern reads and the documented-exemplar preference are stated; the development-rules read is taken from the source.",
+      "anchors": [
+        "Read target code and representative patterns; verify reuse preconditions",
+        "Prefer documented exemplars to frequent patterns"
+      ]
+    },
+    {
+      "id": "universal-3:41",
+      "source": "universal-1",
+      "line": 23,
+      "sha256": "74764e61566379d9c893c15bf3acf92440fdff84b0eb16440b81e31643c1a6d4",
+      "disposition": "defer",
+      "destination": ".claude/skills/shared/protocols/discovery-and-first-principles.md",
+      "readWhen": "writing or updating a document an agent reads, or shipping code, a dependency or a platform choice"
+    },
+    {
       "id": "universal-4:1",
       "source": "universal-4",
       "line": 1,
@@ -870,8 +950,8 @@
     },
     {
       "id": "universal-4:4",
-      "source": "universal-4",
-      "line": 4,
+      "source": "core",
+      "line": 26,
       "sha256": "62b67e1f685b7fef51102005dddd27774be3fee38c42965c53aab035d0b6b221",
       "disposition": "remove-wrapper",
       "destination": null
@@ -893,8 +973,8 @@
     },
     {
       "id": "universal-4:7",
-      "source": "universal-4",
-      "line": 7,
+      "source": "core",
+      "line": 26,
       "sha256": "62b67e1f685b7fef51102005dddd27774be3fee38c42965c53aab035d0b6b221",
       "disposition": "remove-wrapper",
       "destination": null
@@ -1159,8 +1239,8 @@
     },
     {
       "id": "route:6",
-      "source": "route",
-      "line": 6,
+      "source": "core",
+      "line": 26,
       "sha256": "62b67e1f685b7fef51102005dddd27774be3fee38c42965c53aab035d0b6b221",
       "disposition": "remove-wrapper",
       "destination": null
@@ -1183,8 +1263,8 @@
     },
     {
       "id": "route:8",
-      "source": "route",
-      "line": 8,
+      "source": "core",
+      "line": 26,
       "sha256": "62b67e1f685b7fef51102005dddd27774be3fee38c42965c53aab035d0b6b221",
       "disposition": "remove-wrapper",
       "destination": null
@@ -1220,8 +1300,8 @@
     },
     {
       "id": "route:11",
-      "source": "route",
-      "line": 11,
+      "source": "core",
+      "line": 26,
       "sha256": "62b67e1f685b7fef51102005dddd27774be3fee38c42965c53aab035d0b6b221",
       "disposition": "remove-wrapper",
       "destination": null
@@ -1230,15 +1310,15 @@
       "id": "route:12",
       "source": "route",
       "line": 12,
-      "sha256": "92fada20cc6a6d288f691ea2ffae6c1feee52d9716fb89c9c87fff999bc319e8",
+      "sha256": "f835ac256c57d0db4bdd4f18c6ee8110dc8dbd90bcc5185c2ce3103f408efa2e",
       "disposition": "defer",
       "destination": ".claude/skills/shared/workflow-first-gate.md",
       "readWhen": "before workflow selection or a routing exception"
     },
     {
       "id": "route:13",
-      "source": "route",
-      "line": 13,
+      "source": "core",
+      "line": 26,
       "sha256": "62b67e1f685b7fef51102005dddd27774be3fee38c42965c53aab035d0b6b221",
       "disposition": "remove-wrapper",
       "destination": null
@@ -1296,7 +1376,7 @@
       "id": "route:19",
       "source": "route",
       "line": 19,
-      "sha256": "5c6a3be46a1ad6c9f79898964663b19a49e7c59915ed8ef375634948fed570e6",
+      "sha256": "b2f7255b57c7fe2b3c9b7d531d5a9e94b756728b64221219c93a7498d952abcc",
       "disposition": "merge",
       "destination": ".claude/skills/shared/protocols/concise-workflow-route.md",
       "fullSources": [
@@ -1310,7 +1390,7 @@
       "id": "route:20",
       "source": "route",
       "line": 20,
-      "sha256": "e79698e77968c600f8cbae82cd521aa2a5fca094f1ab1377fcd1a9ea72ac9700",
+      "sha256": "3353b74196446d008dc6f541813c1458e37f11121bf10b226e59424e48ce7dd7",
       "disposition": "merge",
       "destination": ".claude/skills/shared/protocols/concise-workflow-route.md",
       "fullSources": [
@@ -1324,7 +1404,7 @@
       "id": "route:21",
       "source": "route",
       "line": 21,
-      "sha256": "89a93ff21f51912fac14c60303fe4e1c1afd0b2a981bae16fa0749ee717dcaca",
+      "sha256": "013e08f4e7120abd1a3fab64a2ef48fd5325735f48c075dbb9c4ca3df1b58470",
       "disposition": "defer",
       "destination": ".claude/skills/shared/workflow-first-gate.md",
       "readWhen": "before workflow selection or a routing exception",
@@ -1334,7 +1414,7 @@
       "id": "route:22",
       "source": "route",
       "line": 22,
-      "sha256": "7833302a8ba0a4bcd529e30c625ec082d73da6786586ef9c94e0956f86d0343f",
+      "sha256": "d7db0736678414711721605497976e354328d3c08e9d55dde183ff567ed84e20",
       "disposition": "merge",
       "destination": ".claude/skills/shared/protocols/concise-workflow-route.md",
       "fullSources": [
@@ -1349,7 +1429,7 @@
       "id": "route:23",
       "source": "route",
       "line": 23,
-      "sha256": "41d46d092ceae89276be7be17bc4f21b9cb50aaeb8e560b83abf27dc605a349a",
+      "sha256": "b9305efca9c07b5624c4644c4a5b76d301f5dac12d931efb457ffca40dfbfeb1",
       "disposition": "defer",
       "destination": ".claude/skills/shared/workflow-first-gate.md",
       "readWhen": "before workflow selection or a routing exception"
@@ -1358,7 +1438,7 @@
       "id": "route:24",
       "source": "route",
       "line": 24,
-      "sha256": "82fb3f46d839b627948fc6103c4709f8f52c1b3375f68f087c4fda52489d3fdf",
+      "sha256": "e5fd7ea5b2f59264a4411c16b6ac88cb11a2e6fbaa3626d3fa6c8c31b2ad16cd",
       "disposition": "defer",
       "destination": ".claude/skills/shared/workflow-first-gate.md",
       "readWhen": "before workflow selection or a routing exception"
@@ -1367,7 +1447,7 @@
       "id": "route:25",
       "source": "route",
       "line": 25,
-      "sha256": "98ba512d0d372bae6dd89801ec54c1cc4f13f0f9900ff5482be2b00531767c64",
+      "sha256": "a1bd3e06188017150fd00dec1a879f1dbf99a366f5805c37400330bf20634377",
       "disposition": "defer",
       "destination": ".claude/skills/shared/workflow-first-gate.md",
       "readWhen": "before workflow selection or a routing exception"
@@ -1376,7 +1456,7 @@
       "id": "route:26",
       "source": "route",
       "line": 26,
-      "sha256": "8de399d3dd56a8065c6769c261841d41c85700893ec65a2c587dbae20473aa64",
+      "sha256": "24db656cd21f2af291bdfa66efc856fc67a70071c6500e760b301d443c188095",
       "disposition": "merge",
       "destination": ".claude/skills/shared/protocols/concise-workflow-route.md",
       "fullSources": [
@@ -1389,8 +1469,8 @@
     },
     {
       "id": "route:27",
-      "source": "route",
-      "line": 27,
+      "source": "core",
+      "line": 26,
       "sha256": "62b67e1f685b7fef51102005dddd27774be3fee38c42965c53aab035d0b6b221",
       "disposition": "remove-wrapper",
       "destination": null
@@ -1407,8 +1487,8 @@
     },
     {
       "id": "route:29",
-      "source": "route",
-      "line": 29,
+      "source": "core",
+      "line": 26,
       "sha256": "62b67e1f685b7fef51102005dddd27774be3fee38c42965c53aab035d0b6b221",
       "disposition": "remove-wrapper",
       "destination": null
@@ -1417,7 +1497,7 @@
       "id": "route:30",
       "source": "route",
       "line": 30,
-      "sha256": "19d392dc88bdcf4c35a087be1f0900ca8c1b243feec641eb31d81fcd85408b70",
+      "sha256": "0ae2b49d9d166b33c4918a38d0974c048269aecff49add7c275b97b918c3ecff",
       "disposition": "defer",
       "destination": ".claude/skills/shared/workflow-first-gate.md",
       "readWhen": "before workflow selection or a routing exception",
@@ -1425,8 +1505,8 @@
     },
     {
       "id": "route:31",
-      "source": "route",
-      "line": 31,
+      "source": "core",
+      "line": 26,
       "sha256": "62b67e1f685b7fef51102005dddd27774be3fee38c42965c53aab035d0b6b221",
       "disposition": "remove-wrapper",
       "destination": null
@@ -1435,7 +1515,7 @@
       "id": "route:32",
       "source": "route",
       "line": 32,
-      "sha256": "0f018d59e5d55f2f50f8d627c87514dcee71c8a8ecd8a84669917c3bd2caa598",
+      "sha256": "91f1fca1bb858a705fa6a882c204a8414dbace71d29d6cebf9ff91125f021367",
       "disposition": "merge",
       "destination": ".claude/skills/shared/protocols/concise-workflow-route.md",
       "fullSources": [
@@ -1457,8 +1537,8 @@
     },
     {
       "id": "route:34",
-      "source": "route",
-      "line": 34,
+      "source": "core",
+      "line": 26,
       "sha256": "62b67e1f685b7fef51102005dddd27774be3fee38c42965c53aab035d0b6b221",
       "disposition": "remove-wrapper",
       "destination": null
@@ -1467,7 +1547,7 @@
       "id": "route:35",
       "source": "route",
       "line": 35,
-      "sha256": "b0e69b4337dc0c49bdc0ceb67bb5f0784e645ad0e58d6b05c6e558ad74561e79",
+      "sha256": "53178ce40de0d5d6c6500c63d2d7fa23c5f92cdc3b202753a5f163b25f90c770",
       "disposition": "merge",
       "destination": ".claude/skills/shared/protocols/concise-workflow-route.md",
       "fullSources": [
@@ -1481,8 +1561,8 @@
     },
     {
       "id": "route:36",
-      "source": "route",
-      "line": 36,
+      "source": "core",
+      "line": 26,
       "sha256": "62b67e1f685b7fef51102005dddd27774be3fee38c42965c53aab035d0b6b221",
       "disposition": "remove-wrapper",
       "destination": null
@@ -1817,7 +1897,7 @@
     {
       "id": "core:3",
       "source": "core",
-      "line": 3,
+      "line": 26,
       "sha256": "62b67e1f685b7fef51102005dddd27774be3fee38c42965c53aab035d0b6b221",
       "disposition": "remove-wrapper",
       "destination": null
@@ -1876,7 +1956,7 @@
     {
       "id": "core:7",
       "source": "core",
-      "line": 7,
+      "line": 26,
       "sha256": "62b67e1f685b7fef51102005dddd27774be3fee38c42965c53aab035d0b6b221",
       "disposition": "remove-wrapper",
       "destination": null
@@ -1899,7 +1979,7 @@
     {
       "id": "core:9",
       "source": "core",
-      "line": 9,
+      "line": 26,
       "sha256": "62b67e1f685b7fef51102005dddd27774be3fee38c42965c53aab035d0b6b221",
       "disposition": "remove-wrapper",
       "destination": null
@@ -1967,7 +2047,7 @@
     {
       "id": "core:16",
       "source": "core",
-      "line": 16,
+      "line": 26,
       "sha256": "62b67e1f685b7fef51102005dddd27774be3fee38c42965c53aab035d0b6b221",
       "disposition": "remove-wrapper",
       "destination": null
@@ -1984,7 +2064,7 @@
     {
       "id": "core:18",
       "source": "core",
-      "line": 18,
+      "line": 26,
       "sha256": "62b67e1f685b7fef51102005dddd27774be3fee38c42965c53aab035d0b6b221",
       "disposition": "remove-wrapper",
       "destination": null
@@ -2001,7 +2081,7 @@
     {
       "id": "core:20",
       "source": "core",
-      "line": 20,
+      "line": 26,
       "sha256": "62b67e1f685b7fef51102005dddd27774be3fee38c42965c53aab035d0b6b221",
       "disposition": "remove-wrapper",
       "destination": null
@@ -2024,7 +2104,7 @@
     {
       "id": "core:22",
       "source": "core",
-      "line": 22,
+      "line": 26,
       "sha256": "62b67e1f685b7fef51102005dddd27774be3fee38c42965c53aab035d0b6b221",
       "disposition": "remove-wrapper",
       "destination": null

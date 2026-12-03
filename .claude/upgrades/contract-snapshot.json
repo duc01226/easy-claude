@@ -361,8 +361,8 @@
       "by": "baseline"
     },
     "hooks:PostToolUse": {
-      "hash": "32b196edd51b",
-      "by": "baseline"
+      "hash": "25001ba2c92f",
+      "by": "question-quality-gate"
     },
     "hooks:PostToolUseFailure": {
       "hash": "a76d9b4f6945",
@@ -393,8 +393,8 @@
       "by": "baseline"
     },
     "hooks:UserPromptSubmit": {
-      "hash": "fa8bc05be8ae",
-      "by": "common-skill-reminder-on-prompts"
+      "hash": "066ec8ac41cd",
+      "by": "question-quality-gate"
     },
     "scan-targets": {
       "hash": "3b9590b1fe45",

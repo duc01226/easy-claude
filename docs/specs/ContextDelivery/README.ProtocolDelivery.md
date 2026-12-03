@@ -67,7 +67,6 @@ roadmap_status: null
 | Carrier tooling           | `.claude/scripts/sync-update-blocks.py` (guide mode)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | Converts skill bodies to guide entries; propagates canonical edits to full-text carriers.                              |
 | Test suites (planned)     | `.claude/scripts/tests/build-protocol-projection.test.cjs`, `.claude/hooks/tests/suites/protocol-delivery.test.cjs`, `.claude/hooks/tests/suites/protocol-inject-hook.test.cjs`, `.claude/hooks/tests/suites/protocol-host-mapping.test.cjs`, `.claude/scripts/codex/tests/verify-sync-divergence.test.mjs`, `.claude/scripts/opencode/tests/sync-hooks.test.mjs`, `.claude/scripts/tests/sync-update-blocks-guide.test.cjs`, `.claude/hooks/tests/suites/sync-carrier-parity.test.cjs`, `.claude/scripts/codex/tests/verify-skill-protocol-compliance.test.mjs`, `.claude/hooks/tests/suites/content-presence.test.cjs`, `.claude/scripts/tests/injectors-respect-guides.test.cjs`, `.claude/hooks/tests/suites/review-mode-sections.test.cjs` | Executors for Section 8.                                                                                               |
 
-
 ---
 
 ## 1. Overview
@@ -91,7 +90,7 @@ Many skills follow the same shared protocols — evidence rules, review rules, t
 | Guide Block               | The marked block in a skill that holds its guide entries                                                                                                                                                     | The only place delivery reads a skill's declared protocols                           |
 | Reminder Digest           | The short recap of a protocol near the end of a skill                                                                                                                                                        | Always kept, in every kind of skill                                                  |
 | Converted Skill           | A skill whose protocol bodies were replaced by guide entries                                                                                                                                                 | Receives the full text by delivery                                                   |
-| Inline Skill              | A skill that keeps every full protocol body and has no guide block                                                                                                                                           | An explicitly approved future exception; the live group-data list is empty                              |
+| Inline Skill              | A skill that keeps every full protocol body and has no guide block                                                                                                                                           | An explicitly approved future exception; the live group-data list is empty           |
 | Undeclared Skill          | A skill not yet converted and not on the inline list                                                                                                                                                         | Carries full bodies; delivery gives it nothing                                       |
 | Reference Carrier         | A supporting file of a skill, read at the point in the skill where it is needed                                                                                                                              | Keeps full protocol bodies; never converted                                          |
 | Root Instruction File     | The always-loaded project instruction file a host reads at session start                                                                                                                                     | Holds project information only; carries no protocol                                  |
@@ -105,7 +104,7 @@ Many skills follow the same shared protocols — evidence rules, review rules, t
 | Delivery Record           | The per-session, per-scope note that a protocol's current text was delivered                                                                                                                                 | Stops counting after compaction or re-arm distance                                   |
 | Scope                     | The main session, or one sub-agent                                                                                                                                                                           | Each scope receives a protocol once                                                  |
 | Compaction                | The host's summary of an over-long conversation, which drops earlier added messages                                                                                                                          | Re-arms every delivery record                                                        |
-| Re-arm Distance           | About 4,500,000 bytes of conversation record growth, about 200,000 tokens; only conversation bytes count (host request copies and image payloads above their token worth do not)                            | Same distance as routing guidance and file conventions                               |
+| Re-arm Distance           | About 4,500,000 bytes of conversation record growth, about 200,000 tokens; only conversation bytes count (host request copies and image payloads above their token worth do not)                             | Same distance as routing guidance and file conventions                               |
 | Read-by-Path Fallback     | The assistant reading a protocol from the path in its guide entry                                                                                                                                            | What every delivery miss degrades to                                                 |
 | Second-Host Inline List   | The protocols the second host's generated skill copy keeps as full text                                                                                                                                      | Decided: empty                                                                       |
 | Handler Review            | The second host's rule that a new or changed delivery step runs only after the user reviews it                                                                                                               | Until then, guides are the path                                                      |
@@ -163,6 +162,7 @@ Many skills follow the same shared protocols — evidence rules, review rules, t
 - **AC-PDL-09** — **Given** a session **When** its first prompt is processed **Then** the universal bundle arrives as its authored bins, each a message of at most 9,500 characters, once; it arrives again only after about 150,000 tokens of conversation growth or a compaction (a compaction reported at session start delivers it at once, and the prompt after it stays silent); and no skill (inline skills included), no agent and no root instruction file carries a body, reminder, guide entry or pointer line of a universal protocol
 - **AC-PDL-10** — **Given** any agent type **When** it starts **Then** every bin is delivered to it once for that spawn, whether or not it preloads skills or has a definition file
 - **AC-PDL-11** — **Given** a skill that the project registry matches to overlay files **When** the skill starts **Then** a reminder of at most three lines names those files and states that overlays are additive only; after successful delivery it repeats for that skill only after about 150,000 tokens of growth, a compaction or a changed overlay set; a failed delivery leaves the reminder eligible at the next activation
+- **AC-PDL-38** — **Given** a session on any supported host **When** the universal bundle is delivered **Then** it carries the question-quality gate: a context brief before the call, 2-4 priced options (2-3 on Codex) with gain, cost, who pays and reversibility, an evidence-backed recommendation or a stated 50/50/user-preference reason, one decision per question, host-specific rendering, a plain-text fallback and a no-channel handoff; a best-effort reminder may repeat the gate on a question-likely prompt and after a structurally weak question, deduped per scope, fail-open and without prompt content in its output or ledger
 
 ### US-PDL-05: Every load path on every host delivers
 
@@ -271,30 +271,31 @@ See the [Antigravity test specification](README.ProtocolDelivery-Part2.md#tc-pdl
 
 ### Rule Catalog
 
-| Rule ID   | Name                                                                         | Category  | Enforcement |
-| --------- | ---------------------------------------------------------------------------- | --------- | ----------- |
-| BR-PDL-01 | Every converted skill keeps a guide entry per protocol                       | Carrier   | [HARD]      |
-| BR-PDL-02 | Once per session per scope, re-armed by compaction and distance              | Delivery  | [HARD]      |
-| BR-PDL-03 | Five standalone group messages, each within the bin                          | Delivery  | [HARD]      |
-| BR-PDL-04 | Universal rules are carried by no file and delivered by the bundle hook      | Delivery  | [HARD]      |
-| BR-PDL-05 | A miss degrades to read-by-path, never to silence                            | Fail-safe | [HARD]      |
-| BR-PDL-06 | Second-host copy and second-host load paths                                  | Host      | [HARD]      |
-| BR-PDL-07 | Mode-only sections load with their mode                                      | Carrier   | [HARD]      |
-| BR-PDL-08 | Agent-start delivery decided per agent                                       | Delivery  | [HARD]      |
-| BR-PDL-09 | Per-event, per-host cost budget                                              | Cost      | [HARD]      |
-| BR-PDL-10 | Input trust                                                                  | Security  | [HARD]      |
-| BR-PDL-11 | Review-family entrypoints use guides with complete fallback                                    | Carrier   | [HARD]      |
-| BR-PDL-12 | Reference carriers stay inline                                               | Carrier   | [HARD]      |
-| BR-PDL-13 | Published protocol text is generated, fresh and portable                     | Integrity | [HARD]      |
-| BR-PDL-14 | One owner; every carrier and check stays in step                             | Integrity | [HARD]      |
-| BR-PDL-15 | Every host load path is registered                                           | Host      | [HARD]      |
-| BR-PDL-16 | Trigger-gated protocols arrive only when their subject is in scope           | Delivery  | [HARD]      |
-| BR-PDL-17 | Core principles share one delivery record                                    | Delivery  | [HARD]      |
-| BR-PDL-18 | The universal bundle is delivered in authored bins on prompt and agent start | Delivery  | [HARD]      |
-| BR-PDL-19 | A skill start reminds the assistant of its project overlays                  | Delivery  | [HARD]      |
-| BR-PDL-20 | Concise UI reuse guidance precedes interface work within one refresh window | Delivery | [HARD] |
-| BR-PDL-21 | Prompt-time guidance reaches delegated agents and survives compaction        | Delivery  | [HARD]      |
-| BR-PDL-22 | Common skill routes are delivered on prompts and refreshed after tool results                              | Delivery  | [HARD]      |
+| Rule ID   | Name                                                                          | Category  | Enforcement |
+| --------- | ----------------------------------------------------------------------------- | --------- | ----------- |
+| BR-PDL-01 | Every converted skill keeps a guide entry per protocol                        | Carrier   | [HARD]      |
+| BR-PDL-02 | Once per session per scope, re-armed by compaction and distance               | Delivery  | [HARD]      |
+| BR-PDL-03 | Five standalone group messages, each within the bin                           | Delivery  | [HARD]      |
+| BR-PDL-04 | Universal rules are carried by no file and delivered by the bundle hook       | Delivery  | [HARD]      |
+| BR-PDL-05 | A miss degrades to read-by-path, never to silence                             | Fail-safe | [HARD]      |
+| BR-PDL-06 | Second-host copy and second-host load paths                                   | Host      | [HARD]      |
+| BR-PDL-07 | Mode-only sections load with their mode                                       | Carrier   | [HARD]      |
+| BR-PDL-08 | Agent-start delivery decided per agent                                        | Delivery  | [HARD]      |
+| BR-PDL-09 | Per-event, per-host cost budget                                               | Cost      | [HARD]      |
+| BR-PDL-10 | Input trust                                                                   | Security  | [HARD]      |
+| BR-PDL-11 | Review-family entrypoints use guides with complete fallback                   | Carrier   | [HARD]      |
+| BR-PDL-12 | Reference carriers stay inline                                                | Carrier   | [HARD]      |
+| BR-PDL-13 | Published protocol text is generated, fresh and portable                      | Integrity | [HARD]      |
+| BR-PDL-14 | One owner; every carrier and check stays in step                              | Integrity | [HARD]      |
+| BR-PDL-15 | Every host load path is registered                                            | Host      | [HARD]      |
+| BR-PDL-16 | Trigger-gated protocols arrive only when their subject is in scope            | Delivery  | [HARD]      |
+| BR-PDL-17 | Core principles share one delivery record                                     | Delivery  | [HARD]      |
+| BR-PDL-18 | The universal bundle is delivered in authored bins on prompt and agent start  | Delivery  | [HARD]      |
+| BR-PDL-19 | A skill start reminds the assistant of its project overlays                   | Delivery  | [HARD]      |
+| BR-PDL-20 | Concise UI reuse guidance precedes interface work within one refresh window   | Delivery  | [HARD]      |
+| BR-PDL-21 | Prompt-time guidance reaches delegated agents and survives compaction         | Delivery  | [HARD]      |
+| BR-PDL-22 | Common skill routes are delivered on prompts and refreshed after tool results | Delivery  | [HARD]      |
+| BR-PDL-23 | Every question carries context and priced options on every host               | Delivery  | [HARD]      |
 
 ### BR-PDL-01: Every converted skill keeps a guide entry per protocol [HARD]
 
@@ -316,7 +317,7 @@ Protocols belong to exactly one of six fixed groups: review, evidence and trace,
 
 ### BR-PDL-04: Universal rules are carried by no file and delivered by the bundle hook [HARD]
 
-The universal group holds the framework rules every task follows, among them critical thinking, AI mistake prevention, the project reference docs gate, the project protocol overlay, task planning, workflow step advancement, evidence, code responsibility, artifact storage, lesson extraction, the test coverage goal and the closing reminders. The test coverage goal tells every task to aim for full coverage of the behavior a change adds, changes or restructures at each test layer the project uses (unit, integration and end-to-end, each applicable or not applicable with evidence), to cover every user story and acceptance criterion of the governing specification with an executing test (a change covers the ones it adds or touches and names any other uncovered one with an owner instead of widening the change), and to add a regression test to every bug fix; a test counts only when it fails once the protected intent breaks, a coverage percentage is never a pass/fail gate, and every gap left is named with its reason and owner. No file carries them: not the root instruction files, not a converted or inline skill, not an agent definition. A skill load delivers none of them (the five group steps drop the universal group whatever a skill declares), and a host that runs no hooks is not supported. The bundle is delivered by BR-PDL-18.
+The universal group holds the framework rules every task follows, among them critical thinking, AI mistake prevention, question quality, the project reference docs gate, the project protocol overlay, task planning, workflow step advancement, evidence, code responsibility, artifact storage, lesson extraction, the test coverage goal and the closing reminders. The test coverage goal tells every task to aim for full coverage of the behavior a change adds, changes or restructures at each test layer the project uses (unit, integration and end-to-end, each applicable or not applicable with evidence), to cover every user story and acceptance criterion of the governing specification with an executing test (a change covers the ones it adds or touches and names any other uncovered one with an owner instead of widening the change), and to add a regression test to every bug fix; a test counts only when it fails once the protected intent breaks, a coverage percentage is never a pass/fail gate, and every gap left is named with its reason and owner. No file carries them: not the root instruction files, not a converted or inline skill, not an agent definition. A skill load delivers none of them (the five group steps drop the universal group whatever a skill declares), and a host that runs no hooks is not supported. The bundle is delivered by BR-PDL-18.
 
 `[Source: rule/hooks/protocol-root-carried]`
 
@@ -479,6 +480,14 @@ Every genuine user prompt with a session identity receives the short skill diges
 
 `[Source: rule/hooks/quality-skill-reminder]`
 
+### BR-PDL-23: Every question carries context and priced options [HARD]
+
+The universal bundle carries the question-quality gate. IF the assistant asks the user to confirm, choose, approve, supply missing input or decide a review question THEN it states a context brief in normal message text before the question tool: the decision, why it is needed now and what it blocks, the evidence found, what changes after the answer and what happens with no answer. It offers 2-4 real, mutually exclusive options (2-3 on Codex), each with what it gives, what it costs, who pays and when, and whether it is reversible or a one-way door; it puts the recommended option first, marked, with the reason and what would change it, or states why the evidence is 50/50 or the choice is a user preference. It asks one decision per question, does not ask a fact the repository, docs, config or a tool can answer, does not invent options for a genuinely free-form answer, and respects the owning skill's decision autonomy. It renders for the host: Claude Code `AskUserQuestion` 1-4 questions, 2-4 options, header at most 12 characters, `description` one-line gain and cost; Codex `request_user_input` in Plan or `request_user_input_async` in Default, 1-3 questions, header at most 12, one-sentence question, `label` and `description`, recommended label suffixed; OpenCode `question`, header at most 30, `label` and `description`, `multiple` for non-exclusive choices; Antigravity `ask_question`, `questions` with `question`, label-only options and `is_multi_select`, the brief in its own message and the call in a separate step. It does not add a manual "Other" where the host supplies a write-in field. IF no usable tool exists THEN it presents the same brief and numbered options in plain text and waits for an explicit answer. A tool acknowledgement is not an answer; silence, preselection or elapsed time never authorizes action. A sub-agent or headless run returns the brief and open cards to the caller as pending and never self-answers.
+
+A best-effort reminder may repeat the rule on a question-likely prompt before the model composes the question and after a structurally weak closed-choice question. The prompt reminder says to ignore it when the prompt does not ask the model to put a decision to the user. The post-question reminder flags only a closed choice with one option or an option missing its description on a host that supports descriptions; a free-form question with no options is valid, and a host that cannot inject after the tool (Antigravity) relies on the prompt-time path. Both paths are deduplicated per session scope for about 150,000 tokens, fail open with no block, and never write prompt text, option labels or user answers to output or the ledger. A prompt-time or post-question failure leaves the universal gate in force.
+
+`[Source: rule/skills/question-quality-gate]`
+
 ## 5. Domain Model
 
 ### Relationships (overview)
@@ -528,7 +537,7 @@ SecondHostInlineList    1──N Protocol           (decided: none)
 | Property         | Type                   | Required | Constraints                                               | Business Meaning                             |
 | ---------------- | ---------------------- | -------- | --------------------------------------------------------- | -------------------------------------------- |
 | Name             | text                   | Yes      | Lowercase letters, digits, hyphens                        | How hosts and agents refer to it             |
-| Delivery mode    | enum SkillDeliveryMode | Yes      | Guides for all live entrypoints; explicit exceptions only                  | Whether it keeps bodies or receives delivery |
+| Delivery mode    | enum SkillDeliveryMode | Yes      | Guides for all live entrypoints; explicit exceptions only | Whether it keeps bodies or receives delivery |
 | Guide block      | list of GuideEntry     | No       | Only on converted skills; union over modes and references | What delivery reads                          |
 | Reminder digests | list                   | Yes      | Kept in every mode                                        | Recency recap                                |
 
@@ -541,12 +550,12 @@ SecondHostInlineList    1──N Protocol           (decided: none)
 
 ### Entity: Agent
 
-| Property         | Type         | Required | Constraints                                                     | Business Meaning                          |
-| ---------------- | ------------ | -------- | --------------------------------------------------------------- | ----------------------------------------- |
-| Type             | text         | Yes      | Lowercase letters, digits, hyphens; built-ins named by the host | Which agent-start delivery applies        |
-| Preloaded skills | list of text | No       | Named in the agent definition                                   | Whose protocols it receives at start      |
-| Receives bundle  | yes-no       | Yes      | Yes for every agent type                                        | Delivered the universal bins at its start |
-| Protocol bodies  | list         | Yes      | Full text; only with the opt-in agent guides, trigger-gated protocols outside `agentGuides.keepInline` and the code tier become guide line + reminder | Only agent-guide mode converts an agent  |
+| Property         | Type         | Required | Constraints                                                                                                                                           | Business Meaning                          |
+| ---------------- | ------------ | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| Type             | text         | Yes      | Lowercase letters, digits, hyphens; built-ins named by the host                                                                                       | Which agent-start delivery applies        |
+| Preloaded skills | list of text | No       | Named in the agent definition                                                                                                                         | Whose protocols it receives at start      |
+| Receives bundle  | yes-no       | Yes      | Yes for every agent type                                                                                                                              | Delivered the universal bins at its start |
+| Protocol bodies  | list         | Yes      | Full text; only with the opt-in agent guides, trigger-gated protocols outside `agentGuides.keepInline` and the code tier become guide line + reminder | Only agent-guide mode converts an agent   |
 
 ### Entity: DeliveryMessage
 
@@ -680,93 +689,95 @@ SecondHostInlineList    1──N Protocol           (decided: none)
 | Priority  | Count   | Automated | Manual |
 | --------- | ------- | --------- | ------ |
 | P0        | 24      | 23        | 1      |
-| P1        | 82      | 80        | 2      |
+| P1        | 83      | 81        | 2      |
 | P2        | 9       | 8         | 1      |
-| **Total** | **115** | **111**   | **4**  |
+| **Total** | **116** | **112**   | **4**  |
 
-| Category                       | TCs                                                                                                                                                                                |
-| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Published Protocol Text Tests  | TC-PDL-001, TC-PDL-002, TC-PDL-003, TC-PDL-004, TC-PDL-005, TC-PDL-006, TC-PDL-007, TC-PDL-008, TC-PDL-055, TC-PDL-080                                                             |
-| Delivery Planning Tests        | TC-PDL-009, TC-PDL-010, TC-PDL-011, TC-PDL-012, TC-PDL-013, TC-PDL-016, TC-PDL-017, TC-PDL-018, TC-PDL-019, TC-PDL-056                                                             |
-| Delivery Step Tests            | TC-PDL-014, TC-PDL-015, TC-PDL-020, TC-PDL-053, TC-PDL-054, TC-PDL-057, TC-PDL-067, TC-PDL-124, TC-PDL-125                                                                         |
-| Host Registration Tests        | TC-PDL-021, TC-PDL-022, TC-PDL-026, TC-PDL-028, TC-PDL-058, TC-PDL-059, TC-PDL-060, TC-PDL-069, TC-PDL-070, TC-PDL-023, TC-PDL-024, TC-PDL-025, TC-PDL-027, TC-PDL-068, TC-PDL-042 |
-| Guide Tooling and Policy Tests | TC-PDL-029, TC-PDL-030, TC-PDL-031, TC-PDL-034, TC-PDL-061, TC-PDL-081, TC-PDL-082                                                                                                 |
-| Guide-Aware Check Tests        | TC-PDL-032, TC-PDL-033, TC-PDL-040, TC-PDL-065, TC-PDL-066, TC-PDL-083, TC-PDL-084                                                                                                 |
-| Conversion Tests               | TC-PDL-035, TC-PDL-036, TC-PDL-037, TC-PDL-038, TC-PDL-039, TC-PDL-041, TC-PDL-063                                                                                                 |
-| Mode Section Tests             | TC-PDL-043, TC-PDL-044, TC-PDL-045, TC-PDL-046, TC-PDL-064                                                                                                                         |
-| Compression Tests              | TC-PDL-047, TC-PDL-048, TC-PDL-049, TC-PDL-062                                                                                                                                     |
-| Conditional Pruning Tests      | TC-PDL-050, TC-PDL-051, TC-PDL-052                                                                                                                                                 |
-| Universal Bundle Tests         | TC-PDL-085, TC-PDL-086, TC-PDL-087, TC-PDL-088, TC-PDL-089, TC-PDL-090, TC-PDL-091, TC-PDL-092, TC-PDL-093, TC-PDL-094, TC-PDL-095, TC-PDL-096, TC-PDL-097, TC-PDL-098, TC-PDL-099, TC-PDL-110, TC-PDL-111, TC-PDL-112, TC-PDL-113, TC-PDL-114, TC-PDL-123 |
-| UI Reuse Reminder Tests | TC-PDL-115, TC-PDL-116, TC-PDL-117 |
-| Prompt-Time Guidance Tests | TC-PDL-118, TC-PDL-119 |
-| Quality-Skill Reminder Tests | TC-PDL-120 |
-| Agent Guide Tests | TC-PDL-121, TC-PDL-122 |
-| Skill Overlay Reminder Tests   | TC-PDL-100, TC-PDL-101, TC-PDL-102, TC-PDL-103, TC-PDL-104, TC-PDL-105, TC-PDL-106, TC-PDL-107, TC-PDL-108, TC-PDL-109                                                             |
+| Category                       | TCs                                                                                                                                                                                                                                                                    |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Published Protocol Text Tests  | TC-PDL-001, TC-PDL-002, TC-PDL-003, TC-PDL-004, TC-PDL-005, TC-PDL-006, TC-PDL-007, TC-PDL-008, TC-PDL-055, TC-PDL-080                                                                                                                                                 |
+| Delivery Planning Tests        | TC-PDL-009, TC-PDL-010, TC-PDL-011, TC-PDL-012, TC-PDL-013, TC-PDL-016, TC-PDL-017, TC-PDL-018, TC-PDL-019, TC-PDL-056                                                                                                                                                 |
+| Delivery Step Tests            | TC-PDL-014, TC-PDL-015, TC-PDL-020, TC-PDL-053, TC-PDL-054, TC-PDL-057, TC-PDL-067, TC-PDL-124, TC-PDL-125                                                                                                                                                             |
+| Host Registration Tests        | TC-PDL-021, TC-PDL-022, TC-PDL-026, TC-PDL-028, TC-PDL-058, TC-PDL-059, TC-PDL-060, TC-PDL-069, TC-PDL-070, TC-PDL-023, TC-PDL-024, TC-PDL-025, TC-PDL-027, TC-PDL-068, TC-PDL-042                                                                                     |
+| Guide Tooling and Policy Tests | TC-PDL-029, TC-PDL-030, TC-PDL-031, TC-PDL-034, TC-PDL-061, TC-PDL-081, TC-PDL-082                                                                                                                                                                                     |
+| Guide-Aware Check Tests        | TC-PDL-032, TC-PDL-033, TC-PDL-040, TC-PDL-065, TC-PDL-066, TC-PDL-083, TC-PDL-084                                                                                                                                                                                     |
+| Conversion Tests               | TC-PDL-035, TC-PDL-036, TC-PDL-037, TC-PDL-038, TC-PDL-039, TC-PDL-041, TC-PDL-063                                                                                                                                                                                     |
+| Mode Section Tests             | TC-PDL-043, TC-PDL-044, TC-PDL-045, TC-PDL-046, TC-PDL-064                                                                                                                                                                                                             |
+| Compression Tests              | TC-PDL-047, TC-PDL-048, TC-PDL-049, TC-PDL-062                                                                                                                                                                                                                         |
+| Conditional Pruning Tests      | TC-PDL-050, TC-PDL-051, TC-PDL-052                                                                                                                                                                                                                                     |
+| Universal Bundle Tests         | TC-PDL-085, TC-PDL-086, TC-PDL-087, TC-PDL-088, TC-PDL-089, TC-PDL-090, TC-PDL-091, TC-PDL-092, TC-PDL-093, TC-PDL-094, TC-PDL-095, TC-PDL-096, TC-PDL-097, TC-PDL-098, TC-PDL-099, TC-PDL-110, TC-PDL-111, TC-PDL-112, TC-PDL-113, TC-PDL-114, TC-PDL-123, TC-PDL-127 |
+| UI Reuse Reminder Tests        | TC-PDL-115, TC-PDL-116, TC-PDL-117                                                                                                                                                                                                                                     |
+| Prompt-Time Guidance Tests     | TC-PDL-118, TC-PDL-119                                                                                                                                                                                                                                                 |
+| Quality-Skill Reminder Tests   | TC-PDL-120                                                                                                                                                                                                                                                             |
+| Agent Guide Tests              | TC-PDL-121, TC-PDL-122                                                                                                                                                                                                                                                 |
+| Skill Overlay Reminder Tests   | TC-PDL-100, TC-PDL-101, TC-PDL-102, TC-PDL-103, TC-PDL-104, TC-PDL-105, TC-PDL-106, TC-PDL-107, TC-PDL-108, TC-PDL-109                                                                                                                                                 |
 
 ### Planned Executors
 
-| Executor                                                                                                        | TCs                                                                                                                                                                                |
-| --------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `.claude/scripts/tests/build-protocol-projection.test.cjs`                                                      | TC-PDL-001, TC-PDL-002, TC-PDL-003, TC-PDL-004, TC-PDL-005, TC-PDL-006, TC-PDL-007, TC-PDL-008, TC-PDL-047, TC-PDL-049, TC-PDL-055, TC-PDL-080                                     |
-| `.claude/hooks/tests/suites/protocol-delivery.test.cjs`                                                         | TC-PDL-009, TC-PDL-010, TC-PDL-011, TC-PDL-012, TC-PDL-013, TC-PDL-016, TC-PDL-017, TC-PDL-018, TC-PDL-019, TC-PDL-038, TC-PDL-052, TC-PDL-056, TC-PDL-121                         |
-| `.claude/hooks/tests/suites/protocol-inject-hook.test.cjs`                                                      | TC-PDL-014, TC-PDL-015, TC-PDL-020, TC-PDL-053, TC-PDL-054, TC-PDL-057, TC-PDL-067                                                                                                 |
-| `.claude/hooks/tests/suites/protocol-host-mapping.test.cjs`                                                     | TC-PDL-021, TC-PDL-022, TC-PDL-023, TC-PDL-024, TC-PDL-025, TC-PDL-027, TC-PDL-042, TC-PDL-058, TC-PDL-059, TC-PDL-060, TC-PDL-070                                                 |
-| `node .claude/skills/sync-codex/scripts/run-codex-sync.mjs --verify-only`                                       | TC-PDL-026                                                                                                                                                                         |
-| `.claude/hooks/tests/suites/content-presence.test.cjs`                                                          | TC-PDL-028, TC-PDL-084                                                                                                                                                             |
+| Executor                                                                                                        | TCs                                                                                                                                                                                                                                                        |
+| --------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `.claude/scripts/tests/build-protocol-projection.test.cjs`                                                      | TC-PDL-001, TC-PDL-002, TC-PDL-003, TC-PDL-004, TC-PDL-005, TC-PDL-006, TC-PDL-007, TC-PDL-008, TC-PDL-047, TC-PDL-049, TC-PDL-055, TC-PDL-080                                                                                                             |
+| `.claude/hooks/tests/suites/protocol-delivery.test.cjs`                                                         | TC-PDL-009, TC-PDL-010, TC-PDL-011, TC-PDL-012, TC-PDL-013, TC-PDL-016, TC-PDL-017, TC-PDL-018, TC-PDL-019, TC-PDL-038, TC-PDL-052, TC-PDL-056, TC-PDL-121                                                                                                 |
+| `.claude/hooks/tests/suites/protocol-inject-hook.test.cjs`                                                      | TC-PDL-014, TC-PDL-015, TC-PDL-020, TC-PDL-053, TC-PDL-054, TC-PDL-057, TC-PDL-067                                                                                                                                                                         |
+| `.claude/hooks/tests/suites/protocol-host-mapping.test.cjs`                                                     | TC-PDL-021, TC-PDL-022, TC-PDL-023, TC-PDL-024, TC-PDL-025, TC-PDL-027, TC-PDL-042, TC-PDL-058, TC-PDL-059, TC-PDL-060, TC-PDL-070                                                                                                                         |
+| `node .claude/skills/sync-codex/scripts/run-codex-sync.mjs --verify-only`                                       | TC-PDL-026                                                                                                                                                                                                                                                 |
+| `.claude/hooks/tests/suites/content-presence.test.cjs`                                                          | TC-PDL-028, TC-PDL-084                                                                                                                                                                                                                                     |
 | `.claude/hooks/tests/suites/universal-hook-delivery.test.cjs`                                                   | TC-PDL-085, TC-PDL-086, TC-PDL-087, TC-PDL-088, TC-PDL-089, TC-PDL-090, TC-PDL-091, TC-PDL-092, TC-PDL-093, TC-PDL-094, TC-PDL-095, TC-PDL-096, TC-PDL-097, TC-PDL-098, TC-PDL-099, TC-PDL-110, TC-PDL-111, TC-PDL-112, TC-PDL-113, TC-PDL-114, TC-PDL-123 |
-| `.claude/hooks/tests/suites/skill-overlay-remind.test.cjs`                                                      | TC-PDL-100, TC-PDL-101, TC-PDL-102, TC-PDL-103, TC-PDL-104, TC-PDL-105, TC-PDL-106, TC-PDL-107, TC-PDL-108, TC-PDL-109                                                             |
-| `.claude/hooks/tests/suites/ui-reuse-remind.test.cjs` | TC-PDL-115, TC-PDL-116, TC-PDL-117, TC-PDL-118, TC-PDL-119 |
-| `.claude/hooks/tests/suites/core-principles-inject.test.cjs` | TC-PDL-118, TC-PDL-119 |
-| `.claude/hooks/tests/suites/judgement-integrity-route.test.cjs` | TC-PDL-118, TC-PDL-119 |
-| `.claude/hooks/tests/suites/ai-feature-route.test.cjs` | TC-PDL-118, TC-PDL-119 |
-| `.claude/hooks/tests/suites/workflow-route-modes.test.cjs` | TC-PDL-119 |
-| `.claude/hooks/tests/suites/quality-skill-remind.test.cjs` | TC-PDL-120 |
-| `.claude/hooks/tests/suites/transcript-measure.test.cjs` | TC-PDL-124, TC-PDL-125 |
-| `.claude/scripts/tests/sync-update-blocks-guide.test.cjs`                                                       | TC-PDL-029, TC-PDL-030, TC-PDL-031, TC-PDL-036, TC-PDL-061, TC-PDL-081, TC-PDL-122                                                                                                 |
-| `.claude/scripts/codex/tests/verify-skill-protocol-compliance.test.mjs`                                         | TC-PDL-032, TC-PDL-033, TC-PDL-065, TC-PDL-083                                                                                                                                     |
-| `.claude/hooks/tests/suites/sync-carrier-parity.test.cjs`                                                       | TC-PDL-034, TC-PDL-035, TC-PDL-037, TC-PDL-039, TC-PDL-040, TC-PDL-050, TC-PDL-062, TC-PDL-065, TC-PDL-082, TC-PDL-122                                                             |
-| Manual-QC (live transcript or review evidence)                                                                  | TC-PDL-041, TC-PDL-048, TC-PDL-051, TC-PDL-063                                                                                                                                     |
-| `.claude/hooks/tests/suites/review-mode-sections.test.cjs`                                                      | TC-PDL-043, TC-PDL-044, TC-PDL-045, TC-PDL-046, TC-PDL-064                                                                                                                         |
-| `node .claude/skills/sync-codex/scripts/run-codex-sync.mjs --only=tests,scripts-tests,review-validate-coverage` | TC-PDL-045                                                                                                                                                                         |
-| `node .claude/skills/sync-codex/scripts/run-codex-sync.mjs --only=tests,scripts-tests,wf-cycle`                 | TC-PDL-046                                                                                                                                                                         |
-| `.claude/scripts/codex/tests/verify-sync-adoption-parity.test.mjs`                                              | TC-PDL-065                                                                                                                                                                         |
-| `.claude/hooks/tests/suites/protocol-text-parity.test.cjs`                                                      | TC-PDL-065                                                                                                                                                                         |
-| `.claude/scripts/codex/tests/framework-policy-regressions.test.mjs`                                             | TC-PDL-065                                                                                                                                                                         |
-| `.claude/scripts/codex/tests/review-policy-consumers.test.mjs`                                                  | TC-PDL-065                                                                                                                                                                         |
-| `.claude/hooks/tests/suites/prompt-ledger.test.cjs`                                                             | TC-PDL-065                                                                                                                                                                         |
-| `.claude/scripts/codex/tests/round3-prompt-contract.test.mjs`                                                   | TC-PDL-065                                                                                                                                                                         |
-| `.claude/scripts/tests/experience-config.test.cjs`                                                              | TC-PDL-065                                                                                                                                                                         |
-| `.claude/hooks/tests/suites/agent-universal-rules.test.cjs`                                                     | TC-PDL-065                                                                                                                                                                         |
-| `.claude/scripts/tests/injectors-respect-guides.test.cjs`                                                       | TC-PDL-066, TC-PDL-122                                                                                                                                                             |
-| `.claude/scripts/opencode/tests/sync-hooks.test.mjs`                                                            | TC-PDL-068                                                                                                                                                                         |
-| `.claude/scripts/codex/tests/verify-sync-divergence.test.mjs`                                                   | TC-PDL-069                                                                                                                                                                         |
+| `.claude/hooks/tests/suites/skill-overlay-remind.test.cjs`                                                      | TC-PDL-100, TC-PDL-101, TC-PDL-102, TC-PDL-103, TC-PDL-104, TC-PDL-105, TC-PDL-106, TC-PDL-107, TC-PDL-108, TC-PDL-109                                                                                                                                     |
+| `.claude/hooks/tests/suites/ui-reuse-remind.test.cjs`                                                           | TC-PDL-115, TC-PDL-116, TC-PDL-117, TC-PDL-118, TC-PDL-119                                                                                                                                                                                                 |
+| `.claude/hooks/tests/suites/core-principles-inject.test.cjs`                                                    | TC-PDL-118, TC-PDL-119                                                                                                                                                                                                                                     |
+| `.claude/hooks/tests/suites/judgement-integrity-route.test.cjs`                                                 | TC-PDL-118, TC-PDL-119                                                                                                                                                                                                                                     |
+| `.claude/hooks/tests/suites/ai-feature-route.test.cjs`                                                          | TC-PDL-118, TC-PDL-119                                                                                                                                                                                                                                     |
+| `.claude/hooks/tests/suites/workflow-route-modes.test.cjs`                                                      | TC-PDL-119                                                                                                                                                                                                                                                 |
+| `.claude/hooks/tests/suites/quality-skill-remind.test.cjs`                                                      | TC-PDL-120                                                                                                                                                                                                                                                 |
+| `.claude/hooks/tests/suites/transcript-measure.test.cjs`                                                        | TC-PDL-124, TC-PDL-125                                                                                                                                                                                                                                     |
+| `.claude/hooks/tests/suites/question-quality-gate.test.cjs` + `question-quality-remind.test.cjs`                | TC-PDL-127                                                                                                                                                                                                                                                 |
+| `.claude/scripts/tests/sync-update-blocks-guide.test.cjs`                                                       | TC-PDL-029, TC-PDL-030, TC-PDL-031, TC-PDL-036, TC-PDL-061, TC-PDL-081, TC-PDL-122                                                                                                                                                                         |
+| `.claude/scripts/codex/tests/verify-skill-protocol-compliance.test.mjs`                                         | TC-PDL-032, TC-PDL-033, TC-PDL-065, TC-PDL-083                                                                                                                                                                                                             |
+| `.claude/hooks/tests/suites/sync-carrier-parity.test.cjs`                                                       | TC-PDL-034, TC-PDL-035, TC-PDL-037, TC-PDL-039, TC-PDL-040, TC-PDL-050, TC-PDL-062, TC-PDL-065, TC-PDL-082, TC-PDL-122                                                                                                                                     |
+| Manual-QC (live transcript or review evidence)                                                                  | TC-PDL-041, TC-PDL-048, TC-PDL-051, TC-PDL-063                                                                                                                                                                                                             |
+| `.claude/hooks/tests/suites/review-mode-sections.test.cjs`                                                      | TC-PDL-043, TC-PDL-044, TC-PDL-045, TC-PDL-046, TC-PDL-064                                                                                                                                                                                                 |
+| `node .claude/skills/sync-codex/scripts/run-codex-sync.mjs --only=tests,scripts-tests,review-validate-coverage` | TC-PDL-045                                                                                                                                                                                                                                                 |
+| `node .claude/skills/sync-codex/scripts/run-codex-sync.mjs --only=tests,scripts-tests,wf-cycle`                 | TC-PDL-046                                                                                                                                                                                                                                                 |
+| `.claude/scripts/codex/tests/verify-sync-adoption-parity.test.mjs`                                              | TC-PDL-065                                                                                                                                                                                                                                                 |
+| `.claude/hooks/tests/suites/protocol-text-parity.test.cjs`                                                      | TC-PDL-065                                                                                                                                                                                                                                                 |
+| `.claude/scripts/codex/tests/framework-policy-regressions.test.mjs`                                             | TC-PDL-065                                                                                                                                                                                                                                                 |
+| `.claude/scripts/codex/tests/review-policy-consumers.test.mjs`                                                  | TC-PDL-065                                                                                                                                                                                                                                                 |
+| `.claude/hooks/tests/suites/prompt-ledger.test.cjs`                                                             | TC-PDL-065                                                                                                                                                                                                                                                 |
+| `.claude/scripts/codex/tests/round3-prompt-contract.test.mjs`                                                   | TC-PDL-065                                                                                                                                                                                                                                                 |
+| `.claude/scripts/tests/experience-config.test.cjs`                                                              | TC-PDL-065                                                                                                                                                                                                                                                 |
+| `.claude/hooks/tests/suites/agent-universal-rules.test.cjs`                                                     | TC-PDL-065                                                                                                                                                                                                                                                 |
+| `.claude/scripts/tests/injectors-respect-guides.test.cjs`                                                       | TC-PDL-066, TC-PDL-122                                                                                                                                                                                                                                     |
+| `.claude/scripts/opencode/tests/sync-hooks.test.mjs`                                                            | TC-PDL-068                                                                                                                                                                                                                                                 |
+| `.claude/scripts/codex/tests/verify-sync-divergence.test.mjs`                                                   | TC-PDL-069                                                                                                                                                                                                                                                 |
 
 ### Rule Coverage
 
-| Rule      | Proven by                                                                                                                                                                                                  |
-| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| BR-PDL-01 | TC-PDL-019, TC-PDL-029, TC-PDL-030, TC-PDL-031, TC-PDL-032, TC-PDL-033, TC-PDL-034, TC-PDL-036, TC-PDL-040                                                                                                 |
-| BR-PDL-02 | TC-PDL-009, TC-PDL-014, TC-PDL-015, TC-PDL-020, TC-PDL-041, TC-PDL-053, TC-PDL-124, TC-PDL-125                                                                                                             |
-| BR-PDL-03 | TC-PDL-002, TC-PDL-016, TC-PDL-047                                                                                                                                                                         |
-| BR-PDL-04 | TC-PDL-012, TC-PDL-017, TC-PDL-035, TC-PDL-036, TC-PDL-037, TC-PDL-097, TC-PDL-123                                                                                                                         |
-| BR-PDL-05 | TC-PDL-016, TC-PDL-054, TC-PDL-063                                                                                                                                                                         |
-| BR-PDL-06 | TC-PDL-013, TC-PDL-022, TC-PDL-024, TC-PDL-025, TC-PDL-042                                                                                                                                                 |
-| BR-PDL-07 | TC-PDL-043, TC-PDL-044, TC-PDL-045, TC-PDL-046, TC-PDL-064                                                                                                                                                 |
-| BR-PDL-08 | TC-PDL-011, TC-PDL-012, TC-PDL-060, TC-PDL-121; `protocol-delivery.test.cjs` tests "a sub-agent start does not receive a protocol its agent definition already carries…" and "Tier-0 fallback…"                        |
-| BR-PDL-09 | TC-PDL-057, TC-PDL-058, TC-PDL-067, TC-PDL-068, TC-PDL-070                                                                                                                                                 |
-| BR-PDL-10 | TC-PDL-027, TC-PDL-056                                                                                                                                                                                     |
-| BR-PDL-11 | TC-PDL-018, TC-PDL-039, TC-PDL-041, TC-PDL-064, TC-PDL-080, TC-PDL-081, TC-PDL-083                                                                                                                         |
-| BR-PDL-12 | TC-PDL-039, TC-PDL-081                                                                                                                                                                                     |
-| BR-PDL-13 | TC-PDL-001, TC-PDL-003, TC-PDL-004, TC-PDL-005, TC-PDL-006, TC-PDL-007, TC-PDL-008, TC-PDL-049, TC-PDL-055                                                                                                 |
-| BR-PDL-14 | TC-PDL-048, TC-PDL-050, TC-PDL-051, TC-PDL-052, TC-PDL-061, TC-PDL-062, TC-PDL-065, TC-PDL-066, TC-PDL-082, TC-PDL-084, TC-PDL-122                                                                         |
-| BR-PDL-15 | TC-PDL-010, TC-PDL-013, TC-PDL-021, TC-PDL-022, TC-PDL-023, TC-PDL-026, TC-PDL-027, TC-PDL-028, TC-PDL-059, TC-PDL-069                                                                                     |
-| BR-PDL-16 | `protocol-delivery.test.cjs` test "a trigger-gated protocol is delivered in full only when its trigger applies…" and "the shipped plan, feature-implement and scaffold skills declare the journey-first UX gate and receive it only for UI work", "the action & attention gate reaches design, mock-up, build and review entrypoints only for UI work" and "the prototype design-system page rule reaches mock-up, planning and build entrypoints only for UI work" (named tests carry no TC id)                                                              |
-| BR-PDL-17 | `core-principles-inject.test.cjs::TC-CEP-019` (both directions of the shared record); `codex-launcher.test.cjs::TC-CXL-009` (record location)                                                              |
-| BR-PDL-18 | TC-PDL-038, TC-PDL-080, TC-PDL-085, TC-PDL-086, TC-PDL-087, TC-PDL-088, TC-PDL-089, TC-PDL-090, TC-PDL-091, TC-PDL-092, TC-PDL-093, TC-PDL-094, TC-PDL-095, TC-PDL-096, TC-PDL-097, TC-PDL-098, TC-PDL-099, TC-PDL-110, TC-PDL-111, TC-PDL-112, TC-PDL-113, TC-PDL-114 |
-| BR-PDL-19 | TC-PDL-100, TC-PDL-101, TC-PDL-102, TC-PDL-103, TC-PDL-104, TC-PDL-105, TC-PDL-106, TC-PDL-107, TC-PDL-108, TC-PDL-109                                                                                     |
-| BR-PDL-20 | TC-PDL-115, TC-PDL-116, TC-PDL-117, TC-PDL-118, TC-PDL-119 |
-| BR-PDL-21 | TC-PDL-118, TC-PDL-119 |
-| BR-PDL-22 | TC-PDL-120 |
+| Rule      | Proven by                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| BR-PDL-01 | TC-PDL-019, TC-PDL-029, TC-PDL-030, TC-PDL-031, TC-PDL-032, TC-PDL-033, TC-PDL-034, TC-PDL-036, TC-PDL-040                                                                                                                                                                                                                                                                                                                                                                                       |
+| BR-PDL-02 | TC-PDL-009, TC-PDL-014, TC-PDL-015, TC-PDL-020, TC-PDL-041, TC-PDL-053, TC-PDL-124, TC-PDL-125                                                                                                                                                                                                                                                                                                                                                                                                   |
+| BR-PDL-03 | TC-PDL-002, TC-PDL-016, TC-PDL-047                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| BR-PDL-04 | TC-PDL-012, TC-PDL-017, TC-PDL-035, TC-PDL-036, TC-PDL-037, TC-PDL-097, TC-PDL-123                                                                                                                                                                                                                                                                                                                                                                                                               |
+| BR-PDL-05 | TC-PDL-016, TC-PDL-054, TC-PDL-063                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| BR-PDL-06 | TC-PDL-013, TC-PDL-022, TC-PDL-024, TC-PDL-025, TC-PDL-042                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| BR-PDL-07 | TC-PDL-043, TC-PDL-044, TC-PDL-045, TC-PDL-046, TC-PDL-064                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| BR-PDL-08 | TC-PDL-011, TC-PDL-012, TC-PDL-060, TC-PDL-121; `protocol-delivery.test.cjs` tests "a sub-agent start does not receive a protocol its agent definition already carries…" and "Tier-0 fallback…"                                                                                                                                                                                                                                                                                                  |
+| BR-PDL-09 | TC-PDL-057, TC-PDL-058, TC-PDL-067, TC-PDL-068, TC-PDL-070                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| BR-PDL-10 | TC-PDL-027, TC-PDL-056                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| BR-PDL-11 | TC-PDL-018, TC-PDL-039, TC-PDL-041, TC-PDL-064, TC-PDL-080, TC-PDL-081, TC-PDL-083                                                                                                                                                                                                                                                                                                                                                                                                               |
+| BR-PDL-12 | TC-PDL-039, TC-PDL-081                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| BR-PDL-13 | TC-PDL-001, TC-PDL-003, TC-PDL-004, TC-PDL-005, TC-PDL-006, TC-PDL-007, TC-PDL-008, TC-PDL-049, TC-PDL-055                                                                                                                                                                                                                                                                                                                                                                                       |
+| BR-PDL-14 | TC-PDL-048, TC-PDL-050, TC-PDL-051, TC-PDL-052, TC-PDL-061, TC-PDL-062, TC-PDL-065, TC-PDL-066, TC-PDL-082, TC-PDL-084, TC-PDL-122                                                                                                                                                                                                                                                                                                                                                               |
+| BR-PDL-15 | TC-PDL-010, TC-PDL-013, TC-PDL-021, TC-PDL-022, TC-PDL-023, TC-PDL-026, TC-PDL-027, TC-PDL-028, TC-PDL-059, TC-PDL-069                                                                                                                                                                                                                                                                                                                                                                           |
+| BR-PDL-16 | `protocol-delivery.test.cjs` test "a trigger-gated protocol is delivered in full only when its trigger applies…" and "the shipped plan, feature-implement and scaffold skills declare the journey-first UX gate and receive it only for UI work", "the action & attention gate reaches design, mock-up, build and review entrypoints only for UI work" and "the prototype design-system page rule reaches mock-up, planning and build entrypoints only for UI work" (named tests carry no TC id) |
+| BR-PDL-17 | `core-principles-inject.test.cjs::TC-CEP-019` (both directions of the shared record); `codex-launcher.test.cjs::TC-CXL-009` (record location)                                                                                                                                                                                                                                                                                                                                                    |
+| BR-PDL-18 | TC-PDL-038, TC-PDL-080, TC-PDL-085, TC-PDL-086, TC-PDL-087, TC-PDL-088, TC-PDL-089, TC-PDL-090, TC-PDL-091, TC-PDL-092, TC-PDL-093, TC-PDL-094, TC-PDL-095, TC-PDL-096, TC-PDL-097, TC-PDL-098, TC-PDL-099, TC-PDL-110, TC-PDL-111, TC-PDL-112, TC-PDL-113, TC-PDL-114                                                                                                                                                                                                                           |
+| BR-PDL-19 | TC-PDL-100, TC-PDL-101, TC-PDL-102, TC-PDL-103, TC-PDL-104, TC-PDL-105, TC-PDL-106, TC-PDL-107, TC-PDL-108, TC-PDL-109                                                                                                                                                                                                                                                                                                                                                                           |
+| BR-PDL-20 | TC-PDL-115, TC-PDL-116, TC-PDL-117, TC-PDL-118, TC-PDL-119                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| BR-PDL-21 | TC-PDL-118, TC-PDL-119                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| BR-PDL-22 | TC-PDL-120                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| BR-PDL-23 | TC-PDL-127                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 
 ### Published Protocol Text Tests
 
@@ -2199,7 +2210,7 @@ Then it is delivered again
 | Dimension               | Expectation                                                                                                                                                           |
 | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **UI**                  | Not applicable — the capability has no screen; the observable surface is the text the assistant receives, the generated host files, command output and check messages |
-| **System behavior**     | The measured size excludes request records and the image payload above its token worth                                                                               |
+| **System behavior**     | The measured size excludes request records and the image payload above its token worth                                                                                |
 | **Business data state** | The record stays current after the image and is refreshed after the text                                                                                              |
 | **Data shown on UI**    | Nothing after the image; the message after the text                                                                                                                   |
 
@@ -4614,7 +4625,7 @@ And the terminal reference preserves evidence, reachability, severity, trade-off
 | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **UI**                  | Not applicable — the capability has no screen; the observable surface is the text the assistant receives, the generated host files, command output and check messages |
 | **System behavior**     | Main file split                                                                                                                                                       |
-| **Business data state** | Every applicable full source discoverable and reminders kept                                                                                                                                                       |
+| **Business data state** | Every applicable full source discoverable and reminders kept                                                                                                          |
 | **Data shown on UI**    | Size and sections                                                                                                                                                     |
 
 **Acceptance Criteria:**
@@ -4788,7 +4799,7 @@ And the pinned suites pass on the main file and references with every assertion 
 | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **UI**                  | Not applicable — the capability has no screen; the observable surface is the text the assistant receives, the generated host files, command output and check messages |
 | **System behavior**     | Split verified                                                                                                                                                        |
-| **Business data state** | Every applicable full source discoverable and reminders retained                                                                                                                                                       |
+| **Business data state** | Every applicable full source discoverable and reminders retained                                                                                                      |
 | **Data shown on UI**    | Sections and passing runs                                                                                                                                             |
 
 **Acceptance Criteria:**
@@ -6288,8 +6299,8 @@ Then the repaired bin delivers once and the following prompt is quiet
 | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **UI**                  | Not applicable — the capability has no screen; the observable surface is the text the assistant receives, the generated host files, command output and check messages |
 | **System behavior**     | Hook step runs through its real entry file and exits normally                                                                                                         |
-| **Business data state** | Incomplete bins have no delivery record; complete bins retain their records                                                                                          |
-| **Data shown on UI**    | Readable rules and a bounded notice naming missing files; oversized rules have explicit read paths                                                                  |
+| **Business data state** | Incomplete bins have no delivery record; complete bins retain their records                                                                                           |
+| **Data shown on UI**    | Readable rules and a bounded notice naming missing files; oversized rules have explicit read paths                                                                    |
 
 **Acceptance Criteria:**
 
@@ -6321,6 +6332,7 @@ boundaryCounterCase: 'an unreadable index or layout → the one notice line (TC-
 > **CoveredBy:** `.claude/hooks/tests/suites/universal-hook-delivery.test.cjs::TC-PDL-112` · **Status:** Implemented — evidence: `.claude/hooks/tests/suites/universal-hook-delivery.test.cjs` "TC-PDL-112 incomplete bins warn and retry without suppressing readable rules or repair"
 
 ---
+
 #### TC-PDL-113: A compaction boundary the host writes after the session-start hooks belongs to the delivery already made [P1]
 
 **Objective:** Prove that one delivery is made per compaction when the host writes its boundary line after the session-start hooks ran, and that a later or second boundary still delivers.
@@ -6382,6 +6394,7 @@ boundaryCounterCase: 'a boundary beyond the window → delivered again (a real c
 > **CoveredBy:** `.claude/hooks/tests/suites/universal-hook-delivery.test.cjs::TC-PDL-113` · **Status:** Implemented — evidence: `.claude/hooks/tests/suites/universal-hook-delivery.test.cjs` "TC-PDL-113 the host writes its compaction boundary AFTER the session-start hooks: that one boundary belongs to the delivery already made; a boundary beyond the window or a second boundary re-delivers"
 
 ---
+
 #### TC-PDL-114: A delivery recorded before the conversation record existed still returns after the growth distance [P1]
 
 **Objective:** Prove that a delivery recorded with an unknown conversation size re-delivers exactly when the record has grown by the 150,000-token distance.
@@ -6440,6 +6453,7 @@ boundaryCounterCase: 'a known size under the distance → the delivery stays pre
 > **CoveredBy:** `.claude/hooks/tests/suites/universal-hook-delivery.test.cjs::TC-PDL-114` · **Status:** Implemented — evidence: `.claude/hooks/tests/suites/universal-hook-delivery.test.cjs` "TC-PDL-114 a delivery recorded while the conversation record did not exist yet still re-delivers after 150,000 tokens of growth"
 
 ---
+
 #### TC-PDL-123: Every session and every agent receives the full test coverage goal [P1]
 
 **Objective:** Prove that the universal bundle tells every task to aim for full test coverage of its change at each applicable test layer and to test every user story and acceptance criterion.
@@ -6500,6 +6514,7 @@ boundaryCounterCase: 'a bundle without the coverage goal protocol → the check 
 > **CoveredBy:** `.claude/hooks/tests/suites/universal-hook-delivery.test.cjs::TC-PDL-123` · **Status:** Implemented — evidence: `.claude/hooks/tests/suites/universal-hook-delivery.test.cjs` "TC-PDL-123 every session and every agent receives the full test coverage goal with each of its requirements"
 
 ---
+
 ### Skill Overlay Reminder Tests
 
 > The reminder given when a skill starts (BR-PDL-19, US-PDL-04).
@@ -7313,3 +7328,65 @@ boundaryCounterCase: 'a bare safe name → its body path'
 **CoveredBy:** `.claude/scripts/tests/sync-update-blocks-guide.test.cjs::TC-PDL-122 agent-guide mode converts only trigger-gated bodies an agent does not keep inline; reminders stay` · `.claude/scripts/tests/sync-update-blocks-guide.test.cjs::TC-PDL-122 agent-guide mode leaves full-body agents alone when agentGuides is disabled or absent, and refuses tags` · `.claude/scripts/tests/sync-update-blocks-guide.test.cjs::TC-PDL-122 agent-guide mode restores the full bodies when the policy is disabled or a tag joins keepInline` · `.claude/scripts/tests/sync-update-blocks-guide.test.cjs::TC-PDL-122 agent-guide policy never converts a code-tier tag` · `.claude/scripts/tests/injectors-respect-guides.test.cjs::TC-PDL-122 agent injector keeps a guide line only while the agent-guide policy converts the tag` · `.claude/hooks/tests/suites/sync-carrier-parity.test.cjs::TC-PDL-039`
 
 **Status:** Implemented — executable coverage named above.
+
+#### TC-PDL-127: Every question carries context and priced options on every host [P1]
+
+**Objective:** Prove the universal gate states the brief, the priced options and the host matrix, and that the reminder reinforces it without replacing it.
+
+**Business Intent / Invariant Guarded:** BR-PDL-23; AC-PDL-38 — a question without context or a priced option turns the user's decision into a guess.
+
+**Traces:** AC-PDL-38 / BR-PDL-23
+
+**Preconditions:**
+
+- The canonical gate and the universal bin layout
+- A question-likely prompt and a structurally weak question payload
+
+**Real-World Reachability:** A user is asked to choose a storage design, confirm a test gap or answer a free-form debugging question on any supported host.
+
+**Demo Flow:**
+
+```gherkin
+Given a question the assistant puts to the user
+When the universal bundle is delivered
+Then it carries the brief, the gain/cost/reversibility option fields, the recommendation rule and the four host limits
+And a question-likely prompt or a structurally weak question receives the reminder
+And a free-form question and a label-only question stay silent
+```
+
+**Expected Result:**
+
+| Dimension               | Expectation                                                                                               |
+| ----------------------- | --------------------------------------------------------------------------------------------------------- |
+| **UI**                  | Not applicable — the question UI is host-owned; the observable surface is the text the assistant receives |
+| **System behavior**     | The gate is universal; the reminder is advisory and deduped                                               |
+| **Business data state** | The ledger stores delivery keys, never prompt text                                                        |
+| **Data shown on UI**    | None                                                                                                      |
+
+**Acceptance Criteria:**
+
+- ✅ The gate names the brief, the option trade-offs, the recommendation rule and all four host limits
+- ✅ `decision-interview` delegates the card format and does not duplicate the host matrix
+- ✅ The reminder fires on a question-likely prompt, is silent on a no-signal prompt, flags only a structural gap and never stores prompt text
+- ❌ A universal gate that only names Claude and OpenCode
+- ❌ A post-question reminder that flags a free-form Codex question
+
+**Test Data:**
+
+```yaml
+inputDomain: 'question prompts, weak and valid question payloads, free-form and label-only questions'
+invariant: 'for ALL question-likely prompts the reminder is advisory; for ALL valid payloads it stays silent'
+boundaryCounterCase: 'a free-form question with no options and a label-only Antigravity question → silent'
+```
+
+**Edge Cases:**
+
+- A prompt that mentions "which" but asks the agent to answer, not to put a decision: the reminder tells the model to ignore it
+- A host that cannot inject after the tool: the prompt-time path remains
+- A hook error or unwritable ledger: fail open; the universal gate remains
+
+**Evidence:** `[Source: rule/skills/question-quality-gate]` · `[Source: rule/hooks/question-quality-reminder]`
+
+**Related Behaviors:** `constraint/skills/question-quality-gate`
+
+**CoveredBy:** `.claude/hooks/tests/suites/question-quality-gate.test.cjs::TC-QQG-001`, `TC-QQG-002`, `TC-QQG-003`, `TC-QQG-004`; `.claude/hooks/tests/suites/question-quality-remind.test.cjs::TC-QQR-001`…`TC-QQR-006` · **Status:** Implemented — evidence: the named suites pass.

@@ -295,12 +295,12 @@
       "group": "universal",
       "summary": "Critical and sequential thinking with traced proof for every claim",
       "when": "delivered by the universal hook",
-      "chars": 2353,
+      "chars": 2414,
       "file": ".claude/skills/shared/protocols/critical-thinking-mindset.md",
       "parts": [
         {
           "file": ".claude/skills/shared/protocols/critical-thinking-mindset.md",
-          "chars": 2353
+          "chars": 2414
         }
       ]
     },
@@ -351,12 +351,12 @@
       "group": "workflow-task",
       "summary": "Brief the user, then ask every material decision as a decision card in dependency-ordered rounds",
       "when": "asking the user to confirm, choose or validate decisions",
-      "chars": 3310,
+      "chars": 3328,
       "file": ".claude/skills/shared/protocols/decision-interview.md",
       "parts": [
         {
           "file": ".claude/skills/shared/protocols/decision-interview.md",
-          "chars": 3310
+          "chars": 3328
         }
       ]
     },
@@ -687,12 +687,12 @@
       "group": "spec-test",
       "summary": "Changed business logic has matching tests",
       "when": "reviewing changed business logic",
-      "chars": 1837,
+      "chars": 1927,
       "file": ".claude/skills/shared/protocols/integration-test-sync-check.md",
       "parts": [
         {
           "file": ".claude/skills/shared/protocols/integration-test-sync-check.md",
-          "chars": 1837
+          "chars": 1927
         }
       ]
     },
@@ -963,6 +963,20 @@
       ]
     },
     {
+      "tag": "question-quality-gate",
+      "group": "universal",
+      "summary": "Brief before the call, every option's gain and cost, a reasoned recommendation and host-aware rendering",
+      "when": "delivered by the universal hook",
+      "chars": 3699,
+      "file": ".claude/skills/shared/protocols/question-quality-gate.md",
+      "parts": [
+        {
+          "file": ".claude/skills/shared/protocols/question-quality-gate.md",
+          "chars": 3699
+        }
+      ]
+    },
+    {
       "tag": "rationalization-prevention",
       "group": "evidence-trace",
       "summary": "Recognize and reject the evasions used to skip required steps",
@@ -1051,12 +1065,12 @@
       "group": "review",
       "summary": "Review-only or a five-round fix loop with explicit extension and fresh post-fix evidence",
       "when": "deciding round eligibility, blocking findings or review state",
-      "chars": 4640,
+      "chars": 4750,
       "file": ".claude/skills/shared/protocols/review-policy.md",
       "parts": [
         {
           "file": ".claude/skills/shared/protocols/review-policy.md",
-          "chars": 4640
+          "chars": 4750
         }
       ]
     },
@@ -1489,12 +1503,12 @@
       "group": "review",
       "summary": "Multilingual UI changes must include translation updates or an explicit user decision",
       "when": "reviewing a change that touches user-visible text in a multilingual project",
-      "chars": 1354,
+      "chars": 1405,
       "file": ".claude/skills/shared/protocols/translation-sync-check.md",
       "parts": [
         {
           "file": ".claude/skills/shared/protocols/translation-sync-check.md",
-          "chars": 1354
+          "chars": 1405
         }
       ]
     },
@@ -1643,12 +1657,12 @@
       "group": "spec-test",
       "summary": "Build all phases and write tests, review statically, then verify once with a mutation check",
       "when": "planning or running any code-changing task",
-      "chars": 2846,
+      "chars": 2968,
       "file": ".claude/skills/shared/protocols/verify-last-order.md",
       "parts": [
         {
           "file": ".claude/skills/shared/protocols/verify-last-order.md",
-          "chars": 2846
+          "chars": 2968
         }
       ]
     },

@@ -206,6 +206,16 @@
             "type": "command"
           }
         ]
+      },
+      {
+        "matcher": "AskUserQuestion|request_user_input|request_user_input_async|question|ask_question",
+        "hooks": [
+          {
+            "command": "node \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/question-quality-remind.cjs",
+            "timeout": 3,
+            "type": "command"
+          }
+        ]
       }
     ],
     "PostToolUseFailure": [
@@ -702,6 +712,15 @@
         "hooks": [
           {
             "command": "node \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/quality-skill-remind.cjs",
+            "type": "command"
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "command": "node \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/question-quality-remind.cjs",
+            "timeout": 3,
             "type": "command"
           }
         ]
