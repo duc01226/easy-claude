@@ -1,12 +1,12 @@
 {
-  "version": 10,
+  "version": 11,
   "policyVersion": "63c4bf701d76e1e55bb98c8cf95464f116fde8d3da3dea2f8058bd9e3577d433",
   "sourceHashes": {
     "universal-1": "e5037decd778b7f383d4d0c0674943476a6550d67b834aeec257eaf112849552",
     "universal-2": "da3e2365efaefb7e4a7ad4e3fe1e705fefc88a2b819f6d5c756375a0c15ede20",
     "universal-3": "ed225d70243a003e2f386e0a32aeab3dcf9ed26f09a1a553f001e58062de3d7a",
     "universal-4": "fab9d32d81739e3053d63adfe8b68bd6b1b53ff72f616024fc7b6ebd112bd900",
-    "route": "122ff62982f77194e92b5dcb6b12b2b853a30931433b12c7bd98ede4df5d4825",
+    "route": "8b1731dbaa95e1f46cd745d7e17e49a25e7db59b1506bad6dc21c23c049495fe",
     "catalog": "4c3eeea3e69f65f33675b1c458e7c7f541d466971f716a887912faa30d6c8c92",
     "core": "5091d68377dbf90dd21b3a670db5114e0a64c94a3e74235c9c76fb289b51b8f6"
   },
@@ -1404,7 +1404,7 @@
       "id": "route:21",
       "source": "route",
       "line": 21,
-      "sha256": "013e08f4e7120abd1a3fab64a2ef48fd5325735f48c075dbb9c4ca3df1b58470",
+      "sha256": "931596d2f1f09840312d37dbbb6cf6071d97e5e5b227a9f8e755f9b052334de0",
       "disposition": "defer",
       "destination": ".claude/skills/shared/workflow-first-gate.md",
       "readWhen": "before workflow selection or a routing exception",
@@ -1414,7 +1414,7 @@
       "id": "route:22",
       "source": "route",
       "line": 22,
-      "sha256": "d7db0736678414711721605497976e354328d3c08e9d55dde183ff567ed84e20",
+      "sha256": "2eb6eba2a75c7671572ca4e177790d5466b36d772a3578fa9fe8a10c3408683c",
       "disposition": "merge",
       "destination": ".claude/skills/shared/protocols/concise-workflow-route.md",
       "fullSources": [
@@ -1438,7 +1438,7 @@
       "id": "route:24",
       "source": "route",
       "line": 24,
-      "sha256": "e5fd7ea5b2f59264a4411c16b6ac88cb11a2e6fbaa3626d3fa6c8c31b2ad16cd",
+      "sha256": "ee507bbb4274be96f71106b977e274d9ab449269f06aadc6612973caa6822a8b",
       "disposition": "defer",
       "destination": ".claude/skills/shared/workflow-first-gate.md",
       "readWhen": "before workflow selection or a routing exception"

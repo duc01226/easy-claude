@@ -18,10 +18,10 @@
 > | Saved implementation plan or authored spec/test cases needing decisions validated | existing owner: `plan --mode=validate` or `spec [mode=clarify]` |
 > | Question, lookup, or trivial low-risk edit; one skill covers it | direct: plain answer or skill |
 > | Focused change (one module/policy, clear intent, no public-contract change) | custom-simple: only the canonical steps it needs |
-> | Non-trivial bug/regression, cause unknown or wide reach | `workflow-bugfix` |
-> | Non-trivial feature changing behavior or a contract across modules | `workflow-feature` (`workflow-big-feature` if large/ambiguous/research-heavy) |
+> | Non-trivial bug, cause unknown or wide reach | `workflow-bugfix` |
+> | Non-trivial feature changing a contract across modules | `workflow-feature` (`workflow-big-feature` if large/ambiguous/research-heavy) |
 > | Product vision, greenfield or release-scoped idea | owning idea/feature workflow; apply `isLargeIdea` and embed decomposition in its artifacts |
-> | Explicit roadmap/update/milestone-selection request | `product-roadmap`; the only writer (default `docs/product-roadmap.md`; config overrides) |
+> | Explicit roadmap/update/milestone-selection request | `product-roadmap`; the only writer of the product-roadmap artifact (configured at `docsRoots.productRoadmap.path`) |
 > | Milestone/large-idea scope needing adversarial failure/state/ownership/recovery analysis | conditional `scenario` before planning; no roadmap artifact |
 > | Other matching skill/workflow Use clause | that skill/workflow, verified from its definition |
 >
