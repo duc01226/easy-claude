@@ -77,3 +77,59 @@ test('TC-EA-ROUTE-003: feature, bugfix, refactor, greenfield and implement-spec 
     }
     assert.ok(workflows['workflow-implement-spec'].variants['greenfield-slice'], 'the greenfield first slice has its own implement-spec mode');
 });
+
+// Instructions are the shipped product here: assert routing decisions at every entry point,
+// while the evidence helper's process tests prove executable status outcomes separately.
+test('TC-PCI-093: UI source applicability follows rendered effects in every review mode', () => {
+    const workflow = workflows['workflow-review-changes'];
+    for (const sequence of [workflow.sequence, ...Object.values(workflow.variants).map(variant => variant.sequence)]) {
+        const source = occurrence(sequence, 'ui-design-review');
+        assert.equal(source.skill, 'ui-design');
+        for (const effect of ['templates', 'assets', 'configuration', 'callers']) assert.ok(source.applicability.when.includes(effect), effect);
+        assert.match(source.applicability.when, /not the sole trigger/);
+        assert.match(source.applicability.skipReason, /no actual UI surface changes/);
+        assert.match(source.applicability.skipReason, /NOT-APPLICABLE/);
+        assert.ok(sequence.indexOf(source) < sequence.indexOf(occurrence(sequence, 'experience-review')));
+    }
+});
+
+test('TC-PCI-093: standalone planning, review and PR carriers reach one shared UI acceptance owner', () => {
+    for (const skill of ['plan', 'changes-review', 'pull-request', 'pr-review', 'feature-implement', 'fix', 'test', 'test-review', 'workflow-review-changes']) {
+        const content = fs.readFileSync(path.join(repoRoot, '.claude', 'skills', skill, 'SKILL.md'), 'utf8');
+        assert.match(content, /- `experience-acceptance-contract`[^\n]+protocols\/experience-acceptance-contract\.md/, skill);
+        assert.match(content, /SYNC:experience-acceptance-contract:reminder/, skill);
+        assert.doesNotMatch(content, /<!-- SYNC:experience-acceptance-contract -->/, 'entrypoints discover the shared body instead of duplicating it');
+    }
+    const read = name => fs.readFileSync(path.join(repoRoot, '.claude', 'skills', name), 'utf8').replace(/\r\n/g, '\n');
+    const compact = read('commit-review/SKILL.md');
+    assert.match(compact, /UI changes: read \[policy\]\(\.\.\/shared\/protocols\/experience-acceptance-contract\.md\)/);
+    assert.doesNotMatch(compact, /PROTOCOL-GUIDES|<!-- SYNC:/, 'concise commit review retains its supported compact bridge');
+    const change = read('changes-review/SKILL.md');
+    assert.match(change, /even if no E2E file changed/);
+    assert.match(change, /--tests=defer[^\n]+static[^\n]+final verifier/);
+    const workflow = read('workflow-review-changes/SKILL.md');
+    assert.match(workflow, /--tests=defer[^\n]+without launching the app or runner/);
+    const pr = read('pull-request/SKILL.md');
+    assert.match(pr, /ui-evidence/);
+    assert.match(pr, /not `skippedByUser`/);
+    assert.match(pr, /Known failed checks[^\n]+remain blocking/);
+    const e2eEntry = read('e2e-test/SKILL.md');
+    assert.match(e2eEntry, /Actual UI changes require visual review under the shared acceptance contract/);
+    assert.match(e2eEntry, /waive a framework- or project-required gate or skip E2E execution/);
+    const experience = read('experience-review/SKILL.md');
+    assert.match(experience, /For UI-changing work, an unavailable/);
+    assert.match(experience, /a non-UI round becomes `ENVIRONMENT-BLOCKED`/);
+    const canonical = read('shared/sync-inline-versions.md');
+    const contract = canonical.split('## SYNC:experience-acceptance-contract\n')[1].split('\n---')[0];
+    assert.match(contract, /Every UI-changing task or pull request plans and performs `\/ui-design --mode=review`/);
+    assert.match(contract, /real E2E\/native interface/);
+    assert.match(contract, /`\/experience-review --rounds=0`/);
+    assert.match(contract, /--tests=defer[^\n]+later verifier instead of exercising early/);
+    assert.match(contract, /Unavailable|unavailable/);
+    assert.match(contract, /Actual failed checks\/known blocking defects[^\n]+still block/);
+    assert.match(contract, /Missing\/stale\/unread evidence never becomes PASS or N\/A/);
+    const e2e = read('e2e-test/references/mode-verify.md');
+    assert.doesNotMatch(e2e, /There is no framework-wide (?:visual|screenshot) default/);
+    assert.match(e2e, /actual UI changes under `experience-acceptance-contract`/i);
+    assert.match(e2e, /cannot waive a framework- or project-required visual gate/);
+});

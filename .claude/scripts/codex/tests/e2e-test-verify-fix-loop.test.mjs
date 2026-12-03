@@ -31,8 +31,9 @@ function defaultText(text) {
 const MODE_GATES = [
     /--visual-review=true\|false/,
     /explicit value, the project contract, and the task request/,
-    /There is no framework-wide screenshot default/,
-    /A user-supplied false value cannot waive a project-required visual gate/,
+    /Actual UI changes require visual review/,
+    /outside UI-changing work there is no screenshot default/,
+    /A user-supplied false value cannot waive a framework- or project-required visual gate/,
     /`e2eTesting\.execution`/,
     /`surfaceIds\[\]` → `experienceVerification\.surfaces\[\]` → `localRun`/,
     /Goal Contract whose required criterion/,
@@ -82,14 +83,15 @@ test('TC-E2EFL-001: e2e-test --mode=verify advertises --fix-loop and --visual-re
     assert.match(summary, /OPTIONAL `--fix-loop` MODE \(opt-in; absent flag = everything above unchanged\)/);
     const closing = text.slice(text.indexOf('## Closing Reminders'));
     assert.match(closing, /IMPORTANT MUST ATTENTION `--fix-loop` \(OPTIONAL mode — only when the flag is passed\)/);
-    assert.match(closing, /no framework-wide screenshot default/);
+    assert.match(closing, /outside UI-changing work there is no screenshot default/);
 });
 
 test('TC-E2EFL-002: --fix-loop carries every retired convergence gate and no gate can be dropped silently', () => {
     const mode = modeText(read(SKILL));
     assertModeGates(mode);
     for (const [from, to] of [
-        ['A user-supplied false value cannot waive a project-required visual gate', 'A user-supplied false value skips any visual gate'],
+        ['Actual UI changes require visual review', 'UI changes have optional review'],
+        ['A user-supplied false value cannot waive a framework- or project-required visual gate', 'A user-supplied false value skips any visual gate'],
         ['Round Integrity Check', 'round summary'],
         ['WITHOUT `--fix-loop`', 'with `--fix-loop`'],
         ['invoke `/investigate --mode=debug` inline', 'patch the failing line']

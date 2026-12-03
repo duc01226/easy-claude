@@ -55,6 +55,8 @@ Route other specialist depth only where applicable: architecture, domain-analysi
 
 **Test review (mandatory skill call):** always invoke `$test-review` on the complete review target in every review and re-review pass — `--review-only` in review-only mode, `--fix-loop --loop-owner=caller` inside a fixing loop — including documentation-only and zero-finding passes, where it records `N/A — no testable change` with the inspected paths. It is the single owner of test-layer routing (`SYNC:test-review-gate`): it maps each changed behavior to its tests per layer and routes each applicable layer to its owner's review mode — the integration owner's eight test-quality gates included — so this skill dispatches no layer review itself. Merge its findings, its `Test review:` line and its `Spec sync:` result into this review. `--defer=tests` may hand the call only to a named caller step that runs it as a gate (`workflow-review-changes` → `tests-review`); deferral never waives it, and naming the skill or applying its checklist inline does not satisfy the call.
 
+**UI verification (conditional on actual UI effects):** inspect changed behavior and callers, including templates, assets and configuration; filename patterns are discovery hints. Run `$ui-design --mode=review` for the source lens unless a named specialist caller owns it. A UI-changing task requires real changed-journey E2E and `$experience-review --rounds=0` of current screenshots/logs even if no E2E file changed. Reuse the final exercise. With `--tests=defer`, keep this pass static and name the final verifier for both runtime lenses. Report unavailable proof as UNVERIFIED with attempted check, gap, reason and next owner; known failures and stricter gates stay blocking. Apply the shared acceptance contract, never infer a visual pass from runner success.
+
 Executable E2E/browser/user-flow test quality is judged by `$test-review`'s E2E layer under `.claude/skills/shared/e2e-quality-protocol.md`; a document merely naming E2E is not a trigger. When this skill owns execution, invoke `$e2e-test --mode=verify` report-only for applicable executable E2E changes and run the required test proof. With `--defer=tests` or `--tests=defer`, keep static coverage review and record the named verifier for the required proof. Required checks that cannot run stay unavailable, never PASS.
 
 ### Domain entity quality (conditional task)
@@ -112,6 +114,8 @@ Read [references/fix-loop.md](references/fix-loop.md) before running a standalon
 - `translation-sync-check` — Multilingual UI changes must include translation updates or an explicit user decision; reviewing a change that touches user-visible text in a multilingual project → .claude/skills/shared/protocols/translation-sync-check.md
 - `understand-code-first` — Read and trace the target and existing patterns before changing code; planning or editing code → .claude/skills/shared/protocols/understand-code-first.md
 - `whole-diff-correctness` — Read a behavior-changing diff once as one change and hunt cross-file defects through real situations; reviewing a behavior-changing diff → .claude/skills/shared/protocols/whole-diff-correctness.md
+
+- `experience-acceptance-contract` — Review and evidence contract for a user-facing or observable surface; a change creates or changes a user-facing or observable surface → .claude/skills/shared/protocols/experience-acceptance-contract.md
 
 <!-- PROTOCOL-GUIDES:END -->
 
@@ -324,3 +328,9 @@ Preserve exact scope, evidence and applicable gates. Default review-only; fix-lo
 **Security harness:** protect authority and secrets; prove controls at their boundary; keep checks proportionate (`SH-1`–`SH-8`). Reuse project tools and warranted local/CI/full checks. A baseline never silently accepts live secrets or exploitable risk; configured/skipped/unverified is not PASS. Read `.claude/docs/security-harness-catalog.md` for selection, cadence and exact expiring exceptions. Coding-agent containment applies without an AI product; AE/AF owns model-feature depth.
 
 <!-- /SYNC:security-harness-gate:reminder -->
+
+<!-- SYNC:experience-acceptance-contract:reminder -->
+
+**MUST ATTENTION** UI changes require source design/UX review, real changed-journey E2E and opened final-candidate screenshots/logs, even when no E2E file changed. Plan the matrix; defer runtime to the named final verifier; reuse its exercise. Unavailable proof permits a clearly marked UNVERIFIED handoff with reason and next owner, never PASS or N/A; actual failures and stricter project gates remain blocking. Classify surfaces, poll readiness, use native waits, capture/read logs and evidence, preserve expectations and keep OBSERVED/JUDGED/HUMAN-ACCEPTED distinct. Structural `ui-evidence` completeness is not design or human approval. Runtime ERRORs are defects; warnings advisory. Never silence logs, invent measurements, upload media without consent or auto-promote baselines; ordinary tests stay model-free.
+
+<!-- /SYNC:experience-acceptance-contract:reminder -->

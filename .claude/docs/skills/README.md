@@ -6,6 +6,8 @@ Read this guide when discovering, executing or authoring framework skills. **MUS
 
 Read [framework-benchmark](../../skills/framework-benchmark/SKILL.md) when comparing the complete framework with raw work on qualified fictional tasks, a committed consumer project or a reusable public-source template. Its corpus guide covers generic context preparation, archives and healthy/defective reviewer controls; its running guide covers native account execution and equally equipped independent assessment. Its `compare` command turns several saved runs into one task-level verdict, reporting insufficient evidence until enough tasks are decisive. Mechanical checks do not establish a framework quality gain.
 
+Read [UI verification policy](../configuration/experience-verification.md#ui-changing-tasks-and-pull-requests) for the shared planning/review/PR contract: source design review, real changed-journey E2E and inspected screenshots/logs; unavailable proof allows a clearly marked UNVERIFIED handoff. Existing specialist skills own each lens.
+
 ## Quick Summary
 
 **Goal:** Discover, execute and author portable skills through the active host while preserving canonical ownership and required gates.

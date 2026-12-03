@@ -7,6 +7,8 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const {
+    assessUiEvidence,
+    UI_EVIDENCE_LIMITS,
     canPromoteBaseline,
     classifyBaselineComparison,
     deriveReviewStatus,
@@ -493,4 +495,192 @@ test('TC-PCI-086: an explicit user skip is recorded in place of runtime evidence
         'NOT-OBSERVABLE',
         'no observable surface still means no section'
     );
+});
+
+function uiRecord(overrides = {}) {
+    return reviewed({ captures: [{ path: 'tmp/evidence/checkout/confirm.png', kind: 'screenshot', read: true, redacted: true }], ...overrides });
+}
+
+function unavailableUiRecord(overrides = {}) {
+    return {
+        schemaVersion: 1,
+        reviewId: 'unavailable-ui',
+        purpose: 'Review the changed checkout UI.',
+        surfaceId: 'checkout',
+        mode: 'review',
+        candidateTree: TREE,
+        applicability: 'ENVIRONMENT-BLOCKED',
+        reason: 'runner unavailable',
+        evidenceRefs: ['diagnostics'],
+        blockingCount: 0,
+        ...overrides
+    };
+}
+
+function uiInput(overrides = {}) {
+    return { uiChange: true, candidateTree: TREE, surfaceIds: ['checkout'], records: [uiRecord()], ...overrides };
+}
+
+test('TC-PCI-093: every required UI surface needs current inspected redacted screen evidence', () => {
+    const input = uiInput();
+    const original = JSON.stringify(input);
+    const result = assessUiEvidence(input);
+    assert.deepEqual(result, {
+        status: 'COMPLETE',
+        complete: true,
+        canHandoff: true,
+        reasons: [],
+        surfaces: [{ surfaceId: 'checkout', status: 'COMPLETE', reasons: [] }]
+    });
+    assert.equal(JSON.stringify(input), original, 'assessment cannot accept or mutate evidence');
+    assert.equal(hasExplicitAcceptance(input.records[0]), false, 'complete evidence is never human acceptance');
+    const sha256 = 'c'.repeat(64);
+    assert.equal(assessUiEvidence(uiInput({ candidateTree: sha256, records: [uiRecord({ candidateTree: sha256 })] })).status, 'COMPLETE');
+    assert.equal(
+        assessUiEvidence(uiInput({ records: [uiRecord({ candidateTree: OLD_TREE }), uiRecord()] })).status,
+        'COMPLETE',
+        'old evidence does not invalidate the sole current review'
+    );
+    assert.equal(
+        assessUiEvidence(uiInput({ surfaceIds: ['checkout', 'profile'], records: [uiRecord(), uiRecord({ surfaceId: 'profile' })] })).status,
+        'COMPLETE'
+    );
+    const incomplete = [
+        [],
+        [uiRecord({ candidateTree: OLD_TREE })],
+        [uiRecord({ candidateTree: undefined })],
+        [uiRecord({ captures: [] })],
+        [uiRecord({ captures: [{ path: 'log', kind: 'log', read: true, redacted: true }] })],
+        [uiRecord({ blockingCount: undefined })],
+        [uiRecord({ schemaVersion: 99 })],
+        [uiRecord(), uiRecord()],
+        [uiRecord({ surfaceId: 'unrelated' })],
+        [uiRecord({ captures: [{ path: 'screen', kind: 'screenshot', read: false, redacted: true }] })],
+        [uiRecord({ captures: [{ path: 'screen', kind: 'screenshot', read: true, redacted: false }] })],
+        [reviewed()], // one good screenshot cannot cover another unread screenshot
+        ...['PARTIAL', 'NOT-VERIFIABLE'].map(result => [uiRecord({ judgments: [{ ...applicable().judgments[0], result }] })]),
+        ...['NOT-APPLICABLE', 'ENVIRONMENT-BLOCKED'].map(applicability => [unavailableUiRecord({ applicability })])
+    ];
+    for (const records of incomplete) {
+        const verdict = assessUiEvidence(uiInput({ records }));
+        assert.equal(verdict.status, 'UNVERIFIED', JSON.stringify(records));
+        assert.equal(verdict.complete, false);
+        assert.equal(verdict.canHandoff, true, 'unavailable proof allows only an explicit unverified handoff');
+        assert.ok(verdict.reasons.length > 0);
+        if (records[0]?.applicability !== undefined && records[0].applicability !== 'APPLICABLE') {
+            assert.equal(validateEvidenceRecord(records[0]).valid, true, 'blocked fixture reaches the real applicability boundary');
+            assert.match(verdict.reasons[0], /required UI surface is (?:NOT-APPLICABLE|ENVIRONMENT-BLOCKED): runner unavailable/);
+        }
+    }
+    assert.equal(assessUiEvidence(uiInput({ surfaceIds: ['checkout', 'profile'] })).status, 'UNVERIFIED', 'one surface never covers another');
+});
+
+test('TC-PCI-094: a known UI failure cannot be hidden by missing, duplicate or incomplete proof', () => {
+    for (const failed of [
+        uiRecord({ blockingCount: 1 }),
+        uiRecord({ judgments: [{ ...applicable().judgments[0], result: 'FAIL' }] }),
+        unavailableUiRecord({ blockingCount: 1 }),
+        unavailableUiRecord({ applicability: 'NOT-APPLICABLE', blockingCount: 1 })
+    ]) {
+        assert.equal(validateEvidenceRecord(failed).valid, true, 'known-blocker fixtures must reach the real boundary');
+        for (const records of [[failed], [uiRecord(), failed], [failed, uiRecord({ schemaVersion: 99 })]]) {
+            const verdict = assessUiEvidence(uiInput({ surfaceIds: ['checkout', 'missing'], records }));
+            assert.equal(verdict.status, 'FAILED');
+            assert.equal(verdict.canHandoff, false);
+            assert.equal(verdict.complete, false);
+        }
+    }
+    for (const applicability of ['ENVIRONMENT-BLOCKED', 'NOT-APPLICABLE']) {
+        const unavailable = assessUiEvidence(uiInput({ records: [unavailableUiRecord({ applicability })] }));
+        assert.equal(unavailable.status, 'UNVERIFIED', 'unavailable capability itself is not a defect');
+        assert.equal(unavailable.canHandoff, true);
+    }
+    assert.equal(
+        assessUiEvidence(uiInput({ records: [uiRecord({ candidateTree: OLD_TREE, blockingCount: 1 }), uiRecord()] })).status,
+        'COMPLETE',
+        'a failure from an older candidate is not a current verdict'
+    );
+});
+
+test('TC-PCI-095: no-UI applicability needs an explicit inspected-scope reason', () => {
+    const result = assessUiEvidence({ uiChange: false, reason: 'Only internal evidence tooling changed.' });
+    assert.equal(result.status, 'NOT-APPLICABLE');
+    assert.equal(result.complete, false);
+    assert.equal(result.canHandoff, true);
+    assert.deepEqual(result.surfaces, []);
+    assert.equal(assessUiEvidence({ uiChange: false, reason: 'x'.repeat(4096) }).status, 'NOT-APPLICABLE');
+    for (const reason of [undefined, '', ' ', ' padded', 'bad\nreason', 'x'.repeat(4097)])
+        assert.throws(() => assessUiEvidence({ uiChange: false, reason }), /reason/);
+});
+
+test('UI assessment rejects malformed scope and bounds per-call work without narrowing it', () => {
+    for (const value of [null, [], 'record']) assert.throws(() => assessUiEvidence(value), /input/);
+    for (const uiChange of [undefined, 'true', 1]) assert.throws(() => assessUiEvidence({ uiChange }), /uiChange/);
+    for (const candidateTree of [undefined, 'not-a-tree', 'A'.repeat(40), 'a'.repeat(41)])
+        assert.throws(() => assessUiEvidence(uiInput({ candidateTree })), /candidateTree/);
+    for (const surfaceIds of [
+        undefined,
+        [],
+        ['checkout', 'checkout'],
+        [''],
+        [' padded'],
+        ['x'.repeat(257)],
+        [null],
+        Array.from({ length: 65 }, (_, i) => `surface-${i}`)
+    ]) {
+        assert.throws(() => assessUiEvidence(uiInput({ surfaceIds })), /surfaceIds/);
+    }
+    for (const records of [null, {}, [null], [{}], [{ surfaceId: 1 }], Array(257).fill(uiRecord())])
+        assert.throws(() => assessUiEvidence(uiInput({ records })), /record/i);
+    const longId = 'x'.repeat(256);
+    assert.equal(assessUiEvidence(uiInput({ surfaceIds: [longId], records: [uiRecord({ surfaceId: longId })] })).status, 'COMPLETE');
+    const surfaceIds = Array.from({ length: UI_EVIDENCE_LIMITS.surfaces }, (_, i) => `surface-${i}`);
+    const records = surfaceIds.map(surfaceId => uiRecord({ surfaceId }));
+    assert.equal(assessUiEvidence(uiInput({ surfaceIds, records })).surfaces.length, 64);
+    const padded = [uiRecord(), ...Array.from({ length: 255 }, (_, i) => uiRecord({ surfaceId: `other-${i}` }))];
+    assert.equal(assessUiEvidence(uiInput({ records: padded })).status, 'COMPLETE');
+    assert.equal(assessUiEvidence(uiInput({ records: undefined })).status, 'UNVERIFIED');
+    for (const field of ['observations', 'judgments']) {
+        const entry = applicable()[field][0];
+        assert.equal(assessUiEvidence(uiInput({ records: [uiRecord({ [field]: Array(512).fill(entry) })] })).status, 'COMPLETE');
+        const bounded = assessUiEvidence(uiInput({ records: [uiRecord({ [field]: Array(513).fill(entry) })] }));
+        assert.equal(bounded.status, 'UNVERIFIED');
+        assert.match(bounded.reasons.join(' '), /bound/);
+    }
+});
+
+test('TC-PCI-093: ui-evidence CLI reports metadata and never writes or promotes a baseline', () => {
+    const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'ui-evidence-'));
+    try {
+        const baseline = path.join(cwd, 'baseline.json');
+        fs.writeFileSync(baseline, 'keep accepted baseline');
+        for (const [input, expected] of [
+            [uiInput(), 'COMPLETE'],
+            [uiInput({ records: [] }), 'UNVERIFIED'],
+            [uiInput({ records: [uiRecord({ blockingCount: 1 })] }), 'FAILED']
+        ]) {
+            const run = spawnSync(process.execPath, [path.resolve(__dirname, '../lib/experience-verification.cjs'), 'ui-evidence'], {
+                cwd,
+                input: JSON.stringify(input),
+                encoding: 'utf8',
+                windowsHide: true
+            });
+            assert.equal(run.status, 0, run.stderr);
+            assert.equal(JSON.parse(run.stdout).status, expected);
+            assert.equal(run.stderr, '');
+        }
+        const invalid = spawnSync(process.execPath, [path.resolve(__dirname, '../lib/experience-verification.cjs'), 'ui-evidence'], {
+            cwd,
+            input: '{}',
+            encoding: 'utf8',
+            windowsHide: true
+        });
+        assert.equal(invalid.status, 2);
+        assert.equal(invalid.stdout, '');
+        assert.match(invalid.stderr, /uiChange/);
+        assert.equal(fs.readFileSync(baseline, 'utf8'), 'keep accepted baseline');
+        assert.deepEqual(fs.readdirSync(cwd), ['baseline.json']);
+    } finally {
+        fs.rmSync(cwd, { recursive: true, force: true });
+    }
 });

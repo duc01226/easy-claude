@@ -5,6 +5,17 @@ what users or downstream consumers actually experience. It is deliberately
 not a web-test setting and does not replace a project’s existing test, lint,
 accessibility, device, API, CLI, or generator tooling.
 
+## Contents
+
+- [Relationship to E2E execution](#relationship-to-e2e-execution)
+- [Minimal shape](#minimal-shape)
+- [Local bring-up (`localRun`)](#local-bring-up-localrun)
+- [Runtime-log and visual evidence](#runtime-log-and-visual-evidence)
+- [Lifecycle](#lifecycle)
+- [Honest non-applicability](#honest-non-applicability)
+- [Acceptance record](#acceptance-record)
+- [UI-changing tasks and pull requests](#ui-changing-tasks-and-pull-requests)
+
 ## Relationship to E2E execution
 
 `experienceVerification` owns observable surfaces, local lifecycle ownership,
@@ -178,3 +189,58 @@ An accepted record names `acceptedBy`, `acceptedAt`, `intentRef`,
 confidence, a passing automated test, a generated screenshot, or a current
 implementation is never a substitute for that record. Ordinary regression
 tests remain model-free and reproducible without an AI service.
+
+
+## UI-changing tasks and pull requests
+
+Read `.claude/skills/shared/protocols/experience-acceptance-contract.md` when a task
+changes an actual UI surface. Classification follows rendered behavior and callers,
+including templates, assets and configuration; a file extension alone proves neither
+applicability nor absence. Plans name the changed journeys, relevant states, supported
+viewports/input modes and the final verification owner.
+
+The required lenses are `/ui-design --mode=review` for source design/UX and accessibility,
+a real changed-journey E2E walkthrough through the configured runner or native interface,
+and `/experience-review` of the actual screenshots and runtime logs. Perform source review
+first and reuse one final runtime exercise for the latter two lenses. `--tests=defer`
+assigns that exercise to the named later verifier. UI changes require visual review even
+without changed E2E files; `--visual-review=false` cannot waive this requirement.
+
+An unavailable app, runner, fixture or screenshot-inspection capability permits a
+clearly marked **UNVERIFIED** handoff: attempted check, missing proof, reason, next
+owner/action. No additional bypass question is required. It is neither PASS nor a
+user-requested skip. Known failed checks, blocking defects and stricter project gates
+still block their own verdicts. No UI effect needs evidence-backed N/A. Report the three
+lens statuses separately and limit a clean claim to the checked scope.
+
+### Structural UI evidence check
+
+Node with built-ins only, portable across Windows, macOS and Linux (probe: `node --version`):
+
+```text
+node .claude/scripts/lib/experience-verification.cjs ui-evidence
+```
+
+Supply a JSON object on stdin with `uiChange: true`, the current `candidateTree`,
+`surfaceIds` naming every required UI surface, and `records` containing the existing
+runtime evidence records. For each required surface the checker needs one reconciled
+valid applicable record of that candidate, explicit zero `blockingCount`, all PASS
+judgments, and at least one screenshot; every included screenshot must be read and
+redacted. An old record cannot supply current proof, and a known current failure
+cannot be hidden by conflicting records or another surface's missing proof.
+
+`COMPLETE` means only supplied runtime metadata is structurally complete;
+`UNVERIFIED` allows a labelled handoff; `FAILED` preserves a known failure and denies
+that handoff. `NOT-APPLICABLE` requires `uiChange: false` and a printable bounded
+`reason`. `complete` is true only for COMPLETE. `canHandoff` does not grant acceptance,
+publication permission or clearance of any stricter gate. A well-formed decision exits
+0, including FAILED/UNVERIFIED; malformed input exits 2. Callers must inspect the status.
+
+Per call: at most 64 unique surface IDs (256 characters each), 256 records and 512
+observations/judgments per current record; the existing record validator also bounds
+strings and captures. These are review-batch bounds, not project size limits. Reconcile
+larger matrices across explicit batches without dropping scope; an oversized current
+record stays UNVERIFIED and an oversized scope is rejected. The helper never launches
+an app, reads an image, authenticates reviewer claims, saves a receipt, approves design,
+accepts evidence or promotes a baseline. Existing record validation and PR rendering
+remain compatible. Media attachment keeps its separate per-PR consent.

@@ -5,11 +5,23 @@ feature_code: 'PCI'
 entities: ['ProjectSettings', 'NoticeRecord', 'FeatureMapEntry', 'RuntimeEvidence']
 status: draft
 owner: 'Framework maintainers'
-last_updated: '2026-11-17'
+last_updated: '2026-12-03'
 scope_mode: FRAMEWORK-LIBRARY
 ---
 
 # Project Context Intake — Feature Spec
+
+## Contents
+
+- [Related Documentation](#related-documentation)
+- [1. Overview](#1-overview)
+- [2. Glossary](#2-glossary)
+- [3. User Stories & Acceptance Criteria](#3-user-stories--acceptance-criteria)
+- [4. Business Rules](#4-business-rules)
+- [5. Domain Model](#5-domain-model)
+- [6. Process Flows](#6-process-flows)
+- [7. Permissions & Roles](#7-permissions--roles)
+- [8. Test Specifications](#8-test-specifications)
 
 ## Related Documentation
 
@@ -87,6 +99,9 @@ As a pull-request reviewer, I want the description to show what a runtime review
 - **AC-PCI-14:** Given a change to an observable surface and no runtime review of that version, when the pull request is described, then the description says there is no runtime evidence and why; a change with no observable surface gets no such section; a final branch review reports missing or older evidence as a finding. **BR-PCI-07**.
 - **AC-PCI-16:** Given a change to an observable surface and the developer explicitly asks to skip runtime evidence for that pull request, when the description is written, then it records the skip and the reason instead of evidence, offers no capture, and the final branch review does not report the recorded skip as a finding. **BR-PCI-07**.
 - **AC-PCI-15:** Given captures that were inspected and redacted, when the pull request is described, then they are attached only after the developer says yes for that pull request; otherwise they stay local and the description says so. **BR-PCI-08**.
+
+- **AC-PCI-21:** Given work that changes a user-facing visual surface, when verification is planned or reported, then source design review, a real journey walkthrough and inspected screen/log evidence are assigned and reported separately for the same reviewed version. **BR-PCI-11**.
+- **AC-PCI-22:** Given unavailable visual verification capability, when work is handed off, then the handoff is explicitly unverified with the attempted check, missing proof, reason and next owner; known failures remain blocking. **BR-PCI-11**.
 
 ### US-PCI-05: Keep project documents in step with a pull request
 
@@ -186,6 +201,27 @@ When a runtime review had to work out how to start, check and stop a surface, an
 
 [Source: rule/framework.contextdelivery/DocsStayInStep]
 
+### BR-PCI-11: Visual verification distinguishes complete proof, missing proof and failure [HARD]
+
+Every change that affects a user-facing visual surface plans and reports source design review,
+a real changed-journey walkthrough and inspection of actual screens and runtime signals,
+even when no journey test was edited. Applicability follows observable effects and affected
+callers. Review considers the project's design authority, relevant states, supported sizes
+and input methods. The final exercise may supply both journey and visual evidence.
+
+For every required surface, complete runtime proof belongs to the reviewed version, has
+one reconciled valid applicable review, has no blocking findings or failed or incomplete
+judgment, and includes inspected, redacted screen evidence. Missing, old, conflicting,
+invalid, unread or unredacted proof never becomes a pass or absence of applicability.
+An unavailable capability allows a clearly marked unverified handoff with the attempted
+check, missing proof, reason and next owner. It needs no additional bypass decision.
+A known failure remains blocking even when other proof is missing or conflicting;
+stricter project requirements retain their authority. Complete proof is neither design
+approval nor human acceptance. A claim of no blocking issues states its checked scope.
+No visual effect requires an evidence-backed reason. Captures retain separate sharing consent.
+
+[Source: rule/framework.contextdelivery/UiVerificationCompleteness]
+
 ## 5. Domain Model
 
 | Concept | Facts | Ownership |
@@ -271,7 +307,7 @@ No graphical view or navigation surface is owned here; outcomes appear in the as
 
 ## 8. Test Specifications
 
-Test summary: 30 cases — 1 core preservation, 1 repair-access preservation, 4 validation/notice, 2 refresh workflow, 1 rejection boundary, 2 properties, 10 feature map, 7 runtime evidence, 2 docs staleness. Property domains cover state-transition eligibility; arithmetic, conservation, inverse and commutativity classes are inapplicable to this read-only intake choice.
+Test summary: 33 cases — 1 core preservation, 1 repair-access preservation, 4 validation/notice, 2 refresh workflow, 1 rejection boundary, 2 properties, 10 feature map, 10 runtime evidence, 2 docs staleness. Property domains cover state-transition eligibility; arithmetic, conservation, inverse and commutativity classes are inapplicable to this read-only intake choice.
 
 ### Core preservation
 
@@ -1021,4 +1057,81 @@ And a bypass with an explicit reason passes and is recorded, while an empty reas
 **Evidence:** `[Source: rule/framework.contextdelivery/DocsStayInStep]`
 **Related Behaviors:** `operation/framework.contextdelivery/ProjectContextIntake`, `test/framework.contextdelivery/ProjectContextIntake`
 **CoveredBy:** `.claude/scripts/tests/docs-staleness-check.test.cjs::TC-PCI-092: a verified-fresh record counts only for the exact change it was made for`, `.claude/scripts/tests/docs-staleness-check.test.cjs::TC-PCI-092: a bypass needs an explicit reason, passes and carries the line for the PR body`, `.claude/scripts/tests/docs-staleness-check.test.cjs::TC-PCI-092: the change fingerprint follows content, not only paths`, `.claude/scripts/tests/docs-staleness-check.test.cjs::TC-PCI-091/092: the CLI checks a real branch: fail, record, edit voids, update passes, bypass is recorded`
+**Status:** Tested
+
+
+#### TC-PCI-093: Every required visual surface needs current inspected proof [P1]
+
+**Objective:** Protect BR-PCI-11 and AC-PCI-21–22.
+**Business Intent / Invariant Guarded:** Complete proof covers every required surface in the reviewed version without implying human acceptance.
+**Preconditions:** The reviewed version and required surfaces have been identified from the work.
+**Real-World Reachability:** A developer hands off a visual change or explains why a tooling change has no visual effect.
+**Demo Flow:** Assess the supplied review evidence and read its explicit verdict.
+
+```gherkin
+Given visual work with a fixed required surface set
+When its current evidence is assessed
+Then only valid applicable reconciled reviews with no blocking or incomplete judgment and inspected redacted screen evidence count as complete
+```
+
+**Expected Result:** Complete proof covers every required surface in the reviewed version without implying human acceptance.
+**Acceptance Criteria:** The stated outcome holds for every supplied required surface; a contrary outcome fails.
+**Test Data:** Current and old versions; multiple surfaces; read and redaction flags.
+**Edge Cases:** Missing, invalid, conflicting, partial or unread proof remains unverified; old failures do not condemn a newer valid review.
+**Evidence:** `[Source: rule/framework.contextdelivery/UiVerificationCompleteness]`
+**Related Behaviors:** `rule/framework.contextdelivery/RuntimeEvidenceForReviewers`
+**CoveredBy:** `.claude/scripts/tests/experience-verification.test.cjs::TC-PCI-093`
+**Status:** Tested
+
+**Property:**
+- **inputDomain:** Every required surface set and current, old, missing, conflicting, invalid, incomplete or unread review combination within the supported review scope.
+- **invariant:** Complete proof requires all required surfaces to have valid current inspected proof; completeness never implies owner acceptance.
+- **boundaryCounterCase:** Remove the only inspected screenshot or add one required uncovered surface: the verdict becomes unverified.
+
+
+#### TC-PCI-094: Known failure survives incomplete or conflicting proof [P1]
+
+**Objective:** Protect BR-PCI-11 and AC-PCI-21–22.
+**Business Intent / Invariant Guarded:** No known current failure can become an unverified handoff merely because other proof is missing.
+**Preconditions:** The reviewed version and required surfaces have been identified from the work.
+**Real-World Reachability:** A developer hands off a visual change or explains why a tooling change has no visual effect.
+**Demo Flow:** Assess the supplied review evidence and read its explicit verdict.
+
+```gherkin
+Given a current failed judgment or blocking finding
+When another surface is missing or another current review conflicts
+Then the result remains failed and the handoff is denied
+```
+
+**Expected Result:** No known current failure can become an unverified handoff merely because other proof is missing.
+**Acceptance Criteria:** The stated outcome holds for every supplied required surface; a contrary outcome fails.
+**Test Data:** Failed judgment and positive blocking count, alone and with competing records.
+**Edge Cases:** Missing proof never erases failure; a different reviewed version does not supply a current verdict.
+**Evidence:** `[Source: rule/framework.contextdelivery/UiVerificationCompleteness]`
+**Related Behaviors:** `rule/framework.contextdelivery/RuntimeEvidenceForReviewers`
+**CoveredBy:** `.claude/scripts/tests/experience-verification.test.cjs::TC-PCI-094`
+**Status:** Tested
+
+
+#### TC-PCI-095: Absence of a visual effect requires a reason [P1]
+
+**Objective:** Protect BR-PCI-11 and AC-PCI-21–22.
+**Business Intent / Invariant Guarded:** Only an inspected scope without visual effects is not applicable.
+**Preconditions:** The reviewed version and required surfaces have been identified from the work.
+**Real-World Reachability:** A developer hands off a visual change or explains why a tooling change has no visual effect.
+**Demo Flow:** Assess the supplied review evidence and read its explicit verdict.
+
+```gherkin
+Given work with no visual effect
+When applicability is reported
+Then a nonblank bounded reason is required and no completed visual proof is claimed
+```
+
+**Expected Result:** Only an inspected scope without visual effects is not applicable.
+**Acceptance Criteria:** The stated outcome holds for every supplied required surface; a contrary outcome fails.
+**Test Data:** A reason for internal tooling; blank, malformed and oversized reasons.
+**Edge Cases:** An unavailable surface cannot be classified as absent.
+**Evidence:** `[Source: rule/framework.contextdelivery/UiVerificationCompleteness]`
+**Related Behaviors:** `rule/framework.contextdelivery/RuntimeEvidenceForReviewers`
+**CoveredBy:** `.claude/scripts/tests/experience-verification.test.cjs::TC-PCI-095`
 **Status:** Tested

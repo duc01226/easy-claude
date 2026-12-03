@@ -20,6 +20,8 @@
 - [Testing](#testing)
 - [Related Documentation](#related-documentation)
 
+Read [UI verification policy](../configuration/experience-verification.md#ui-changing-tasks-and-pull-requests) when UI-changing work needs design review, real E2E and inspected screen evidence. The existing quality-skill reminder routes these checks; it is advisory guidance, never proof that a check ran.
+
 ## Overview
 
 Hooks are Node.js scripts (`.cjs`, plus one `.js`) that execute at specific Claude Code lifecycle events, enabling session initialization, safety gates, graph maintenance, code formatting, and optional runtime guidance. The universal framework rules (the `universal` group of `protocol-groups.json`), the workflow route (profile-specific gate cues and catalog delivery, in the mode each person chose) and the project skill-overlay reminder arrive only from runtime hooks; the root `CLAUDE.md` holds project information only. Mode `on` requires working hooks; intentional `quiet` and `off` modes are supported. Read [runtime modes](../configuration/README.md#framework-runtime-mode) to configure them.

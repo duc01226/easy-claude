@@ -465,6 +465,7 @@ AGENT_QUALITY_BLOCKS = {
         "test-architecture-execution-contract", "test-review-gate",
         # Visual baseline/generation handoff (twin: E2E visual-review skills).
         "e2e-visual-design-contract",
+        "experience-acceptance-contract",  # runtime exercise/evidence owner; static roles keep caller-only bridges
         # Same author-side gap as `tester`: clause 5 "Tests verify intent"
         # (/why-review F-M1).
         "logic-and-intention-review",

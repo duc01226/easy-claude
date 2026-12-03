@@ -3633,8 +3633,8 @@
           "args": "--mode=review --fix-loop --loop-owner=caller",
           "role": "optional",
           "applicability": {
-            "when": "The diff contains files matching the project's configured frontend/UI file patterns.",
-            "skipReason": "No frontend/UI files are in the diff; record the inspected paths."
+            "when": "The diff creates or changes actual user-facing UI behavior, layout, styling or interaction through source, templates, assets, configuration or affected callers; configured frontend/UI file patterns are discovery hints, not the sole trigger.",
+            "skipReason": "After inspecting the diff and affected callers, no actual UI surface changes; record NOT-APPLICABLE with the inspected paths."
           }
         },
         {
@@ -3865,8 +3865,8 @@
               "args": "--mode=review --review-only",
               "role": "optional",
               "applicability": {
-                "when": "The diff contains files matching the project's configured frontend/UI file patterns.",
-                "skipReason": "No frontend/UI files are in the diff; record the inspected paths."
+                "when": "The diff creates or changes actual user-facing UI behavior, layout, styling or interaction through source, templates, assets, configuration or affected callers; configured frontend/UI file patterns are discovery hints, not the sole trigger.",
+                "skipReason": "After inspecting the diff and affected callers, no actual UI surface changes; record NOT-APPLICABLE with the inspected paths."
               }
             },
             {
@@ -4043,8 +4043,8 @@
               "args": "--mode=review --fix-loop --loop-owner=caller",
               "role": "optional",
               "applicability": {
-                "when": "The diff contains files matching the project's configured frontend/UI file patterns.",
-                "skipReason": "No frontend/UI files are in the diff; record the inspected paths."
+                "when": "The diff creates or changes actual user-facing UI behavior, layout, styling or interaction through source, templates, assets, configuration or affected callers; configured frontend/UI file patterns are discovery hints, not the sole trigger.",
+                "skipReason": "After inspecting the diff and affected callers, no actual UI surface changes; record NOT-APPLICABLE with the inspected paths."
               }
             },
             {

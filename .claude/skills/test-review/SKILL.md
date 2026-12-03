@@ -172,6 +172,8 @@ Before Step 1, resolve project overlays targeting `test-review` (the project ski
 - `test-review-gate` — Every review of a change reviews its tests per layer through one owner; reviewing a change, a branch, a pull request or a commit, or the tests of one → .claude/skills/shared/protocols/test-review-gate.md
 - `verify-last-order` — Build all phases and write tests, review statically, then verify once with a mutation check; planning or running any code-changing task → .claude/skills/shared/protocols/verify-last-order.md
 
+- `experience-acceptance-contract` — Review and evidence contract for a user-facing or observable surface; a change creates or changes a user-facing or observable surface → .claude/skills/shared/protocols/experience-acceptance-contract.md
+
 <!-- PROTOCOL-GUIDES:END -->
 
 <!-- SYNC:test-review-gate:reminder -->
@@ -215,3 +217,9 @@ Before Step 1, resolve project overlays targeting `test-review` (the project ski
 - **MUST ATTENTION** static review only; `--prove-tests` from a review-only caller with no later verify step is the one exception, and then this skill owns that review's single test run.
 - **NEVER** accept a retry, skip, widened timeout, weakened assertion or a coverage percentage as a fix or proof; an untested changed behavior is HIGH, and so is a flaky pattern in a new or changed test or in the only proof of a changed behavior.
 - **MUST ATTENTION** return the `Test review:` and `Spec sync:` lines so a pull request can record them.
+
+<!-- SYNC:experience-acceptance-contract:reminder -->
+
+**MUST ATTENTION** UI changes require source design/UX review, real changed-journey E2E and opened final-candidate screenshots/logs, even when no E2E file changed. Plan the matrix; defer runtime to the named final verifier; reuse its exercise. Unavailable proof permits a clearly marked UNVERIFIED handoff with reason and next owner, never PASS or N/A; actual failures and stricter project gates remain blocking. Classify surfaces, poll readiness, use native waits, capture/read logs and evidence, preserve expectations and keep OBSERVED/JUDGED/HUMAN-ACCEPTED distinct. Structural `ui-evidence` completeness is not design or human approval. Runtime ERRORs are defects; warnings advisory. Never silence logs, invent measurements, upload media without consent or auto-promote baselines; ordinary tests stay model-free.
+
+<!-- /SYNC:experience-acceptance-contract:reminder -->

@@ -92,7 +92,9 @@ Skip repairs in review-only, report-only, caller-owned passes or `--rounds=0`. O
 5. **Round Integrity Check:** no dropped surface/state/viewport/condition, applicability downgrade, weakened journey/criterion, omitted required capture or detached/filtered log channel. Restore coverage and rerun if this fails.
 6. Append round number, BLOCKING counts in/out, verdicts, changed paths and review outcome.
 
-Convergence requires a fresh full exercise with zero BLOCKING defects AND a passed integrity check. Stop and escalate through the host's question tool when defects remain at the cap, fail to shrink across two consecutive rounds, increase, or a round becomes `ENVIRONMENT-BLOCKED`. Report `NOT-CONVERGED` or the actual capability limitation, never a partial pass.
+For UI-changing work, an unavailable app, runner, fixture or image-inspection capability requires preserving the full matrix and returning an explicit UNVERIFIED handoff with the attempted check, missing proof, reason and next owner; no additional bypass question is required. This does not waive known failures, unresolved intent or stricter parent/project gates.
+
+Convergence requires a fresh full exercise with zero BLOCKING defects AND a passed integrity check. Stop and escalate through the host's question tool when defects remain at the cap, fail to shrink across two consecutive rounds, increase, a non-UI round becomes `ENVIRONMENT-BLOCKED`, or another required gate needs an owner decision. Report `NOT-CONVERGED` or the actual capability limitation, never a partial pass.
 
 ### 6. Compare, tear down and hand off
 
@@ -111,6 +113,8 @@ Tear down only processes/services you started, including on blocked/failed branc
 Maintain an incremental report with scope/budget, intent/authority, matrix, exact commands/exit statuses, lifecycle/readiness/teardown, actions/settle signals, inspected evidence, runtime errors/warnings and disposition, observations/judgments, BLOCKING/ADVISORY findings, repair log, expectation decision, gaps and next owner/action. Visual reviews include capture records and reconciliation from the visual reference.
 
 **Evidence records for reviewers.** Keep one evidence record per surface and check it with `node .claude/scripts/lib/experience-verification.cjs validate`. Each record carries `candidateTree` (the `candidateTree` of `node .claude/hooks/lib/review-receipt.cjs snapshot --target=worktree`, taken when the exercise whose results it holds began; a re-exercise takes it again), the `featureMapEntries` it drove, its `blockingCount` and its `captures` (`path`, `kind`, whether it was `read` and `redacted`). Save the records as one JSON array in `evidence-records.json` in the report's own folder under project-root `tmp/`. `pull-request` renders a PR's runtime evidence from records whose tree matches its candidate, so a record without `candidateTree` never counts as current.
+
+For UI changes, also pipe `{ candidateTree, uiChange: true, surfaceIds, records }` into `node .claude/scripts/lib/experience-verification.cjs ui-evidence` (Node built-ins only; `node --version` probes the runtime). Reconcile the complete matrix before calling it; the command checks supplied metadata, never image authenticity, design quality or human acceptance. `COMPLETE` is structural evidence only; `UNVERIFIED` allows a clearly labelled handoff, while `FAILED` retains the known failure. Read `.claude/docs/configuration/experience-verification.md` when preparing this input or handling its per-call bounds.
 
 Keep the final reply concise: verdict, material findings or limits, acceptance status, next action and full report link. Distinguish `OBSERVED`, `JUDGED`, `HUMAN-ACCEPTED`, `UNVERIFIED`, `ENVIRONMENT-BLOCKED` and `NOT-APPLICABLE`.
 
@@ -132,7 +136,7 @@ A complete clean review yields `AGENT-RECOMMENDED-ACCEPT` as a judgment and stay
 
 <!-- SYNC:e2e-visual-design-contract:reminder -->
 
-**MUST ATTENTION** visual E2E/QC resolves the project design authority first, applies project design-system and frontend decisions plus applicable `UI-*`/`DD-*`/`CL-*` roles, records component ownership using the project's taxonomy or observed boundaries, sends static source findings to `/ui-design --mode=review` and runtime image evidence to `/experience-review`, captures states and transitions required by the configured evidence contract, reloads the convention docs then reads and records each required capture before synthesizing findings with coverage gaps, treats `UIX`/UI/accessibility-floor findings as blocking and `UIX-POLISH`/DD identity as advisory, never invents measurements, and never auto-promotes baselines; non-visual runs state `N/A`.
+**MUST ATTENTION** UI-changing work requires scoped visual review even without E2E test changes; unavailable proof permits only an explicit UNVERIFIED handoff, never PASS. Visual E2E/QC resolves the project design authority first, applies project design-system and frontend decisions plus applicable `UI-*`/`DD-*`/`CL-*` roles, records component ownership using the project's taxonomy or observed boundaries, sends static source findings to `/ui-design --mode=review` and runtime image evidence to `/experience-review`, captures states and transitions required by the configured evidence contract, reloads the convention docs then reads and records each required capture before synthesizing findings with coverage gaps, treats `UIX`/UI/accessibility-floor findings as blocking and `UIX-POLISH`/DD identity as advisory, never invents measurements, and never auto-promotes baselines; non-visual runs state `N/A`.
 
 <!-- /SYNC:e2e-visual-design-contract:reminder -->
 
@@ -150,7 +154,7 @@ A complete clean review yields `AGENT-RECOMMENDED-ACCEPT` as a judgment and stay
 
 <!-- SYNC:experience-acceptance-contract:reminder -->
 
-**MUST ATTENTION** classify the configured surface, read intended purpose, bring the whole system up locally and POLL readiness before observing, exercise the actual observable feature through its real interface, synchronize browser/UI actions with the project's configured runner waits and observable pre/postconditions, and apply action delays only when its contract requires them. Capture and READ the runtime log stream and relevant evidence, separate OBSERVED/JUDGED/HUMAN-ACCEPTED/UNVERIFIED/ENVIRONMENT-BLOCKED/NOT-APPLICABLE, preserve old expectations on mismatch, and require explicit acceptance before baseline promotion. A runtime ERROR is a defect even when the output looked right; a WARNING is advisory. Never silence a log, invent a measurement, or infer acceptance from a screenshot, passing test, or agent confidence; ordinary tests remain model-free.
+**MUST ATTENTION** UI changes require source design/UX review, real changed-journey E2E and opened final-candidate screenshots/logs, even when no E2E file changed. Plan the matrix; defer runtime to the named final verifier; reuse its exercise. Unavailable proof permits a clearly marked UNVERIFIED handoff with reason and next owner, never PASS or N/A; actual failures and stricter project gates remain blocking. Classify surfaces, poll readiness, use native waits, capture/read logs and evidence, preserve expectations and keep OBSERVED/JUDGED/HUMAN-ACCEPTED distinct. Structural `ui-evidence` completeness is not design or human approval. Runtime ERRORs are defects; warnings advisory. Never silence logs, invent measurements, upload media without consent or auto-promote baselines; ordinary tests stay model-free.
 
 <!-- /SYNC:experience-acceptance-contract:reminder -->
 
