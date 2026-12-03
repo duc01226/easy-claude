@@ -113,6 +113,8 @@ Score each criterion 0-2: **0** = not addressed, **1** = partially, **2** = full
 
 > **MANDATORY when grouped under the adaptive review plan:** re-score all 12 criteria holistically from combined cross-batch evidence; never merge or average batch scores. Batch agents surface criterion evidence; the reducer assigns scores. A query and its index migration may be in different batches, so isolated scores can falsely report `0`. If holistic scoring is infeasible, review the whole scope serially.
 
+Implementation and review owner for logging setup, error reference IDs and query monitoring: `$logging-monitoring`; this review keeps the readiness score and operational gates.
+
 ### Observability (max 8)
 
 > **Think:** If this service errors at 3am, can on-call engineer diagnose root cause from logs alone — without reproducing?
@@ -144,7 +146,7 @@ Score each criterion 0-2: **0** = not addressed, **1** = partially, **2** = full
 | 9   | **Seed vs Migration**  | Seed data (default records, system config) lives in startup data seeders, NOT in one-time migration executors |
 | 10  | **Seeder Idempotency** | Data seeders use check-then-create pattern (query before insert) — safe for repeated runs on any environment  |
 
-**Decision test:** _"If the database is reset, does this data still need to exist?"_ Yes → must be in seeder. No → migration acceptable.
+**Decision test:** _"If the database is reset, does this data still need to exist?"_ Yes → must be in seeder. No → migration acceptable. Migration lifecycle findings route to `db-migrate --mode=review`; this review keeps release readiness and rollout/rollback.
 
 ### Database Performance (max 4)
 

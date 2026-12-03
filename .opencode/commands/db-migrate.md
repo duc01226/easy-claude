@@ -1,5 +1,5 @@
 ---
-description: "[DevOps] Use when running or creating database migrations."
+description: "[DevOps] Use when a workflow step or the user asks for creating, running or reviewing database migrations. --mode=review audits migration safety read-only; init and adopt set up greenfield and brownfield projects."
 ---
 
 <!-- GENERATED OPENCODE COMMAND (sync-skills.mjs) for .claude/skills/db-migrate/SKILL.md — do not hand-edit; re-run:

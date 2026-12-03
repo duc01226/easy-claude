@@ -33,6 +33,8 @@ const severityConsumers = [
     '.claude/skills/changes-review/SKILL.md',
     '.claude/skills/code-quality-review/SKILL.md',
     '.claude/skills/code-simplifier/SKILL.md',
+    '.claude/skills/db-migrate/references/mode-review.md',
+    '.claude/skills/logging-monitoring/SKILL.md',
     '.claude/skills/domain-analysis/references/mode-review.md',
     '.claude/skills/architecture/references/mode-scalability.md',
     '.claude/skills/feature-implement/SKILL.md',
@@ -44,6 +46,7 @@ const severityConsumers = [
     '.claude/skills/performance-review/SKILL.md',
     '.claude/skills/plan/references/mode-review.md',
     '.claude/skills/production-readiness-review/SKILL.md',
+    '.claude/skills/workflow-review-changes/SKILL.md',
     '.claude/skills/security-audit/SKILL.md',
     '.claude/skills/spec/references/mode-clarify.md',
     '.claude/skills/test-review/SKILL.md',
@@ -52,7 +55,7 @@ const severityConsumers = [
     '.claude/skills/workflow-bugfix/SKILL.md',
     '.claude/skills/workflow-feature/SKILL.md',
     '.claude/skills/workflow-integration-test/SKILL.md',
-    '.claude/skills/workflow-review-changes/SKILL.md'
+    '.claude/skills/db-migrate/references/mode-review.md'
 ];
 // A severity consumer may carry the rubric as a guide entry (shared P25 recognizer, never a copied
 // line format) instead of the body; the full text then lives in `shared/protocols/severity-rubric.md`,

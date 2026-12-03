@@ -661,17 +661,6 @@
       "count": 2
     }
   },
-  ".claude/scripts/ai-signal-scan.cjs": {
-    "no-control-regex": {
-      "count": 1
-    },
-    "no-unused-vars": {
-      "count": 1
-    },
-    "no-useless-assignment": {
-      "count": 1
-    }
-  },
   ".claude/scripts/build-protocol-projection.cjs": {
     "no-empty": {
       "count": 1

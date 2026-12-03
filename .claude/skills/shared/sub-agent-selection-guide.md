@@ -15,7 +15,7 @@
 | Security audit                | `security-auditor`         | OWASP, auth flows, injection, CVE, microservices boundaries   |
 | AI-feature review (plan or code) | `ai-engineering-reviewer` | LLM calls, prompts, agents, RAG, tool use / MCP, evals, guardrails, cost, safety — spawn ONLY when `node .claude/scripts/ai-signal-scan.cjs --base <review base>` reports `status: surface` (`clean` skips; `unknown` → fallback search or run) or the plan adds one |
 | Performance analysis          | `performance-optimizer`    | N+1, query plans, bundle size, memory, RxJS, change detection |
-| Database / migrations         | `database-admin`           | Schema, index impact, locking, replication, backup/restore    |
+| Database / migrations         | `database-admin`           | Schema, index impact, locking, replication, backup/restore; use `/db-migrate --mode=review` for the migration lifecycle verdict |
 | E2E tests                     | `e2e-runner`               | Test generation, visual baselines, TC spec traceability       |
 | Integration tests             | `integration-tester`       | Microservice test gen, TC traceability, CQRS test patterns    |
 | Frontend UI/UX                | `ui-ux-designer`           | Component design, accessibility, responsive, design tokens    |

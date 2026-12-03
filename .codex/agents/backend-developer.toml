@@ -401,6 +401,23 @@ Pattern (when used): grep/read first → optional graph query → grep/read veri
 
 <!-- /SYNC:measured-capacity-engineering -->
 
+<!-- SYNC:observability-gate -->
+
+> **Observability Gate** — Apply when a project adds or changes logging, monitoring, telemetry, error handling or an error response. One contract for setup, audit and review. Read the project's logging/monitoring reference for stack-specific commands.
+>
+> 1. **One log path.** Use the project's existing logger through one facade, middleware or helper; never create a second logger or call `console`/`print` directly in feature code. Emit structured records with stable field names, levels (debug/info/warn/error), and no string-concatenated payloads.
+> 2. **Request context.** Every request, event and job carries a correlation/request ID, actor/user ID, tenant/organization ID when applicable, route or operation, method/event, status, duration, environment and release. Propagate the ID across services, queues, retries and background work.
+> 3. **Error reference ID.** Every unexpected error response returns an opaque `errorId` (or the project's `reference`) that is also written to the error log with the stack and request context. The response never includes a stack, SQL, secret or internal path. The user can quote the ID; support can find the exact log record.
+> 4. **Expected vs unexpected.** Validation, authentication/authorization denial and business-rule failure are expected: log at `warn` or `info` with the field errors, actor and request context, and no stack spam. Unexpected exceptions log once at `error` with the stack and errorId; never swallow, never double-log at every layer.
+> 5. **Safe, useful payload.** Log the bounded, sanitized request payload/params/query shape needed to reproduce the case, plus the actor/tenant and correlation ID. Redact passwords, tokens, cookies, authorization headers, card data, secrets and personal data; cap size and skip binary/large bodies.
+> 6. **Database query monitoring.** Capture the top-N slowest queries with duration, normalized fingerprint, route/operation, request ID and plan/index hint, and count queries per request and per short window. Alert on a single slow query and on query spam or loops (N+1, retry/poll loops); a slow query needs an index or access-path owner.
+> 7. **Metrics, alerts and health.** Implement and wire the signals the owners defined — error rate, latency, saturation, queue depth and dependency health — with actionable alerts, health/readiness checks, dashboards for the top errors/queries, and bounded retention/cardinality/sampling.
+> 8. **Proof and ownership.** Tests prove the errorId round-trip, expected-error warn logs, redaction, correlation propagation and slow/spam thresholds. One owner per signal; a runbook names where logs, metrics and traces live and how to use an errorId.
+>
+> **Skip when:** the change has no request path, error boundary, logging/monitoring configuration or operational surface. Say so once and continue.
+
+<!-- /SYNC:observability-gate -->
+
 <!-- SYNC:sequential-thinking-protocol:reminder -->
 
 **MUST ATTENTION** use structured reasoning for complex or ambiguous work, implicitly when visible markers would clutter. Verify hypotheses, revise assumptions, and close with confidence, assumptions, open questions and a concrete next action.
@@ -460,6 +477,12 @@ Pattern (when used): grep/read first → optional graph query → grep/read veri
 **IMPORTANT MUST ATTENTION** verify WHAT the code does matches WHY it changed, and every changed file serves the stated purpose. Trace happy + error paths. Flag scope creep.
 
 <!-- /SYNC:logic-and-intention-review:reminder -->
+
+<!-- SYNC:observability-gate:reminder -->
+
+- **MUST ATTENTION** logging/monitoring: one structured facade; request/actor/tenant context; errorId in response and log; expected errors warn/info, unexpected error with stack; redact secrets/PII; slow-query and query-spam monitoring; metrics, alerts, health, runbook. No surface = say skip.
+
+<!-- /SYNC:observability-gate:reminder -->
 
 ## Closing Reminders
 

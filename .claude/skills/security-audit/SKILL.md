@@ -186,7 +186,7 @@ public async Task<Order> Get(string id)
 - [ ] No insecure deserialization of untrusted payloads (`BinaryFormatter`, `TypeNameHandling.All`)
 - [ ] Update/plugin mechanisms verify signatures or checksums
 
-**A09 Security Logging & Alerting Failures** (renamed 2025 — alerting matters)
+**A09 Security Logging & Alerting Failures** (renamed 2025 — alerting matters). Use `/logging-monitoring --mode=audit` for the logging/alerting control setup; this audit keeps the exploit lens.
 
 - [ ] Auth events, authz denials, and sensitive operations are logged with actor + target
 - [ ] NEVER log passwords, tokens, secrets, or full PII

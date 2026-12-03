@@ -781,6 +781,20 @@
       ]
     },
     {
+      "tag": "migration-safety-gate",
+      "group": "design",
+      "summary": "Migration safety for schema and data changes: envelope, growth class, expand-contract, writer safety, resumability and evidence",
+      "when": "planning, writing, running or reviewing a database migration, backfill or schema change",
+      "chars": 2730,
+      "file": ".claude/skills/shared/protocols/migration-safety-gate.md",
+      "parts": [
+        {
+          "file": ".claude/skills/shared/protocols/migration-safety-gate.md",
+          "chars": 2730
+        }
+      ]
+    },
+    {
       "tag": "module-detection",
       "group": "spec-test",
       "summary": "Detect the target module from keywords against the business spec root",
@@ -791,6 +805,20 @@
         {
           "file": ".claude/skills/shared/protocols/module-detection.md",
           "chars": 435
+        }
+      ]
+    },
+    {
+      "tag": "observability-gate",
+      "group": "design",
+      "summary": "Logging and monitoring quality: one structured facade, request context, error reference IDs, expected vs unexpected errors, query slow and spam monitoring, metrics and alerts",
+      "when": "setting up, auditing or reviewing logging, monitoring, observability or error diagnostics",
+      "chars": 2837,
+      "file": ".claude/skills/shared/protocols/observability-gate.md",
+      "parts": [
+        {
+          "file": ".claude/skills/shared/protocols/observability-gate.md",
+          "chars": 2837
         }
       ]
     },

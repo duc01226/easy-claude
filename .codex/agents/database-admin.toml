@@ -18,6 +18,8 @@ Source: .claude/agents/database-admin.md
 Connected contracts:
 - `db-migrate`
 - `seed-test-data`
+
+Migration lifecycle depth: read `.claude/skills/shared/protocols/migration-safety-gate.md`; this agent owns lock, index, backup and replication analysis, not the lifecycle verdict.
 <!-- AGENT-SKILL-CONNECTIONS:END -->
 
 ## Quick Summary
@@ -273,6 +275,23 @@ Report path: `tmp/reports/{date}-{slug}.md`. List unresolved questions at end.
 
 <!-- /SYNC:review-decision-autonomy -->
 
+<!-- SYNC:migration-safety-gate -->
+
+> **Migration Safety Gate** — Apply when planning, writing, running or reviewing a database schema or data migration. One contract for greenfield and brownfield projects. Read the project's migration reference for engine syntax and commands.
+>
+> 1. **Budget.** Name the four clocks: the deploy/runner wait, the statement timeout, the start/job limit and the lock/query timeout. The effective budget is the smallest enforced clock minus overhead. A migration that can exceed it is not deploy-path work.
+> 2. **Growth class.** Classify every statement from the SQL, not from a size estimate: metadata/O(1) (new table, nullable column, constant default, comment, new enum value) versus data/O(n) (row update/delete, index build, constraint scan, type rewrite, INSERT ... SELECT). The deploy path runs only O(1) work; O(n) runs where it can checkpoint.
+> 3. **Expand, backfill, contract.** Add the new shape first, backfill, switch reads, then remove the old shape in a later release. Never drop, rename or narrow in the same release that introduces the replacement. Contract only after a verify query proves the data is complete.
+> 4. **Checkpoint.** Schema work may be file-atomic. Data work is batch-atomic: keyset cursor, idempotent predicate, bounded batch, resume after a crash, and a final verify query. A failed file must not restart all completed batches.
+> 5. **Writer safety.** Any copy or backfill that runs beside live writes declares `captured`, `frozen` or `stopped`. Capture only when one source row maps to one target row in a new table or column; otherwise freeze with a dedicated error, or stop writers. Never silently drop a write made during the transition.
+> 6. **Priority and retries.** Bound lock waits and retry transient errors only (lock timeout, deadlock, serialization, server restart); do not retry data, constraint, syntax or statement-timeout errors. Throttle background batches and stop after repeated identical failures; a restart loop is an outage.
+> 7. **Evidence.** Record the envelope, classification, writer plan, verify query, rollback or recovery and, for brownfield, the baseline record (path, hash, accepted-risk reason, owner, date) and the touched-file rule. A clean run reports what ran, duration, rows, quarantine and finalize state.
+> 8. **Scope.** One migration belongs to the owning module and covers every tenant or partition, including inactive ones. Route query and index depth to performance review, release rollout and rollback to production readiness, and lock, backup and permission depth to the database specialist. No engine-specific syntax in this contract.
+>
+> **Skip when:** the change has no schema, migration file, backfill or migration runner. Say so once and continue.
+
+<!-- /SYNC:migration-safety-gate -->
+
 <!-- SYNC:sequential-thinking-protocol:reminder -->
 
 **MUST ATTENTION** use structured reasoning for complex or ambiguous work, implicitly when visible markers would clutter. Verify hypotheses, revise assumptions, and close with confidence, assumptions, open questions and a concrete next action.
@@ -314,6 +333,12 @@ Report path: `tmp/reports/{date}-{slug}.md`. List unresolved questions at end.
 **MUST ATTENTION** Decide supported review choices and recommendations, record the rationale, and finish without routine user questions. Keep round-limit extension, indispensable facts and actual action authority; preserve source coverage, validation, tests, read-only boundaries and budgets. Review decisions do not accept open risks or make a failed gate pass.
 
 <!-- /SYNC:review-decision-autonomy:reminder -->
+
+<!-- SYNC:migration-safety-gate:reminder -->
+
+- **MUST ATTENTION** migration work: name the smallest clock; keep only O(1) in the deploy path; expand → backfill → contract; batch + cursor + verify for data; capture or refuse writes; retry only transients; record the evidence. No migration surface = say skip.
+
+<!-- /SYNC:migration-safety-gate:reminder -->
 
 ## Closing Reminders
 

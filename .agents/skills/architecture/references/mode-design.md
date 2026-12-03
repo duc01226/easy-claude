@@ -610,7 +610,7 @@ Research deployment architecture and CI/CD tooling:
 | **Legacy replacement** | Strangler fig (facade + capability-by-capability routing) or branch by abstraction, with **parallel run / shadow compare** for high-risk replacements. **NEVER a big-bang rewrite** of a system you don't fully understand — you inherit all undocumented behavior as invisible requirements |
 | **DORA as delivery SLIs** | Deploy frequency, lead time, change-failure rate, MTTR — measure outcomes, never proxy metrics (Goodhart) |
 
-**MANDATORY IMPORTANT MUST ATTENTION** if the design changes a database schema or a published contract, the migration plan is part of THIS design, not an implementation detail deferred to `plan --mode=execute` — why: a schema change designed without expand–contract makes the whole release irreversible.
+**MANDATORY IMPORTANT MUST ATTENTION** if the design changes a database schema or a published contract, the migration plan is part of THIS design, not an implementation detail deferred to `plan --mode=execute` — why: a schema change designed without expand–contract makes the whole release irreversible. Migration lifecycle review: `db-migrate --mode=review` / `migration-safety-gate`; this rule stays the schema-design authority.
 
 ---
 
@@ -628,7 +628,7 @@ Research deployment architecture and CI/CD tooling:
 | **Health Checks** | Liveness, readiness, startup probes | Stack-native health framework |
 | **Uptime Monitoring** | External availability and SLA tracking | UptimeRobot/Pingdom/Checkly |
 
-**MANDATORY IMPORTANT MUST ATTENTION** keep signal roles distinct: Prometheus-class systems store/query metrics; log backends store logs; trace backends store traces; Grafana-class tools visualize; OpenTelemetry instruments/transports telemetry. Define RED/USE/golden signals, SLIs→SLOs→error budgets, routine sampling, full-fidelity critical-operation telemetry, bounded retention/cardinality, PII redaction, and actionable alerts — why: collecting everything without signal ownership creates cost and noise, not observability.
+**MANDATORY IMPORTANT MUST ATTENTION** keep signal roles distinct: Prometheus-class systems store/query metrics; log backends store logs; trace backends store traces; Grafana-class tools visualize; OpenTelemetry instruments/transports telemetry. Define RED/USE/golden signals, SLIs→SLOs→error budgets, routine sampling, full-fidelity critical-operation telemetry, bounded retention/cardinality, PII redaction, and actionable alerts — why: collecting everything without signal ownership creates cost and noise, not observability. Implementation/review owner: `$logging-monitoring --mode=setup` or `--mode=review`; this step keeps signal design.
 
 ### Observability Decision: 3 Pillars
 
