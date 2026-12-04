@@ -23,6 +23,10 @@
 /.github/copilot-instructions.md
 /.github/instructions/
 
+# Knowledge packs use a strict frontmatter subset; a formatter rewrites flow lists and indentation into a shape the pack parser refuses.
+/docs/knowledge-base/
+/.claude/knowledge-base/
+
 # C# files - use dotnet format instead (respects .editorconfig)
 *.cs
 *.csx

@@ -12,6 +12,7 @@ Read this index when a task touches subject knowledge — a domain rule, a regul
 
 ```
 /knowledge-base list                       # every pack in both planes, project first
+/knowledge-base usage --summary            # delivered/read, never-delivered, saturated bindings
 /knowledge-base add <what to remember>     # draft a project pack; nothing is written until you confirm
 /knowledge-base update <id>: <change>      # draft a change to a project pack
 /knowledge-base delete <id>                # remove a project pack after you confirm
@@ -19,7 +20,7 @@ Read this index when a task touches subject knowledge — a domain rule, a regul
 /knowledge-base import <file | research report | web address>   # unreviewed draft that keeps its source
 ```
 
-Packs reach the assistant automatically as a short pointer when a prompt phrase, a starting skill or a starting helper agent matches their triggers (never when a file is opened). Switch automatic delivery off with `knowledgeRoute.enabled: false` in `docs/project-config.json` (the team setting; a personal `~/.claude/.ck.json` or the checkout's `.claude/.ck.local.json` overrides it) or `CK_KNOWLEDGE_ROUTE=0`. <!-- path-role: user-local -->
+Packs reach the assistant automatically as a short pointer when a prompt phrase, a starting skill or a starting helper agent matches their triggers (never when a file is opened). On session startup and after a condensation, a project-pack catalog (identity, labels, short use-when, path, ≤600 characters) gives a fresh session the map without carrying pack content. Switch automatic delivery off with `knowledgeRoute.enabled: false` in `docs/project-config.json` (the team setting; a personal `~/.claude/.ck.json` or the checkout's `.claude/.ck.local.json` overrides it) or `CK_KNOWLEDGE_ROUTE=0`. <!-- path-role: user-local -->
 
 ## Packs
 

@@ -237,22 +237,22 @@ const tests = [
             })
     },
     {
-        name: "[knowledge-route] TC-KNW-035 a compaction report re-delivers the latest prompt's packs at once, and only while prompt triggers are on",
+        name: "[knowledge-route] TC-KNW-035 a compaction report re-delivers the catalog and the latest prompt's packs, and prompt pointers follow prompt triggers",
         fn: () =>
             withProject({ project: [{ id: 'card-payments', prompt: ['card number'] }] }, async ({ deps, root }) => {
                 const t0 = Date.now();
                 const compaction = { hook_event_name: 'SessionStart', session_id: 'cs', source: 'compact' };
-                assertEqual(await route.run(compaction, deps({ now: t0 })), '', 'no recorded prompt: silent');
+                const first = await route.run(compaction, deps({ now: t0 }));
+                assertIncludes(first, 'KNOWLEDGE CATALOG', 'the catalog is re-delivered even with no recorded prompt');
+                assertExcludes(first, '**[KNOWLEDGE]**', 'no prompt pointer without a recorded prompt');
                 require('../lib/hook-runner.cjs').recordUserPrompts(root, 'cs', ['store the card number']);
                 assertIncludes(await route.run(prompt('store the card number', 'cs'), deps({ now: t0 + 1000 })), 'card-payments', 'the prompt delivers');
                 const again = await route.run(compaction, deps({ now: t0 + 2000 }));
                 assertIncludes(again, '"hookEventName":"SessionStart"', 'the compaction answers with its own envelope');
                 assertIncludes(again, 'card-payments', 'the condensed pointer is put back at once, inside the same window');
-                assertEqual(
-                    await route.run(compaction, deps({ now: t0 + 3000, rawSettings: { promptTriggers: false } })),
-                    '',
-                    'with prompt triggers off a compaction re-checks nothing'
-                );
+                const off = await route.run(compaction, deps({ now: t0 + 3000, rawSettings: { promptTriggers: false } }));
+                assertIncludes(off, 'KNOWLEDGE CATALOG', 'the catalog is independent of prompt triggers');
+                assertExcludes(off, '**[KNOWLEDGE]**', 'no prompt pointer with prompt triggers off');
             })
     },
     {
@@ -890,6 +890,63 @@ const tests = [
                 );
                 assertEqual(good.code, 0, 'delivery exits 0');
                 assertIncludes(good.stdout, 'plan-pack', 'the pointer is written to stdout');
+            })
+    },
+    {
+        name: '[knowledge-route] TC-KNW-076 a one- or two-pack pointer carries a clipped description within 700 characters',
+        fn: () => {
+            const entry = (id, description) => ({
+                id,
+                plane: 'project',
+                title: `Title of ${id}`,
+                description,
+                file: `docs/knowledge-base/${id}.md`,
+                labels: [],
+                triggers: {}
+            });
+            const one = match.pointerFor([{ entry: entry('alpha-pack', 'Use when alpha matters for the task at hand'), trigger: 'skill', signal: 'plan' }]);
+            assertIncludes(one.text, 'Use when alpha matters', 'one match carries the description');
+            assertTrue(one.text.length <= match.MAX_CHARS, 'one-match pointer stays within 700 characters');
+            const three = match.pointerFor(
+                ['alpha-pack', 'beta-pack', 'gamma-pack'].map(id => ({ entry: entry(id, `Use when ${id} matters`), trigger: 'skill', signal: 'plan' }))
+            );
+            assertExcludes(three.text, 'Use when', 'three matches use the compact form');
+            assertTrue(three.text.length <= match.MAX_CHARS, 'three-match pointer stays within 700 characters');
+        }
+    },
+    {
+        name: '[knowledge-route] TC-KNW-077 a startup session gets one project-pack catalog within 600 characters',
+        fn: () =>
+            withProject(
+                {
+                    project: [{ id: 'alpha-pack' }, { id: 'beta-pack', review: 'unreviewed' }],
+                    framework: [{ id: 'gamma-pack' }]
+                },
+                async ({ deps }) => {
+                    const startup = { hook_event_name: 'SessionStart', session_id: 'cat-1', source: 'startup' };
+                    const out = await route.run(startup, deps());
+                    const context = JSON.parse(out).hookSpecificOutput.additionalContext;
+                    assertIncludes(context, 'KNOWLEDGE CATALOG', 'the catalog is marked');
+                    assertIncludes(context, 'alpha-pack', 'a project pack is named');
+                    assertIncludes(context, 'beta-pack', 'every fitting project pack is named');
+                    assertIncludes(context, 'unreviewed', 'the catalog carries trust labels');
+                    assertExcludes(context, 'gamma-pack', 'framework packs are excluded');
+                    assertTrue(context.length <= match.CATALOG_MAX_CHARS, 'the catalog stays within 600 characters');
+                    assertEqual(await route.run(startup, deps()), '', 'a second startup is silent');
+                    const compact = await route.run({ ...startup, source: 'compact' }, deps());
+                    assertIncludes(JSON.parse(compact).hookSpecificOutput.additionalContext, 'alpha-pack', 'a compaction re-delivers the catalog');
+                }
+            )
+    },
+    {
+        name: '[knowledge-route] TC-KNW-078 a startup with no project packs stays silent',
+        fn: () =>
+            withProject({ framework: [{ id: 'gamma-pack' }] }, async ({ deps }) => {
+                assertEqual(
+                    await route.run({ hook_event_name: 'SessionStart', session_id: 'cat-empty', source: 'startup' }, deps()),
+                    '',
+                    'no project packs, no catalog'
+                );
             })
     }
 ];

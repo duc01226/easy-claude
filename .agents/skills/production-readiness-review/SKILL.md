@@ -42,6 +42,7 @@ description: '[Code Quality] Use when a workflow step or the user asks for servi
 **Key Rules:**
 
 - **MUST ATTENTION** give every score and gate item `file:line` evidence; an unprovable score is `0`.
+- **Subject knowledge:** for launch, privacy, payment or data-retention subjects, search the knowledge base, read the matching digest and cite `pack · clause`, or record "no match".
 - **NEVER** skip the DB Performance Protocol, validated-finding gate, or full re-review. Under `--report-only` the full re-review belongs to the caller that applies the fixes; the other three still run here.
 - **MUST ATTENTION** re-score all 12 criteria holistically when batching; never average per-batch scores.
 - **NEVER** let advisory technique or scenario matrices change the `/24` score, gate result, or verdict.

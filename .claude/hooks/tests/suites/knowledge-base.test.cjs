@@ -1673,6 +1673,43 @@ const tests = [
                 const loaded = indexLib.loadForDelivery(root, { cacheFile: path.join(root, 'tmp', 'moved.json') });
                 assertEqual(loaded.packs.map(entry => entry.file).join(','), 'docs/team-knowledge/card-payments.md', 'delivery follows the moved folder');
             })
+    },
+    {
+        name: '[knowledge-base] TC-KNW-079 usage --summary reports delivered/read, never-delivered and saturated bindings',
+        fn: () =>
+            withProject(root => {
+                for (const id of ['alpha-pack', 'beta-pack', 'gamma-pack', 'delta-pack']) {
+                    const draft = writeDraft(root, id, packText({ id }));
+                    assertEqual(cli(root, ['add', '--file', draft, '--apply']).code, 0, `${id} is added`);
+                }
+                const usageFile = path.join(root, 'tmp', 'knowledge-base', 'usage.jsonl');
+                fs.mkdirSync(path.dirname(usageFile), { recursive: true });
+                const record = (pack, event) =>
+                    JSON.stringify({ pack, plane: 'project', trigger: event === 'read' ? 'none' : 'skill', event, time: '2026-12-05T00:00:00.000Z' });
+                fs.writeFileSync(
+                    usageFile,
+                    [record('alpha-pack', 'delivered'), record('alpha-pack', 'delivered'), record('alpha-pack', 'read'), record('beta-pack', 'read')].join(
+                        '\n'
+                    ) + '\n'
+                );
+                const summary = cli(root, ['usage', '--summary']);
+                assertEqual(summary.code, 0, `usage succeeds: ${summary.out}`);
+                assertIncludes(summary.out, 'delivered 2', 'per-pack delivery counts are shown');
+                assertIncludes(summary.out, 'read 1', 'per-pack read counts are shown');
+                assertIncludes(summary.out, 'Never delivered:', 'never-delivered packs are listed');
+                assertIncludes(summary.out, 'beta-pack', 'a directly read pack with no delivery is listed');
+                assertIncludes(summary.out, 'Saturated bindings', 'a skill with more than three packs is reported');
+                assertIncludes(summary.out, 'displaced:', 'the displaced packs are named');
+                const json = cli(root, ['usage', '--summary', '--json']);
+                assertEqual(JSON.parse(json.out).saturated.length, 1, 'the JSON report carries one saturated binding');
+            })
+    },
+    {
+        name: '[knowledge-base] the post-edit formatter skips knowledge packs so the strict frontmatter survives',
+        fn: () => {
+            const source = fs.readFileSync(path.join(REPO_ROOT, '.claude', 'hooks', 'post-edit-prettier.cjs'), 'utf8');
+            assertIncludes(source, 'knowledge-base', 'the formatter skip list covers knowledge packs');
+        }
     }
 ];
 

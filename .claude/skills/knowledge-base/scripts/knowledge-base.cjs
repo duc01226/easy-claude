@@ -5,6 +5,7 @@
  * /knowledge-base command line (spec KNW). One owner for every knowledge-base operation:
  *
  *   list [--usage] [--json]                    both planes, project first, with labels
+ *   usage [--summary] [--json]                 delivered/read counts, never-delivered, saturated bindings
  *   check                                      currency check: every generated file matches its packs
  *   build                                      regenerate both planes' indexes and reader lists
  *   add --file <draft.md> [--apply]            validate a draft; write it to the project plane
@@ -199,6 +200,67 @@ function cmdList(root, flags) {
         out(`${entry.id} (${entry.plane}, ${entry.kind}, ${entry.review})${labels}${counts}`);
         out(`  ${entry.title} — ${entry.description}`);
         out(`  read: ${entry.file}${entry.body ? ` (its digest says how to read ${entry.body})` : ''}`);
+    }
+    return 0;
+}
+
+/** Skills/agents with more than MAX_PACKS bindings; the later packs wait for another start. */
+function saturatedBindings(entries) {
+    const MAX_PACKS = require(path.join(LIB, 'knowledge-match.cjs')).MAX_PACKS;
+    const bindings = new Map();
+    const add = (kind, name, entry) => {
+        const key = `${kind}:${name}`;
+        if (!bindings.has(key)) bindings.set(key, { kind, name, packs: [] });
+        bindings.get(key).packs.push(entry);
+    };
+    for (const entry of entries) {
+        for (const skill of (entry.triggers && entry.triggers.skills) || []) add('skill', skill, entry);
+        for (const agent of (entry.triggers && entry.triggers.agents) || []) add('agent', agent, entry);
+    }
+    const ordered = list =>
+        list.slice().sort((a, b) => {
+            if (a.plane !== b.plane) return a.plane === 'project' ? -1 : 1;
+            return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+        });
+    return Array.from(bindings.values())
+        .filter(binding => binding.packs.length > MAX_PACKS)
+        .map(binding => {
+            const list = ordered(binding.packs);
+            return { ...binding, delivered: list.slice(0, MAX_PACKS), displaced: list.slice(MAX_PACKS) };
+        })
+        .sort((a, b) => (a.kind === b.kind ? (a.name < b.name ? -1 : a.name > b.name ? 1 : 0) : a.kind < b.kind ? -1 : 1));
+}
+
+function cmdUsage(root, flags) {
+    const telemetry = require(path.join(LIB, 'knowledge-telemetry.cjs'));
+    const loaded = indexLib.loadForDelivery(root, { cacheFile: path.join(root, 'tmp', 'knowledge-base', 'freshness.json') });
+    const counts = telemetry.summarize(root);
+    const records = telemetry.readRecords(root);
+    const total = { delivered: 0, read: 0 };
+    const rows = loaded.packs.map(entry => {
+        const item = counts[`${entry.plane}:${entry.id}`] || { delivered: 0, read: 0 };
+        total.delivered += item.delivered;
+        total.read += item.read;
+        return { id: entry.id, plane: entry.plane, delivered: item.delivered, read: item.read };
+    });
+    const neverDelivered = rows.filter(row => row.delivered === 0);
+    const saturated = saturatedBindings(loaded.packs);
+    const rate = total.delivered ? Math.round((total.read / total.delivered) * 1000) / 10 : 0;
+    if (flags.json) {
+        out(JSON.stringify({ records: records.length, total, readRate: rate, packs: rows, neverDelivered, saturated }, null, 2));
+        return 0;
+    }
+    out(
+        `Knowledge usage — ${records.length} record(s), ${total.delivered} delivered, ${total.read} read (${rate}%; lower bound: only a Read of a pack file is recorded)`
+    );
+    for (const row of rows) out(`  ${row.id} (${row.plane}) — delivered ${row.delivered}, read ${row.read}`);
+    out(`Never delivered: ${neverDelivered.length ? neverDelivered.map(row => `${row.id} (${row.plane})`).join(', ') : 'none'}`);
+    if (saturated.length) {
+        out('Saturated bindings (more than 3 packs; the later packs wait):');
+        for (const binding of saturated)
+            out(`  ${binding.kind} ${binding.name} — ${binding.packs.length} packs; displaced: ${binding.displaced.map(entry => entry.id).join(', ')}`);
+    } else {
+        out('Saturated bindings: none.');
     }
     return 0;
 }
@@ -473,7 +535,7 @@ function cmdEval(root, flags) {
     return 0;
 }
 
-const USAGE = 'Usage: knowledge-base.cjs <list|check|build|add|update|delete|review|import|search|eval> [options] (see the file header)';
+const USAGE = 'Usage: knowledge-base.cjs <list|usage|check|build|add|update|delete|review|import|search|eval> [options] (see the file header)';
 
 function main(argv) {
     const args = parseArgs(argv);
@@ -492,6 +554,8 @@ function main(argv) {
         switch (command) {
             case 'list':
                 return cmdList(root, args.flags);
+            case 'usage':
+                return cmdUsage(root, args.flags);
             case 'check':
                 return cmdCheck(root);
             case 'build':

@@ -116,6 +116,9 @@ const DEFAULT_SKIP_PATTERNS = [
     /\.cache\//,
     /\.output\//,
     /\.vercel\//,
+    // Knowledge packs use a strict, dependency-free frontmatter subset; a formatter rewrites
+    // flow lists and indentation into a shape the pack parser refuses.
+    /[/\\]knowledge-base[/\\]/,
     /[/\\]\.claude[/\\]/
 ];
 

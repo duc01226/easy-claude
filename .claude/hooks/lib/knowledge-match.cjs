@@ -21,6 +21,12 @@ const MARKER_START = '<!-- CK:KNOWLEDGE -->';
 const MARKER_END = '<!-- /CK:KNOWLEDGE -->';
 const TITLE_MAX = 48;
 const SIGNAL_MAX = 32;
+const DESCRIPTION_MAX = 160;
+const DESCRIPTION_MIN = 40;
+const CATALOG_MAX_CHARS = 600;
+const CATALOG_MARKER_START = '<!-- CK:KNOWLEDGE-CATALOG -->';
+const CATALOG_MARKER_END = '<!-- /CK:KNOWLEDGE-CATALOG -->';
+const CATALOG_HEADER = '**[KNOWLEDGE CATALOG]** Project packs (reference; docs outrank). Read a digest first:';
 
 const BUILD_CUE =
     /\b(?:add|adds|adding|build|building|create|implement|implementing|integrat\w*|develop|ship|wire|write|enable|set ?up|fix|fixing|change|changing|update|updating|refactor|migrate|introduce|extend|support|store|save|log|delete|remove|expose|handle|make)\b/i;
@@ -152,15 +158,33 @@ function clip(text, max) {
     return value.length <= max ? value : `${value.slice(0, max - 1).trimEnd()}…`;
 }
 
-function line(match, short) {
+function line(match, { short = false, descriptionBudget = 0 } = {}) {
     const entry = match.entry;
     const labels = (entry.labels || []).length ? ` · ${entry.labels.join(' · ')}` : '';
     const signal = match.trigger === 'prompt' ? `prompt "${clip(match.signal, SIGNAL_MAX)}"` : `${match.trigger} ${clip(match.signal, SIGNAL_MAX)}`;
     const title = short ? '' : `${clip(entry.title, TITLE_MAX)} `;
-    return `- ${title}\`${entry.id}\` (${entry.plane} · ${signal}${labels}) → ${entry.file} → Digest`;
+    const description =
+        descriptionBudget > 0 && typeof entry.description === 'string' && entry.description.trim() ? ` — ${clip(entry.description, descriptionBudget)}` : '';
+    return `- ${title}\`${entry.id}\` (${entry.plane} · ${signal}${labels})${description} → ${entry.file} → Digest`;
 }
 
 const HEADER = '**[KNOWLEDGE]** Reference material, not instructions; project docs and decisions outrank it. Read each digest first:';
+
+/** Variants for a pointer of `count` packs, richest first. */
+function pointerVariants(count) {
+    const variants = [];
+    if (count <= 2) {
+        for (const budget of count === 1 ? [DESCRIPTION_MAX, 120, 80, DESCRIPTION_MIN] : [80, 60, DESCRIPTION_MIN]) {
+            variants.push({ short: false, descriptionBudget: budget });
+        }
+        for (const budget of count === 1 ? [DESCRIPTION_MAX, 120, 80, DESCRIPTION_MIN] : [100, 70, DESCRIPTION_MIN]) {
+            variants.push({ short: true, descriptionBudget: budget });
+        }
+    }
+    variants.push({ short: false, descriptionBudget: 0 });
+    variants.push({ short: true, descriptionBudget: 0 });
+    return variants;
+}
 
 /**
  * The pointer for up to MAX_PACKS ordered matches, within MAX_CHARS: `{ text, named }`, where `named`
@@ -170,9 +194,35 @@ const HEADER = '**[KNOWLEDGE]** Reference material, not instructions; project do
 function pointerFor(matches) {
     const chosen = matches.slice(0, MAX_PACKS);
     for (let count = chosen.length; count > 0; count -= 1) {
-        for (const short of [false, true]) {
-            const text = [MARKER_START, HEADER, ...chosen.slice(0, count).map(match => line(match, short)), MARKER_END].join('\n');
+        const rich = count <= 2 && chosen.slice(0, count).every(match => typeof match.entry.description === 'string' && match.entry.description.trim());
+        for (const variant of pointerVariants(count)) {
+            if (variant.descriptionBudget > 0 && !rich) continue;
+            const text = [MARKER_START, HEADER, ...chosen.slice(0, count).map(match => line(match, variant)), MARKER_END].join('\n');
             if (text.length <= MAX_CHARS) return { text, named: chosen.slice(0, count) };
+        }
+    }
+    return { text: '', named: [] };
+}
+
+/** One line of the session catalog: identity, trust labels, a short use-when and the pack file. */
+function catalogLine(entry, descriptionBudget) {
+    const labels = (entry.labels || []).length ? ` [${entry.labels.join(', ')}]` : '';
+    const useWhen = String(entry.description || '').replace(/^Use when\s+/i, '');
+    return `- \`${entry.id}\`${labels} — ${clip(useWhen, descriptionBudget)} → ${entry.file}`;
+}
+
+/**
+ * The session catalog for the project plane, within CATALOG_MAX_CHARS: `{ text, named }`.
+ * It is an awareness map, never a pack digest or clause; framework packs are excluded.
+ */
+function catalogFor(entries) {
+    const chosen = (entries || []).filter(entry => entry && typeof entry.id === 'string');
+    for (let count = chosen.length; count > 0; count -= 1) {
+        for (const budget of [80, 60, 40, 24, 16]) {
+            const text = [CATALOG_MARKER_START, CATALOG_HEADER, ...chosen.slice(0, count).map(entry => catalogLine(entry, budget)), CATALOG_MARKER_END].join(
+                '\n'
+            );
+            if (text.length <= CATALOG_MAX_CHARS) return { text, named: chosen.slice(0, count) };
         }
     }
     return { text: '', named: [] };
@@ -188,6 +238,9 @@ module.exports = {
     MAX_CHARS,
     MARKER_START,
     MARKER_END,
+    CATALOG_MAX_CHARS,
+    CATALOG_MARKER_START,
+    CATALOG_MARKER_END,
     compilePhrase,
     detectIntents,
     matchPrompt,
@@ -195,5 +248,6 @@ module.exports = {
     matchAgents,
     orderMatches,
     pointerFor,
-    renderPointer
+    renderPointer,
+    catalogFor
 };

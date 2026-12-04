@@ -41,7 +41,6 @@
           "plan",
           "spec",
           "security-audit",
-          "production-readiness-review",
           "ui-design"
         ],
         "agents": [
@@ -106,7 +105,7 @@
           "heading": "KB-LEGAL-13 Launch gate"
         }
       ],
-      "hash": "9e91131df5d50fb9"
+      "hash": "bcebf22696abec3a"
     },
     {
       "id": "direct-to-object-storage-uploads",

@@ -40,6 +40,8 @@ Read the named reference in full when its explicit mode is selected. No mode: sh
 - `init` / `audit` (also `mode=init` / `mode=audit`) are scalability run types, separate from `--mode=scalability`. Read [references/scorecard.md](references/scorecard.md) when scoring that mode.
 - Only `full` composes modes: its children read and run the `scalability` and `review` references plus the separate `production-readiness-review` skill. Never copy or re-implement a face.
 
+**Subject knowledge:** before designing or reviewing, search the knowledge base for the domain or regulatory subject; read the matching digest and cite `pack · clause`, or record "no match".
+
 <!-- SYNC:review-decision-autonomy:reminder -->
 
 **MUST ATTENTION** Decide supported review choices and recommendations, record the rationale, and finish without routine user questions. Keep round-limit extension, indispensable facts and actual action authority; preserve source coverage, validation, tests, read-only boundaries and budgets. Review decisions do not accept open risks or make a failed gate pass.

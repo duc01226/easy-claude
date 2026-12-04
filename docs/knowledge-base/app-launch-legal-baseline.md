@@ -32,7 +32,7 @@ sources:
     ref: "Author synthesis of the user-supplied 21-point launch checklist (2026-12-04) with the cited statutes, regulator guidance and platform policies"
 triggers:
   prompt: [privacy policy, terms of service, cookie banner, cookie consent, GDPR, CCPA, account deletion, refund policy, subscription cancellation, fake review, trademark, AI disclosure, open source license, legal compliance, data breach]
-  skills: [plan, spec, security-audit, production-readiness-review, ui-design]
+  skills: [plan, spec, security-audit, ui-design]
   agents: [backend-developer, frontend-developer, fullstack-developer, security-auditor, ui-ux-designer]
 ---
 
@@ -171,16 +171,16 @@ triggers:
 
 ## KB-LEGAL-13 Launch gate
 
-| Area | Minimum before public launch | Evidence |
-| --- | --- | --- |
-| Privacy | Policy URL matching the data map and vendor list | In-app and store links; data map |
-| Tracking | Consent banner or CMP with reject parity and GPC | Screenshots; consent log |
-| Accounts | In-app deletion and a public web deletion page | Tested request end-to-end |
-| Security | TLS, encryption at rest, hashed passwords, secrets scan, DPAs | Config review; signed DPAs |
-| Billing | Recurring terms, express consent, cancel flow, refund policy | Test purchase and cancel |
-| Claims | Substantiation file per claim; review policy | Claim register; evidence |
-| IP | Trademark clearance, asset licences, SBOM | Clearance memo; licence list |
-| AI | AI disclosure copy and deepfake labels | UI copy; output marking |
-| Minors | Age gate; parental consent where under-13 | Flow test; rating |
-| Accessibility | WCAG 2.2 AA audit of core journeys | Audit report |
-| Entity and tax | Registration, tax IDs, local counsel sign-off | Filings; memo |
+| Area           | Minimum before public launch                                  | Evidence                         |
+| -------------- | ------------------------------------------------------------- | -------------------------------- |
+| Privacy        | Policy URL matching the data map and vendor list              | In-app and store links; data map |
+| Tracking       | Consent banner or CMP with reject parity and GPC              | Screenshots; consent log         |
+| Accounts       | In-app deletion and a public web deletion page                | Tested request end-to-end        |
+| Security       | TLS, encryption at rest, hashed passwords, secrets scan, DPAs | Config review; signed DPAs       |
+| Billing        | Recurring terms, express consent, cancel flow, refund policy  | Test purchase and cancel         |
+| Claims         | Substantiation file per claim; review policy                  | Claim register; evidence         |
+| IP             | Trademark clearance, asset licences, SBOM                     | Clearance memo; licence list     |
+| AI             | AI disclosure copy and deepfake labels                        | UI copy; output marking          |
+| Minors         | Age gate; parental consent where under-13                     | Flow test; rating                |
+| Accessibility  | WCAG 2.2 AA audit of core journeys                            | Audit report                     |
+| Entity and tax | Registration, tax IDs, local counsel sign-off                 | Filings; memo                    |

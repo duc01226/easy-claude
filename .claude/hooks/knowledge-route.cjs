@@ -13,6 +13,8 @@ if ((require.main === module || !require.main) && require('./lib/framework-runti
  *                      evaluation (`.claude/knowledge-base/evaluation.json`) says so;
  *   - skill start    — PostToolUse `Skill`, UserPromptExpansion (a typed command) and `$skill` tokens;
  *   - helper agent   — SubagentStart: the agent's role and the skills it preloads.
+ * On SessionStart `startup` and `compact`, a separate project-pack catalog (identity, labels, short
+ * use-when, path) is delivered once per session/window; it is an awareness map, not a fourth trigger.
  * There is no file trigger. A PostToolUse `Read` of a pack file (registered with a pack-path `if`
  * condition) only records that a delivered pack was read (`lib/knowledge-telemetry.cjs`).
  *
@@ -89,7 +91,9 @@ function eventKind(input) {
         case 'SubagentStart':
             return nonBlank(input.agent_type) ? 'agent' : null;
         case 'SessionStart':
-            return input.source === 'compact' ? 'compact' : null;
+            if (input.source === 'compact') return 'compact';
+            if (input.source === 'startup') return 'catalog';
+            return null;
         default:
             return null;
     }
@@ -212,6 +216,17 @@ function ledgerSettings(ledger) {
     };
 }
 
+/** The catalog stays put for the session: only a compaction (or a content change) re-arms it. */
+function catalogSettings(ledger) {
+    return {
+        reinjectAfterBytes: Number.MAX_SAFE_INTEGER,
+        reinjectAfterMinutes: null,
+        blindReinjectAfterMinutes: null,
+        maxAgeMinutes: null,
+        compactionMarkers: [ledger.CODEX_COMPACTION_MARKER]
+    };
+}
+
 function defaultWrite(text, done) {
     const onError = () => done(false);
     process.stdout.once('error', onError);
@@ -250,16 +265,67 @@ function run(input, deps = {}) {
                 }
                 return resolve('');
             }
+            if (kind === 'catalog') {
+                const loaded = indexLib.loadForDelivery(projectDir, { cacheFile: deps.cacheFile });
+                (deps.reportStale || reportStale)(loaded.stale);
+                const project = loaded.packs.filter(pack => pack.plane === 'project');
+                if (!project.length) return resolve('');
+                const match = require('./lib/knowledge-match.cjs');
+                const catalog = match.catalogFor(project);
+                if (!catalog.text) return resolve('');
+                if (!nonBlank(input.session_id)) return resolve('');
+                const ledger = require('./lib/convention-ledger.cjs');
+                const crypto = require('crypto');
+                const root = deps.storeRoot || ledger.storeRoot(env);
+                const scoped = ledger.agentStartInput(input);
+                const hash = crypto
+                    .createHash('sha256')
+                    .update(project.map(entry => `${entry.plane}:${entry.id}:${entry.hash}`).join('|'), 'utf8')
+                    .digest('hex');
+                const settings = catalogSettings(ledger);
+                const now = typeof deps.now === 'number' ? deps.now : Date.now();
+                const write = deps.write || defaultWrite;
+                const deliver = input.source === 'compact' ? ledger.deliverWithCompaction : ledger.deliverOnce;
+                let finished = false;
+                const settle = payload => {
+                    if (finished) return;
+                    finished = true;
+                    resolve(payload);
+                };
+                Promise.resolve(
+                    deliver({
+                        root,
+                        input: scoped,
+                        group: `${GROUP_PREFIX}catalog-project`,
+                        hash,
+                        payload: catalog.text,
+                        settings,
+                        now,
+                        write: (text, done) => {
+                            const payload = utils.routerOutput(input, `${text}\n`);
+                            write(payload, ok => {
+                                done(ok !== false);
+                                settle(ok === false ? '' : payload);
+                            });
+                        }
+                    })
+                ).then(
+                    () => settle(''),
+                    () => settle('')
+                );
+                return undefined;
+            }
             // The default path pays for nothing: with prompt triggers off, a prompt can only start a skill
-            // through a `$skill` marker, and a compaction re-check is for prompt triggers only.
+            // through a `$skill` marker, and a compaction still delivers its project catalog even when
+            // prompt triggers are off.
             const promptOn = kind === 'prompt' || kind === 'compact' ? promptTriggersOn(projectDir, { rawSettings: deps.rawSettings }) : false;
-            if (kind === 'compact' && !promptOn) return resolve('');
             if (kind === 'prompt' && !promptOn && !String(input.prompt).includes('$')) return resolve('');
             const loaded = indexLib.loadForDelivery(projectDir, { cacheFile: deps.cacheFile });
             (deps.reportStale || reportStale)(loaded.stale);
             if (!loaded.packs.length) return resolve('');
+            const catalog = kind === 'compact' ? require('./lib/knowledge-match.cjs').catalogFor(loaded.packs.filter(pack => pack.plane === 'project')) : null;
             const ordered = collectMatches(input, kind, loaded.packs, projectDir, { env, projectDir, rawSettings: deps.rawSettings, promptOn });
-            if (!ordered.length) return resolve('');
+            if (!ordered.length && !(catalog && catalog.text)) return resolve('');
             if (!nonBlank(input.session_id)) return resolve(''); // BR-KNW-07: an un-deduplicable delivery stays silent
 
             const match = require('./lib/knowledge-match.cjs');
@@ -291,6 +357,12 @@ function run(input, deps = {}) {
                 );
             }
             if (!collected.length) {
+                if (catalog && catalog.text) {
+                    const payload = utils.routerOutput(input, `${catalog.text}\n`);
+                    const writeCatalog = deps.write || defaultWrite;
+                    writeCatalog(payload, ok => resolve(ok === false ? '' : payload));
+                    return undefined;
+                }
                 Promise.all(pending).then(
                     () => resolve(''),
                     () => resolve('')
@@ -298,7 +370,7 @@ function run(input, deps = {}) {
                 return undefined;
             }
             const pointer = match.pointerFor(collected.map(entry => entry.item));
-            const text = pointer.text;
+            const text = [catalog && catalog.text, pointer.text].filter(Boolean).join('\n');
             const named = new Set(pointer.named);
             const acknowledge = ok => {
                 for (const entry of collected) entry.done(ok && named.has(entry.item));

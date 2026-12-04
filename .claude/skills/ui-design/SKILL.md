@@ -61,6 +61,7 @@ disable-model-invocation: false
 **Key Rules:**
 
 - Report the main user journeys (`UX-1`) first, then resolve the project's design principles, accepted design system and existing UI (`UX-2`); only then use this skill's local design-intelligence index as candidate input.
+- **Subject knowledge:** consent, accessibility and disclosure packs apply to these surfaces; search the knowledge base, read the matching digest and cite `pack · clause`, or record "no match".
 - Default to pure HTML/CSS/JS if the user doesn't specify a framework
 - Use `visual analysis tooling` for generating AND reviewing real visual assets
 - Use media processing tooling (RMBG) to remove backgrounds from generated assets when needed

@@ -78,7 +78,7 @@ Detect the mode from the invocation arguments before any other work; do not load
 
 1. Resolve and read the active Goal Contract per `SYNC:goal-contract-satisfaction-loop`; the plan must map its outcome and final proof to the saved required criteria.
 2. Resolve the configured plans root, spec profile, project references, commands, and mirror/generated surfaces from `docs/project-config.json` when present. Read `.claude/skills/shared/product-roadmap-contract.md` to select the applicable Plan Gate branch; it owns branch artifacts, scenario requiredness and approval semantics.
-3. Read the task-relevant reference docs and governing spec/decision artifacts. For code-bearing work, inspect the target plus three comparable local patterns when available; record scarcity instead of inventing examples.
+3. Read the task-relevant reference docs and governing spec/decision artifacts. Search the knowledge base for the task's subject; read any matching digest and record `pack · clause` or `no match` in the plan's evidence. For code-bearing work, inspect the target plus three comparable local patterns when available; record scarcity instead of inventing examples.
 4. Trace affected owners and consumers. The code graph is an optional, stale-able hint for high-risk blast radius; for service/event systems, check producers, consumers, orchestration, and shared contracts.
 5. Separate facts from execution-time discovery:
    - **Known now:** cite `file:line`, config key, spec section, or command.

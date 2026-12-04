@@ -40,7 +40,8 @@ const ENV_SWITCH = 'CK_QUALITY_SKILL_REMINDER';
 // Used only when the canonical file cannot be read, so the reminder is never empty. Must equal the
 // canonical `SYNC:quality-skill-routing:reminder` body (parity asserted by the hook suite).
 const FALLBACK_BODY = [
-    '**Common skills:** `investigate`, `brainstorm`, `plan`, `grill`, `learn`, `docs-manager`, `prompt-enhance`, `code-simplifier`.',
+    '**Common skills:** `investigate`, `brainstorm`, `plan`, `grill`, `learn`, `docs-manager`, `prompt-enhance`, `code-simplifier`, `knowledge-base`.',
+    '- Subject knowledge → `knowledge-base` (search/read packs; cite `pack · clause`).',
     '- UI → `ui-design`, `design-spec`, `work-item --mode=mockup`. UI changes require `ui-design --mode=review`, real E2E and `experience-review` of screenshots/logs; unavailable proof → explicit UNVERIFIED handoff, never PASS.',
     '- Review → `why-review`, `changes-review` (diff or simple pull request), `workflow-review-changes` (complex). PR → `pull-request`.',
     '- tests → `test-review` (coverage and quality), `test`, `e2e-test`, `workflow-e2e` (author/verify/fix loop), `integration-test`, `performance-test`.',

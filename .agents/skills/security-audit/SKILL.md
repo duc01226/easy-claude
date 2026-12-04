@@ -47,6 +47,7 @@ disable-model-invocation: false
 - Analysis Mindset: systematic review, not guesswork — trace, don't assume
 - Check backend, frontend, dependency, pipeline, AND host attack surfaces — code being clean does not mean the system is clean
 - Trace the project’s actual authentication/authorization owner (for example middleware, policies, decorators or explicit guards) and resource/tenant access where relevant. Read the selected applicable auth/backend reference for application scope; honor absent/N/A surfaces.
+- **Subject knowledge:** privacy, payment, AI and data-retention packs are in scope; search the knowledge base, read the matching digest and cite `pack · clause`, or record "no match".
 - NEVER install or execute unvetted third-party code as part of this review — vet first (Domain D4)
 - Findings are not eligible for fix until `$why-review --validate-findings` confirms them; every validated fix that blocks the current round restarts the full security review from the beginning. Round 1 requires zero open findings (LOW deferral); Round 2 requires zero CRITICAL/HIGH/MEDIUM, with LOW deferred and binary gates still blocking.
 

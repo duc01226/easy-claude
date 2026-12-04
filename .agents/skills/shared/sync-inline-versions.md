@@ -2508,6 +2508,7 @@ Add `Analyze AI mistakes & lessons learned` to non-trivial tasks. Extract the ro
 **Common skill routing:** Use the project's registered skill first. Use a generic host or plugin equivalent only when no registered skill fits, and say why.
 
 - **Investigation, ideation and planning:** `investigate` traces code flow. Use `brainstorm` to rank product and feature ideas and identify validation tests, `plan` to plan implementation, and `grill` to stress-test a plan, design or decision in an interview before building.
+- **Subject knowledge:** `knowledge-base` searches, reads and maintains domain rules, regulations and team practices. Before planning or reviewing a task that touches one, search it, read the matching digest and cite `pack · clause`; record "no match" when none applies — never invent the gap.
 - **Design and mock-ups:** `ui-design` creates or reviews interfaces. `design-spec` specifies views, flows, states and accessibility. `work-item --mode=mockup` makes interactive HTML mock-ups.
 - **UI-changing work:** plans, direct tasks, reviews and pull requests require `ui-design --mode=review`, real changed-journey E2E, and `experience-review` of real screenshots/logs on the final candidate. Read `.claude/skills/shared/protocols/experience-acceptance-contract.md` for proof, deferral and unverified-handoff rules. Unavailable proof may hand off explicitly UNVERIFIED with reason and next owner; never invent PASS, N/A or an issue-free claim.
 - **Review:** `why-review` judges a rationale, decision, plan, claim or statement: necessity, alternatives, trade-offs, or the validity of review findings. `changes-review` reviews a focused code change: staged, unstaged, one branch diff or a simple pull request. `workflow-review-changes` reviews a pull request or change set that is complex, risky or cross-module, with specialist reviewers and a fix loop; for a whole pull request, choose between the two by how complex its changes are, not by file count alone.
@@ -2521,7 +2522,8 @@ Add `Analyze AI mistakes & lessons learned` to non-trivial tasks. Extract the ro
 
 ## SYNC:quality-skill-routing:reminder
 
-**Common skills:** `investigate`, `brainstorm`, `plan`, `grill`, `learn`, `docs-manager`, `prompt-enhance`, `code-simplifier`.
+**Common skills:** `investigate`, `brainstorm`, `plan`, `grill`, `learn`, `docs-manager`, `prompt-enhance`, `code-simplifier`, `knowledge-base`.
+- Subject knowledge → `knowledge-base` (search/read packs; cite `pack · clause`).
 - UI → `ui-design`, `design-spec`, `work-item --mode=mockup`. UI changes require `ui-design --mode=review`, real E2E and `experience-review` of screenshots/logs; unavailable proof → explicit UNVERIFIED handoff, never PASS.
 - Review → `why-review`, `changes-review` (diff or simple pull request), `workflow-review-changes` (complex). PR → `pull-request`.
 - tests → `test-review` (coverage and quality), `test`, `e2e-test`, `workflow-e2e` (author/verify/fix loop), `integration-test`, `performance-test`.

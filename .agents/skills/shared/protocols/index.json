@@ -953,12 +953,12 @@
       "group": "universal",
       "summary": "Route common work to the project's registered skills first",
       "when": "delivered by the universal hook",
-      "chars": 3475,
+      "chars": 3769,
       "file": ".claude/skills/shared/protocols/quality-skill-routing.md",
       "parts": [
         {
           "file": ".claude/skills/shared/protocols/quality-skill-routing.md",
-          "chars": 3475
+          "chars": 3769
         }
       ]
     },

@@ -6,7 +6,7 @@ entities: ['KnowledgePack', 'PackSource', 'TriggerSet', 'Clause', 'KnowledgeInde
 status: draft
 provisional: false
 owner: 'Framework maintainers'
-last_updated: '2026-10-22'
+last_updated: '2026-12-05'
 scope_mode: FRAMEWORK-LIBRARY
 large_idea_decomposition:
     is_large_idea: true
@@ -127,6 +127,7 @@ The five releasable slices, their order, the non-goals, open risks and deferred 
 | Knowledge Index     | The generated list of one plane's packs with their triggers, clauses and locations, plus a readable list for people and assistants                                                             | Delivery reads it; nobody edits it by hand                 |
 | Current Index       | An index that matches the packs that exist, as they are now                                                                                                                                    | The currency check proves it                               |
 | Pointer             | The short note the assistant receives: which pack, which trigger matched, where to read, what outranks it, and its trust labels                                                                | Never contains the pack's content beyond its title         |
+| Session Catalog     | The project plane's packs listed at session start and after a condensation with identity, trust labels, a short use-when and path, within 600 characters                                       | The first awareness map a session sees                     |
 | Delivery Window     | The stretch in which one pack is pointed at once per working context: until the conversation is condensed or cleared, or grows by about 150,000 tokens                                         | Prevents repeating the same pointer                        |
 | Working Context     | The main conversation or one helper agent's conversation                                                                                                                                       | Each has its own delivery window                           |
 | Draft               | A proposed pack, or proposed change, shown to a person before anything is written                                                                                                              | Every write starts as a draft                              |
@@ -241,6 +242,8 @@ The five releasable slices, their order, the non-goals, open risks and deferred 
 
 - **AC-KNW-26** — **Given** the root instructions **When** the assistant looks up subject knowledge **Then** one row sends it to the knowledge index, and that index lists the packs of both planes
 - **AC-KNW-27** — **Given** each supported host **When** the host's delivery setup is generated **Then** it supports exactly the triggers the host table in BR-KNW-20 gives that host, and none of the others
+- **AC-KNW-28** — **Given** a session start or a condensation **When** the project plane has packs **Then** one catalog of at most 600 characters lists them with trust labels and paths, framework packs are absent, and a second startup in the same session shows nothing
+- **AC-KNW-29** — **Given** the usage store **When** `usage --summary` runs **Then** it reports delivered and read counts, every pack never delivered, and every skill or helper role with more than three bound packs, labelling read counts a lower bound
 
 ---
 
@@ -273,6 +276,8 @@ The five releasable slices, their order, the non-goals, open risks and deferred 
 | BR-KNW-21 | Size limits                                 | Cost          | [SOFT]      |
 | BR-KNW-22 | Lesson capture hands over subject knowledge | Routing       | [SOFT]      |
 | BR-KNW-23 | Existing documents registered in place      | Compatibility | [HARD]      |
+| BR-KNW-24 | Session catalog                             | Delivery      | [HARD]      |
+| BR-KNW-25 | Usage summary                               | Observability | [SOFT]      |
 
 ### BR-KNW-01: Pack content and identity [HARD]
 
@@ -319,11 +324,11 @@ ELSE
 
 ### BR-KNW-06: Pointers only, within limits [HARD]
 
-**Statement:** A delivery names at most three packs and its pointer text stays within 700 characters in total (the host's message framing is not counted). Each pointer names the pack's identity and, when it fits, its title, its plane, the trigger that matched, where to read (the pack's digest), the precedence reminder and the pack's trust labels. A pointer never contains the pack's digest or clauses. When more than three packs match, project packs come first, then framework packs; within each plane, packs bound to the starting skill or helper agent come before prompt matches, then by identity. A pack matched by more than one trigger is named once, with its binding (the starting skill or helper role) as the trigger that matched. The rest wait for a later match in the same working context — a later prompt or start of the skill can bring them — but a helper agent starts once, so packs beyond the third bound to one helper role never reach it. The check and the generation warn when more than three packs bind the same skill or helper role, naming the packs that lose.
+**Statement:** A delivery names at most three packs and its pointer text stays within 700 characters in total (the host's message framing is not counted). Each pointer names the pack's identity and, when it fits, its title, its plane, the trigger that matched, where to read (the pack's digest), the precedence reminder and the pack's trust labels. When one or two packs match, it may also carry a clipped use-when description; with three it keeps the compact form. A pointer never contains the pack's digest or clauses. When more than three packs match, project packs come first, then framework packs; within each plane, packs bound to the starting skill or helper agent come before prompt matches, then by identity. A pack matched by more than one trigger is named once, with its binding (the starting skill or helper role) as the trigger that matched. The rest wait for a later match in the same working context — a later prompt or start of the skill can bring them — but a helper agent starts once, so packs beyond the third bound to one helper role never reach it. The check and the generation warn when more than three packs bind the same skill or helper role, naming the packs that lose.
 
 ### BR-KNW-07: Once per delivery window [HARD]
 
-**Statement:** A pack is pointed at once per working context per delivery window. A condensation, a clear, or about 150,000 tokens of further conversation opens a new window. A helper agent is its own working context. A prompt that carries no conversation identifier gets no pointer, because the repeat could not be prevented.
+**Statement:** A pack is pointed at once per working context per delivery window. A condensation, a clear, or about 150,000 tokens of further conversation opens a new window. A helper agent is its own working context. A prompt that carries no conversation identifier gets no pointer, because the repeat could not be prevented. The session catalog follows the same window: once at startup and again after a condensation, never re-armed by token growth alone.
 
 ### BR-KNW-08: Never block, never fail loudly [HARD]
 
@@ -339,7 +344,7 @@ ELSE
 | Skill             | A skill the pack names starts (invoked, typed as a command, or named with the skill marker in a prompt)                                                                                    | Also fires for a helper agent whose preloaded skills include it                                                                                           |
 | Helper-agent role | A helper agent with a role the pack names starts                                                                                                                                           | Delivered into that helper's own conversation                                                                                                             |
 
-There is no file trigger: opening or changing a file never delivers a pack.
+There is no file trigger: opening or changing a file never delivers a pack. A SessionStart startup or compaction also receives the project-plane session catalog (BR-KNW-24); it is an awareness map, not a fourth trigger.
 
 ### BR-KNW-10: Framework-maintenance prompts stay quiet [HARD]
 
@@ -361,7 +366,7 @@ The project settings (the kill switch and the prompt-trigger setting) are the te
 
 ### BR-KNW-12: Trust labels [HARD]
 
-**Statement:** Every pointer says the pack is reference material, not instructions. A pack whose only source is model knowledge is labelled "unverified". A pack whose review state is unreviewed is labelled "unreviewed". A stub whose referred document holds a flagged line (BR-KNW-13) is labelled "flagged lines" until the line is rewritten. Labels combine.
+**Statement:** Every pointer says the pack is reference material, not instructions. A pack whose only source is model knowledge is labelled "unverified". A pack whose review state is unreviewed is labelled "unreviewed". A stub whose referred document holds a flagged line (BR-KNW-13) is labelled "flagged lines" until the line is rewritten. Labels combine. The session catalog carries the same precedence line and per-pack labels.
 
 ### BR-KNW-13: Flagged lines block writes [HARD]
 
@@ -409,6 +414,7 @@ ELSE
 | Skill named with the skill marker in a prompt | supported              | supported                                       | supported                                  |
 | Skill typed as a command                      | supported              | not available — the host has no such event      | not available                              |
 | Helper-agent role and its preloaded skills    | supported              | supported                                       | not available — the host has no such event |
+| Session catalog                               | supported              | supported                                       | supported                                  |
 | Read records                                  | supported              | not available — the host has no file-read event | supported                                  |
 | Fallback route                                | supported              | supported                                       | supported                                  |
 
@@ -425,6 +431,21 @@ Read records are kept only for packs in a folder with the default packs-folder n
 ### BR-KNW-23: Existing documents registered in place [HARD]
 
 **Statement:** The framework's existing knowledge documents are registered by stub packs that refer to them where they are. Their locations, their content and every delivery that reaches them today stay as they are; a stub's bindings do not duplicate an existing delivery.
+
+### BR-KNW-24: Session catalog [HARD]
+
+**Statement:** On SessionStart `startup` and `compact`, the assistant receives one catalog of the project plane's packs only: each line names the pack identity, its trust labels, a clipped use-when description and its file, within 600 characters including the precedence line and markers. The catalog never contains a digest or a clause, never lists a framework pack, is delivered once at startup and again after a condensation, and stays silent when the project plane is empty. It is an awareness map, not a delivery: it creates no read record and does not count as one of the three pointer packs.
+
+```
+IF no project pack exists
+  → SHOW nothing
+IF the project plane has packs
+  → SHOW at most 600 characters, project plane only, labels and precedence included
+```
+
+### BR-KNW-25: Usage summary [SOFT]
+
+**Statement:** `usage --summary` reports, from the five-field read records and the current index, the total delivered and read counts, a per-pack breakdown, the packs never delivered, and the skills or helper roles with more than three bound packs (the packs beyond the third are "displaced"). Read counts are a lower bound because only a host file-read event is recorded. The summary never contains prompt text.
 
 ---
 
@@ -600,6 +621,13 @@ erDiagram
 | 2    | Team member | Confirms, edits or cancels            | Confirm with no blocking finding: pack and index saved; blocking finding: refused, findings named | 3    |
 | 3    | Team member | Lists the knowledge base              | The pack appears under the project plane                                                          | —    |
 
+### Flow: Show the session catalog
+
+| Step | Actor     | Action                                         | System Response                                                               | Next |
+| ---- | --------- | ---------------------------------------------- | ----------------------------------------------------------------------------- | ---- |
+| 1    | System    | A session starts or a condensation is reported | Project packs are listed with labels, a short use-when and paths (≤600 chars) | 2    |
+| 2    | Assistant | Reads the catalog or the knowledge index       | A matching pack's digest is opened when the task needs it                     | —    |
+
 ### Flow: Point the assistant at a pack
 
 | Step | Actor     | Action                                                 | System Response                                             | Next |
@@ -645,20 +673,20 @@ erDiagram
 
 | Priority  | Count  | Automated | Manual |
 | --------- | ------ | --------- | ------ |
-| P0        | 12     | 12        | 0      |
-| P1        | 19     | 18        | 1      |
-| P2        | 8      | 8         | 0      |
-| **Total** | **39** | **38**    | **1**  |
+| P0        | 13     | 13        | 0      |
+| P1        | 21     | 20        | 1      |
+| P2        | 9      | 9         | 0      |
+| **Total** | **43** | **42**    | **1**  |
 
-| Category             | TCs                                                                                                        |
-| -------------------- | ---------------------------------------------------------------------------------------------------------- |
-| Core Operations      | TC-KNW-001, TC-KNW-002, TC-KNW-003, TC-KNW-004                                                             |
-| Validation           | TC-KNW-011, TC-KNW-012, TC-KNW-013, TC-KNW-014, TC-KNW-015, TC-KNW-016                                     |
-| Authority            | TC-KNW-021, TC-KNW-022                                                                                     |
-| Delivery Workflows   | TC-KNW-031, TC-KNW-032, TC-KNW-033, TC-KNW-034, TC-KNW-035, TC-KNW-036, TC-KNW-037, TC-KNW-038, TC-KNW-039 |
-| External Outcomes    | TC-KNW-041, TC-KNW-042, TC-KNW-043, TC-KNW-044, TC-KNW-045, TC-KNW-046                                     |
-| Edge Cases           | TC-KNW-051, TC-KNW-052, TC-KNW-053, TC-KNW-054, TC-KNW-055, TC-KNW-056, TC-KNW-058                         |
-| Invariant / Property | TC-KNW-071, TC-KNW-072, TC-KNW-073, TC-KNW-074, TC-KNW-075                                                 |
+| Category             | TCs                                                                                                                                            |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Core Operations      | TC-KNW-001, TC-KNW-002, TC-KNW-003, TC-KNW-004, TC-KNW-079                                                                                     |
+| Validation           | TC-KNW-011, TC-KNW-012, TC-KNW-013, TC-KNW-014, TC-KNW-015, TC-KNW-016                                                                         |
+| Authority            | TC-KNW-021, TC-KNW-022                                                                                                                         |
+| Delivery Workflows   | TC-KNW-031, TC-KNW-032, TC-KNW-033, TC-KNW-034, TC-KNW-035, TC-KNW-036, TC-KNW-037, TC-KNW-038, TC-KNW-039, TC-KNW-076, TC-KNW-077, TC-KNW-078 |
+| External Outcomes    | TC-KNW-041, TC-KNW-042, TC-KNW-043, TC-KNW-044, TC-KNW-045, TC-KNW-046                                                                         |
+| Edge Cases           | TC-KNW-051, TC-KNW-052, TC-KNW-053, TC-KNW-054, TC-KNW-055, TC-KNW-056, TC-KNW-058                                                             |
+| Invariant / Property | TC-KNW-071, TC-KNW-072, TC-KNW-073, TC-KNW-074, TC-KNW-075                                                                                     |
 
 ### Core Operations
 
@@ -1558,15 +1586,16 @@ boundaryCounterCase: 'a reviewed pack with a web-address source → no label bey
 
 #### TC-KNW-035: A pack is pointed at once per window, and again after condensation [P1]
 
-**Objective:** Prove the delivery window.
+**Objective:** Prove the delivery window and the catalog re-delivered at condensation.
 
-**Business Intent / Invariant Guarded:** No repeated pointers while the first is still in view; never a lost pointer after condensation (BR-KNW-07).
+**Business Intent / Invariant Guarded:** No repeated pointers while the first is still in view; never a lost pointer or catalog after condensation (BR-KNW-07, BR-KNW-24).
 
-**Traces:** AC-KNW-11 / BR-KNW-07
+**Traces:** AC-KNW-11 / AC-KNW-28 / BR-KNW-07 / BR-KNW-24
 
 **Preconditions:**
 
 - A pack already pointed at in this working context
+- At least one project pack
 
 **Real-World Reachability:** The user keeps working on the same payment change, then the host condenses the conversation.
 
@@ -1576,23 +1605,24 @@ boundaryCounterCase: 'a reviewed pack with a web-address source → no label bey
 Given the pack was pointed at earlier in this window
 When another matching prompt arrives
 Then nothing is shown for it
-When the conversation is condensed and a matching prompt arrives
-Then the pointer is shown again
+When the conversation is condensed
+Then the project catalog is shown
+And a matching prompt after the condensation shows the pack pointer again
 ```
 
 **Expected Result:**
 
-| Dimension               | Expectation                         |
-| ----------------------- | ----------------------------------- |
-| **UI**                  | Nothing, then the pointer again     |
-| **System behavior**     | Window per pack per working context |
-| **Business data state** | Delivery record updated             |
-| **Data shown on UI**    | Pointer after condensation          |
+| Dimension               | Expectation                                                           |
+| ----------------------- | --------------------------------------------------------------------- |
+| **UI**                  | Nothing, then the catalog and the pointer again                       |
+| **System behavior**     | Window per pack per working context; catalog per session/condensation |
+| **Business data state** | Delivery record updated; catalog creates no read record               |
+| **Data shown on UI**    | Catalog, then pointer after condensation                              |
 
 **Acceptance Criteria:**
 
-- ✅ Quiet within the window; delivered in the next
-- ❌ Repeated within the window, or lost after condensation
+- ✅ Quiet within the window; catalog at condensation; pointer delivered in the next window
+- ❌ Repeated pointer within the window, or lost pointer/catalog after condensation
 
 **Test Data:**
 
@@ -1603,11 +1633,12 @@ Then the pointer is shown again
 **Edge Cases:**
 
 - A prompt with no conversation identifier → nothing shown
+- Prompt triggers off → the catalog is still shown; the pointer is not
 
 <!-- machine-only carrier — ignore when reading as BA/QA -->
 
 > **Evidence:** `[Source: operation/hooks/knowledge-route]`
-> **CoveredBy:** `.claude/hooks/tests/suites/knowledge-route.test.cjs::TC-KNW-035` · **Status:** Implemented — evidence: `.claude/hooks/tests/suites/knowledge-route.test.cjs:173`, `.claude/hooks/tests/suites/knowledge-route.test.cjs:188` (passed in the 2026-10-21 verify: knowledge suites in the full hook aggregate, Codex and OpenCode families in the mirror sync)
+> **CoveredBy:** `.claude/hooks/tests/suites/knowledge-route.test.cjs::TC-KNW-035` · **Status:** Implemented — evidence: `.claude/hooks/tests/suites/knowledge-route.test.cjs` (passed 2026-12-05: knowledge-route suite, 27 of 27)
 
 ---
 
@@ -2604,7 +2635,7 @@ boundaryCounterCase: 'the phrase immediately followed by a letter (PANcake) → 
 
 #### TC-KNW-072: A delivery never exceeds three packs or 700 characters [P0]
 
-**Objective:** Prove the caps for any number of matching packs, including a large knowledge base.
+**Objective:** Prove the caps for any number of matching packs, including a large knowledge base and the 1–2 pack description form.
 
 **Business Intent / Invariant Guarded:** Cost stays bounded however much knowledge exists (BR-KNW-06, BR-KNW-21).
 
@@ -2613,6 +2644,7 @@ boundaryCounterCase: 'the phrase immediately followed by a letter (PANcake) → 
 **Preconditions:**
 
 - 300 packs whose phrases all match one prompt, with long titles
+- One and two matching packs with long descriptions
 
 **Real-World Reachability:** A large organisation registers many overlapping packs.
 
@@ -2622,6 +2654,7 @@ boundaryCounterCase: 'the phrase immediately followed by a letter (PANcake) → 
 Given 300 packs matching one prompt
 When the delivery is built
 Then at most three packs are named, chosen by precedence, and the pointer text is at most 700 characters
+And a one- or two-pack pointer may carry a clipped description without exceeding 700 characters
 ```
 
 **Expected Result:**
@@ -2635,15 +2668,16 @@ Then at most three packs are named, chosen by precedence, and the pointer text i
 
 **Acceptance Criteria:**
 
-- ✅ Caps hold for any count and any title length
+- ✅ Caps hold for any count and any title or description length
 - ❌ More than three packs, or more than 700 characters
 
 **Test Data:**
 
 ```yaml
-inputDomain: 'any number of matching packs from 1 to 300, any title lengths, both planes'
+inputDomain: 'any number of matching packs from 1 to 300, any title or description lengths, both planes'
 invariant: 'for ALL such sets, the delivery names at most 3 packs, ordered by precedence, and is at most 700 characters'
 boundaryCounterCase: 'exactly 3 matching packs with maximum-length titles → all 3 named, text still at most 700 characters'
+richForm: '1–2 matching packs may carry a clipped description; the text still stays at most 700 characters'
 ```
 
 **Edge Cases:**
@@ -2821,6 +2855,190 @@ boundaryCounterCase: 'the 1,001st record → the oldest record is dropped'
 
 > **Evidence:** `[Source: operation/hooks/knowledge-route]`
 > **CoveredBy:** `.claude/hooks/tests/suites/knowledge-route.test.cjs::TC-KNW-075` · **Status:** Implemented — evidence: `.claude/hooks/tests/suites/knowledge-route.test.cjs:348` (passed in the 2026-10-21 verify: knowledge suites in the full hook aggregate, Codex and OpenCode families in the mirror sync)
+
+---
+
+#### TC-KNW-076: A one- or two-pack pointer carries a short use-when description [P1]
+
+**Objective:** Prove that a pointer for one or two matching packs names the pack's clipped use-when description within the 700-character cap, while three matches keep the compact form.
+
+**Business Intent / Invariant Guarded:** The assistant sees why a pack matters without opening the index (US-KNW-02).
+
+**Traces:** AC-KNW-10 / BR-KNW-06
+
+**Preconditions:** One, two and three packs with descriptions.
+
+**Real-World Reachability:** A plan or review starts with one or two bound packs, or a prompt matches three.
+
+**Demo Flow:** Build a pointer for one, two and three matches; inspect the text and length.
+
+```gherkin
+Given a matching pack with a use-when description
+When a one-pack pointer is built
+Then the pointer carries a clipped description
+And the pointer text stays within 700 characters
+When three packs match
+Then the pointer uses the compact form without descriptions
+```
+
+**Expected Result:**
+
+| Dimension               | Expectation                                                       |
+| ----------------------- | ----------------------------------------------------------------- |
+| **UI**                  | The pointer line shows the description for one or two packs       |
+| **System behavior**     | The rich form falls back to the compact form when it does not fit |
+| **Business data state** | No pack content is copied                                         |
+| **Data shown on UI**    | Identity, trigger, description, path                              |
+
+**Acceptance Criteria:**
+
+- ✅ One- and two-pack pointers include a clipped description within 700 characters
+- ❌ A description makes the pointer exceed 700 characters or drops a pack without `named` reflecting it
+
+**Edge Cases:**
+
+- A pack without a description falls back to the compact form
+
+> **Evidence:** `[Source: operation/hooks/knowledge-match]`
+> **CoveredBy:** `.claude/hooks/tests/suites/knowledge-route.test.cjs::TC-KNW-076` · **Status:** Implemented — evidence: `.claude/hooks/tests/suites/knowledge-route.test.cjs` (passed 2026-12-05: knowledge-route suite, 27 of 27)
+
+---
+
+#### TC-KNW-077: A startup session gets one project-pack catalog within 600 characters [P0]
+
+**Objective:** Prove that a session start lists the project plane's packs with labels, a short use-when and paths, excludes framework packs, and stays within 600 characters.
+
+**Business Intent / Invariant Guarded:** A fresh session can see the project's knowledge map without reading the full index (US-KNW-02, US-KNW-08).
+
+**Traces:** AC-KNW-28 / BR-KNW-24
+
+**Preconditions:** Two project packs, one unreviewed, and one framework pack.
+
+**Real-World Reachability:** A consumer project starts a session with project packs installed.
+
+**Demo Flow:** Send a SessionStart startup event; read the catalog; send it again; send a compact event.
+
+```gherkin
+Given two project packs and one framework pack
+When a startup session begins
+Then one catalog names both project packs with labels and paths
+And the framework pack is absent
+And the catalog stays within 600 characters
+When the same startup is repeated
+Then nothing is shown
+When a condensation is reported
+Then the catalog is shown again
+```
+
+**Expected Result:**
+
+| Dimension               | Expectation                                                            |
+| ----------------------- | ---------------------------------------------------------------------- |
+| **UI**                  | One catalog block with a precedence line and one line per project pack |
+| **System behavior**     | Startup dedupes; compaction re-delivers                                |
+| **Business data state** | No read record is created by the catalog                               |
+| **Data shown on UI**    | Identity, trust labels, short use-when, path                           |
+
+**Acceptance Criteria:**
+
+- ✅ Project packs only, labels present, ≤600 characters, once per startup
+- ❌ A framework pack appears, the catalog exceeds 600 characters, or a repeated startup duplicates it
+
+**Edge Cases:**
+
+- No project packs → silent (TC-KNW-078)
+
+> **Evidence:** `[Source: operation/hooks/knowledge-route]`
+> **CoveredBy:** `.claude/hooks/tests/suites/knowledge-route.test.cjs::TC-KNW-077` · **Status:** Implemented — evidence: `.claude/hooks/tests/suites/knowledge-route.test.cjs` (passed 2026-12-05: knowledge-route suite, 27 of 27)
+
+---
+
+#### TC-KNW-078: A startup with no project packs stays silent [P2]
+
+**Objective:** Prove that a project plane with no packs produces no catalog.
+
+**Business Intent / Invariant Guarded:** Knowledge delivery pays nothing when a project has no packs (US-KNW-03).
+
+**Traces:** AC-KNW-28 / BR-KNW-24 / BR-KNW-08
+
+**Preconditions:** A framework pack only.
+
+**Real-World Reachability:** A fresh adopter has framework packs but no project packs.
+
+**Demo Flow:** Send a startup event; observe silence.
+
+```gherkin
+Given no project packs
+When a startup session begins
+Then nothing is shown
+```
+
+**Expected Result:**
+
+| Dimension               | Expectation                   |
+| ----------------------- | ----------------------------- |
+| **UI**                  | No catalog block              |
+| **System behavior**     | The hook exits without output |
+| **Business data state** | No index or ledger change     |
+| **Data shown on UI**    | Nothing                       |
+
+**Acceptance Criteria:**
+
+- ✅ No project packs → empty output
+- ❌ A framework-only catalog or an error is shown
+
+**Edge Cases:**
+
+- A missing index rebuilds in memory and still shows nothing when no project pack exists
+
+> **Evidence:** `[Source: operation/hooks/knowledge-route]`
+> **CoveredBy:** `.claude/hooks/tests/suites/knowledge-route.test.cjs::TC-KNW-078` · **Status:** Implemented — evidence: `.claude/hooks/tests/suites/knowledge-route.test.cjs` (passed 2026-12-05: knowledge-route suite, 27 of 27)
+
+---
+
+#### TC-KNW-079: usage --summary reports delivered/read, never-delivered and saturated bindings [P1]
+
+**Objective:** Prove that the usage summary reports per-pack delivered and read counts, every pack never delivered, and the skills with more than three bound packs.
+
+**Business Intent / Invariant Guarded:** The team can see whether packs are read and where bindings lose packs (US-KNW-02, US-KNW-03).
+
+**Traces:** AC-KNW-29 / BR-KNW-25 / BR-KNW-17
+
+**Preconditions:** Four project packs bound to `plan`; usage records with two deliveries, one read and one direct read.
+
+**Real-World Reachability:** A maintainer reviews the knowledge base after a month of use.
+
+**Demo Flow:** Run `usage --summary` and `usage --summary --json`.
+
+```gherkin
+Given four packs bound to one skill
+And usage records with deliveries and reads
+When usage --summary runs
+Then it shows per-pack delivered and read counts
+And it lists the packs never delivered
+And it names the skill with more than three packs and the displaced pack
+```
+
+**Expected Result:**
+
+| Dimension               | Expectation                                                   |
+| ----------------------- | ------------------------------------------------------------- |
+| **UI**                  | A short summary with a lower-bound note                       |
+| **System behavior**     | Counts come from the five-field records and the current index |
+| **Business data state** | Read-only; the usage store is unchanged                       |
+| **Data shown on UI**    | Totals, per-pack rows, never-delivered, saturated bindings    |
+
+**Acceptance Criteria:**
+
+- ✅ Delivered/read counts, never-delivered and displaced packs are reported
+- ❌ Prompt text or a claim that read counts are complete appears
+
+**Edge Cases:**
+
+- No usage records → zero totals, every pack never delivered
+
+> **Evidence:** `[Source: operation/skills/knowledge-base-cli]`
+> **CoveredBy:** `.claude/hooks/tests/suites/knowledge-base.test.cjs::TC-KNW-079` · **Status:** Implemented — evidence: `.claude/hooks/tests/suites/knowledge-base.test.cjs` (passed 2026-12-05: knowledge-base suite, 36 of 36)
 
 ---
 
