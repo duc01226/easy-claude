@@ -250,19 +250,23 @@ function cmdUsage(root, flags) {
         out(JSON.stringify({ records: records.length, total, readRate: rate, packs: rows, neverDelivered, saturated }, null, 2));
         return 0;
     }
-    out(`Knowledge usage — ${records.length} record(s), ${total.delivered} delivered, ${total.read} read (${rate}%; lower bound: only a Read of a pack file is recorded)`);
+    out(
+        `Knowledge usage — ${records.length} record(s), ${total.delivered} delivered, ${total.read} read (${rate}%; lower bound: only a Read of a pack file is recorded)`
+    );
     for (const row of rows) out(`  ${row.id} (${row.plane}) — delivered ${row.delivered}, read ${row.read}`);
     out(`Never delivered: ${neverDelivered.length ? neverDelivered.map(row => `${row.id} (${row.plane})`).join(', ') : 'none'}`);
     if (saturated.length) {
         out('Saturated bindings (more than 3 packs; the later packs wait):');
-        for (const binding of saturated) out(`  ${binding.kind} ${binding.name} — ${binding.packs.length} packs; displaced: ${binding.displaced.map(entry => entry.id).join(', ')}`);
+        for (const binding of saturated)
+            out(`  ${binding.kind} ${binding.name} — ${binding.packs.length} packs; displaced: ${binding.displaced.map(entry => entry.id).join(', ')}`);
     } else {
         out('Saturated bindings: none.');
     }
     return 0;
 }
 
-function cmdCheck(root) {    const result = indexLib.checkAll(root);
+function cmdCheck(root) {
+    const result = indexLib.checkAll(root);
     if (result.ok) {
         out('Knowledge base is current: every index and reader list matches its packs.');
         printFindings([], result.warnings);
