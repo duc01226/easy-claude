@@ -3,6 +3,112 @@
   "plane": "project",
   "packs": [
     {
+      "id": "app-launch-legal-baseline",
+      "title": "Launching a consumer app — legal and compliance baseline",
+      "description": "Use when planning, building, launching or reviewing a consumer web or mobile app — privacy notice, consent, GDPR/CCPA, data security, account deletion, terms, subscriptions, reviews, IP licences, AI disclosure or entity setup",
+      "kind": "regulation",
+      "review": "unreviewed",
+      "reviewed": "2026-12-04",
+      "labels": [
+        "unreviewed"
+      ],
+      "sourceKinds": [
+        "model-knowledge",
+        "web-address"
+      ],
+      "file": "docs/knowledge-base/app-launch-legal-baseline.md",
+      "body": null,
+      "triggers": {
+        "prompt": [
+          "privacy policy",
+          "terms of service",
+          "cookie banner",
+          "cookie consent",
+          "GDPR",
+          "CCPA",
+          "account deletion",
+          "refund policy",
+          "subscription cancellation",
+          "fake review",
+          "trademark",
+          "AI disclosure",
+          "open source license",
+          "legal compliance",
+          "data breach"
+        ],
+        "intent": [],
+        "skills": [
+          "plan",
+          "spec",
+          "security-audit",
+          "production-readiness-review",
+          "ui-design"
+        ],
+        "agents": [
+          "backend-developer",
+          "frontend-developer",
+          "fullstack-developer",
+          "security-auditor",
+          "ui-ux-designer"
+        ]
+      },
+      "clauses": [
+        {
+          "id": "KB-LEGAL-1",
+          "heading": "KB-LEGAL-1 Scope — which law applies"
+        },
+        {
+          "id": "KB-LEGAL-2",
+          "heading": "KB-LEGAL-2 Privacy notice"
+        },
+        {
+          "id": "KB-LEGAL-3",
+          "heading": "KB-LEGAL-3 Cookies, SDKs and tracking consent"
+        },
+        {
+          "id": "KB-LEGAL-4",
+          "heading": "KB-LEGAL-4 Data minimisation, retention and security"
+        },
+        {
+          "id": "KB-LEGAL-5",
+          "heading": "KB-LEGAL-5 User rights and account deletion"
+        },
+        {
+          "id": "KB-LEGAL-6",
+          "heading": "KB-LEGAL-6 Terms of service"
+        },
+        {
+          "id": "KB-LEGAL-7",
+          "heading": "KB-LEGAL-7 Subscriptions, refunds and cancellation"
+        },
+        {
+          "id": "KB-LEGAL-8",
+          "heading": "KB-LEGAL-8 Reviews, testimonials and advertising claims"
+        },
+        {
+          "id": "KB-LEGAL-9",
+          "heading": "KB-LEGAL-9 AI features and AI-generated content"
+        },
+        {
+          "id": "KB-LEGAL-10",
+          "heading": "KB-LEGAL-10 Names, content and licences"
+        },
+        {
+          "id": "KB-LEGAL-11",
+          "heading": "KB-LEGAL-11 Minors, sensitive data and accessibility"
+        },
+        {
+          "id": "KB-LEGAL-12",
+          "heading": "KB-LEGAL-12 Entity, tax and local law"
+        },
+        {
+          "id": "KB-LEGAL-13",
+          "heading": "KB-LEGAL-13 Launch gate"
+        }
+      ],
+      "hash": "9e91131df5d50fb9"
+    },
+    {
       "id": "direct-to-object-storage-uploads",
       "title": "Direct-to-object-storage file uploads",
       "description": "Use when designing or reviewing large file uploads, presigned upload URLs, or an API that proxies file bytes to object storage",
