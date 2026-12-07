@@ -3,22 +3,31 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+import { fileURLToPath } from 'node:url';
 
 import {
+    BUNDLED_RECOMMENDED_CONFIG_RELATIVE,
     checkOpencodeConfig,
     materializeOpencodeConfig,
     mergeRecommendedConfig,
     RECOMMENDED_CONFIG_RELATIVE,
+    resolveBundledRecommendedConfigPath,
     resolveRecommendedConfigPath,
     resolveRootConfigPath,
     retireBundledModelLimit
 } from '../sync-config.mjs';
 
-// Mirrors the shipped recommended defaults: no model `limit`, so opencode compacts at the model's own window.
+const execFileAsync = promisify(execFile);
+const syncConfigScriptPath = fileURLToPath(new URL('../sync-config.mjs', import.meta.url));
+
+// Mirrors the shipped recommended defaults: auto-compaction with a 500K buffer and no model `limit`,
+// so OpenCode compacts 1M models at 500,000 tokens and falls back safely on smaller models.
 const RECOMMENDED = {
     $schema: 'https://opencode.ai/config.json',
     model: 'opencode-go/deepseek-v4.1-flash',
-    compaction: { auto: true },
+    compaction: { auto: true, buffer: 500000 },
     provider: {
         'opencode-go': {
             models: {
@@ -58,6 +67,7 @@ test('mergeRecommendedConfig deep-merges, recommends win, project-only keys surv
 
     assert.equal(merged.model, RECOMMENDED.model, 'recommended scalar must win');
     assert.equal(merged.compaction.auto, true, 'recommended nested scalar must win');
+    assert.equal(merged.compaction.buffer, 500000, 'recommended compaction buffer must win');
     assert.equal(merged.compaction.tail_turns, 15, 'project-only nested key must survive');
     assert.deepEqual(merged.instructions, ['AGENTS.md'], 'project-only top-level key must survive');
     assert.deepEqual(merged.mcp, {});
@@ -167,6 +177,7 @@ test('TC-ADS-038 the bundled model limit is retired from the root config and the
         const onDisk = JSON.parse(await fs.readFile(resolveRootConfigPath(root), 'utf8'));
         assert.equal(Object.hasOwn(modelEntry(onDisk), 'limit'), false, 'the bundled limit must be retired');
         assert.equal(modelEntry(onDisk).options.reasoningEffort, 'high');
+        assert.deepEqual(onDisk.compaction, { auto: true, buffer: 500000 });
         assert.deepEqual(onDisk.instructions, ['AGENTS.md']);
         assert.equal(first.changed, true);
         assert.deepEqual(first.notices, []);
@@ -208,6 +219,7 @@ test('TC-ADS-039 a user-set model limit is preserved and reported once', async (
         // Then that limit is preserved and one notice names it
         const onDisk = JSON.parse(await fs.readFile(resolveRootConfigPath(root), 'utf8'));
         assert.deepEqual(modelEntry(onDisk).limit, userLimit, 'a user-set limit must survive the sync');
+        assert.deepEqual(onDisk.compaction, { auto: true, buffer: 500000 });
         assert.deepEqual(result.notices, [`kept user-set provider.opencode-go.models.deepseek-v4.1-flash.limit=${JSON.stringify(userLimit)}`]);
         assert.equal((await checkOpencodeConfig({ rootDir: root })).ok, true);
     } finally {
@@ -227,5 +239,87 @@ test('TC-ADS-039 a user-set model limit is preserved and reported once', async (
         // Then it is kept and reported
         assert.deepEqual(modelEntry(retired.config).limit, limit, `user limit must stay: ${JSON.stringify(limit)}`);
         assert.match(retired.notice ?? '', /^kept user-set /);
+    }
+});
+
+// Intent (BR-ADS-20; TC-ADS-066): canonical defaults live inside `.claude/` so `export-claude`
+// and `/framework-update` propagate the 500K compaction buffer into consuming projects'
+// `.opencode/opencode.recommended.json` and root `opencode.json` automatically.
+test('TC-ADS-066 canonical third-host defaults propagate to recommended and root configs and check catches drift', async () => {
+    // 1. Fresh adopting project with only the canonical `.claude/` template (e.g. export-claude)
+    const freshRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'opencode-canonical-fresh-'));
+    try {
+        assert.equal(BUNDLED_RECOMMENDED_CONFIG_RELATIVE, path.join('.claude', 'scripts', 'opencode', 'templates', 'opencode.recommended.json'));
+        const bundledPath = resolveBundledRecommendedConfigPath(freshRoot);
+        await fs.mkdir(path.dirname(bundledPath), { recursive: true });
+        await fs.writeFile(bundledPath, `${JSON.stringify(RECOMMENDED, null, 2)}\n`, 'utf8');
+
+        // Before sync, --check fails without writing anything
+        const beforeCheck = await checkOpencodeConfig({ rootDir: freshRoot });
+        assert.equal(beforeCheck.ok, false);
+        assert.match(beforeCheck.reason, /missing/);
+
+        const synced = await materializeOpencodeConfig({ rootDir: freshRoot });
+        assert.equal(synced.recommendedChanged, true);
+        assert.equal(synced.changed, true);
+        assert.deepEqual(JSON.parse(await fs.readFile(resolveRecommendedConfigPath(freshRoot), 'utf8')), RECOMMENDED);
+        assert.deepEqual(JSON.parse(await fs.readFile(resolveRootConfigPath(freshRoot), 'utf8')), RECOMMENDED);
+        assert.equal((await checkOpencodeConfig({ rootDir: freshRoot })).ok, true);
+    } finally {
+        await fs.rm(freshRoot, { recursive: true, force: true });
+    }
+
+    // 2. Existing consuming project after /framework-update: stale `.opencode/opencode.recommended.json` + project keys
+    const updateRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'opencode-canonical-update-'));
+    const env = { ...process.env, HOME: updateRoot, USERPROFILE: updateRoot, TMPDIR: updateRoot, TEMP: updateRoot, TMP: updateRoot };
+    for (const key of Object.keys(env)) if (/^(CK_|CLAUDE_PROJECT_DIR$|OPENCODE_)/i.test(key)) delete env[key];
+    try {
+        const bundledPath = resolveBundledRecommendedConfigPath(updateRoot);
+        await fs.mkdir(path.dirname(bundledPath), { recursive: true });
+        await fs.writeFile(bundledPath, `${JSON.stringify(RECOMMENDED, null, 2)}\n`, 'utf8');
+
+        // Stale recommended file from before the update (no compaction.buffer)
+        await fs.mkdir(path.dirname(resolveRecommendedConfigPath(updateRoot)), { recursive: true });
+        await fs.writeFile(resolveRecommendedConfigPath(updateRoot), `${JSON.stringify({ ...RECOMMENDED, compaction: { auto: true } }, null, 2)}\n`, 'utf8');
+        await fs.writeFile(
+            resolveRootConfigPath(updateRoot),
+            `${JSON.stringify(
+                {
+                    instructions: ['AGENTS.md'],
+                    compaction: { auto: false, tail_turns: 15 }
+                },
+                null,
+                2
+            )}\n`,
+            'utf8'
+        );
+
+        // Read-only --check CLI must reject stale `.opencode/opencode.recommended.json` without mutating it
+        await assert.rejects(execFileAsync(process.execPath, [syncConfigScriptPath, '--check'], { cwd: updateRoot, env }), err => {
+            assert.equal(err.code, 1);
+            assert.match(err.stderr, /recommended opencode config is stale/);
+            return true;
+        });
+        assert.equal(JSON.parse(await fs.readFile(resolveRecommendedConfigPath(updateRoot), 'utf8')).compaction.buffer, undefined);
+
+        // Running sync updates `.opencode/opencode.recommended.json` and merges the 500K buffer while preserving project keys
+        const first = await materializeOpencodeConfig({ rootDir: updateRoot });
+        assert.equal(first.recommendedChanged, true);
+        assert.equal(first.changed, true);
+
+        const recOnDisk = JSON.parse(await fs.readFile(resolveRecommendedConfigPath(updateRoot), 'utf8'));
+        const rootOnDisk = JSON.parse(await fs.readFile(resolveRootConfigPath(updateRoot), 'utf8'));
+        assert.deepEqual(recOnDisk, RECOMMENDED);
+        assert.deepEqual(rootOnDisk.compaction, { auto: true, buffer: 500000, tail_turns: 15 });
+        assert.deepEqual(rootOnDisk.instructions, ['AGENTS.md']);
+
+        // Second run is a no-op and CLI --check exits 0
+        const second = await materializeOpencodeConfig({ rootDir: updateRoot });
+        assert.equal(second.recommendedChanged, false);
+        assert.equal(second.changed, false);
+        const cliOk = await execFileAsync(process.execPath, [syncConfigScriptPath, '--check'], { cwd: updateRoot, env });
+        assert.match(cliOk.stdout, /is current/);
+    } finally {
+        await fs.rm(updateRoot, { recursive: true, force: true });
     }
 });

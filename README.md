@@ -125,6 +125,8 @@ node .claude/skills/sync-codex/scripts/run-codex-sync.mjs   # standalone Codex s
 mirror. Read the [Antigravity setup guide](.claude/docs/antigravity.md) for Node PATH, hook activation
 and supported events.
 
+**Using OpenCode?** Run `/sync-opencode` (or `node .claude/skills/sync-opencode/scripts/run-opencode-sync.mjs` — pure Node 18+, no `npm` required) to generate `.opencode/` and root `opencode.json` (which sets `compaction.auto: true` and `compaction.buffer: 500000` for 500K auto-compaction on 1M models) from the canonical `.claude/` bundle. Later `/framework-update` runs keep `.opencode/` and `opencode.json` synced automatically.
+
 > **Hook-only delivery — host requirements.** The universal rules, the workflow route and the skill-overlay reminder reach a session only through hooks. On Codex, trust the project and review the new handlers in `/hooks` after the first sync: until then Codex receives no universal rules and no route (no static fallback exists). OpenCode sub-agent delivery depends on the child session's first `chat.message` and is unverified. A host that runs no hooks is unsupported. Details: `.claude/docs/hooks/README.md#hook-only-delivery-host-requirements`.
 
 **4. Refresh reference docs later (as the codebase evolves):**
@@ -162,14 +164,14 @@ and supported events.
 
 Runtime Node.js scripts that fire on Claude Code lifecycle events.
 
-| Category               | Hooks                                                                                                                                                                              | Purpose                                                                                                                                                                                                                                                                                                                  |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Safety**             | `review-commit-gate`                                                                                                                                                               | Block an agent `git commit` with no review fix-loop receipt or valid skip receipt; other git and GitHub writes are model-behavioral                                                                                                                                                                                      |
-| **Quality**            | `doc-sync-gate`                                                                                                                                                                    | Warn on doc⇄code drift                                                                                                                                                                                                                                                                                                   |
-| **Session Management** | `verify-install`, `session-init`, `session-init-docs`, `session-end`, `graph-session-init`                                                                                         | Initialize state, load config, seed the graph                                                                                                                                                                                                                                                                            |
+| Category               | Hooks                                                                                                                                                                                                                                | Purpose                                                                                                                                                                                                                                                                                                                                                                         |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Safety**             | `review-commit-gate`                                                                                                                                                                                                                 | Block an agent `git commit` with no review fix-loop receipt or valid skip receipt; other git and GitHub writes are model-behavioral                                                                                                                                                                                                                                             |
+| **Quality**            | `doc-sync-gate`                                                                                                                                                                                                                      | Warn on doc⇄code drift                                                                                                                                                                                                                                                                                                                                                          |
+| **Session Management** | `verify-install`, `session-init`, `session-init-docs`, `session-end`, `graph-session-init`                                                                                                                                           | Initialize state, load config, seed the graph                                                                                                                                                                                                                                                                                                                                   |
 | **Routing**            | `init-prompt-gate`, `workflow-route-inject`, `workflow-catalog-inject`, `graph-prompt-sync`, `prompt-ledger`, `commit-skill-route`, `judgement-integrity-route`, `ai-feature-route`, `core-principles-inject`, `task-tracking-route` | Gate prompts until project config is ready, inject the route gate and live catalog, re-sync the graph when HEAD moved, keep the prompt ledger anchored, route commit requests to the `commit` skill, remind the judgement-integrity check on verdict requests, remind the AI-engineering gate on AI-feature requests, and offer optional task-tracking purpose/concern guidance |
-| **Post-processing**    | `post-edit-prettier`, `graph-auto-update`, `file-convention-inject`, `token-budget-checkpoint`                                                                                     | Format after edits, keep the code graph current, remind the opt-in per-file conventions after reads/edits, emit an advisory token checkpoint at task steps                                                                                                                                                               |
-| **Protocol delivery**  | `protocol-inject-review`, `-evidence-trace`, `-workflow-task`, `-spec-test`, `-design`, `-universal-<n>` (4 bins), `skill-overlay-remind`                                                                            | Deliver the full shared-protocol texts a skill declares, once per session, on a skill load, a typed `/command`, or a skill-preloading sub-agent start; the universal bundle goes to the first prompt, after about 150K tokens or a compaction, and to every sub-agent; the overlay reminder names a skill's project overlays                                                                                                                                                                    |
+| **Post-processing**    | `post-edit-prettier`, `graph-auto-update`, `file-convention-inject`, `token-budget-checkpoint`                                                                                                                                       | Format after edits, keep the code graph current, remind the opt-in per-file conventions after reads/edits, emit an advisory token checkpoint at task steps                                                                                                                                                                                                                      |
+| **Protocol delivery**  | `protocol-inject-review`, `-evidence-trace`, `-workflow-task`, `-spec-test`, `-design`, `-universal-<n>` (4 bins), `skill-overlay-remind`                                                                                            | Deliver the full shared-protocol texts a skill declares, once per session, on a skill load, a typed `/command`, or a skill-preloading sub-agent start; the universal bundle goes to the first prompt, after about 150K tokens or a compaction, and to every sub-agent; the overlay reminder names a skill's project overlays                                                    |
 
 > **De-hooked enforcement & context injection.** Earlier versions ran runtime
 > enforcement/lifecycle hooks — per-edit/per-prompt inject dispatchers plus task/skill/edit
@@ -198,7 +200,7 @@ Markdown-based prompts with YAML frontmatter that guide AI behavior.
 | **Review**         | `/code-quality-review`, `/changes-review`, `/security-audit`                                                             | Code quality, security audits                            |
 | **Documentation**  | `/docs-manager --mode=update`, `/spec`                                                                                   | Auto-generate and maintain docs                          |
 | **Research**       | `/web-research`, `/source-deep-dive`                                                                                     | Web research, library docs fetching                      |
-| **Design**         | `/ui-design`, `/design-spec`, `/work-item --mode=mockup`                                                                       | UI/UX design, specs, wireframes, task visuals             |
+| **Design**         | `/ui-design`, `/design-spec`, `/work-item --mode=mockup`                                                                 | UI/UX design, specs, wireframes, task visuals            |
 | **DevOps**         | `/fix --target=ci`, `/production-readiness-review`                                                                       | CI/CD fixes, release reliability                         |
 | **Scanning**       | `/scan-all`, `/scan --target=<key>`, `/scan-codebase-health`                                                             | Generate reference docs the project-reference gate reads |
 | **Documents**      | `/pdf-convert`, `/docx-convert`                                                                                          | Document format conversion (both directions via `--to`)  |
@@ -209,21 +211,21 @@ End-to-end process orchestration with step enforcement. The table below shows th
 
 **Pick a workflow by use case:**
 
-| I want to…                                                     | Workflow                    |
-| -------------------------------------------------------------- | --------------------------- |
-| Implement a well-defined feature                               | `workflow-feature`          |
-| Fix a bug without losing invariants                            | `workflow-bugfix`           |
-| Build a large/ambiguous feature (needs R&D)                    | `workflow-big-feature`      |
-| Refactor without changing behavior                             | `workflow-refactor`         |
-| Start a brand-new project from scratch                         | `workflow-greenfield-init`  |
-| Turn a raw idea into a Feature Spec                            | `workflow-planned-work` (`idea-to-spec`)     |
-| Take one idea to a groomed task                                 | `workflow-planned-work`      |
-| Turn a spec into a clickable mockup (1–3 designs)              | `workflow-spec-to-mockup`   |
-| Author/maintain Feature Specs from code                        | `workflow-code-to-spec`     |
-| Add or update integration tests, or drive a red suite to green | `workflow-integration-test` |
-| Write, update, verify, and fix E2E (Playwright)                | `workflow-e2e`              |
-| Research a topic into a cited report                           | `workflow-research`         |
-| **Review uncommitted changes before commit**                   | `workflow-review-changes`   |
+| I want to…                                                     | Workflow                                 |
+| -------------------------------------------------------------- | ---------------------------------------- |
+| Implement a well-defined feature                               | `workflow-feature`                       |
+| Fix a bug without losing invariants                            | `workflow-bugfix`                        |
+| Build a large/ambiguous feature (needs R&D)                    | `workflow-big-feature`                   |
+| Refactor without changing behavior                             | `workflow-refactor`                      |
+| Start a brand-new project from scratch                         | `workflow-greenfield-init`               |
+| Turn a raw idea into a Feature Spec                            | `workflow-planned-work` (`idea-to-spec`) |
+| Take one idea to a groomed task                                | `workflow-planned-work`                  |
+| Turn a spec into a clickable mockup (1–3 designs)              | `workflow-spec-to-mockup`                |
+| Author/maintain Feature Specs from code                        | `workflow-code-to-spec`                  |
+| Add or update integration tests, or drive a red suite to green | `workflow-integration-test`              |
+| Write, update, verify, and fix E2E (Playwright)                | `workflow-e2e`                           |
+| Research a topic into a cited report                           | `workflow-research`                      |
+| **Review uncommitted changes before commit**                   | `workflow-review-changes`                |
 
 **How to run one:** just describe your task — the `WORKFLOW-GATE` (delivered by a hook at prompt time) classifies and routes it; when it matches a workflow, it asks one question first: run the full workflow, a slimmer custom route, or execute directly. That is the default `ask` mode; each person can switch to `auto` (the same question, recommending the full workflow first) or `off` (never start a workflow unasked) without touching shared files — see `.claude/docs/configuration/README.md`. To force a specific one, run `/start-workflow <id>`; it loads that workflow's canonical step sequence and builds one task per phase, one row per step. An explicit `/skill` or `/workflow` you type is always honored as-is.
 
@@ -235,7 +237,7 @@ Run review skills on their own or use `workflow-review-changes` for a complex pu
 | --------------------------------- | ------------------------------------------------------------------------ |
 | `/changes-review`                 | General correctness/quality on staged, unstaged, or branch-diff changes  |
 | `/code-quality-review`            | Targeted code-quality review and completion-claim verification           |
-| `/why-review`                     | Weak rationale / unjustified changes in plans, diffs, tasks, specs        |
+| `/why-review`                     | Weak rationale / unjustified changes in plans, diffs, tasks, specs       |
 | `/architecture --mode=review`     | Layering, messaging, service-boundary, CQRS, repo violations             |
 | `/domain-analysis --mode=review`  | DDD design quality of entities and value objects                         |
 | `/performance-review`             | N+1 queries, indexing, API latency, memory, render bottlenecks           |
@@ -244,7 +246,7 @@ Run review skills on their own or use `workflow-review-changes` for a complex pu
 | `/production-readiness-review`    | Production readiness of service-layer and API changes                    |
 | `/ui-design --mode=review`        | Overflow, responsive layout, z-index, SCSS/BEM quality                   |
 | `/plan --mode=review`             | One-pass, read-only plan validity and execution-risk review              |
-| `/work-item --mode=review`              | Task / story / test-spec / design artifact quality before handoff         |
+| `/work-item --mode=review`        | Task / story / test-spec / design artifact quality before handoff        |
 
 Run [`/framework-benchmark`](.claude/skills/framework-benchmark/SKILL.md) to compare raw implementation with the complete framework on greenfield, brownfield bootstrap or configured consumer tasks. It uses an installed logged-in Claude Code or Codex CLI by default, with Docker optional, and reports independent checks/review, time, tokens, available cost and cleanup outcomes; `compare` combines several runs into one task-level verdict. See [running an experiment](.claude/skills/framework-benchmark/references/running.md) for account/runtime selection and the native trusted-code boundary; subscription charges remain unknown when the CLI does not report them.
 
@@ -368,16 +370,16 @@ Seven principles that make this framework work reliably across any project:
 
 ## What's Project-Agnostic vs Project-Specific
 
-| Component                  | Agnostic? | Notes                                                                    |
-| -------------------------- | --------- | ------------------------------------------------------------------------ |
-| Skills (`.claude/skills/`) | Yes       | Behavioral patterns, not code patterns                                   |
-| Agents (`.claude/agents/`) | Yes       | Role definitions, not project logic                                      |
-| Hooks (`.claude/hooks/`)   | Yes       | Context injection reads from config                                      |
-| Workflows                  | Yes       | Process definitions, not implementation                                  |
-| `CLAUDE.md`                | **No**    | Generated/merged per project via `/project-init` (`/ai-context-refresh`) |
-| `docs/project-config.json` | **No**    | Generated per project via `/project-init` (`/project-config`)            |
-| `docs/project-reference/`  | **No**    | Generated per project via `/project-init` (`/scan-all`)                  |
-| `.claude/framework-lock.json` | **No** | The upstream version this project last took, and the upgrade entries it resolved; written by `framework-update.mjs` |
+| Component                     | Agnostic? | Notes                                                                                                               |
+| ----------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------- |
+| Skills (`.claude/skills/`)    | Yes       | Behavioral patterns, not code patterns                                                                              |
+| Agents (`.claude/agents/`)    | Yes       | Role definitions, not project logic                                                                                 |
+| Hooks (`.claude/hooks/`)      | Yes       | Context injection reads from config                                                                                 |
+| Workflows                     | Yes       | Process definitions, not implementation                                                                             |
+| `CLAUDE.md`                   | **No**    | Generated/merged per project via `/project-init` (`/ai-context-refresh`)                                            |
+| `docs/project-config.json`    | **No**    | Generated per project via `/project-init` (`/project-config`)                                                       |
+| `docs/project-reference/`     | **No**    | Generated per project via `/project-init` (`/scan-all`)                                                             |
+| `.claude/framework-lock.json` | **No**    | The upstream version this project last took, and the upgrade entries it resolved; written by `framework-update.mjs` |
 
 Behavior one team wants and another does not is a setting, usually off by default, never an edit to a framework file. `node .claude/scripts/framework-features.cjs` lists every switch with its effective value, the layer that set it and who may change it (team settings in `docs/project-config.json`, personal ones in `~/.claude/.ck.json` or `.claude/.ck.local.json`).
 

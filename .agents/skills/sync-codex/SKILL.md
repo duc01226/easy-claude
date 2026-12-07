@@ -55,7 +55,7 @@ Also upserts the TUI notification and status-line keys into `.codex/config.toml`
   optional tech-spec freshness and feature-registry validation, 3 hook-suite gates, the other Codex
   verifiers, and the cross-surface divergence oracle)
 - Stage 2 upserts `[tui].status_line` to show model+reasoning, current directory, project root, context used, five-hour limit, and weekly limit by default
-- Stage 2 never upserts `model_auto_compact_token_limit`; it retires the top-level key only when its value equals the formerly bundled `500000` and keeps any other value. No host pins a compaction budget — any compaction default change goes here AND in the other two surfaces, never in one alone
+- Stage 2 never upserts `model_auto_compact_token_limit`; it retires the top-level key only when its value equals the formerly bundled `500000` and keeps any other value. Claude Code and Codex pin no compaction budget; OpenCode sets `compaction.buffer: 500000` in its canonical recommended defaults (`.claude/scripts/opencode/templates/opencode.recommended.json`).
 - Stage 2 leaves the native instruction budget unchanged. It retires a top-level `project_doc_max_bytes = 98304` only on that exact former bundled value; custom values and other spellings stay. Retirement stops at the first table, multiline string or multiline collection to preserve complex user configuration. Project-only instructions should fit the native 32 KiB budget, shared with nested `AGENTS.md` files. Reduce oversized instructions instead of raising the framework default. A deliberate personal 98304-byte allowance belongs in user config, outside sync ownership.
 - Stage 4 generates the bounded `AGENTS.md` projection of `CLAUDE.md` (project information only) and removes the retired `.codex/CODEX_CONTEXT.md`. The framework's shared protocols and the workflow route reach Codex through the mirrored hooks (`.codex/hooks.json`), never through a generated file; mode `on` requires working hooks; intentionally choosing `quiet` or `off` is supported (read `.claude/docs/configuration/README.md#framework-runtime-mode`). Review the new handlers in Codex `/hooks` after the first sync and after any handler change: until they are reviewed, Codex receives no universal rules and no workflow route, and no static fallback exists (`.claude/docs/hooks/README.md#hook-only-delivery-host-requirements`).
 - Stage 2 must not inline `lessons.md` content — it lives in the project-reference docs root (default `docs/project-reference/`; a `docsRoots.projectReference.path` entry in `docs/project-config.json` overrides the path) — into `.agents/skills/**`; generated skill mirrors carry no project content
@@ -80,8 +80,9 @@ Also upserts the TUI notification and status-line keys into `.codex/config.toml`
 
 opencode has no shell-command hooks, so its hook surface is a generated JS bridge at
 `.opencode/plugins/easy-claude-hooks.js` produced by `$sync-opencode` from `.claude/settings.json`.
-`$sync-opencode` also reconciles the framework's recommended opencode defaults
-(`.opencode/opencode.recommended.json`) into the project-root `opencode.json`. Because a project
+`$sync-opencode` also reconciles the framework's canonical opencode defaults
+(`.claude/scripts/opencode/templates/opencode.recommended.json` via `.opencode/opencode.recommended.json`)
+into the project-root `opencode.json`. Because a project
 running opencode expects both surfaces to track the framework, a full `$sync-codex` run
 automatically hands off to the opencode pipeline in two legs:
 

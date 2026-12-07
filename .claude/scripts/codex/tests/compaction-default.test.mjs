@@ -5,9 +5,11 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isFrameworkRepo } from './framework-repo.helper.mjs';
 
-// Intent (BR-ADS-20, TC-ADS-034): the bundle pins no auto-compaction budget on any host, so each host
-// compacts at its own default and a user's own value (`/autocompact`, `--autocompact`, user settings)
-// takes effect. A shared-scope env pin in `.claude/settings.json` outranks every one of those.
+// Intent (BR-ADS-20, TC-ADS-034): the bundle pins no auto-compaction budget on Claude Code or
+// Codex, so each host compacts at its own default and a user's own value (`/autocompact`,
+// `--autocompact`, user settings) takes effect. On OpenCode, the canonical bundle template and
+// synced recommended defaults enable automatic compaction with a 500K-token buffer (`buffer: 500000`)
+// and pin no model `limit` override.
 //
 // Framework-repo guarded: it asserts the framework's own shipped settings, which an adopting project is
 // free to change (PORT-011 is the guard's tripwire). The Codex surface is covered by the sync tests in
@@ -16,12 +18,17 @@ const thisDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(thisDir, '..', '..', '..', '..');
 const frameworkOnly = { skip: isFrameworkRepo(repoRoot) ? false : "asserts the framework repo's own shipped settings (framework-repo signal)" };
 
-const readJson = async relPath => JSON.parse(await fs.readFile(path.join(repoRoot, relPath), 'utf8'));
+const readText = async relPath => fs.readFile(path.join(repoRoot, relPath), 'utf8');
+const readJson = async relPath => JSON.parse(await readText(relPath));
 
-test('TC-ADS-034 the shipped host settings pin no auto-compaction budget', frameworkOnly, async () => {
-    // Given the framework's shipped primary-host settings and third-host recommended defaults
+test('TC-ADS-034 shipped settings pin no primary-host budget and ship a 500K third-host compaction buffer', frameworkOnly, async () => {
+    // Given the framework's shipped primary-host settings and third-host canonical and recommended defaults
     const settings = await readJson(path.join('.claude', 'settings.json'));
-    const recommended = await readJson(path.join('.opencode', 'opencode.recommended.json'));
+    const bundledRel = path.join('.claude', 'scripts', 'opencode', 'templates', 'opencode.recommended.json');
+    const recommendedRel = path.join('.opencode', 'opencode.recommended.json');
+    const [bundledText, recommendedText] = await Promise.all([readText(bundledRel), readText(recommendedRel)]);
+    const bundled = JSON.parse(bundledText);
+    const recommended = JSON.parse(recommendedText);
 
     // When their environment and model entries are read
     const env = settings.env ?? {};
@@ -50,6 +57,8 @@ test('TC-ADS-034 the shipped host settings pin no auto-compaction budget', frame
         'the framework must not force extra tool context independently of its runtime mode'
     );
     assert.equal(Object.hasOwn(env, 'MCP_TIMEOUT'), true, 'the unrelated startup timeout remains');
-    // And no third-host model overrides its registry window
-    assert.deepEqual(pinnedModels, [], 'a model limit pins the third-host compaction point');
+    // And the third-host canonical template and recommended defaults match with a 500K compaction buffer and no model limit
+    assert.equal(recommendedText, bundledText, 'the mirrored opencode.recommended.json must match the canonical .claude template');
+    assert.deepEqual(bundled.compaction, { auto: true, buffer: 500000 }, 'OpenCode must default to auto-compaction with a 500K buffer');
+    assert.deepEqual(pinnedModels, [], 'a model limit override would cap the model window below its registry size');
 });

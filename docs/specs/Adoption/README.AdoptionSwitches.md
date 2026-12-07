@@ -15,7 +15,7 @@ entities:
     ]
 status: draft
 owner: 'Framework maintainers'
-last_updated: '2026-10-22'
+last_updated: '2026-12-07'
 scope_mode: FRAMEWORK-LIBRARY
 large_idea_decomposition: null
 roadmap: null
@@ -36,19 +36,19 @@ roadmap_status: null
 
 ## Related Documentation
 
-| Type                     | Path                                                                                                                                                                                    | Description                                                                                                                   |
-| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| Spec Index (derived)     | `docs/specs/Adoption/INDEX.md`                                                                                                                                                          | Generated navigation catalog for this bucket; refresh through the spec index owner.                                           |
-| Continuation part        | `docs/specs/Adoption/README.AdoptionSwitches-Part2.md`                                                                                                                                  | The release-D test cases (TC-ADS-016…033, TC-ADS-040…053) and the personal profile case TC-ADS-063, under their original IDs. |
-| Project settings         | `docs/project-config.json` (`hooks.codeGraph`, `hooks.tokenBudget`, `commit.fixOriginTrailer`, `portability.workflowActivation`, `skillProfile`, `frameworkRuntime`, `contextDelivery`) | The team switches this capability reads.                                                                                      |
-| Personal settings layers | `~/.claude/.ck.json`, `.claude/.ck.local.json`, `.claude/settings.local.json`, `.claude/skill-profile.generated.local.json`, env `CK_FRAMEWORK_MODE`, `CK_QUIET_PROJECT_RULES`          | Per-person skill profile, runtime mode and delivery profile layers (BR-ADS-12, BR-ADS-22, BR-ADS-23).                         |
-| Layer resolution         | `.claude/scripts/sync-skill-profile.cjs` (`--personal`), `.claude/hooks/lib/framework-runtime.cjs`, `.claude/hooks/lib/ck-config-loader.cjs`                                            | Owners of the personal profile, the runtime mode with its quiet switch, and the delivery profile layer order.                 |
-| Primary assistant host   | `.claude/settings.json`, skill frontmatter `disable-model-invocation`                                                                                                                   | Skill visibility and command-only marks.                                                                                      |
-| Second assistant host    | `.codex/`, `.agents/skills/<name>/agents/openai.yaml`                                                                                                                                   | Generated copy and per-skill implicit-selection policy.                                                                       |
-| Third assistant host     | `opencode.json` `permission.skill`, `.opencode/commands/`, `.opencode/skill-permissions.generated.json`                                                                                 | Permission entries, generated commands and the ownership record.                                                              |
-| Graph tooling            | `.claude/hooks/lib/graph-utils.cjs`, `.claude/scripts/code_graph/`, `.claude/skills/graph-code/references/mode-build.md`                                                                | Graph mode, lazy install and the graph command.                                                                               |
-| Workflow routing         | `docs/specs/ContextDelivery/README.WorkflowRouting.md`                                                                                                                                  | Effective activation tiers used by the third-host parity rules.                                                               |
-| Compaction settings      | `.claude/settings.json` `env`, `.codex/config.toml` `model_auto_compact_token_limit`, root `opencode.json` `provider.<id>.models.<model>.limit`                                         | Where each host would pin an auto-compaction budget; the bundle pins none and retires only its own former value.              |
+| Type                     | Path                                                                                                                                                                                                                                                                           | Description                                                                                                                                                                                              |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Spec Index (derived)     | `docs/specs/Adoption/INDEX.md`                                                                                                                                                                                                                                                 | Generated navigation catalog for this bucket; refresh through the spec index owner.                                                                                                                      |
+| Continuation part        | `docs/specs/Adoption/README.AdoptionSwitches-Part2.md`                                                                                                                                                                                                                         | The release-D test cases (TC-ADS-016…033, TC-ADS-040…053) and the personal profile case TC-ADS-063, under their original IDs.                                                                            |
+| Project settings         | `docs/project-config.json` (`hooks.codeGraph`, `hooks.tokenBudget`, `commit.fixOriginTrailer`, `portability.workflowActivation`, `skillProfile`, `frameworkRuntime`, `contextDelivery`)                                                                                        | The team switches this capability reads.                                                                                                                                                                 |
+| Personal settings layers | `~/.claude/.ck.json`, `.claude/.ck.local.json`, `.claude/settings.local.json`, `.claude/skill-profile.generated.local.json`, env `CK_FRAMEWORK_MODE`, `CK_QUIET_PROJECT_RULES`                                                                                                 | Per-person skill profile, runtime mode and delivery profile layers (BR-ADS-12, BR-ADS-22, BR-ADS-23).                                                                                                    |
+| Layer resolution         | `.claude/scripts/sync-skill-profile.cjs` (`--personal`), `.claude/hooks/lib/framework-runtime.cjs`, `.claude/hooks/lib/ck-config-loader.cjs`                                                                                                                                   | Owners of the personal profile, the runtime mode with its quiet switch, and the delivery profile layer order.                                                                                            |
+| Primary assistant host   | `.claude/settings.json`, skill frontmatter `disable-model-invocation`                                                                                                                                                                                                          | Skill visibility and command-only marks.                                                                                                                                                                 |
+| Second assistant host    | `.codex/`, `.agents/skills/<name>/agents/openai.yaml`                                                                                                                                                                                                                          | Generated copy and per-skill implicit-selection policy.                                                                                                                                                  |
+| Third assistant host     | `opencode.json` `permission.skill`, `.opencode/commands/`, `.opencode/skill-permissions.generated.json`                                                                                                                                                                        | Permission entries, generated commands and the ownership record.                                                                                                                                         |
+| Graph tooling            | `.claude/hooks/lib/graph-utils.cjs`, `.claude/scripts/code_graph/`, `.claude/skills/graph-code/references/mode-build.md`                                                                                                                                                       | Graph mode, lazy install and the graph command.                                                                                                                                                          |
+| Workflow routing         | `docs/specs/ContextDelivery/README.WorkflowRouting.md`                                                                                                                                                                                                                         | Effective activation tiers used by the third-host parity rules.                                                                                                                                          |
+| Compaction settings      | `.claude/settings.json` `env`, `.codex/config.toml` `model_auto_compact_token_limit`, `.claude/scripts/opencode/templates/opencode.recommended.json`, `.opencode/opencode.recommended.json`, root `opencode.json` (`compaction`, retired `provider.<id>.models.<model>.limit`) | Primary and second hosts pin no auto-compaction budget; the third host sets `compaction.auto: true` and `compaction.buffer: 500000` by default while retiring only its own former model-window override. |
 
 ## Sections
 
@@ -65,44 +65,45 @@ roadmap_status: null
 
 ## 1. Overview
 
-A project that adopts the framework gets a set of project-level switches that decide what the framework does by itself, so adopting it brings no surprise installs, no noise about unused capabilities and no workflow the team did not allow. The code knowledge graph runs only when the project chose it or already built one; a commit trailer used for defect-origin measurement appears only when the project opts in; utility skills run only on explicit command; and the third assistant host enforces the same visibility policy as the other two, without ever taking over a permission the user set. The framework also leaves the conversation-compaction point to each host and each person: it sets no budget of its own, and removing the budget it once set never touches a value a user chose. A later release extends the same switches with a per-project skill profile, a shared graph tooling environment and leaner skill texts; their test cases are reserved in this spec's continuation part so numbering never changes. Each person can keep a personal skill profile and quiet the framework for themselves while still receiving the rules their project wrote, and a team can choose how compactly the framework delivers its guidance, with a working copy still able to override it.
+A project that adopts the framework gets a set of project-level switches that decide what the framework does by itself, so adopting it brings no surprise installs, no noise about unused capabilities and no workflow the team did not allow. The code knowledge graph runs only when the project chose it or already built one; a commit trailer used for defect-origin measurement appears only when the project opts in; utility skills run only on explicit command; and the third assistant host enforces the same visibility policy as the other two, without ever taking over a permission the user set. The framework leaves the conversation-compaction point to the host and each person on the primary and second hosts (setting no budget of its own and retiring its former second-host budget without touching a user-chosen value), while the third host ships automatic compaction with a default 500,000-token compaction buffer propagated from the framework bundle into every adopting project's recommended and root settings (retiring only its former model-window override without touching a user-chosen model window). A later release extends the same switches with a per-project skill profile, a shared graph tooling environment and leaner skill texts; their test cases are reserved in this spec's continuation part so numbering never changes. Each person can keep a personal skill profile and quiet the framework for themselves while still receiving the rules their project wrote, and a team can choose how compactly the framework delivers its guidance, with a working copy still able to override it.
 
 ---
 
 ## 2. Glossary
 
-| Term                                    | Definition                                                                                                                                                                                                                      | Context                                                                     |
-| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| Adopting Project                        | A project that copies the framework to use it                                                                                                                                                                                   | The audience of every switch                                                |
-| Primary / Second / Third Assistant Host | The three assistant hosts the framework supports; each reads its own generated copy of the skills and settings                                                                                                                  | Mapping to products in Related Documentation                                |
-| Code Knowledge Graph                    | A project-local index of code relationships the assistant can query                                                                                                                                                             | Built on explicit request                                                   |
-| Graph Mode                              | The switch deciding graph activity: auto (active only when a graph has been built), on, off                                                                                                                                     | Default auto                                                                |
-| Graph Tooling Environment               | The private set of helper tools the graph needs, installed once                                                                                                                                                                 | Installed on first build, never at session start unless the graph is active |
-| Graph-Not-Built Note                    | A one-line reminder that the graph is chosen but not yet built                                                                                                                                                                  | Only in mode on, once per session                                           |
-| Graph Command                           | The command-line entry the assistant and skills use to query or build the graph                                                                                                                                                 | Refuses every command in off mode                                           |
-| Fix-Origin Trailer                      | An optional commit-message line naming where a fixed defect came from                                                                                                                                                           | Opt-in; new commits only                                                    |
-| Utility Skill                           | One of the command-only utility skills no workflow, agent or automatic step calls                                                                                                                                               | Command-only by default                                                     |
-| Command-Only Skill                      | A skill the assistant never selects by itself; a user runs it by explicit command                                                                                                                                               | Keeps working on every host                                                 |
-| Called Skill                            | A skill named as a step of a workflow or preloaded by an agent                                                                                                                                                                  | Never hidden unless the project opts in                                     |
-| Effective Tier                          | A workflow's activation tier after project settings (see the Workflow Routing spec)                                                                                                                                             | auto, confirm or manual                                                     |
-| Permission Entry                        | A third-host setting that hides a skill, asks before loading it, or allows it                                                                                                                                                   | Keyed by skill name                                                         |
-| Ownership Record                        | The list of permission entries the generator wrote, with the values it wrote                                                                                                                                                    | Only owned entries are ever changed or removed                              |
-| Conflict Line                           | A printed line naming a setting the generator wanted to change but left to the user                                                                                                                                             | Never silent                                                                |
-| Generated Command                       | A third-host command file that loads a skill and passes the user arguments                                                                                                                                                      | Carries a generated marker; one per skill                                   |
-| Check Mode                              | A run that changes nothing and fails when generated output is stale                                                                                                                                                             | Used before release                                                         |
-| Token Checkpoint Interval               | How many tokens pass between two progress notes                                                                                                                                                                                 | Validated range 50,000 to 20,000,000                                        |
-| Auto-Compaction Budget                  | The conversation size at which an assistant host condenses the conversation to free room                                                                                                                                        | Set by the host or the user, never by the framework                         |
-| Host Default                            | The compaction point a host applies when no budget is set, based on the model's own context size                                                                                                                                | Applies on every host unless a user sets a budget                           |
-| Bundled Value                           | A setting value an earlier framework version wrote into a project's host configuration                                                                                                                                          | Removed only while it still equals what the framework wrote                 |
-| Skill Profile                           | A per-project choice of which skills the assistant sees in full, by name only, or not at all (release D)                                                                                                                        | Preset plus lists                                                           |
-| Name-Only Skill                         | A skill listed by name without its description; still callable (release D)                                                                                                                                                      | Shortens the skill list                                                     |
-| Entry Skill                             | One of the skills the minimal preset keeps fully listed: the workflow starter, the commit skill and the project setup skills (release D)                                                                                        | Every other skill becomes name-only under that preset                       |
-| Install Lock                            | A marker that stops two sessions from installing the shared graph tooling at once (release D)                                                                                                                                   | Stale locks are broken safely                                               |
-| Settings Layer                          | One source of a preference: the built-in default, a person's own settings for every project, the framework-shipped settings, the team project configuration, one working copy's (checkout's) settings, or an environment switch | Each preference states its own layer order                                  |
-| Personal Skill Profile                  | A skill profile one person keeps for themselves, written only to that working copy's personal settings                                                                                                                          | Never changes what the team sees                                            |
-| Runtime Mode                            | How much the framework does by itself: on (default), quiet (no context guidance) or off (nothing runs)                                                                                                                          | A per-person working preference; a team value is only a default             |
-| Project Rules in Quiet                  | The opt-in that keeps a project's own skill overlays, per-file conventions and auto-trigger policy running in quiet                                                                                                             | Default no                                                                  |
-| Guidance Delivery Profile               | How compactly the framework delivers its own guidance: compatible (default) or concise                                                                                                                                          | A team decision a working copy may override                                 |
+| Term                                    | Definition                                                                                                                                                                                                                      | Context                                                                                                  |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| Adopting Project                        | A project that copies the framework to use it                                                                                                                                                                                   | The audience of every switch                                                                             |
+| Primary / Second / Third Assistant Host | The three assistant hosts the framework supports; each reads its own generated copy of the skills and settings                                                                                                                  | Mapping to products in Related Documentation                                                             |
+| Code Knowledge Graph                    | A project-local index of code relationships the assistant can query                                                                                                                                                             | Built on explicit request                                                                                |
+| Graph Mode                              | The switch deciding graph activity: auto (active only when a graph has been built), on, off                                                                                                                                     | Default auto                                                                                             |
+| Graph Tooling Environment               | The private set of helper tools the graph needs, installed once                                                                                                                                                                 | Installed on first build, never at session start unless the graph is active                              |
+| Graph-Not-Built Note                    | A one-line reminder that the graph is chosen but not yet built                                                                                                                                                                  | Only in mode on, once per session                                                                        |
+| Graph Command                           | The command-line entry the assistant and skills use to query or build the graph                                                                                                                                                 | Refuses every command in off mode                                                                        |
+| Fix-Origin Trailer                      | An optional commit-message line naming where a fixed defect came from                                                                                                                                                           | Opt-in; new commits only                                                                                 |
+| Utility Skill                           | One of the command-only utility skills no workflow, agent or automatic step calls                                                                                                                                               | Command-only by default                                                                                  |
+| Command-Only Skill                      | A skill the assistant never selects by itself; a user runs it by explicit command                                                                                                                                               | Keeps working on every host                                                                              |
+| Called Skill                            | A skill named as a step of a workflow or preloaded by an agent                                                                                                                                                                  | Never hidden unless the project opts in                                                                  |
+| Effective Tier                          | A workflow's activation tier after project settings (see the Workflow Routing spec)                                                                                                                                             | auto, confirm or manual                                                                                  |
+| Permission Entry                        | A third-host setting that hides a skill, asks before loading it, or allows it                                                                                                                                                   | Keyed by skill name                                                                                      |
+| Ownership Record                        | The list of permission entries the generator wrote, with the values it wrote                                                                                                                                                    | Only owned entries are ever changed or removed                                                           |
+| Conflict Line                           | A printed line naming a setting the generator wanted to change but left to the user                                                                                                                                             | Never silent                                                                                             |
+| Generated Command                       | A third-host command file that loads a skill and passes the user arguments                                                                                                                                                      | Carries a generated marker; one per skill                                                                |
+| Check Mode                              | A run that changes nothing and fails when generated output is stale                                                                                                                                                             | Used before release                                                                                      |
+| Token Checkpoint Interval               | How many tokens pass between two progress notes                                                                                                                                                                                 | Validated range 50,000 to 20,000,000                                                                     |
+| Auto-Compaction Budget                  | The conversation size at which an assistant host condenses the conversation to free room                                                                                                                                        | Set by the host or the user on the primary and second hosts; third host uses a default compaction buffer |
+| Compaction Buffer                       | Token headroom subtracted from a model's context size to determine when automatic compaction triggers on the third host                                                                                                         | Shipped as 500,000 tokens in third-host recommended defaults; propagated to adopting projects            |
+| Host Default                            | The compaction point a host applies when no budget or buffer is set, based on the model's own context size                                                                                                                      | Applies on the primary and second hosts unless a user sets a budget                                      |
+| Bundled Value                           | A setting value an earlier framework version wrote into a project's host configuration                                                                                                                                          | Removed only while it still equals what the framework wrote                                              |
+| Skill Profile                           | A per-project choice of which skills the assistant sees in full, by name only, or not at all (release D)                                                                                                                        | Preset plus lists                                                                                        |
+| Name-Only Skill                         | A skill listed by name without its description; still callable (release D)                                                                                                                                                      | Shortens the skill list                                                                                  |
+| Entry Skill                             | One of the skills the minimal preset keeps fully listed: the workflow starter, the commit skill and the project setup skills (release D)                                                                                        | Every other skill becomes name-only under that preset                                                    |
+| Install Lock                            | A marker that stops two sessions from installing the shared graph tooling at once (release D)                                                                                                                                   | Stale locks are broken safely                                                                            |
+| Settings Layer                          | One source of a preference: the built-in default, a person's own settings for every project, the framework-shipped settings, the team project configuration, one working copy's (checkout's) settings, or an environment switch | Each preference states its own layer order                                                               |
+| Personal Skill Profile                  | A skill profile one person keeps for themselves, written only to that working copy's personal settings                                                                                                                          | Never changes what the team sees                                                                         |
+| Runtime Mode                            | How much the framework does by itself: on (default), quiet (no context guidance) or off (nothing runs)                                                                                                                          | A per-person working preference; a team value is only a default                                          |
+| Project Rules in Quiet                  | The opt-in that keeps a project's own skill overlays, per-file conventions and auto-trigger policy running in quiet                                                                                                             | Default no                                                                                               |
+| Guidance Delivery Profile               | How compactly the framework delivers its own guidance: compatible (default) or concise                                                                                                                                          | A team decision a working copy may override                                                              |
 
 ---
 
@@ -199,16 +200,16 @@ A project that adopts the framework gets a set of project-level switches that de
 - **AC-ADS-17** — **Given** graph requirements **When** the tooling environment is resolved **Then** a current project environment wins, otherwise a shared per-OS location keyed by the requirements is used, and resolving starts no process
 - **AC-ADS-18** — **Given** an install lock **When** a session starts the install **Then** stale locks are broken, a live lock causes a bounded wait and a clear failure, and a holder only ever removes its own lock
 
-### US-ADS-09: My own compaction point on every host
+### US-ADS-09: Host-default compaction on primary and second hosts; default 500,000-token compaction buffer on the third host
 
 **As a** developer using any of the three assistant hosts
-**I want** the framework to set no conversation-compaction budget
-**So that** the host default applies and a budget I choose for myself takes effect
+**I want** the primary and second hosts to pin no conversation-compaction budget and the third host to ship and propagate a default 500,000-token compaction buffer
+**So that** the primary and second hosts follow their own defaults or personal budgets, while every project using the third host compacts around 500,000 tokens on one-million-token models by default
 
 **Acceptance Criteria:**
 
-- **AC-ADS-19** — **Given** the framework's shipped settings for all three hosts **When** they are read or synced into a project **Then** none sets a compaction budget, so each host applies its own default and a budget the user sets for themselves takes effect
-- **AC-ADS-20** — **Given** a project whose host configuration holds a compaction budget **When** the second or third host is synced **Then** a budget equal to the one an earlier framework version wrote is removed, and any other budget is kept with one printed line naming it
+- **AC-ADS-19** — **Given** the framework's shipped settings for all three hosts **When** they are read or synced into a project **Then** the primary and second hosts set no compaction budget (leaving host defaults and personal budgets in force), while the third host's canonical and recommended defaults enable automatic compaction with a 500,000-token compaction buffer and no model window override, propagated from the framework bundle into the project's recommended and root settings
+- **AC-ADS-20** — **Given** a project whose host configuration holds a compaction budget or model window **When** the second or third host is synced **Then** a budget or model window equal to the one an earlier framework version wrote is removed, and any other budget or model window is kept with one printed line naming it
 
 ### US-ADS-10: My own runtime preferences, the team's delivery decision
 
@@ -227,31 +228,31 @@ A project that adopts the framework gets a set of project-level switches that de
 
 ### Rule Catalog
 
-| Rule ID   | Name                                                      | Category     | Enforcement | Release |
-| --------- | --------------------------------------------------------- | ------------ | ----------- | ------- |
-| BR-ADS-01 | Graph mode decides graph activity                         | Activation   | [HARD]      | A       |
-| BR-ADS-02 | Graph tooling installs on use                             | Activation   | [HARD]      | A       |
-| BR-ADS-03 | Graph-not-built note: mode on only, once per session      | Presentation | [HARD]      | A       |
-| BR-ADS-04 | Off means inert, and the graph command refuses            | Activation   | [HARD]      | A       |
-| BR-ADS-05 | Fix-origin trailer is opt-in and forward-only             | Policy       | [HARD]      | A       |
-| BR-ADS-06 | Utility skills are command-only on every host             | Visibility   | [HARD]      | A       |
-| BR-ADS-07 | Third-host entries follow the effective tier              | Visibility   | [HARD]      | A       |
-| BR-ADS-08 | The generator owns only what it wrote                     | Ownership    | [HARD]      | A       |
-| BR-ADS-09 | Called skills are never hidden without opt-in             | Visibility   | [HARD]      | A       |
-| BR-ADS-10 | Every skill keeps a safe explicit command                 | Visibility   | [HARD]      | A       |
-| BR-ADS-11 | Token checkpoint interval range                           | Validation   | [HARD]      | A       |
-| BR-ADS-12 | Skill profile on the primary host                         | Visibility   | [HARD]      | D       |
-| BR-ADS-13 | Settings writer never loses settings                      | Ownership    | [HARD]      | D       |
-| BR-ADS-14 | Skill profile on the second and third hosts               | Visibility   | [HARD]      | D       |
-| BR-ADS-15 | Emphasis reductions are anchored, measured and traceless  | Quality      | [HARD]      | D       |
-| BR-ADS-16 | No framework skill hides a built-in skill                 | Visibility   | [HARD]      | D       |
-| BR-ADS-17 | Shared graph tooling environment                          | Activation   | [HARD]      | D       |
-| BR-ADS-18 | Install lock recovery                                     | Safety       | [HARD]      | D       |
-| BR-ADS-19 | Step-skill description form                               | Quality      | [SOFT]      | D       |
-| BR-ADS-20 | No compaction budget on any host                          | Policy       | [HARD]      | A       |
-| BR-ADS-21 | A retired bundled value is removed only on an exact match | Ownership    | [HARD]      | A       |
-| BR-ADS-22 | Quiet keeps the project's own rules only on opt-in        | Activation   | [HARD]      | A       |
-| BR-ADS-23 | The team chooses the guidance delivery profile            | Precedence   | [HARD]      | A       |
+| Rule ID   | Name                                                                     | Category     | Enforcement | Release |
+| --------- | ------------------------------------------------------------------------ | ------------ | ----------- | ------- |
+| BR-ADS-01 | Graph mode decides graph activity                                        | Activation   | [HARD]      | A       |
+| BR-ADS-02 | Graph tooling installs on use                                            | Activation   | [HARD]      | A       |
+| BR-ADS-03 | Graph-not-built note: mode on only, once per session                     | Presentation | [HARD]      | A       |
+| BR-ADS-04 | Off means inert, and the graph command refuses                           | Activation   | [HARD]      | A       |
+| BR-ADS-05 | Fix-origin trailer is opt-in and forward-only                            | Policy       | [HARD]      | A       |
+| BR-ADS-06 | Utility skills are command-only on every host                            | Visibility   | [HARD]      | A       |
+| BR-ADS-07 | Third-host entries follow the effective tier                             | Visibility   | [HARD]      | A       |
+| BR-ADS-08 | The generator owns only what it wrote                                    | Ownership    | [HARD]      | A       |
+| BR-ADS-09 | Called skills are never hidden without opt-in                            | Visibility   | [HARD]      | A       |
+| BR-ADS-10 | Every skill keeps a safe explicit command                                | Visibility   | [HARD]      | A       |
+| BR-ADS-11 | Token checkpoint interval range                                          | Validation   | [HARD]      | A       |
+| BR-ADS-12 | Skill profile on the primary host                                        | Visibility   | [HARD]      | D       |
+| BR-ADS-13 | Settings writer never loses settings                                     | Ownership    | [HARD]      | D       |
+| BR-ADS-14 | Skill profile on the second and third hosts                              | Visibility   | [HARD]      | D       |
+| BR-ADS-15 | Emphasis reductions are anchored, measured and traceless                 | Quality      | [HARD]      | D       |
+| BR-ADS-16 | No framework skill hides a built-in skill                                | Visibility   | [HARD]      | D       |
+| BR-ADS-17 | Shared graph tooling environment                                         | Activation   | [HARD]      | D       |
+| BR-ADS-18 | Install lock recovery                                                    | Safety       | [HARD]      | D       |
+| BR-ADS-19 | Step-skill description form                                              | Quality      | [SOFT]      | D       |
+| BR-ADS-20 | Host-default compaction on primary/second; 500,000-token buffer on third | Policy       | [HARD]      | A       |
+| BR-ADS-21 | A retired bundled value is removed only on an exact match                | Ownership    | [HARD]      | A       |
+| BR-ADS-22 | Quiet keeps the project's own rules only on opt-in                       | Activation   | [HARD]      | A       |
+| BR-ADS-23 | The team chooses the guidance delivery profile                           | Precedence   | [HARD]      | A       |
 
 ### BR-ADS-01: Graph mode decides graph activity [HARD]
 
@@ -360,15 +361,15 @@ A person may also keep a personal profile with the same preset and lists, read f
 
 **Statement:** Each skill used as a workflow step, except workflow wrappers, has a description that starts with "Use when a workflow step or the user asks for", keeps the domain nouns routing relies on, and is at most 250 characters. The framework checks its own step skills in its own repository; in any other project that self-check reports itself skipped with a reason.
 
-### BR-ADS-20: No compaction budget on any host [HARD]
+### BR-ADS-20: Host-default compaction on primary and second hosts; 500,000-token compaction buffer on the third host [HARD]
 
-**Statement:** The framework sets no auto-compaction budget on any of the three hosts, neither in the settings it ships nor in the configuration its syncs write. Each host therefore compacts at its own default, which follows the model's own context size, and a budget a user sets in their personal or project-local settings takes effect without being overridden. The settings the framework shares with the whole team never carry a budget, because a budget there would outrank every personal choice.
+**Statement:** The framework sets no auto-compaction budget on the primary or second host, neither in the settings it ships nor in the configuration its sync writes. Those two hosts therefore compact at their own defaults, which follow the model's context size, and any budget a user sets in their personal or project-local settings takes effect without being overridden. On the third host, the framework ships automatic compaction enabled with a default 500,000-token compaction buffer and no model window override inside its canonical framework bundle; syncing propagates those canonical defaults into the project's recommended defaults and deep-merges them into the root configuration (while preserving unrelated project keys and any user-chosen model window). When the canonical bundle template is present, the check mode also flags missing or drifted recommended defaults so consuming projects never fall out of sync after a framework update.
 
-| Host    | What the framework ships or writes                                   | Effect                                                                          |
-| ------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| Primary | No budget in the shared settings                                     | Host default; the user's own command, launch option or personal setting applies |
-| Second  | The sync never writes a budget                                       | Host default unless the user set one                                            |
-| Third   | No model window override in the recommended defaults the sync merges | The model's registry window applies                                             |
+| Host    | What the framework ships or writes                                                                                  | Effect                                                                                                                               |
+| ------- | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Primary | No budget in the shared settings                                                                                    | Host default; the user's own command, launch option or personal setting applies                                                      |
+| Second  | The sync never writes a budget                                                                                      | Host default unless the user set one                                                                                                 |
+| Third   | Canonical bundle defaults set automatic compaction with a 500,000-token buffer and no model window override; synced | Propagates to adopting and updated projects; one-million-token models compact at 500,000 tokens, smaller models fall back to default |
 
 ### BR-ADS-21: A retired bundled value is removed only on an exact match [HARD]
 
@@ -519,16 +520,16 @@ AdoptingProject   0──N CompactionBudget        (user-owned; at most one per 
 
 ### Domain Events (business occurrences)
 
-| Occurrence                | When it happens                                           | Who/what reacts (business outcome)                              |
-| ------------------------- | --------------------------------------------------------- | --------------------------------------------------------------- |
-| Session started           | A developer opens a session                               | Graph tooling set up only when active                           |
-| Graph built               | A developer runs the graph build                          | Tooling installed on first build; mode auto becomes active      |
-| Third host synced         | A maintainer runs the third-host sync                     | Entries and commands match the policy; conflicts printed        |
-| Permission conflict found | A user value differs from what the generator wants        | User value kept; one conflict line                              |
-| Foreign record ignored    | The ownership record states no project or another project | Record owns nothing; existing entries stay the user's; one line |
-| Called skill protected    | A generator would hide a called skill                     | Skip or refusal printed; skill stays loadable                   |
-| Bundled budget retired    | A sync finds the value an earlier framework version wrote | Removed; the host default applies                               |
-| User budget kept          | A sync finds any other compaction budget                  | Kept unchanged; one line names it                               |
+| Occurrence                | When it happens                                           | Who/what reacts (business outcome)                                                       |
+| ------------------------- | --------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Session started           | A developer opens a session                               | Graph tooling set up only when active                                                    |
+| Graph built               | A developer runs the graph build                          | Tooling installed on first build; mode auto becomes active                               |
+| Third host synced         | A maintainer runs the third-host sync                     | Entries and commands match the policy; conflicts printed                                 |
+| Permission conflict found | A user value differs from what the generator wants        | User value kept; one conflict line                                                       |
+| Foreign record ignored    | The ownership record states no project or another project | Record owns nothing; existing entries stay the user's; one line                          |
+| Called skill protected    | A generator would hide a called skill                     | Skip or refusal printed; skill stays loadable                                            |
+| Bundled budget retired    | A sync finds the value an earlier framework version wrote | Removed; second host returns to default, third host merges the default compaction buffer |
+| User budget kept          | A sync finds any other compaction budget                  | Kept unchanged; one line names it                                                        |
 
 ---
 
@@ -567,12 +568,12 @@ AdoptingProject   0──N CompactionBudget        (user-owned; at most one per 
 
 ### Flow: Retire the bundled compaction budget
 
-| Step | Actor      | Action                              | System Response                                         | Next      |
-| ---- | ---------- | ----------------------------------- | ------------------------------------------------------- | --------- |
-| 1    | Maintainer | Runs the second- or third-host sync | Reads the project's host configuration                  | 2, 3 or 4 |
-| 2    | System     | Finds no budget                     | Writes none (BR-ADS-20)                                 | end       |
-| 3    | System     | Finds the bundled value             | Removes it, with the unchanged bundled note (BR-ADS-21) | end       |
-| 4    | System     | Finds any other value               | Keeps it and prints one line naming it (BR-ADS-21)      | end       |
+| Step | Actor      | Action                              | System Response                                                                                          | Next      |
+| ---- | ---------- | ----------------------------------- | -------------------------------------------------------------------------------------------------------- | --------- |
+| 1    | Maintainer | Runs the second- or third-host sync | Reads the project's host configuration                                                                   | 2, 3 or 4 |
+| 2    | System     | Finds no budget or model window     | Writes no budget on second host; propagates and merges default 500,000-token buffer on third (BR-ADS-20) | end       |
+| 3    | System     | Finds the bundled value             | Removes it, with the unchanged bundled note on second host (BR-ADS-21)                                   | end       |
+| 4    | System     | Finds any other value               | Keeps it and prints one line naming it (BR-ADS-21)                                                       | end       |
 
 ---
 
@@ -600,18 +601,18 @@ AdoptingProject   0──N CompactionBudget        (user-owned; at most one per 
 
 > Business-readable acceptance scenarios. The "user" of this capability is a project maintainer, a developer or the AI assistant; the observable surface is command output, printed lines, the text the assistant receives and the generated settings files (no screen exists, so the UI dimension is stated as not applicable).
 
-> Numbering note: IDs are pre-allocated and never renumbered, and categories group them by behavior rather than by decade. TC-ADS-016…033 and TC-ADS-040…053 are `Planned (release D)`. TC-ADS-034…039 cover the auto-compaction budget rules BR-ADS-20 and BR-ADS-21. TC-ADS-054 and TC-ADS-055 cover the ownership record's project binding and a deleted owned entry (BR-ADS-08). TC-ADS-063 covers the personal skill profile (BR-ADS-12) in the continuation part; TC-ADS-064 and TC-ADS-065 cover the runtime-preference rules BR-ADS-22 and BR-ADS-23.
+> Numbering note: IDs are pre-allocated and never renumbered, and categories group them by behavior rather than by decade. TC-ADS-016…033 and TC-ADS-040…053 are `Planned (release D)`. TC-ADS-034…039 and TC-ADS-066 cover the auto-compaction budget, compaction buffer propagation and retirement rules BR-ADS-20 and BR-ADS-21. TC-ADS-054 and TC-ADS-055 cover the ownership record's project binding and a deleted owned entry (BR-ADS-08). TC-ADS-063 covers the personal skill profile (BR-ADS-12) in the continuation part; TC-ADS-064 and TC-ADS-065 cover the runtime-preference rules BR-ADS-22 and BR-ADS-23.
 
-> Size note: the capability defines 65 cases, over the project's forty-case split rule, so the 32 release-D cases and the personal profile case TC-ADS-063 live in the continuation part [README.AdoptionSwitches-Part2.md](README.AdoptionSwitches-Part2.md) under their original IDs. This part holds the other 32 cases. The Test Summary below counts both parts.
+> Size note: the capability defines 66 cases, over the project's forty-case split rule, so the 32 release-D cases and the personal profile case TC-ADS-063 live in the continuation part [README.AdoptionSwitches-Part2.md](README.AdoptionSwitches-Part2.md) under their original IDs. This part holds the other 33 cases. The Test Summary below counts both parts.
 
 ### Test Summary
 
 | Priority  | Count  | Automated | Manual |
 | --------- | ------ | --------- | ------ |
-| P0        | 17     | 15        | 2      |
+| P0        | 18     | 16        | 2      |
 | P1        | 37     | 36        | 1      |
 | P2        | 11     | 10        | 1      |
-| **Total** | **65** | **61**    | **4**  |
+| **Total** | **66** | **62**    | **4**  |
 
 | Category                                                      | TCs                                                                                                        |
 | ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
@@ -620,7 +621,7 @@ AdoptingProject   0──N CompactionBudget        (user-owned; at most one per 
 | Command-Only Skill Tests                                      | TC-ADS-008, TC-ADS-009, TC-ADS-010                                                                         |
 | Third-Host Parity Tests                                       | TC-ADS-011, TC-ADS-012, TC-ADS-013, TC-ADS-054, TC-ADS-055, TC-ADS-058, TC-ADS-059, TC-ADS-060, TC-ADS-061 |
 | Validation Tests                                              | TC-ADS-014                                                                                                 |
-| Compaction Budget Tests                                       | TC-ADS-034, TC-ADS-035, TC-ADS-036, TC-ADS-037, TC-ADS-038, TC-ADS-039                                     |
+| Compaction Budget Tests                                       | TC-ADS-034, TC-ADS-035, TC-ADS-036, TC-ADS-037, TC-ADS-038, TC-ADS-039, TC-ADS-066                         |
 | Runtime Preference Tests                                      | TC-ADS-064, TC-ADS-065                                                                                     |
 | Invariant / Property Tests                                    | TC-ADS-015, TC-ADS-062; TC-ADS-018, TC-ADS-053 (release D, continuation part)                              |
 | Skill Profile Tests (release D, continuation part)            | TC-ADS-016, TC-ADS-017, TC-ADS-019, TC-ADS-020, TC-ADS-040, TC-ADS-041, TC-ADS-042, TC-ADS-063             |
@@ -2066,11 +2067,11 @@ boundaryCounterCase: '49,999 and 20,000,001 → rejected; 50,000 and 20,000,000 
 
 ### Compaction Budget Tests
 
-#### TC-ADS-034: The framework's shipped settings set no compaction budget [P1]
+#### TC-ADS-034: Primary-host shipped settings pin no budget; third-host recommended defaults set a 500,000-token compaction buffer [P1]
 
-**Objective:** Prove that the primary-host settings and the third-host recommended defaults the framework ships carry no compaction budget.
+**Objective:** Prove that the primary-host settings the framework ships carry no compaction budget, while the third-host canonical and recommended defaults enable automatic compaction with a 500,000-token compaction buffer and no model window override.
 
-**Business Intent / Invariant Guarded:** Each host compacts at its own default and a budget the user chooses is never outranked by the framework (BR-ADS-20).
+**Business Intent / Invariant Guarded:** The primary host compacts at its own default and never outranks a user's budget, while the third host ships a shared 500,000-token compaction buffer in both its canonical bundle template and recommended defaults without overriding model windows (BR-ADS-20).
 
 **Traces:** AC-ADS-19 / BR-ADS-20
 
@@ -2078,14 +2079,16 @@ boundaryCounterCase: '49,999 and 20,000,001 → rejected; 50,000 and 20,000,000 
 
 - The framework's own repository; in an adopting project the case reports itself skipped, because the project owns its copy of these settings
 
-**Real-World Reachability:** Every adopting project copies these settings as they are shipped.
+**Real-World Reachability:** Every adopting project receives these shipped defaults on install and framework update.
 
-**Demo Flow:** Read the shipped primary-host settings and the third-host recommended defaults.
+**Demo Flow:** Read the shipped primary-host settings, the canonical third-host bundle defaults, and the mirrored third-host recommended defaults.
 
 ```gherkin
-Given the framework's shipped primary-host settings and third-host recommended defaults
+Given the framework's shipped primary-host settings and third-host canonical and recommended defaults
 When they are read
-Then neither sets a compaction budget
+Then the primary-host settings set no compaction budget
+And the canonical and mirrored third-host defaults match and set automatic compaction with a 500,000-token buffer
+And no third-host model sets a window override
 And the other shipped settings are still present
 ```
 
@@ -2094,24 +2097,26 @@ And the other shipped settings are still present
 | Dimension               | Expectation                                                                                                                                               |
 | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **UI**                  | Not applicable — the capability has no screen; the observable surface is the text the assistant receives, command output and the generated settings files |
-| **System behavior**     | Nothing in the shipped settings overrides the host default                                                                                                |
-| **Business data state** | No budget and no model window override in the shipped settings                                                                                            |
+| **System behavior**     | Nothing in the primary-host shipped settings overrides its host default; third-host defaults carry the 500,000-token compaction buffer identically        |
+| **Business data state** | No primary-host budget; third-host compaction has auto true and buffer 500,000 with no model window override                                              |
 | **Data shown on UI**    | The shipped settings, with every other setting unchanged                                                                                                  |
 
 **Acceptance Criteria:**
 
 - ✅ No budget for the primary host
+- ✅ Canonical and mirrored third-host recommended defaults set automatic compaction with a 500,000-token buffer and match
 - ✅ No model window override for the third host
 - ✅ The other shipped settings kept
-- ❌ A budget in the shared settings
-- ❌ A model window override in the recommended defaults
+- ❌ A budget in the primary-host shared settings
+- ❌ Missing or mismatched 500,000-token compaction buffer in third-host defaults
+- ❌ A model window override in the third-host defaults
 
 **Test Data:**
 
 ```json
 {
     "primaryHost": { "compactionBudget": null },
-    "thirdHost": { "modelWindowOverride": null }
+    "thirdHost": { "compaction": { "auto": true, "buffer": 500000 }, "modelWindowOverride": null }
 }
 ```
 
@@ -2123,7 +2128,7 @@ And the other shipped settings are still present
 
 > **Evidence:** `[Source: constraint/claude/shipped-settings]`
 > **Related Behaviors:** `constraint/claude/shipped-settings` · `test/scripts/compaction-default`
-> **CoveredBy:** `.claude/scripts/codex/tests/compaction-default.test.mjs::TC-ADS-034 the shipped host settings pin no auto-compaction budget` · **Status:** Tested
+> **CoveredBy:** `.claude/scripts/codex/tests/compaction-default.test.mjs::TC-ADS-034 shipped settings pin no primary-host budget and ship a 500K third-host compaction buffer` · **Status:** Tested
 
 ---
 
@@ -2326,11 +2331,11 @@ boundaryCounterCase: '500,000 written with digit separators, in another number b
 
 #### TC-ADS-038: The bundled third-host model window is retired and the model options stay [P1]
 
-**Objective:** Prove that a third-host model window of exactly 500,000 with output 384,000 is removed from the project configuration while the model's reasoning option stays, and that the check mode then passes.
+**Objective:** Prove that a third-host model window of exactly 500,000 with output 384,000 is removed from the project configuration while the model's reasoning option stays and the recommended compaction buffer applies, and that the check mode then passes.
 
-**Business Intent / Invariant Guarded:** A project that adopted an earlier framework version returns to the model's registry window on its next sync (BR-ADS-21).
+**Business Intent / Invariant Guarded:** A project that adopted an earlier framework version drops the retired model window override on its next sync so the model's registry window and the 500,000-token compaction buffer take effect together (BR-ADS-20, BR-ADS-21).
 
-**Traces:** AC-ADS-20 / BR-ADS-21
+**Traces:** AC-ADS-19, AC-ADS-20 / BR-ADS-20, BR-ADS-21
 
 **Preconditions:**
 
@@ -2346,6 +2351,7 @@ And the model's reasoning option is high
 When the sync runs
 Then the window override is removed
 And the reasoning option stays high
+And automatic compaction carries the 500,000-token buffer
 And the check mode passes
 And a second sync changes nothing
 ```
@@ -2355,14 +2361,14 @@ And a second sync changes nothing
 | Dimension               | Expectation                                                                                                                                               |
 | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **UI**                  | Not applicable — the capability has no screen; the observable surface is the text the assistant receives, command output and the generated settings files |
-| **System behavior**     | Removes the bundled window before merging the recommended defaults                                                                                        |
-| **Business data state** | No window override; reasoning option high                                                                                                                 |
+| **System behavior**     | Removes the bundled window before merging the recommended defaults (including the 500,000-token compaction buffer)                                        |
+| **Business data state** | No window override; reasoning option high; compaction auto true with 500,000-token buffer                                                                 |
 | **Data shown on UI**    | Updated configuration; check passes; no "kept user-set" line                                                                                              |
 
 **Acceptance Criteria:**
 
 - ✅ Window override removed
-- ✅ Reasoning option kept
+- ✅ Reasoning option kept and 500,000-token compaction buffer merged
 - ✅ Check passes and a rerun changes nothing
 - ❌ The bundled window left in place
 - ❌ The model's options lost
@@ -2372,7 +2378,8 @@ And a second sync changes nothing
 ```json
 {
     "modelWindow": { "context": 500000, "output": 384000 },
-    "options": { "reasoningEffort": "high" }
+    "options": { "reasoningEffort": "high" },
+    "expectedCompaction": { "auto": true, "buffer": 500000 }
 }
 ```
 
@@ -2390,7 +2397,7 @@ And a second sync changes nothing
 
 #### TC-ADS-039: A user-set third-host model window is preserved [P0]
 
-**Objective:** Prove that a third-host model window other than the bundled one is preserved by the sync and named in one printed line.
+**Objective:** Prove that a third-host model window other than the bundled one is preserved by the sync and named in one printed line while the recommended compaction buffer merges cleanly.
 
 **Business Intent / Invariant Guarded:** A model window the user chose is never removed or changed by a sync (BR-ADS-21).
 
@@ -2451,6 +2458,74 @@ boundaryCounterCase: 'a 500,000 window with no output size, with a different out
 > **Evidence:** `[Source: operation/scripts/opencode-sync-config]`
 > **Related Behaviors:** `operation/scripts/opencode-sync-config` · `test/scripts/opencode-sync-config`
 > **CoveredBy:** `.claude/scripts/opencode/tests/sync-config.test.mjs::TC-ADS-039 a user-set model limit is preserved and reported once` · **Status:** Tested
+
+---
+
+#### TC-ADS-066: Canonical third-host defaults propagate into adopting and updated projects [P0]
+
+**Objective:** Prove that when the framework bundle carries its canonical third-host defaults template, syncing creates or updates the project's recommended defaults and merges the 500,000-token compaction buffer into the root configuration while preserving project-only settings, and that check mode catches missing or drifted recommended defaults.
+
+**Business Intent / Invariant Guarded:** Every project that installs or updates the framework bundle receives the current third-host recommended defaults (including automatic compaction with a 500,000-token buffer) without losing project-specific settings or leaving stale recommended defaults undetected (BR-ADS-20).
+
+**Traces:** AC-ADS-19 / BR-ADS-20
+
+**Preconditions:**
+
+- A consuming project carrying the canonical third-host defaults template in its framework bundle, with either no third-host defaults yet or stale recommended defaults and custom project settings
+
+**Real-World Reachability:** An existing consuming project runs a framework update, or a new project exports the framework bundle and runs the third-host sync.
+
+**Demo Flow:** Run the third-host sync in a project with stale recommended defaults and project-only keys; inspect both the recommended defaults and root configuration; then alter the recommended defaults and run check mode.
+
+```gherkin
+Given a project whose framework bundle carries canonical defaults with automatic compaction and a 500,000-token buffer
+And stale recommended defaults plus a project-only setting and nested compaction retention key
+When the third-host sync runs
+Then the recommended defaults are updated to match the canonical template
+And the root configuration carries automatic compaction with the 500,000-token buffer
+And the project-only setting and nested compaction key survive untouched
+And the check mode passes
+When the recommended defaults are later deleted or altered out of step with the canonical template
+Then the check mode reports them missing or stale and fails
+```
+
+**Expected Result:**
+
+| Dimension               | Expectation                                                                                                                                               |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **UI**                  | Not applicable — the capability has no screen; the observable surface is the text the assistant receives, command output and the generated settings files |
+| **System behavior**     | Syncs recommended defaults from the canonical bundle template before deep-merging into the root configuration; check mode detects drift on either file    |
+| **Business data state** | Recommended defaults match the canonical template; root configuration holds auto true, buffer 500,000 and all project-only keys                           |
+| **Data shown on UI**    | Check passes when synced; non-zero exit naming the drifted file when missing or stale                                                                     |
+
+**Acceptance Criteria:**
+
+- ✅ Missing or stale recommended defaults created/updated from the canonical bundle template
+- ✅ Root configuration gets automatic compaction with a 500,000-token buffer while project-only keys survive
+- ✅ Check mode fails when recommended defaults are missing or drifted from the canonical template
+- ❌ Consuming project stays stuck on stale recommended defaults after an update
+- ❌ Check mode passes with drifted recommended defaults
+
+**Test Data:**
+
+```json
+{
+    "canonical": { "compaction": { "auto": true, "buffer": 500000 } },
+    "staleRecommended": { "compaction": { "auto": true } },
+    "projectConfig": { "instructions": ["AGENTS.md"], "compaction": { "auto": false, "tail_turns": 15 } }
+}
+```
+
+**Edge Cases:**
+
+- Recommended defaults missing entirely (fresh export of the framework folder alone) → sync creates both the recommended defaults and the root configuration
+- Canonical template absent (custom override or standalone fixture) → sync falls back to the local recommended defaults
+
+<!-- machine-only carrier — ignore when reading as BA/QA -->
+
+> **Evidence:** `[Source: operation/scripts/opencode-sync-config]`
+> **Related Behaviors:** `operation/scripts/opencode-sync-config` · `test/scripts/opencode-sync-config`
+> **CoveredBy:** `.claude/scripts/opencode/tests/sync-config.test.mjs::TC-ADS-066 canonical third-host defaults propagate to recommended and root configs and check catches drift` · **Status:** Tested
 
 ---
 

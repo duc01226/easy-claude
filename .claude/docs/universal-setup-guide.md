@@ -37,7 +37,7 @@ This assesses the folder state and routes the required lower-level setup steps:
 - `/project-config` for `docs/project-config.json`
 - `/docs-manager --mode=init`, `/scan-all`, or targeted `/scan --target=<key>` for project-reference docs
 - `/ai-context-refresh` for the root AI context and its Codex mirror handoff
-- `/sync-codex` for `AGENTS.md`, `.agents`, and `.codex` mirrors — on Codex, trust the project and review the new handlers in `/hooks` afterwards, because the universal rules and the workflow route arrive only through hooks (see `hooks/README.md#hook-only-delivery-host-requirements`; OpenCode sub-agent delivery is unverified; a host that runs no hooks is unsupported)
+- `/sync-codex` for `AGENTS.md`, `.agents`, and `.codex` mirrors (and `.opencode` when already initialized; for a first-time OpenCode setup run `node .claude/skills/sync-opencode/scripts/run-opencode-sync.mjs` to materialize `.opencode/` and root `opencode.json` with `compaction.buffer: 500000`) — on Codex, trust the project and review the new handlers in `/hooks` afterwards, because the universal rules and the workflow route arrive only through hooks (see `hooks/README.md#hook-only-delivery-host-requirements`; OpenCode sub-agent delivery is unverified; a host that runs no hooks is unsupported)
 - `/graph-code --mode=build` after config/docs are populated
 - a harness inventory: which checks the project already has (formatter, linter, type check, tests, pre-commit hook, CI, architecture boundaries) and whether the app can be run, with an offer to add what is missing (see [Existing Projects — Adding Checks Safely](#existing-projects--adding-checks-safely))
 

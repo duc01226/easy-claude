@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 
-// Reconcile the consuming project's root `opencode.json` with the framework's
-// recommended opencode defaults (`.opencode/opencode.recommended.json`).
+// Reconcile the consuming project's root `opencode.json` and `.opencode/opencode.recommended.json`
+// with the framework's canonical opencode defaults (`.claude/scripts/opencode/templates/opencode.recommended.json`).
 //
-// The recommended file is the SINGLE source of truth for the framework's
-// opencode defaults. This writer DEEP-MERGES it into the project's root
-// `opencode.json` so recommended keys always win while any project-specific
-// keys survive untouched. A project with no root config receives the
+// The canonical template inside `.claude/` is the SINGLE source of truth so `export-claude.mjs`
+// and `/framework-update` ship updated defaults to every consuming project automatically.
+// This writer syncs `.opencode/opencode.recommended.json` from that template when present, then
+// DEEP-MERGES it into the project's root `opencode.json` so recommended keys always win while
+// any project-specific keys survive untouched. A project with no root config receives the
 // recommended defaults verbatim. The one removal is a retired bundled value:
 // see `retireBundledModelLimit`.
 //
@@ -38,8 +39,13 @@ const rootResolution = resolveMutationProjectRoot({
 });
 const defaultRootDir = rootResolution.rootDir;
 
+export const BUNDLED_RECOMMENDED_CONFIG_RELATIVE = path.join('.claude', 'scripts', 'opencode', 'templates', 'opencode.recommended.json');
 export const RECOMMENDED_CONFIG_RELATIVE = path.join('.opencode', 'opencode.recommended.json');
 export const ROOT_CONFIG_RELATIVE = 'opencode.json';
+
+export function resolveBundledRecommendedConfigPath(rootDir) {
+    return path.join(rootDir, BUNDLED_RECOMMENDED_CONFIG_RELATIVE);
+}
 
 export function resolveRecommendedConfigPath(rootDir) {
     return path.join(rootDir, RECOMMENDED_CONFIG_RELATIVE);
@@ -141,9 +147,42 @@ function resolvePaths(options = {}) {
     const rootDir = options.rootDir ?? defaultRootDir;
     return {
         rootDir,
+        bundledRecommendedPath: options.bundledRecommendedPath ?? resolveBundledRecommendedConfigPath(rootDir),
         recommendedPath: options.recommendedPath ?? resolveRecommendedConfigPath(rootDir),
-        configPath: options.configPath ?? resolveRootConfigPath(rootDir)
+        configPath: options.configPath ?? resolveRootConfigPath(rootDir),
+        hasExplicitRecommendedPath: options.recommendedPath !== undefined
     };
+}
+
+/**
+ * Load the recommended defaults object, syncing `.opencode/opencode.recommended.json` from the
+ * canonical `.claude/` template when present (unless an explicit `recommendedPath` override is used).
+ */
+async function resolveRecommendedDefaults(paths, { write }) {
+    if (!paths.hasExplicitRecommendedPath && (await pathExists(paths.bundledRecommendedPath))) {
+        const bundled = await readJsonFile(paths.bundledRecommendedPath, 'bundled recommended opencode config');
+        if (!isPlainObject(bundled)) {
+            throw new Error(`bundled recommended opencode config must be a JSON object: ${paths.bundledRecommendedPath}`);
+        }
+        const serialized = renderConfig(bundled);
+        const current = (await pathExists(paths.recommendedPath)) ? await fs.readFile(paths.recommendedPath, 'utf8') : null;
+        const recommendedChanged = current !== serialized;
+        if (write && recommendedChanged) {
+            await fs.mkdir(path.dirname(paths.recommendedPath), { recursive: true });
+            await fs.writeFile(paths.recommendedPath, serialized, 'utf8');
+        }
+        return {
+            recommended: bundled,
+            recommendedChanged,
+            recommendedExisted: current !== null
+        };
+    }
+
+    const recommended = await readJsonFile(paths.recommendedPath, 'recommended opencode config');
+    if (!isPlainObject(recommended)) {
+        throw new Error(`recommended opencode config must be a JSON object: ${paths.recommendedPath}`);
+    }
+    return { recommended, recommendedChanged: false, recommendedExisted: true };
 }
 
 /**
@@ -151,17 +190,15 @@ function resolvePaths(options = {}) {
  *
  * @param {object} [options]
  * @param {string} [options.rootDir] project root (defaults to the resolved mutation root)
+ * @param {string} [options.bundledRecommendedPath] override for `.claude/scripts/opencode/templates/opencode.recommended.json`
  * @param {string} [options.recommendedPath] override for `.opencode/opencode.recommended.json`
  * @param {string} [options.configPath] override for the root `opencode.json`
- * @returns {Promise<{configPath: string, recommendedPath: string, changed: boolean, existed: boolean, merged: object, notices: string[]}>}
+ * @returns {Promise<{configPath: string, recommendedPath: string, changed: boolean, recommendedChanged: boolean, existed: boolean, merged: object, notices: string[]}>}
  */
 export async function materializeOpencodeConfig(options = {}) {
-    const { recommendedPath, configPath } = resolvePaths(options);
-
-    const recommended = await readJsonFile(recommendedPath, 'recommended opencode config');
-    if (!isPlainObject(recommended)) {
-        throw new Error(`recommended opencode config must be a JSON object: ${recommendedPath}`);
-    }
+    const paths = resolvePaths(options);
+    const { recommendedPath, configPath } = paths;
+    const { recommended, recommendedChanged } = await resolveRecommendedDefaults(paths, { write: true });
 
     const existed = await pathExists(configPath);
     const existing = existed ? await readJsonFile(configPath, 'project opencode.json') : null;
@@ -181,28 +218,45 @@ export async function materializeOpencodeConfig(options = {}) {
         await fs.writeFile(configPath, serialized, 'utf8');
     }
 
-    return { configPath, recommendedPath, changed, existed, merged, notices };
+    return { configPath, recommendedPath, changed, recommendedChanged, existed, merged, notices };
 }
 
 /**
- * Verify the project root config already reflects the recommended defaults.
- * Read-only.
+ * Verify the project root config (and `.opencode/opencode.recommended.json` when the canonical
+ * `.claude/` template exists) already reflects the recommended defaults. Read-only.
  *
  * @param {object} [options] same as `materializeOpencodeConfig`
  * @returns {Promise<{ok: boolean, configPath: string, reason: string|null}>}
  */
 export async function checkOpencodeConfig(options = {}) {
-    const { recommendedPath, configPath } = resolvePaths(options);
+    const paths = resolvePaths(options);
+    const { recommendedPath, configPath } = paths;
 
-    if (!(await pathExists(recommendedPath))) {
+    const hasBundled = !paths.hasExplicitRecommendedPath && (await pathExists(paths.bundledRecommendedPath));
+    if (!hasBundled && !(await pathExists(recommendedPath))) {
         return { ok: false, configPath, reason: `recommended opencode config is missing: ${recommendedPath}` };
     }
+
+    const { recommended, recommendedChanged, recommendedExisted } = await resolveRecommendedDefaults(paths, { write: false });
+    if (hasBundled && !recommendedExisted) {
+        return { ok: false, configPath: recommendedPath, reason: 'recommended opencode config is missing' };
+    }
+    if (hasBundled && recommendedChanged) {
+        return {
+            ok: false,
+            configPath: recommendedPath,
+            reason: `recommended opencode config is stale (differs from ${BUNDLED_RECOMMENDED_CONFIG_RELATIVE})`
+        };
+    }
+
     if (!(await pathExists(configPath))) {
         return { ok: false, configPath, reason: 'project opencode.json is missing' };
     }
 
-    const recommended = await readJsonFile(recommendedPath, 'recommended opencode config');
     const existing = await readJsonFile(configPath, 'project opencode.json');
+    if (!isPlainObject(existing)) {
+        return { ok: false, configPath, reason: `project opencode.json must be a JSON object: ${configPath}` };
+    }
     const expected = renderConfig(mergeRecommendedConfig(retireBundledModelLimit(existing).config, recommended));
     const actual = await fs.readFile(configPath, 'utf8');
 
@@ -239,6 +293,9 @@ async function main() {
     const recommendedRel = path.relative(defaultRootDir, result.recommendedPath);
     for (const notice of result.notices) {
         console.log(`[opencode-config-sync] ${notice}`);
+    }
+    if (result.recommendedChanged) {
+        console.log(`[opencode-config-sync] synced ${recommendedRel} from ${BUNDLED_RECOMMENDED_CONFIG_RELATIVE}`);
     }
     if (result.changed) {
         console.log(`[opencode-config-sync] ${result.existed ? 'updated' : 'created'} ${configRel} from ${recommendedRel}`);

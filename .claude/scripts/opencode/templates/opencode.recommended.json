@@ -1,0 +1,19 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "compaction": {
+    "auto": true,
+    "buffer": 500000
+  },
+  "model": "opencode-go/deepseek-v4.1-flash",
+  "provider": {
+    "opencode-go": {
+      "models": {
+        "deepseek-v4.1-flash": {
+          "options": {
+            "reasoningEffort": "max"
+          }
+        }
+      }
+    }
+  }
+}
