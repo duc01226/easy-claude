@@ -112,6 +112,8 @@ Every suite under `.claude/` ships with the bundle: it must pass in an adopter p
 
 ## Running Tests
 
+Before the full local run, provision the repository's pinned dependencies as CI does. Run `npm ci --ignore-scripts` at the repository root and `npm ci --ignore-scripts --prefix .claude/skills/task-track` for the task-tracking suites' YAML parser. A missing parser blocks those suites with `MISSING_PARSER`.
+
 ```powershell
 # Canonical full verification (every suite)
 node .claude/hooks/tests/run-all-tests.cjs

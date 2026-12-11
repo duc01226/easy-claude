@@ -387,6 +387,7 @@ AGENT_QUALITY_BLOCKS = {
         # system's DESIGN, this one judges the project's engineering FOUNDATION
         # (build/run/test/change). Twin: `architecture --mode=design` / `architecture --mode=full`.
         "engineering-foundation-gate",
+        "harness-setup",
         # AI agents are a potential system actor; this is relevant to the
         # `architecture --mode=review` / `architecture --mode=design` agent's evidence-based audit.
         "ai-agent-as-user-access",
@@ -405,6 +406,7 @@ AGENT_QUALITY_BLOCKS = {
         # wave 3 -- greenfield inception CREATES the foundation, so this gate is in
         # its blocking mode here, not its advisory mode (twin: scaffold).
         "engineering-foundation-gate",
+        "harness-setup",
         # Greenfield architecture must decide whether and how non-human agents
         # can use the application before feature fan-out.
         "ai-agent-as-user-access",

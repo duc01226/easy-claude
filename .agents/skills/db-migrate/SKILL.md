@@ -1,6 +1,6 @@
 ---
 name: db-migrate
-description: '[DevOps] Use when a workflow step or the user asks to set up, create, run or review database migrations. --mode=setup wires local migration proof. --mode=review audits safety read-only, including --scope=harness.'
+description: '[DevOps] Use when a workflow step or the user asks for database migration setup, creation, execution or review. --mode=setup wires local proof. --mode=review audits safety read-only, including --scope=harness.'
 disable-model-invocation: false
 ---
 

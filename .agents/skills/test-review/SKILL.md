@@ -26,7 +26,7 @@ description: '[Testing] Use when a workflow step or the user asks for test cover
 
 - MUST ATTENTION this skill is the single owner of test-layer routing for a review (`SYNC:test-review-gate`); review skills call it and never dispatch a layer review themselves.
 - MUST ATTENTION static only: it reads tests and never runs a suite. Execution belongs to the later verify step; the one exception is `--prove-tests`, from a caller with no later verify step, which makes this skill that review's single test-execution owner.
-- MUST ATTENTION classify layer applicability from project requirements, affected surface and runner evidence. A required layer without a runner remains applicable and has a named setup gap. An applicable layer that cannot be judged is `UNVERIFIED` or `ENVIRONMENT-BLOCKED`.
+- MUST ATTENTION classify layer applicability from project requirements, affected surface and runner evidence. A required layer without a runner remains applicable and has a named setup gap. A layer that applies but cannot be judged is `UNVERIFIED` or `ENVIRONMENT-BLOCKED`, never PASS.
 - NEVER accept a retry, skip, widened timeout, weakened assertion or a line-coverage percentage as a fix or as proof.
 
 > **Todo first:** create tasks for triage, coverage matrix, each applicable layer review, cross-layer quality, spec sync, validation, and (in `--fix-loop`) fixes and fresh re-review, before executing; keep one in progress.

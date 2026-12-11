@@ -383,10 +383,10 @@ const tests = [
             assert.match(text, /automated security-update setting: on, off, or "could not read" \(never assumed\)/);
             assert.match(text, /the alert owner \(`alertOwner` when declared/);
             assert.match(text, /every force and accepted entry in the project with reason, owner and expiry, naming expired or reason-less ones/);
-            assert.match(
-                read(SKILLS, 'linter-setup', 'SKILL.md'),
-                /Runs dependency vulnerability scanner \(fail on HIGH\/CRITICAL CVEs\)\. Name who responds when it fails and by when/
-            );
+            const scannerSetup = read(SKILLS, 'linter-setup', 'SKILL.md');
+            assert.match(scannerSetup, /Scans resolved dependencies locally against an advisory snapshot/);
+            assert.match(scannerSetup, /Fail unresolved High and Critical findings by default/);
+            assert.match(scannerSetup, /who responds and by when/);
         }
     }
 ];
