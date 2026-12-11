@@ -23,7 +23,7 @@ Project-neutral shared contract for AI spec-driven development. This is the home
 - MUST ATTENTION require traceability from requirement -> accepted decision -> accountable task -> canonical scenario/case (TC by default) -> executing test/assertion -> code evidence -> docs/spec update.
 - MUST ATTENTION mark unknowns explicitly; never let AI guess missing acceptance criteria, invariants, auth rules, or failure behavior.
 - MUST ATTENTION treat tests as intent guards: each canonical case (TC under the strict default profile) names the business intent/invariant and maps to an executing assertion that fails when that intent breaks.
-- MUST ATTENTION exclude migration code from test-writing scope: schema/data migrations are one-time execution paths, not core application logic.
+- MUST ATTENTION use `SYNC:migration-safety-gate` for local proof of schema, backfill and runner changes. Keep normal test-case traceability for affected application behavior.
 - MUST ATTENTION allow any supported AI tool to plan, implement, review, or verify when it has this contract, synced context, and local project docs.
 - NEVER edit generated agent mirrors directly; update `.claude` source and sync later.
 
@@ -172,7 +172,7 @@ Minimum checklist:
 - every integration event maps to a publish/consume/idempotency case where applicable
 - bugfix specs include preservation cases for behavior that must not regress
 - every test names the business intent or invariant it protects and would fail if that intent breaks
-- migration code is excluded from test-writing scope because schema/data migrations are one-time execution paths, not core application logic
+- schema, backfill and runner changes have local runner evidence under `SYNC:migration-safety-gate`. Changed application behavior retains normal test-case traceability
 
 ## AI-Implementability Gate
 

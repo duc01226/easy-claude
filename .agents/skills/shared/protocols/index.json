@@ -491,12 +491,12 @@
       "group": "design",
       "summary": "Seven engineering-foundation dimensions judged by project profile",
       "when": "creating or reviewing how a project is built, run, tested or checked",
-      "chars": 9000,
+      "chars": 8586,
       "file": ".claude/skills/shared/protocols/engineering-foundation-gate.md",
       "parts": [
         {
           "file": ".claude/skills/shared/protocols/engineering-foundation-gate.md",
-          "chars": 9000
+          "chars": 8586
         }
       ]
     },
@@ -643,14 +643,14 @@
     {
       "tag": "harness-setup",
       "group": "design",
-      "summary": "Agent quality harness: feedforward guides and feedback sensors",
-      "when": "setting up an agent quality harness",
-      "chars": 3173,
+      "summary": "Local quality harness for correctness, security and performance",
+      "when": "designing, setting up or auditing a project quality harness",
+      "chars": 6335,
       "file": ".claude/skills/shared/protocols/harness-setup.md",
       "parts": [
         {
           "file": ".claude/skills/shared/protocols/harness-setup.md",
-          "chars": 3173
+          "chars": 6335
         }
       ]
     },
@@ -687,12 +687,12 @@
       "group": "spec-test",
       "summary": "Changed business logic has matching tests",
       "when": "reviewing changed business logic",
-      "chars": 1927,
+      "chars": 1995,
       "file": ".claude/skills/shared/protocols/integration-test-sync-check.md",
       "parts": [
         {
           "file": ".claude/skills/shared/protocols/integration-test-sync-check.md",
-          "chars": 1927
+          "chars": 1995
         }
       ]
     },
@@ -757,12 +757,12 @@
       "group": "review",
       "summary": "Check that what the code does matches why it changed, with happy and error path traces",
       "when": "reviewing a code change against its stated intent",
-      "chars": 882,
+      "chars": 934,
       "file": ".claude/skills/shared/protocols/logic-and-intention-review.md",
       "parts": [
         {
           "file": ".claude/skills/shared/protocols/logic-and-intention-review.md",
-          "chars": 882
+          "chars": 934
         }
       ]
     },
@@ -785,12 +785,12 @@
       "group": "design",
       "summary": "Migration safety for schema and data changes: envelope, growth class, expand-contract, writer safety, resumability and evidence",
       "when": "planning, writing, running or reviewing a database migration, backfill or schema change",
-      "chars": 2730,
+      "chars": 4203,
       "file": ".claude/skills/shared/protocols/migration-safety-gate.md",
       "parts": [
         {
           "file": ".claude/skills/shared/protocols/migration-safety-gate.md",
-          "chars": 2730
+          "chars": 4203
         }
       ]
     },
@@ -1093,12 +1093,12 @@
       "group": "review",
       "summary": "Verbatim template and protocol blocks for every fresh sub-agent review prompt",
       "when": "spawning a fresh sub-agent to review",
-      "chars": 15216,
+      "chars": 15328,
       "file": ".claude/skills/shared/protocols/review-protocol-injection.md",
       "parts": [
         {
           "file": ".claude/skills/shared/protocols/review-protocol-injection.part-1.md",
-          "chars": 9252
+          "chars": 9364
         },
         {
           "file": ".claude/skills/shared/protocols/review-protocol-injection.part-2.md",
@@ -1405,12 +1405,12 @@
       "group": "spec-test",
       "summary": "Testability as an architecture condition: required test types and execution modes",
       "when": "setting up or reviewing a test architecture",
-      "chars": 6274,
+      "chars": 7484,
       "file": ".claude/skills/shared/protocols/test-architecture-execution-contract.md",
       "parts": [
         {
           "file": ".claude/skills/shared/protocols/test-architecture-execution-contract.md",
-          "chars": 6274
+          "chars": 7484
         }
       ]
     },
@@ -1447,12 +1447,12 @@
       "group": "spec-test",
       "summary": "Decide whether the source or the test is at fault before editing either",
       "when": "a test fails",
-      "chars": 4318,
+      "chars": 4465,
       "file": ".claude/skills/shared/protocols/test-failure-fault-adjudication.md",
       "parts": [
         {
           "file": ".claude/skills/shared/protocols/test-failure-fault-adjudication.md",
-          "chars": 4318
+          "chars": 4465
         }
       ]
     },
@@ -1461,12 +1461,12 @@
       "group": "spec-test",
       "summary": "Every review of a change reviews its tests per layer through one owner",
       "when": "reviewing a change, a branch, a pull request or a commit, or the tests of one",
-      "chars": 3738,
+      "chars": 4550,
       "file": ".claude/skills/shared/protocols/test-review-gate.md",
       "parts": [
         {
           "file": ".claude/skills/shared/protocols/test-review-gate.md",
-          "chars": 3738
+          "chars": 4550
         }
       ]
     },
@@ -1475,12 +1475,12 @@
       "group": "spec-test",
       "summary": "Map changed code to its test specifications",
       "when": "reviewing or verifying changed behavior",
-      "chars": 1044,
+      "chars": 1059,
       "file": ".claude/skills/shared/protocols/test-spec-verification.md",
       "parts": [
         {
           "file": ".claude/skills/shared/protocols/test-spec-verification.md",
-          "chars": 1044
+          "chars": 1059
         }
       ]
     },

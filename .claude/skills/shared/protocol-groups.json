@@ -523,8 +523,8 @@
           "when": "designing or specifying a new or updated screen"
         },
         "harness-setup": {
-          "summary": "Agent quality harness: feedforward guides and feedback sensors",
-          "when": "setting up an agent quality harness"
+          "summary": "Local quality harness for correctness, security and performance",
+          "when": "designing, setting up or auditing a project quality harness"
         },
         "scaffold-production-readiness": {
           "summary": "Foundation areas a scaffold must cover or mark not applicable",

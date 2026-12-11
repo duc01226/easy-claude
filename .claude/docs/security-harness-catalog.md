@@ -87,6 +87,8 @@ Record a security exception in the project's existing policy/native suppression 
 
 Review exceptions with the same change as their affected control; fail the owning policy gate on expired/invalid exceptions. Re-evaluate new advisories even without a code change. Prioritize exploitation, exposure, impact, fix availability and justified reachability together; do not downgrade a confirmed critical risk solely because a fix is inconvenient. CISA prioritization guidance is useful evidence, not a claim that federal deadlines apply to every project. [CISA response lessons](https://www.cisa.gov/sites/default/files/2025-09/AA25-266A_advisory_cisa_shares_lessons_learned_from_ir_engagement.pdf).
 
+Read [Harness Engineering](../skills/shared/protocols/harness-setup.md) when selecting or auditing required security checks. Use pinned local tooling and a local advisory snapshot with a freshness policy. Separate acquiring public advisory data from evaluating the project's dependencies. Existing hosted-only results may be supplemental evidence. A required local check needs its own proof.
+
 ## Inventory and evidence
 
 Use the existing committed harness inventory; read `.claude/skills/harness-setup/references/harness-inventory.md` when writing its rows. Record Secret scan, Dependency scan and Security analysis, plus conditional CI/IaC/container/AI checks. For each: applicability, command/tool version and rules, scope/coverage, cadence, owner, last observed revision/date/result, measured budget and exact exception owner. A tool config or generic verify result is not proof every security class ran.

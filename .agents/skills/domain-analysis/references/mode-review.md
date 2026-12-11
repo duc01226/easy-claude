@@ -532,7 +532,7 @@ After tracing, no semantic domain surface â†’ record `No domain-entity surface â
 
 <!-- SYNC:source-test-drift-check -->
 
-> **Source/test drift check.** For coding, fix, debug, investigation, test, or review work: when source behavior changes, inspect affected unit/integration/E2E tests and decide from evidence whether tests should change to match intended behavior or the source change is an unintended bug to fix. Do not write tests for migration code; schema/data migrations are one-time execution paths, not core application logic.
+> **Source/test drift check.** For coding, fix, debug, investigation, test, or review work: when source behavior changes, inspect affected unit/integration/E2E tests and decide from evidence whether tests should change to match intended behavior or the source change is an unintended bug to fix. For schema, backfill and migration-runner changes, use the local real-runner verification in the migration-safety gate.
 
 <!-- /SYNC:source-test-drift-check -->
 

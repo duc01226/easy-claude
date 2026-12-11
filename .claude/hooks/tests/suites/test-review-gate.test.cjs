@@ -190,6 +190,13 @@ const tests = [
             assert.match(gate, /or to a named `TEST-GAP` with reason and owner/);
             assert.match(gate, /A bug fix names its regression test/);
             assert.match(gate, /Line coverage is a diagnostic, never proof/);
+            assert.match(gate, /fails against the pre-fix behavior for the reported reason/);
+            assert.match(gate, /deliberate break that reaches the intended assertion/);
+            const execution = read(SKILLS, 'shared', 'protocols', 'test-architecture-execution-contract.md');
+            assert.match(execution, /an explicit filter that is invalid or matches nothing fails/);
+            assert.match(execution, /Prove a permitted control first/);
+            assert.match(execution, /Collection, coverage and static checks are separate evidence from executed assertions/);
+            assert.match(execution, /passed, failed, skipped, blocked and retry-rescued cases/);
             // And the hub writes one row per behavior with a cell per layer
             assert.match(hub(), /`behavior \| source \(file:line \/ AC \/ BR \/ TC\) \| unit \| integration \| E2E \| performance \| seed \| verdict`/);
         }
@@ -327,6 +334,16 @@ const tests = [
             const greenfield = skill('workflow-greenfield-init');
             assert.match(greenfield, /\*\*Test review gate \(before the hand-off\)\*\* — the foundation's own tests pass `\/test-review`/);
             assert.match(greenfield, /records `\/test-review` as the per-change test sensor every later change and pull request runs/);
+            assert.match(greenfield, /proves affected cases actually executed on the candidate/);
+            assert.match(greenfield, /`tests-pass`.*the final `\/test` reports commands, exact results and exit status.*green in THIS run/);
+            assert.match(skill('project-init'), /test-review --scope=harness/);
+            assert.match(skill('workflow-architecture-audit'), /test-review --scope=harness/);
+            const harnessAudit = hub().split('## Harness audit')[1].split('## Step 1')[0];
+            assert.match(hub(), /--scope=harness.*--fix-loop.*--prove-tests.*perform the static audit/);
+            assert.match(harnessAudit, /neither launches runners nor produces runtime evidence/);
+            assert.match(harnessAudit, /Record selected collections separately from executed assertions/);
+            assert.match(harnessAudit, /Mark missing or stale proof `UNVERIFIED`/);
+            assert.match(harnessAudit, /Required failed or unverified evidence blocks setup or promotion/);
         }
     },
     {

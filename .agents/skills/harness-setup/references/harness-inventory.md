@@ -1,6 +1,6 @@
 # Harness inventory — where it lives, how to detect it, what it holds
 
-Read this when you write, update or read a project's harness inventory: `$harness-setup` Phase F, `$project-init`'s harness inventory step, and `$linter-setup`'s brownfield Step B1. This file owns the inventory's path, detection rules and format; the callers only say when to run it.
+Read this when designing, setting up or auditing a project quality harness. Read [Harness Engineering](../../shared/protocols/harness-setup.md) for the local execution and proof contract. This file owns the inventory path, detection rules and format. Architecture design uses the same fields for proposed checks.
 
 **Rules first:**
 
@@ -13,6 +13,7 @@ Read this when you write, update or read a project's harness inventory: `$harnes
 ## Contents
 
 - [Detection](#detection)
+- [Local quality checks](#local-quality-checks)
 - [Format](#format)
 
 ## Detection
@@ -46,6 +47,22 @@ Status meanings: `proven` = it ran and passed, or failed only on baselined entri
 | `none`           | the project has a runnable surface (UI, API, CLI, service) and nothing found starts it           |
 | `not-applicable` | evidence shows no runnable surface, for example a library with no entry point; cite it           |
 
+## Local quality checks
+
+Use this section for the applicable correctness, security and performance checks, including deep static analysis that the Summary's Linter row does not describe. Use one row per distinct check and scope. A tool may cover several risks in one row when its selected rules and file coverage support them. Record unrepresented warranted checks as gaps, including legacy inventories that omit this section. The Summary row names and task-start readiness statuses stay unchanged.
+
+| Quality area and check | Applicability and covered files/paths | Local command, pinned tool/rules and prerequisites | Stage and budget | Observed revision, result and evidence | Enforcement and evidence | Owner, baseline or next step |
+| --- | --- | --- | --- | --- | --- | --- |
+| {correctness, security or performance} | {scope + evidence or N/A + reason} | {command + local inputs, provisioning/refresh and freshness policy when needed} | {pre-commit/affected/full and cost or workload limits} | {configured, observed PASS/FAIL, blocked or unverified, with evidence and revision} | {local required, host-required, advisory or unverified, with evidence for each applicable boundary} | {owner + exact baseline, exception or next step} |
+
+In planning, use proposed commands and proof criteria until implemented. Finish the tracked inventory before execution. Store candidate-specific observed results in the verifier's local receipt or a run-scoped report under `tmp/`, and describe the evidence location policy in the tracked inventory. Existing historical results must be dated and tied to their revision. Do not update the tracked inventory after the final run to record that same candidate's result. Retain the first local valid/failing proof and evidence that the required command ran without outbound access or vendor credentials after provisioning. A local failure exit proves local enforcement at the tested entry point. Inspect the actual host gate before claiming merge enforcement.
+
+For test lanes, record the managed runner and fixture owner, intended collection including new or moved cases, executed results for the candidate, repeatability, and first-failure evidence when a retry rescued a case. Keep static review, selected/collected cases, executable results and coverage distinct. For an audit, reuse `test-review --scope=harness`.
+
+For an applicable migration-managed database, reference the [local migration runner proof](../../db-migrate/references/local-runner-proof.md) in the applicable rows. Preserve runner/journal identity and the case results for history, fresh install, supported upgrades and recovery. During setup record planned checks or actual results; during audit inspect existing evidence and report missing proof.
+
+Audits read the inventory, manifests, commands, hooks, workflows and available prior results. Reconstruct rows from those sources when the inventory is absent. Identify installed but unwired checks, hosted-only checks, and missing or stale execution proof. Keep detection read-only. Record the smallest local follow-up with its owner.
+
 ## Format
 
 ```markdown
@@ -64,6 +81,10 @@ Stack: {detected stack}
 | Security analysis | {status} | {observed scope/result or reason} | `{command}` | {exact exception or none} | {owner, cadence, last revision/date, budget} |
 | Linter    | …                                                | …                         | …                      | …                               | …                   |
 | Runtime   | {configured / derivable / none / not-applicable} | {evidence}                | `{start command or —}` | —                               | —                   |
+
+## Local Quality Checks
+
+{Fill the Local quality checks table for correctness, performance and security.}
 
 ## Testability & Verification Contract
 
@@ -118,4 +139,4 @@ Missing/placeholder evidence is an open gap, not a PASS. The inventory must pres
 | {area not yet harnessed} | {reason} | {LOW/MED/HIGH} |
 ```
 
-`$project-init` fills only the Summary; `$harness-setup` fills every section. A section with nothing to record yet stays out rather than holding placeholders.
+`$project-init` reports the Summary and Local Quality Checks from read-only evidence, saving them only with consent. `$harness-setup` fills every applicable section. A section with nothing to record yet stays out rather than holding placeholders.

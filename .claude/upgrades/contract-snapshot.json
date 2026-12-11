@@ -433,8 +433,8 @@
       "by": "baseline"
     },
     "workflow:workflow-greenfield-init": {
-      "hash": "c0185b83c70f",
-      "by": "ui-verification-gate-consistency"
+      "hash": "b55027f452d8",
+      "by": "local-harness-proof"
     },
     "workflow:workflow-implement-spec": {
       "hash": "7e1132669cf6",

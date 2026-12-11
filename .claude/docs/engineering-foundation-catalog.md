@@ -252,14 +252,13 @@ maintenance and buy false confidence.
 which lines _ran_, not which behaviors are _protected_. A test can execute every line of a function and
 assert nothing that would change if the function's logic inverted.
 
-**Proof — one of these, strongest available first:**
+**Proof — choose a mechanism that fits the invariant, stack and budget:**
 
 1. **Automated fault injection**: a tool systematically introduces small defects into the code under
    test and reports which survive undetected. A surviving defect is a missing or vacuous assertion —
-   the killing test gets written. Gate the build on this signal where the ecosystem offers a workable
-   tool.
-2. **Deliberate defect-seeding drill** — the fallback that makes this dimension checkable in **every**
-   ecosystem, including those with no such tool: for each of the highest-value protected behaviors
+   the killing test gets written. Use it as an automated gate only when its scope and threshold are
+   meaningful and maintainable.
+2. **Deliberate defect-seeding drill** — a local option for the highest-value protected behaviors
    (the invariants and business rules whose breach would be most costly), deliberately break the
    production code, run the suite, and record **which named test went red**. Restore the code. A
    behavior where nothing went red has no real protection — write the test that would have caught it.
@@ -273,9 +272,10 @@ assert nothing that would change if the function's logic inverted.
 untested). High coverage is not evidence of quality. Never fail a build on a coverage percentage — it
 reliably produces tests written to touch lines rather than to protect behavior.
 
-**Warranted at:** all profiles that have tests at all. The _automated_ form is warranted at `T1+`/`B1+`
-or wherever a workable tool exists; the drill is the universal floor, and it is cheap — it costs one
-edit-run-revert cycle per protected behavior.
+**Warranted at:** all profiles with tests. Match the standing mechanism to the risk and reuse
+effective local tools. Static assertion review can assess lower-risk tests and identify where an
+execution probe would add value. Independently, each change completes the failure and passing
+proof that `SYNC:verify-last-order` and `SYNC:test-review-gate` require.
 
 **Anti-over-engineering guard:** do not demand a full-repository mutation run on every commit — it is
 slow and mostly redundant. Scope the automated signal to **changed code**, and scope the drill to the
@@ -309,7 +309,7 @@ counterpart**: seed a lot of data, run it, and let the numbers fail the build.
 
 **Proof:**
 
-- A **performance/load tier exists and is runnable** with a documented command, like any other test
+- A **performance/load tier exists and is locally runnable** with a documented command under [Harness Engineering](../skills/shared/protocols/harness-setup.md), like any other test
   tier (it belongs in the tier matrix — see `SYNC:test-architecture-execution-contract`).
 - **Representative data volume** can be generated on demand — a seeding path that produces realistic
   quantities and realistic _shapes_ (distribution, cardinality, skew), not a million identical rows.
@@ -326,9 +326,9 @@ counterpart**: seed a lot of data, run it, and let the numbers fail the build.
 - **Runs where it means something**: a performance number from a laptop under a container CPU limit is
   a regression signal, not a capacity statement. Say which it is.
 
-**Warranted at:** `T1+` or `B2+` for a real tier with budgets. At `T0`/`B0`: a documented largest
-expected volume plus one manual check that the system survives it is sufficient — a full load
-harness there is `OVER-ENGINEERED`. At `T2+`: growth curves and resource-exhaustion behavior become
+**Warranted at:** `T1+` or `B2+` for a real tier with budgets. At `T0`/`B0`: use one local command
+that exercises the largest expected volume with a bounded-work or resource assertion. The developer
+can start that command manually. At `T2+`: growth curves and resource-exhaustion behavior become
 non-optional.
 
 **Anti-over-engineering guard:** do not recommend a distributed load-generation platform for a
@@ -455,8 +455,7 @@ current tooling per ecosystem at decision time:
 
 - Each warranted class is either **present with its command cited**, or explicitly recorded as
   `N/A-by-profile` with a reason. An unlisted class is an unexamined class.
-- **Local and CI run the same checks** — same command, same configuration, same version. Divergence
-  means CI failures nobody can reproduce.
+- [Harness Engineering](../skills/shared/protocols/harness-setup.md) requires a locally runnable baseline for correctness, security and performance with no required paid service or vendor account. Existing CI runs the same local command, configuration and version. Record observed results and enforcement separately.
 - **Checks are enforcing, not advisory**: a violation fails something. A warning stream nobody reads
   is not a harness. Where a check is newly introduced to a brownfield project, a **ratchet** (fail on
   new violations, tolerate the existing baseline) is the correct pattern — it is `PRESENT`, not

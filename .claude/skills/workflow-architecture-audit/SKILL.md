@@ -70,6 +70,9 @@ Before `/workflow-end`, verify every gate with evidence:
 
 - Consolidated report finished (`review-converged`) — The `architecture --mode=full --defer=validate` report at status `FINISHED`: `Faces merged: 3/3`, three sub-scores, the worst-case combined verdict, the merged advisory matrices, and `Validation: deferred to <occurrence-id>` naming the workflow's `/why-review` gate.
 - Report validated once — The workflow-level `/why-review` record over the FINISHED report: it walks each face's findings (`file:line` proof, severity), then scope (nothing in-scope missed, nothing out-of-scope pulled in), verdict rollup, dedup completeness and cross-face severity consistency, and appends its Why-Review Fix Notes or Validation section. When it demotes or restores a finding, the report is fixed in place.
+- Local quality harness — The consolidated report includes the correctness, security and performance evidence from the full review's quality-tooling face. Apply [Harness Engineering](../shared/protocols/harness-setup.md). Report hosted-only or unverified controls as gaps with a local next step and owner. Preserve existing severity and scoring rules and read-only audit authority.
+- Test harness — Retain the configured, collected and observed execution evidence from the full review's `test-review --scope=harness` assessment. Record gaps and owners without conflating runner declarations, coverage, and current execution.
+- Migration harness — when evidenced in scope, retain the migration specialist's read-only history and local runner proof findings from the quality-tooling face. Missing proof is unverified and can never certify promotion. This audit grants no database connection or execution authority.
 - Evidence bar — Every finding carries `file:line` proof and a confidence; findings below 60% are flagged and never recommended.
 - Read-only — This workflow edits no source or config. Every validated finding names its follow-up owner: `/plan` for large or cross-module fixes, a feature or refactor workflow otherwise.
 - Advisory stays advisory — The technique and scenario matrices and any coverage gaps never change a sub-score, the combined verdict, or a gate.
@@ -113,6 +116,7 @@ Recommended: XS/S → inline `/investigate` or engine scope resolution; L/XL →
 
 > **Protocol guides** — Apply each protocol only when its read-when condition holds. If a protocol's text is not in your context, read its file below before you act on it.
 
+- `harness-setup` — Local quality harness for correctness, security and performance; designing, setting up or auditing a project quality harness → .claude/skills/shared/protocols/harness-setup.md
 - `incremental-persistence` — Persist results per file or section while the work proceeds; a sub-agent or heavy step processes more than three files → .claude/skills/shared/protocols/incremental-persistence.md
 - `review-decision-autonomy` — Choose supported review decisions and ask before extending the round budget; running any review or audit skill or mode → .claude/skills/shared/protocols/review-decision-autonomy.md
 - `security-harness-gate` — Practical security controls with boundary proof, proportional CI checks and safe brownfield adoption; creating foundations or changing code, dependencies, data, execution or trust → .claude/skills/shared/protocols/security-harness-gate.md

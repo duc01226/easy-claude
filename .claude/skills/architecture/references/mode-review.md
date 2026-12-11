@@ -115,7 +115,7 @@ $ARGUMENTS
 
 > Architecture review includes automated quality guardrails. Without stack-appropriate linting, formatting, type checks, static analysis, dependency/security-review scanning, CI enforcement, defects depend on reviewer memory.
 
-Evaluate detected stacks, not fixed tool list:
+Apply [Harness Engineering](../../shared/protocols/harness-setup.md) to the detected stacks and report [Local Quality Checks](../../harness-setup/references/harness-inventory.md#local-quality-checks) for correctness, security and performance. Inspect repository files and existing results. Reconstruct missing rows. Record configured coverage, observed revision/result and enforcement separately, including hosted-only gaps, unavailable proof and the smallest local next step. Audits preserve their existing read-only boundary and scope/severity rules.
 
 - Detect stacks from project-reference docs, manifests, lock files, build files, CI before recommending tools.
 - Per production stack, verify formatter/style config, linter/code analyzer, compiler/type-check strictness, dependency/vulnerability scanning, tests/coverage, CI/pre-commit enforcement.
@@ -223,13 +223,17 @@ MUST ATTENTION review serially. Per applicable category: read docs/source eviden
 
 ### Category 0: Quality Tooling Baseline — Severity: BLOCKED/WARN
 
+For whole-project audit or foundation review, use a read-only `test-review --scope=harness` assessment to reconcile declared lanes, intended collection, executed results and repeatability proof. Report missing evidence. A foundation review before final verification can name that verifier while leaving runtime proof pending.
+
+For a whole-project audit or foundation review with migration evidence, use `db-migrate --mode=review --scope=harness` (read-only) and carry its local runner proof or gaps into the quality-tooling findings. Reuse that result in the full architecture report, and preserve any named pre-verification handoff without treating it as promotion proof. For diff review, reuse the caller-owned migration review when present.
+
 **Think:** Can project automatically catch style, type, complexity, security, dependency, boundary regressions for detected stacks?
 
 - Detect production stacks via `docs/project-config.json`, relevant docs, manifests, lock files, build files, CI.
 - Inventory gates: formatter, linter, code/static analyzer, compiler/type checker, dependency audit/SCA/SBOM, SAST, test/coverage, architecture/dependency-boundary checks, pre-commit, CI/build.
 - Verify stack-appropriate coverage: `.editorconfig`/language analyzers, JavaScript/TypeScript linting, UI template linting when supported, formatter config, dependency vulnerability scans, semantic security analysis.
 - BLOCKED when production stack lacks runnable lint/static-analysis/type-check command and equivalent enforced gate, or CI/build references missing/broken quality command.
-- WARN when tooling local-only, not wired into CI/build/pre-commit, partial for active production code, broadly/unexplainedly suppressed, unclear on generated-code exclusions, or stale for stack.
+- WARN when a required enforcement path is unwired, coverage is partial for active production code, suppressions are broad or unexplained, generated-code exclusions are unclear, or the tool is stale. An appropriately scoped local gate is valid where CI is inapplicable. Missing local reproduction or proof is a gap even when a hosted scan passes.
 - **Scope to the change (MUST ATTENTION):** On normal change-level review, *pre-existing* tooling gap unrelated to diff is WARN with single note — NEVER BLOCK whole review on standing, change-unrelated condition. Reserve BLOCKED for: new stack/service introduced by this change with no gate, change itself removing/breaking existing gate, or explicit full-codebase/greenfield audit scope. — why: change review that BLOCKs on unrelated standing gap produces noise that buries regression the diff actually introduced.
 - Before recommending tools, find current official/ecosystem setup and cite it; recommend capabilities first, tools second.
 - **Build-scope drift (F6).** When the diff adds a module, package, deployable, shared generated artifact, migration chain, CI job or whole-repo step, judge its effect on affected scope and whole-app stage cost against `.claude/docs/engineering-foundation-catalog.md` F6 (BC-1..BC-7). A standing, change-unrelated gap is one WARN with a revisit trigger, never BLOCKED.
@@ -816,7 +820,7 @@ Verify behavior matches change intent.
 3. Trace one failure/edge scenario through changed code.
 4. With plan context, map every acceptance criterion to code.
 5. Test/spec changes: tests name protected business rule/invariant and fail when it breaks.
-6. Migration exclusion: no migration-code tests; schema/data migrations are one-time paths, not core application logic.
+6. Check schema, backfill and runner changes through `SYNC:migration-safety-gate`.
 NEVER PASS without both happy/error traces.
 
 ### Test Spec Verification
@@ -824,7 +828,7 @@ Map changed code to test specs.
 1. Discover test/spec format in docs, test cases, BDD features, or spec folders.
 2. Every changed path MUST map to a test case/spec or be flagged "needs test case".
 3. New functions/endpoints/handlers → test-spec creation flag.
-4. Exclude migrations from test/spec creation: one-time execution, not core application logic.
+4. Link schema, backfill and runner changes to migration runner proof. Map changed application behavior to its normal test cases.
 5. Verify existing spec evidence resolves actual code (file:line); flag stale references.
 6. Meaningful cases name business intent/invariants; flag implementation-mirroring behavior-only cases.
 7. Auth/data changes → verify corresponding authorization and data-state test cases exist.
@@ -1181,7 +1185,7 @@ The protocols below apply to this mode only; their full text is inline so this r
 
 <!-- SYNC:source-test-drift-check -->
 
-> **Source/test drift check.** For coding, fix, debug, investigation, test, or review work: when source behavior changes, inspect affected unit/integration/E2E tests and decide from evidence whether tests should change to match intended behavior or the source change is an unintended bug to fix. Do not write tests for migration code; schema/data migrations are one-time execution paths, not core application logic.
+> **Source/test drift check.** For coding, fix, debug, investigation, test, or review work: when source behavior changes, inspect affected unit/integration/E2E tests and decide from evidence whether tests should change to match intended behavior or the source change is an unintended bug to fix. For schema, backfill and migration-runner changes, use the local real-runner verification in the migration-safety gate.
 
 <!-- /SYNC:source-test-drift-check -->
 

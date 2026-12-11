@@ -207,7 +207,7 @@ Report path: `tmp/reports/{date}-{slug}.md`. List unresolved questions at end.
 
 <!-- SYNC:source-test-drift-check -->
 
-> **Source/test drift check.** For coding, fix, debug, investigation, test, or review work: when source behavior changes, inspect affected unit/integration/E2E tests and decide from evidence whether tests should change to match intended behavior or the source change is an unintended bug to fix. Do not write tests for migration code; schema/data migrations are one-time execution paths, not core application logic.
+> **Source/test drift check.** For coding, fix, debug, investigation, test, or review work: when source behavior changes, inspect affected unit/integration/E2E tests and decide from evidence whether tests should change to match intended behavior or the source change is an unintended bug to fix. For schema, backfill and migration-runner changes, use the local real-runner verification in the migration-safety gate.
 
 <!-- /SYNC:source-test-drift-check -->
 
@@ -276,18 +276,17 @@ Report path: `tmp/reports/{date}-{slug}.md`. List unresolved questions at end.
 
 <!-- SYNC:migration-safety-gate -->
 
-> **Migration Safety Gate** — Apply when planning, writing, running or reviewing a database schema or data migration. One contract for greenfield and brownfield projects. Read the project's migration reference for engine syntax and commands.
+> **Migration Safety Gate** — Apply to database foundations and audits, schema changes, backfills and migration runners. Preserve integrated and applied history, prove the real runner locally, and authorize shared targets explicitly. Read `.claude/skills/db-migrate/references/local-runner-proof.md` for evidence. Use the project's own runner and engine reference for commands and syntax.
 >
-> 1. **Budget.** Name the four clocks: the deploy/runner wait, the statement timeout, the start/job limit and the lock/query timeout. The effective budget is the smallest enforced clock minus overhead. A migration that can exceed it is not deploy-path work.
-> 2. **Growth class.** Classify every statement from the SQL, not from a size estimate: metadata/O(1) (new table, nullable column, constant default, comment, new enum value) versus data/O(n) (row update/delete, index build, constraint scan, type rewrite, INSERT ... SELECT). The deploy path runs only O(1) work; O(n) runs where it can checkpoint.
-> 3. **Expand, backfill, contract.** Add the new shape first, backfill, switch reads, then remove the old shape in a later release. Never drop, rename or narrow in the same release that introduces the replacement. Contract only after a verify query proves the data is complete.
-> 4. **Checkpoint.** Schema work may be file-atomic. Data work is batch-atomic: keyset cursor, idempotent predicate, bounded batch, resume after a crash, and a final verify query. A failed file must not restart all completed batches.
-> 5. **Writer safety.** Any copy or backfill that runs beside live writes declares `captured`, `frozen` or `stopped`. Capture only when one source row maps to one target row in a new table or column; otherwise freeze with a dedicated error, or stop writers. Never silently drop a write made during the transition.
-> 6. **Priority and retries.** Bound lock waits and retry transient errors only (lock timeout, deadlock, serialization, server restart); do not retry data, constraint, syntax or statement-timeout errors. Throttle background batches and stop after repeated identical failures; a restart loop is an outage.
-> 7. **Evidence.** Record the envelope, classification, writer plan, verify query, rollback or recovery and, for brownfield, the baseline record (path, hash, accepted-risk reason, owner, date) and the touched-file rule. A clean run reports what ran, duration, rows, quarantine and finalize state.
-> 8. **Scope.** One migration belongs to the owning module and covers every tenant or partition, including inactive ones. Route query and index depth to performance review, release rollout and rollback to production readiness, and lock, backup and permission depth to the database specialist. No engine-specific syntax in this contract.
+> 1. **Inspect and freeze history.** Resolve engine/version, runner/version, schema, journal, chain/graph, deployed app and worker versions, and affected scopes before editing or running. Reconcile missing prerequisites, changed checksums and unknown journal/catalog state before apply. Freeze integrated or applied versioned IDs, SQL, checksums, order/dependencies and associated generated metadata. Restore altered history and append a repair by default. Resolve unpublished conflicts using the runner's native history model. A brownfield risk baseline never authorizes changed applied bytes or a refreshed hash. Document runner-native repeatables separately.
+> 2. **Budget and growth class.** Inspect each statement's actual lock, scan, rewrite and transaction behavior for the engine/version and options. Bound deploy/runner, job, statement and lock waits with the smallest applicable enforced limit and headroom. The ordinary deploy path admits only proven bounded metadata work within that envelope. Move data-dependent or unproven work to controlled execution, with checkpoints or a rehearsed engine-specific recovery boundary.
+> 3. **Expand, backfill, verify, switch, contract.** Preserve reads and writes for every release and worker that can serve at each committed boundary. Review constraints, triggers, defaults and grants. Reconcile before switching ownership and remove the old shape in a later release only with proof that old readers/writers are drained and verification passed.
+> 4. **Writer safety and checkpoints.** Declare captured, frozen or stopped for concurrent writes. Demonstrate that capture covers changes, deletes, ordering and replay, or freeze/stop affected writers. Backfill with bounded idempotent batches, a durable progress checkpoint, and final reconciliation. Preserve tenant-owned values across relevant partitions including inactive data.
+> 5. **Prove the real runner locally.** Use isolated, allowlisted fixtures, the canonical runner and the supported engine/version. Prove fresh replay, upgrades from representative supported starting states, and critical reads and writes at each applicable committed boundary. Use populated data when correctness or cost depends on it. Exercise interrupted execution, resume and reconciliation. Apply the local quality harness contract. Scope proof to the exact candidate and preserve applicable results per case. A dry-run or static review is supporting evidence only.
+> 6. **Recover before retrying.** When supported, commit transactional schema/data effects with their journal entry; otherwise use explicit partial-state recovery for nontransactional steps. Inspect the journal and affected database state before retrying any ambiguous commit. Retry only confirmed transient errors within the applicable budgets, with settled effects and a safe resumption point. Treat app rollback and database recovery separately. Require verified restore evidence and explicit approval before destructive work on persistent data.
+> 7. **Authority and promotion.** Verify target identity independently of alias, host or port. Require explicit target/action authorization before shared execution, including a plan or verification command that connects. Audits use existing evidence and remain read-only. Record a sanitized target, revision, migration IDs, measured budget, writer strategy, verification results and recovery owner. Missing, failed or stale required evidence blocks promotion. Route lock/restore to the database specialist, query cost to performance and release coordination to production readiness.
 >
-> **Skip when:** the change has no schema, migration file, backfill or migration runner. Say so once and continue.
+> **Close:** preserve history, require current local runner proof, and hold shared or destructive work at its authorization boundary. If evidence shows no migration or database foundation surface in scope, record N/A and continue.
 
 <!-- /SYNC:migration-safety-gate -->
 
@@ -335,7 +334,7 @@ Report path: `tmp/reports/{date}-{slug}.md`. List unresolved questions at end.
 
 <!-- SYNC:migration-safety-gate:reminder -->
 
-- **MUST ATTENTION** migration work: name the smallest clock; keep only O(1) in the deploy path; expand → backfill → contract; batch + cursor + verify for data; capture or refuse writes; retry only transients; record the evidence. No migration surface = say skip.
+- **MUST ATTENTION** freeze integrated/applied history, classify locks and growth on the actual engine, and prove fresh replay, applicable upgrades and recovery with the real local runner. Verify before switching, drain old writers before contract, and reconcile ambiguous commits before retry. Missing proof blocks promotion. Shared actions need explicit target authorization.
 
 <!-- /SYNC:migration-safety-gate:reminder -->
 

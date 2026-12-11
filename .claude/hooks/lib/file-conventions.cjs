@@ -526,12 +526,13 @@ const MIGRATION_GATE = Object.freeze({
     referenceDocs: Object.freeze(['.claude/skills/shared/protocols/migration-safety-gate.md']),
     rules: Object.freeze([
         'Migration gate: name the four clocks (runner wait, statement, start limit, lock) and budget to the smallest enforced one',
-        'Classify from the SQL: O(1) metadata may deploy; O(n) data work runs where it can checkpoint',
-        'Expand → backfill → switch reads → contract in a later release; never drop, rename or narrow with its replacement',
+        'Freeze integrated or applied versioned history; a legacy baseline cannot refresh its hash',
+        'Use the engine/version and runner to classify locks, scans, rewrites and transaction boundaries',
+        'Expand → backfill → verify → switch → contract after old readers and writers drain',
         'Data work is batch-atomic: keyset cursor, idempotent predicate, bounded batch, resume and a final verify query',
         'Declare writer safety captured|frozen|stopped for any copy beside live writes; never silently drop a write',
-        'Bound lock waits; retry transient errors only; throttle batches; stop on repeated identical failures',
-        'Evidence: envelope, classification, writer plan, verify, rollback; brownfield baseline + touched-file rule; no engine syntax here',
+        'Bound lock waits and reconcile journal/database state before any retry of an ambiguous commit',
+        'Require real local runner proof for fresh install, supported upgrades and recovery before promotion',
         'Deep routes: query/index → performance review; rollout/rollback → readiness; lock/backup → database-admin; no migration surface = say skip'
     ]),
     reinjectAfterTokens: 150000,

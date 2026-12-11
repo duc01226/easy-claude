@@ -105,6 +105,8 @@ Before the command, check environment readiness — what this project, its stack
 
 When `APPLICABLE`, run the configured full command for the fixed scope. Use a focused command only as additional evidence, never as a replacement for the declared full scope. Record the exact command, start/end, exit status, Passed/Failed/Skipped counts, names, run identity, data mode, and artifact paths. Tear down only what this attempt started, after evidence capture.
 
+Check the runner and CI selectors for new or moved cases. Confirm selected cases were collected and executed in the intended lane; explicit zero matches fail. Include affected journeys that depend on changed shared fixtures or runtime configuration. Separate executed assertions from collection and coverage. Retain first-failure evidence for timeouts and retries and report blocked and retry-rescued cases separately from clean passes.
+
 Do not repair failures in this default pass. Classify each failure as `SOURCE-WRONG`, `TEST-WRONG`, `TEST-NOT-OPTIMAL`, `ENVIRONMENT-BLOCKED`, or `AMBIGUOUS`, cite evidence, and route it to the owning caller. If visual evidence is applicable, record every missing/unread state × viewport artifact as a gate failure or blocker; runtime/screenshot observations belong to `experience-review`.
 
 ## Step 4 — Report and hand off

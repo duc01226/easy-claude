@@ -55,6 +55,7 @@ Judge each gate `PASS`, `FAIL`, `N/A`, or `NOT VERIFIABLE` with `file:line`/conf
 ### 1. Assertion value
 
 - Does the assertion fail when the protected rule breaks, or does it only prove no exception/status bookkeeping?
+- Is its expected outcome specified independently of the code under test?
 - Name the mutant or behavioral break that should make the case red.
 
 ### 2. Owned outcome
@@ -70,12 +71,14 @@ Judge each gate `PASS`, `FAIL`, `N/A`, or `NOT VERIFIABLE` with `file:line`/conf
 ### 4. Behavior ownership
 
 - Setup uses the production boundary when that boundary is under test; unrelated preconditions may use project-native fixtures/builders without bypassing the protected contract.
+- For refusal, verify a permitted control, one changed prerequisite, the exact denial, and unchanged protected state. An identity or scope rule uses real scoped grants and independently owned fixtures.
 - A failure is provisionally classified SOURCE-WRONG, TEST-WRONG, TEST-NOT-OPTIMAL, ENVIRONMENT-BLOCKED, or AMBIGUOUS before any recommendation.
 
 ### 5. Spec/case traceability
 
 - Owner + case/scenario + optional variant resolves to the actual executor and inspected assertion.
 - Identity text alone is not proof; preserve configured many-to-many mappings.
+- Trace new or moved cases through the intended lane's discovery and selectors. Record actual collection and execution only when the runner evidence supports each.
 
 ### 6. Spec ↔ tests ↔ code consistency
 
@@ -85,6 +88,7 @@ Judge each gate `PASS`, `FAIL`, `N/A`, or `NOT VERIFIABLE` with `file:line`/conf
 ### 7. Change coverage
 
 - Every changed behavior, error path, edge/boundary, authorization rule, state transition, and regression risk has appropriate integration coverage or an evidence-backed reason another test tier owns it.
+- Follow changes to shared fixtures, test data and runtime configuration to the affected suites.
 - Do not require integration tests for mechanics already better proven by a narrower/lower-cost test.
 
 ### 8. Real-world fidelity
@@ -99,7 +103,7 @@ If the tested path calls a model, prompt, agent, tool/MCP, retrieval, eval or gu
 ## Execution Evidence
 
 - `--report-only`: do not run tests. Review source, specs, and any existing exact runner output supplied by the caller.
-- `--prove-tests`: run the configured relevant suite once only when this invocation is the final proof owner and no parent verify-last step will run it later. Record exact command, exit code, scope, and output location.
+- `--prove-tests`: run the configured relevant suite once only when this invocation is the final proof owner and no parent verify-last step will run it later. Record exact command, exit code, scope, and output location. Record which selected cases executed and any skipped, blocked or retry-rescued cases separately. Preserve first-failure evidence.
 - Any failure follows the test-failure investigation route. Report the adjudicated finding; only the fix-loop owner may repair and re-review.
 
 ## Finding Validation and Verdict
