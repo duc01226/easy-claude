@@ -319,7 +319,7 @@ Verify behavior matches change intent.
 3. Trace one failure/edge scenario through changed code.
 4. With plan context, map every acceptance criterion to code.
 5. Test/spec changes: tests name protected business rule/invariant and fail when it breaks.
-6. Migration exclusion: no migration-code tests; schema/data migrations are one-time paths, not core application logic.
+6. Migration evidence: require real-runner proof for fresh install, supported upgrades and recovery under the migration-safety gate. Evaluate ordinary application coverage at its own behavior.
 NEVER PASS without both happy/error traces.
 
 ### Test Spec Verification
@@ -327,7 +327,7 @@ Map changed code to test specs.
 1. Discover test/spec format in docs, test cases, BDD features, or spec folders.
 2. Every changed path MUST map to a test case/spec or be flagged "needs test case".
 3. New functions/endpoints/handlers → test-spec creation flag.
-4. Exclude migrations from test/spec creation: one-time execution, not core application logic.
+4. Route schema/data migration proof to the migration-safety gate. Trace changed application behavior to its ordinary spec and tests.
 5. Verify existing spec evidence resolves actual code (file:line); flag stale references.
 6. Meaningful cases name business intent/invariants; flag implementation-mirroring behavior-only cases.
 7. Auth/data changes → verify corresponding authorization and data-state test cases exist.

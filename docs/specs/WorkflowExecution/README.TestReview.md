@@ -113,6 +113,7 @@ Large-idea decomposition: not applicable. The capability has one outcome — eve
 **Acceptance Criteria:**
 
 - **AC-TRV-12** — **Given** the new-project route and the harness setup **When** they set up the project's checks **Then** they record the test review as the per-change test check, and the foundation's own tests pass it
+- **AC-TRV-15** — **Given** project initialization or an architecture audit **When** it reviews the test harness **Then** it distinguishes configured test lanes and collected cases from executed assertions. The audit marks missing or stale execution evidence unverified. A new foundation requires current results for its required tests before handoff.
 
 ### US-TRV-06: A project adds its own test rules
 
@@ -184,7 +185,7 @@ IF a review entry point routes test layers itself instead of reaching the test r
 
 ### BR-TRV-09: New projects wire the test review into their harness [HARD]
 
-**Statement:** The new-project route and the harness setup record the test review as the per-change test check of the project's quality harness. The foundation's own tests pass the test review before the first slice is handed off.
+**Statement:** The new-project route and the harness setup record the test review as the per-change test check of the project's quality harness. The foundation's own tests pass the test review and execute successfully before the first slice is handed off. A test harness audit evaluates existing evidence and marks required missing or stale results unverified.
 
 ### BR-TRV-10: Project test rules add, never replace [HARD]
 
@@ -686,7 +687,7 @@ boundaryCounterCase: 'a pull request with no behavior change records specificati
 
 **Objective:** Give a new project the same test bar from its first change.
 
-**Business Intent / Invariant Guarded:** BR-TRV-09 / AC-TRV-12 — the new-project route and the harness setup record the test review as the per-change test check.
+**Business Intent / Invariant Guarded:** BR-TRV-09 / AC-TRV-12 / AC-TRV-15 — the new-project route and the harness setup record the test review as the per-change test check and require proof that the foundation tests ran.
 
 **Preconditions:** The new-project workflow and the harness setup as shipped.
 
@@ -699,6 +700,8 @@ Given the harness setup and the new-project route
 When they set up the project's checks
 Then the test review is listed as the per-change test check, in the harness inventory too
 And the new-project route requires the foundation's tests to pass it before hand-off
+And the final verifier observes the required foundation tests execute
+And an audit without current run evidence marks the required checks unverified
 ```
 
 **Expected Result:**
@@ -706,14 +709,16 @@ And the new-project route requires the foundation's tests to pass it before hand
 | Dimension               | Expectation                         |
 | ----------------------- | ----------------------------------- |
 | **UI**                  | Not applicable                      |
-| **System behavior**     | The test review is a harness sensor |
+| **System behavior**     | The test review is a harness sensor. Audits distinguish collection from executed assertions, and required execution evidence gates handoff. |
 | **Business data state** | Not applicable                      |
 | **Data shown on UI**    | Not applicable                      |
 
 **Acceptance Criteria:**
 
 - ✅ Both the harness setup and the new-project route name the test review.
+- ✅ The audit distinguishes collected and executed cases. Current passing results for required tests allow the foundation to proceed.
 - ❌ A harness setup whose review sensors omit it fails the case.
+- ❌ A collection-only or stale test report cannot clear a required execution check.
 
 **Test Data:** The harness setup and the new-project workflow guidance.
 

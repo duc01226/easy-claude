@@ -15,17 +15,17 @@ description: '[Quality] Use when a workflow step or the user asks for linters, f
 
 ## Quick Summary
 
-**Goal:** Install a strict, stack-appropriate quality sensor layer—linter, formatter, type checker, static/dependency/architecture analysis, pre-commit, and CI—so every code change is checked locally and in CI with zero divergence before reaching main.
+**Goal:** Install stack-appropriate quality checks with a project-owned local command. Mirror it in CI when the project uses CI.
 
 **Summary:**
 
 - **Purpose:** Research the current ecosystem per detected stack, let the user choose tools, then configure strict-by-default checks; NEVER hardcode quality-tool recommendations.
-- **Ordered path (no skip/reorder):** (1) detect stack/profile; (2) research the applicable categories with QUERY TEMPLATES, score top 3, present 2–3 via `ask user question tool`; (3) install/configure strict settings, document rule purpose, update `.gitignore`, ALWAYS emit `.editorconfig`; (4) wire staged-files-only <30s formatter→linter→type-check hook and document `README.md`; (5) mirror format→lint→type→static→dep-scan in CI with coverage diagnostic-only; (6) prove the hook blocks an INTENTIONAL violation; (7) ask whether to continue to `/harness-setup`.
-- **Gates:** Track each step/sub-skill with status + evidence; use `ask user question tool` for unknown stack/CI fields, tool choices, or loosening; keep local/CI commands, config, and versions identical; line coverage stays diagnostic-only; architecture fitness is `N/A` without declared dependency directions.
-- **Output/context:** Root tool configs, pre-commit config, CI quality gate, `.editorconfig`, and README setup; invoked after `/scaffold`, before `/harness-setup`.
+- **Ordered path (no skip/reorder):** (1) detect stack/profile; (2) research the applicable categories with QUERY TEMPLATES, score top 3, present 2–3 via `ask user question tool`; (3) install/configure strict settings, document rule purpose, update `.gitignore`, ALWAYS emit `.editorconfig`; (4) wire staged-files-only <30s formatter→linter→type-check hook and document `README.md`; (5) wire applicable checks into a local verification command with coverage diagnostic-only and mirror it in existing CI; (6) prove the hook blocks an INTENTIONAL violation; (7) ask whether to continue to `/harness-setup`.
+- **Gates:** Track each step/sub-skill with status + evidence; use `ask user question tool` for critical unknown stack fields, tool choices, or loosening; keep local/CI commands, config, and versions identical; line coverage stays diagnostic-only; architecture fitness is `N/A` without declared dependency directions.
+- **Output/context:** Root tool configs, pre-commit config, local verify command, applicable CI gate, `.editorconfig`, and README setup; invoked after `/scaffold`, before `/harness-setup`.
 - **Existing projects (brownfield):** inventory what already runs, add only the missing checks, and ratchet historical style/correctness debt with a shrinking baseline; security risk follows SH-7 — read `references/brownfield-ratchet.md`.
 
-**Output:** Config files at project root + pre-commit hook config + CI quality gate step + `.editorconfig`.
+**Output:** Config files at project root + pre-commit hook config + local verify command + applicable CI gate + `.editorconfig`.
 
 **When invoked:** After `/scaffold` in the greenfield workflow, before `/harness-setup`. On an existing project (from `/project-init`'s harness offer, an upgrade action, or a direct call), also follow the brownfield ratchet path in `references/brownfield-ratchet.md`; `--mode=brownfield` forces that path and `--mode=greenfield` skips it.
 
@@ -76,6 +76,8 @@ If any critical field undetectable → `ask user question tool` to confirm befor
 
 **MANDATORY IMPORTANT MUST ATTENTION** — Use QUERY TEMPLATES, not tool names. DO NOT hardcode recommendations; research the detected stack's current ecosystem and present options.
 
+Apply [Harness Engineering](../shared/protocols/harness-setup.md) before comparing tools. Map applicable defect classes to each authored language/module and configuration surface. Exclude tools that require a paid service, hosted scanner or vendor login for required execution, including SonarQube Cloud. Research the remaining gaps after accounting for existing effective checks.
+
 For each tech stack layer detected, research these TOOL CATEGORIES using the query templates below:
 
 | Category                 | Purpose (WHY)                                                      | Research Query Template                                      |
@@ -83,7 +85,9 @@ For each tech stack layer detected, research these TOOL CATEGORIES using the que
 | **Linter**               | Catch bugs, enforce style, prevent common errors at author time    | `"{language} best linter {year} community standard"`         |
 | **Formatter**            | Eliminate style debates, enforce consistent code shape             | `"{language} opinionated code formatter {year}"`             |
 | **Type Checker**         | Catch type errors without runtime — strongest computational sensor | `"{language} static type checker {year}"`                    |
-| **Static Analyzer**      | Deep bug patterns, complexity, dead code, security CWEs            | `"{language} static analysis SAST tool {year}"`              |
+| **Static Analyzer**      | Deeper bug patterns, dead code, complexity and duplication | `"{language} local static analysis bug detection dead code duplication {year}"` |
+| **Security Analysis**    | Source and configuration weaknesses at trust boundaries | `"{language framework} local security static analysis {year}"` |
+| **Config and Drift**     | Invalid workflow, schema, infrastructure or generated configuration | `"{configuration format} local validator lint {year}"` |
 | **Secret Scanner**       | Prevent credentials entering source/history and generated artifacts | `"{language} secret scanning staged CI redact {year}"` |
 | **Dependency Scanner**   | Known CVEs in dependencies — supply chain security                 | `"{language} dependency vulnerability scanner {year}"`       |
 | **Architecture Fitness** | Enforce module boundaries, dependency direction                    | `"{language} architecture linting module boundaries {year}"` |
@@ -92,7 +96,7 @@ For each tech stack layer detected, research these TOOL CATEGORIES using the que
 **Research process per category:**
 
 1. Search with the query template (WebSearch if available; otherwise apply knowledge and state confidence %).
-2. Score top 3: community adoption, release recency, CI integration ease, config complexity.
+2. Score up to three eligible options on unique findings, real rule/file coverage, false-positive burden, runtime, platform fit and maintenance. Verify local execution, license costs and provisioning needs.
 3. Present via `ask user question tool` in the **Asking the user** format below: top 2–3 options, recommended first, each with a plain-language trade-off.
 
 **IMPORTANT:** Confidence in current ecosystem <80% (fast-moving ecosystem, unfamiliar stack) → use WebSearch to verify before presenting options. — why: tool ecosystems churn fast; stale recommendations cargo-cult dead tools.
@@ -199,7 +203,7 @@ Configure hooks in this order (fastest first):
 **Performance constraint:** Hooks MUST run in <30 seconds total. If slower:
 
 - Configure to run only on staged files (not full codebase)
-- Defer slow checks (static analysis, full type-check) to CI only
+- Move slow checks (static analysis, full type-check) to the local affected/full verification command that CI can also run
 
 Generate:
 
@@ -220,19 +224,19 @@ Detect CI provider/tooling from repository files:
 - `Jenkinsfile` → Jenkins
 - `bitbucket-pipelines.yml` → Bitbucket Pipelines
 
-If not detected → `ask user question tool`: "Which CI provider/tooling does this repository use?"
+If no CI is selected or detected, document the required local entry point and record the CI gap or N/A with evidence. Preserve any existing CI requirements. Provision pinned tools, rules and public advisory data separately so verification can run without outbound access or vendor credentials.
 
-Generate a CI job/step that:
+Create or reuse the project-owned verification command. Wire the applicable checks below into it and invoke the same command from existing CI:
 
-1. Restores tool cache (install only on cache miss)
+1. Checks the provisioned tools and data. A missing prerequisite stops the required check with an actionable result.
 2. Runs formatter check (fail on diff — `--check` mode, no auto-fix)
 3. Runs linter (fail on any error)
 4. Runs type checker (fail on any error)
-5. Runs static analyzer (fail on configurable complexity/duplication threshold)
-6. Runs dependency vulnerability scanner (fail on HIGH/CRITICAL CVEs). Name who responds when it fails and by when — an alert owner and a deadline per severity, recorded in `docs/project-config.json` → `dependencySecurity` when the project keeps one — and recommend a scheduled full scan of the default branch beside this per-change check, because advisories published after a merge never fail a per-change check. Remediation of its findings is `/package-upgrade --mode=remediate`. For a multi-ecosystem repository, or when CI needs one SARIF file for code scanning, use OSV-Scanner as the cross-ecosystem scanner (runbook: `.claude/skills/package-upgrade/references/ecosystems.md`); treat its exit `128` (no packages found) as a broken scan, not a pass.
+5. Runs selected static checks with explicit scope and failure conditions, including complexity or duplication thresholds where warranted.
+6. Scans resolved dependencies locally against an advisory snapshot. Fail unresolved High and Critical findings by default and apply the documented severity and exception policy. Record how to refresh public data, when that data is too stale to trust, and who responds and by when. Record responders in `dependencySecurity` when configured. Verify scanner coverage and local execution before selection. An unexpected empty scan or unavailable required snapshot is a failed proof. Run a full scan with refreshed data at the selected cadence. Remediation belongs to `/package-upgrade --mode=remediate`.
 7. Reports line coverage as DIAGNOSTIC only — NEVER fail on a coverage %. Low coverage signals untested areas; high coverage does not prove quality. If a test-strength sensor is warranted, choose assertion-intent, contract, property or mutation evidence by profile, risk, tooling and budget under the shared Harness Engineering owner; ask before installing an optional tool. A mutation-score threshold applies only when justified and selected; report line coverage but do not gate on it. Keep behavior/change-coverage meaningful: each behavior-changing file tests the changed outcome.
 
-**MANDATORY:** CI gate must match pre-commit hooks. If a check runs locally, it runs in CI. No divergence.
+**MANDATORY:** When CI is used, it runs the project-owned commands with the same rules and pinned versions. Keep pre-commit limited to cheap staged checks. Record observed execution and actual merge enforcement separately in the [harness inventory](../harness-setup/references/harness-inventory.md).
 
 ---
 
@@ -243,7 +247,8 @@ After all config files generated, verify MUST ATTENTION each item:
 - Config files exist at project root (linter, formatter, type-checker configs)
 - `.editorconfig` created at project root
 - Pre-commit verification runs in an isolated temporary fixture repository using the selected hook configuration and tooling, never the working repository. Snapshot the working repository HEAD and index bytes before the probe and verify both unchanged afterward. In the fixture, stage a synthetic lint violation, attempt the fixture commit, and require nonzero status plus the selected linter’s diagnostic for that exact file/rule; an unrelated authority hook rejection is not proof. Also test an absent/broken-hook fixture: a successful fixture commit must be reported as a failed hook-verification result. Include a clean valid fixture that succeeds to discriminate unrelated failures; remove fixture artifacts in finally. Setup authorization grants no real-project commit authority.
-- CI step defined and references the correct config files
+- Every new required check has a valid case and a check-specific failing case. Record local proof with outbound access denied and vendor credentials absent after provisioning. If a workflow owns final verification, name that verifier and leave its proof pending.
+- Configured CI, when applicable, calls the local command. Claim merge enforcement only with evidence at the host boundary.
 - Existing project: every new check has its baseline committed, and the fixture proof also shows a baselined violation passing while a new one of the same rule fails (`references/brownfield-ratchet.md` Step B6)
 - The dependency scanner has a named responder and deadline (or the user declined to name one, recorded)
 - Team setup documented in `README.md` — new devs know to run `{hook install command}` after clone
@@ -270,6 +275,7 @@ After all config files generated, verify MUST ATTENTION each item:
 > **Protocol guides** — Apply each protocol only when its read-when condition holds. If a protocol's text is not in your context, read its file below before you act on it.
 
 - `engineering-foundation-gate` — Seven engineering-foundation dimensions judged by project profile; creating or reviewing how a project is built, run, tested or checked → .claude/skills/shared/protocols/engineering-foundation-gate.md
+- `harness-setup` — Local quality harness for correctness, security and performance; designing, setting up or auditing a project quality harness → .claude/skills/shared/protocols/harness-setup.md
 - `security-harness-gate` — Practical security controls with boundary proof, proportional CI checks and safe brownfield adoption; creating foundations or changing code, dependencies, data, execution or trust → .claude/skills/shared/protocols/security-harness-gate.md
 
 <!-- PROTOCOL-GUIDES:END -->
@@ -293,23 +299,23 @@ After all config files generated, verify MUST ATTENTION each item:
 
 ## Closing Reminders
 
-**IMPORTANT MUST ATTENTION Goal:** Install a strict, stack-appropriate quality sensor layer—linter, formatter, type checker, static/dependency/architecture analysis, pre-commit, and CI—so every code change is checked locally and in CI with zero divergence before reaching main.
+**IMPORTANT MUST ATTENTION Goal:** Install stack-appropriate quality checks with a project-owned local command. Mirror it in CI when the project uses CI.
 
-**IMPORTANT MUST ATTENTION Main steps (in order — no skip/reorder):** (1) detect stack/profile → (2) research the applicable categories with QUERY TEMPLATES, score top 3, present 2–3 via `ask user question tool` → (3) install/configure strict settings, document rule purpose, update `.gitignore`, ALWAYS emit `.editorconfig` → (4) wire staged-files-only <30s formatter→linter→type-check hook and document `README.md` → (5) mirror format→lint→type→static→dep-scan in CI with coverage diagnostic-only → (6) prove the hook blocks an INTENTIONAL violation → (7) ask whether to continue to `/harness-setup`.
+**IMPORTANT MUST ATTENTION Main steps (in order — no skip/reorder):** (1) detect stack/profile → (2) research the applicable categories with QUERY TEMPLATES, score top 3, present 2–3 via `ask user question tool` → (3) install/configure strict settings, document rule purpose, update `.gitignore`, ALWAYS emit `.editorconfig` → (4) wire staged-files-only <30s formatter→linter→type-check hook and document `README.md` → (5) wire applicable checks into a local verification command with coverage diagnostic-only and mirror it in existing CI → (6) prove the hook blocks an INTENTIONAL violation → (7) ask whether to continue to `/harness-setup`.
 
-**IMPORTANT MUST ATTENTION Gates:** Track each step/sub-skill with status + evidence; use `ask user question tool` for unknown stack/CI fields, tool choices, or loosening; keep local/CI commands, config, and versions identical; line coverage stays diagnostic-only; architecture fitness is `N/A` without declared dependency directions.
+**IMPORTANT MUST ATTENTION Gates:** Track each step/sub-skill with status + evidence; use `ask user question tool` for critical unknown stack fields, tool choices, or loosening; keep local/CI commands, config, and versions identical; line coverage stays diagnostic-only; architecture fitness is `N/A` without declared dependency directions.
 
 **IMPORTANT MUST ATTENTION** use QUERY TEMPLATES in Tool Research — NEVER hardcode tool names in the research phase; research the detected stack's current ecosystem and present options — why: tool ecosystems churn fast, hardcoded names cargo-cult dead tools.
 **IMPORTANT MUST ATTENTION** present top 2-3 options per category via `ask user question tool` — let the user pick; NEVER auto-select — why: tool choice is a team-owned decision, not the skill's.
 **IMPORTANT MUST ATTENTION** Test pre-commit only in an isolated temporary fixture: lint-specific rejection, valid success and absent-hook failure classification; preserve the working HEAD/index and clean fixture artifacts — why: an unproven gate is no gate.
-**IMPORTANT MUST ATTENTION** CI gate MUST match pre-commit hooks — if a check runs locally it runs in CI, no divergence — why: divergent local/CI checks let violations slip through one path.
+**IMPORTANT MUST ATTENTION** CI, where used, calls the same local verification command. Prove the local path without outbound access or vendor credentials.
 **IMPORTANT MUST ATTENTION** on an existing project, inventory first and land every new check with a frozen baseline that only shrinks — never a red tree, never a mass rewrite in the setup commit; unknown monorepo shape → propose, don't apply — why: a check that fails on day one gets switched off.
 **IMPORTANT MUST ATTENTION** ask each tool question in plain words with the recommended option first, one question per category — why: the team owns tool choice, and a novice can weigh plain consequences but not tool names.
 
 **MUST ATTENTION** detect the stack FIRST (`plan.md` → architecture report → tech-stack report); if a critical field is undetectable, `ask user question tool` before research — why: every downstream tool choice depends on the stack profile.
 **MUST ATTENTION** configure with the STRICTEST reasonable defaults; loosen ONLY with explicit user approval via `ask user question tool` — why: starting strict is easier to loosen than starting loose is to tighten.
 **MUST ATTENTION** ALWAYS emit a stack-agnostic `.editorconfig` and add tool cache dirs to `.gitignore` — why: editorconfig is the one truly portable cross-tool baseline; cached artifacts must never be committed.
-**MUST ATTENTION** order hooks formatter→linter→type-check, staged-files-only, <30s; defer slow checks (static analysis, full type-check) to CI — why: a slow hook gets bypassed, killing local feedback.
+**MUST ATTENTION** order hooks formatter→linter→type-check, staged-files-only, <30s; put slow checks (static analysis, full type-check) in local affected/full verification — why: a slow hook gets bypassed, killing local feedback.
 **MUST ATTENTION** report line-coverage as a DIAGNOSTIC only — NEVER fail the build on a coverage %; choose profile-fit intent evidence if a test-strength sensor is warranted — why: high coverage is not evidence of assertion quality.
 **MUST ATTENTION** pre-commit hook framework names ARE allowed (ecosystem glue, not research choices) — the quality tools invoked inside them are the research-driven selections — why: keep the generic/research boundary clear.
 
@@ -325,13 +331,13 @@ After all config files generated, verify MUST ATTENTION each item:
 | "I know the best linter for this stack"          | Ecosystems churn — research current options, present 2-3 via `ask user question tool`. Hardcoding = stale. |
 | "Strict defaults are too aggressive, loosen now" | Start strict; loosen ONLY with explicit user approval. Easier to loosen than to tighten later.      |
 | "Hook works, no need to test it"                 | Fire an INTENTIONAL violation and confirm it blocks. Unproven gate = no gate.                       |
-| "Local checks are enough, skip CI"               | CI gate MUST mirror pre-commit. No divergence — a local-only check is bypassable.                   |
+| "The hook passed, so merge is protected"         | Record what the hook enforces and prove any required merge gate at the host.                   |
 | "Coverage % is high, gate on it"                 | Coverage is diagnostic only. Gate on mutation score; high coverage ≠ strong assertions.            |
 | "Simple stack, skip task tracking"               | Still bootstrap `TaskCreate`. Skip depth, never skip tracking.                                      |
 
 **IMPORTANT MUST ATTENTION** use QUERY TEMPLATES — NEVER hardcode tool names; present top 2-3 via `ask user question tool`.
-**IMPORTANT MUST ATTENTION** prove the pre-commit hook blocks an intentional violation before declaring complete.
-**IMPORTANT MUST ATTENTION** CI gate must match pre-commit hooks — zero divergence between local and CI checks.
+**IMPORTANT MUST ATTENTION** prove the pre-commit hook blocks an intentional violation. Record the local correctness and security check evidence or the named final verifier before handoff.
+**IMPORTANT MUST ATTENTION** Keep the same rules and versions for local verification and its CI mirror where CI is used.
 
 **[TASK-PLANNING]** Before acting, analyze task scope and break it into small todo tasks using `TaskCreate`.
 

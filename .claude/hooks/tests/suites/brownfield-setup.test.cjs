@@ -244,6 +244,9 @@ const tests = [
             const harness = skill('harness-setup');
             assert.ok(!harness.includes('Write `tmp/harness/harness-inventory.md`'), 'the inventory is no longer written under tmp/');
             includesAll(harness, ['- Harness inventory: `harness-inventory.md` under the project-reference root'], 'harness-setup output');
+            assert.match(harness, /Offer implementation only after required local proof is current and passing/);
+            assert.match(harness, /Finish tracked inventory changes before this run and record results in the candidate receipt or local run report/);
+            assert.match(harness, /Required tiers remain `APPLICABLE` when their runner, config, root or command is missing/);
         }
     },
     {
@@ -254,10 +257,12 @@ const tests = [
                 text,
                 [
                     '**Harness inventory and setup offer** — read `.claude/skills/harness-setup/references/harness-inventory.md` and detect each sensor read-only: no tool runs, no file is written.',
-                    '`/linter-setup --mode=brownfield` (recommended on an existing project',
-                    'For each computational sensor that is `missing`, or `configured` but not yet proven, offer setup',
-                    'Run the chosen skill only on a yes; record a no as `declined`',
-                    "Save the inventory to its committed path only on the user's yes.",
+                    'report the Summary and Local Quality Checks rows',
+                    'Inspect declarations and prior results for local correctness, security and performance',
+                    '`linter-setup --mode=brownfield` for mechanical checks or `harness-setup` for broader and performance checks',
+                    'For a migration wiring gap, offer `db-migrate --mode=setup`',
+                    'Run the chosen skill on consent. Record a declined offer with its reason',
+                    'Save the inventory to its committed path only with consent.',
                     '11. Run the harness inventory (read-only), report it, and offer setup for missing sensors; record each answer.'
                 ],
                 'project-init harness offer'

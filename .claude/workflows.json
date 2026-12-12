@@ -2044,6 +2044,16 @@
           }
         },
         {
+          "id": "greenfield-migration-setup",
+          "skill": "db-migrate",
+          "args": "--mode=setup",
+          "role": "optional",
+          "applicability": {
+            "when": "The approved database design or existing project evidence establishes a migration-managed database foundation.",
+            "skipReason": "The accepted design and inspected repository show no migration-managed database foundation; record the applicability evidence."
+          }
+        },
+        {
           "id": "greenfield-foundation-review",
           "skill": "architecture",
           "args": "--mode=full",
@@ -2146,7 +2156,8 @@
           "id": "build",
           "steps": [
             "greenfield-scaffold",
-            "greenfield-harness-setup"
+            "greenfield-harness-setup",
+            "greenfield-migration-setup"
           ]
         },
         {
@@ -3716,8 +3727,8 @@
           "args": "--mode=review --fix-loop --loop-owner=caller",
           "role": "optional",
           "applicability": {
-            "when": "The target contains a migration surface: a changed migration path, schema file or migration runner, confirmed by the migration scanner.",
-            "skipReason": "No migration surface in the target; record the scanned paths and scanner status."
+            "when": "The target contains a migration surface shown by the migration scanner or by changed project-owned schema, runner, journal, metadata, backfill or deployment paths.",
+            "skipReason": "No migration surface in the target; record the scanner status and the project-owned migration paths inspected."
           }
         },
         {
@@ -3968,8 +3979,8 @@
               "args": "--mode=review",
               "role": "optional",
               "applicability": {
-                "when": "The target contains a migration surface: a changed migration path, schema file or migration runner, confirmed by the migration scanner.",
-                "skipReason": "No migration surface in the target; record the scanned paths and scanner status."
+                "when": "The target contains a migration surface shown by the migration scanner or by changed project-owned schema, runner, journal, metadata, backfill or deployment paths.",
+                "skipReason": "No migration surface in the target; record the scanner status and the project-owned migration paths inspected."
               }
             },
             {
@@ -4168,8 +4179,8 @@
               "args": "--mode=review --fix-loop --loop-owner=caller",
               "role": "optional",
               "applicability": {
-                "when": "The target contains a migration surface: a changed migration path, schema file or migration runner, confirmed by the migration scanner.",
-                "skipReason": "No migration surface in the target; record the scanned paths and scanner status."
+                "when": "The target contains a migration surface shown by the migration scanner or by changed project-owned schema, runner, journal, metadata, backfill or deployment paths.",
+                "skipReason": "No migration surface in the target; record the scanner status and the project-owned migration paths inspected."
               }
             },
             {

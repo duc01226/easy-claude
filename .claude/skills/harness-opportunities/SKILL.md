@@ -18,6 +18,8 @@ description: '[Code Quality] Use when a workflow step or the user asks for harne
 2. Classify changed concerns as bug fix, behavior-preserving refactor, feature or enhancement, tests, documentation, or tooling/configuration. Use multiple categories for mixed changes and cite the paths for each. Record uncertain intent with the evidence still needed.
 3. For each bug fix or refactor, identify what allowed the failure or made it easy to introduce. State the invariant and concrete consequence. Check nearby equivalent paths, governing rules, current lint/architecture/test commands, previous prevention evidence and existing lessons for coverage. Report siblings without silently fixing them. Other changes can nominate a guard when they establish an evidenced invariant with a credible failure mode. One-off issues, unsupported causal claims and already guarded cases need no new rule.
 
+For tooling/configuration changes that affect a verification command, rule, exclusion, baseline, trigger or permission, inspect the affected [Local Quality Checks rows](../harness-setup/references/harness-inventory.md#local-quality-checks). Record any lost coverage, local reproduction or enforcement at the affected boundary. Leave whole-project discovery to setup or harness audit.
+
 ## Choose the smallest effective guard
 
 - Prefer making the error impossible at its owning boundary when that is a smaller, safer change.

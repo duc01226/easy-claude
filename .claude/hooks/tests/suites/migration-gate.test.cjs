@@ -764,7 +764,11 @@ const tests = [
                     triggerContext: controlContext
                 });
                 assert.ok(shippedPlan.tags.includes(TAG), `the loaded db-migrate skill receives ${TAG}`);
-                assert.ok(fs.readFileSync(path.join(REPO_ROOT, PROTOCOL), 'utf8').includes('four clocks'), 'the published contract carries the budget rule');
+                assert.match(
+                    fs.readFileSync(path.join(REPO_ROOT, PROTOCOL), 'utf8'),
+                    /smallest applicable enforced limit and headroom/,
+                    'the published contract carries the budget rule'
+                );
                 // An unreadable context opens the gate rather than losing the rule.
                 for (const context of [
                     () => {

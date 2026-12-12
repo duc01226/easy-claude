@@ -641,6 +641,8 @@ See [setup](../configuration/README.md#team-work-tracking) and [linked integrati
 
 Keeps the right conventions in the model's attention at the moment it reads or changes a file of a given kind (tests, specs, backend, frontend, general code, …). Spec: `ContextDelivery/README.PerFileConventionInjection.md` in the business spec root — default `docs/specs`; a `specRoots.business.path` entry in `docs/project-config.json` overrides the path.
 
+The migration convention points to the [Migration Safety Gate](../../skills/shared/protocols/migration-safety-gate.md) for protected history and local runner proof. The project's verification command owns fresh install, supported upgrade and recovery checks. File-convention delivery supplies guidance and leaves database commands to their explicit owners.
+
 **Configuration** — every `contextGroups[]` entry is a convention class; `conventionInjection` switches delivery on (absent ⇒ off, silent). **No project config file at all** ⇒ built-in fallback: delivery on with the `ui-ux-gate` and `ai-feature-gate` classes (`builtinFallbackConfig()` in `lib/file-conventions.cjs`), so a framework install without setup still gets the design rules on front-end files and the AI-engineering protocol on model-calling code; an existing config — without the switch, or malformed — never falls back. Setup detection also proposes a non-fallback `migration-gate` class when the project declares `databases.migrations`, contains a migration directory, or names a database dependency; the class delivers the migration contract on migration paths and stays silent elsewhere. `referenceDocs[]` filenames resolve inside the project-reference docs root — default `docs/project-reference`; a `docsRoots.projectReference.path` entry in `docs/project-config.json` overrides the path:
 
 ```json
@@ -885,12 +887,12 @@ Doc paths in this file are defaults resolved against the project-reference docs 
 
 ## Testing
 
-The primary runner declares 133 tests. The aggregate runner `run-all-tests.cjs` discovers 2439 tests declared across 147 suite files. Source inventory is not an execution result; read the runner output for observed discovery, outcomes and skips. The aggregate includes eighteen task-tracking suites with 591 declared executors.
+The primary runner declares 133 tests. The aggregate runner `run-all-tests.cjs` discovers 2440 tests declared across 147 suite files. Source inventory is not an execution result; read the runner output for observed discovery, outcomes and skips. The aggregate includes eighteen task-tracking suites with 591 declared executors.
 
 | Test Surface          | Count | File/Location                                                     |
 | --------------------- | ----- | ----------------------------------------------------------------- |
 | Primary hook runner   | 133   | `.claude/hooks/tests/test-all-hooks.cjs`                          |
-| Aggregate runner      | 2439 | `.claude/hooks/tests/run-all-tests.cjs` (all suites, declared)  |
+| Aggregate runner      | 2440 | `.claude/hooks/tests/run-all-tests.cjs` (all suites, declared)  |
 | Standalone test files | TODO  | `tests/test-*.cjs/.js` excluding runner (re-verify before citing) |
 | Lib unit tests        | TODO  | `lib/__tests__/*.test.cjs` (re-verify before citing)              |
 

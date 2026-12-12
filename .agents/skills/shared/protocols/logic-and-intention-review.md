@@ -5,6 +5,6 @@
 > 3. **Error Path Trace:** Walk through one failure/edge case scenario through changed code
 > 4. **Acceptance Mapping:** If plan context available, map every acceptance criterion to a code change
 > 5. **Tests Verify Intent:** For test/spec changes, verify tests name the protected business rule or invariant and would fail if that intent breaks.
-> 6. **Migration Test Exclusion:** Do not write tests for migration code. Schema/data migrations are one-time execution paths, not core application logic.
+> 6. **Migration evidence:** Use the migration harness to verify fresh install, supported upgrades and recovery with the real runner. Evaluate ordinary application coverage at the business behavior it owns.
 >
 > **NEVER mark review PASS without completing both traces (happy + error path).**

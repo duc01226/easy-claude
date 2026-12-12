@@ -217,6 +217,9 @@ const tests = [
             assert.match(text, /\{plan-dir\}\/research\/architecture-design\.md/);
             assert.match(text, /\{adr-root\}\/\{NNNN\}-\{slug\}\.md/);
             assert.match(text, /run user validation interview at end \(never skip\)/);
+            assert.match(text, /Name one local command with a bounded-work or resource assertion at the largest expected volume/);
+            assert.match(text, /For a required tier without a configured runner, record a setup gap/);
+            assert.match(text, /Bug fixes and critical invariants require intended failure and passing evidence/);
         }
     },
     {
@@ -406,6 +409,9 @@ const tests = [
                 const opens = text.match(/<!-- SYNC:[a-z-]+(?::reminder)? -->/g) || [];
                 const closes = text.match(/<!-- \/SYNC:[a-z-]+(?::reminder)? -->/g) || [];
                 assert.equal(opens.length, closes.length, `mode-${name}.md fences balanced`);
+            }
+            for (const name of ['design', 'review', 'scalability']) {
+                assert.ok(mode(name).includes('../../shared/protocols/harness-setup.md'), `mode-${name}.md loads the quality contract only after dispatch`);
             }
             // The scalability grader relies on the shared round contract: no obsolete loop body
             assert.ok(!mode('scalability').includes('SYNC:double-round-trip-review'), 'the grader carries no fix-loop block');

@@ -18,7 +18,7 @@ disable-model-invocation: false
 - Keep always-on context separate from exact task-specific reference selection; add optional capabilities only from evidence.
 - Run scan, spec, surface, host, and graph work only when selected; preserve native spec formats or use strict defaults, then verify, review, and report outcomes and skips.
 - Selected review setup delegates classifier/rule proposals and protected accepted merge to `/project-config`; initialization performs no review-tool acquisition.
-- Report a read-only harness inventory (which checks the project has, with evidence, and whether the app can be run) and offer setup for the missing ones; setup runs only on the user's yes.
+- Report a read-only harness inventory covering local correctness, security and performance. Offer setup for warranted gaps and run it only on the user's yes.
 
 **Workflow:**
 
@@ -228,7 +228,10 @@ Run required setup in order. Only scan/spec work selected from project evidence 
 6. **Experience/E2E** — configure or review the `experienceVerification`/`e2eTesting` matrix only for evidence-backed observable surfaces. Use `/experience-review` or E2E workflows when the surface can actually run and be inspected; missing prerequisites are `ENVIRONMENT-BLOCKED`, not PASS/N/A. Never create an expected baseline from current output.
 7. **Convention classes** — run the detector only when stable `contextGroups` or convention injection is selected. Apply a write only when the configured preference or explicit request authorizes it; do not turn on injection merely because the detector found candidates. Verify a representative file with `file-conventions.cjs --lookup` when enabled.
 
-8. **Harness inventory and setup offer** — read `.claude/skills/harness-setup/references/harness-inventory.md` and detect each sensor read-only: no tool runs, no file is written. Report the Summary rows with evidence, including the runtime row. For each computational sensor that is `missing`, or `configured` but not yet proven, offer setup with `ask user question tool` in plain words, recommended option first: `/linter-setup --mode=brownfield` (recommended on an existing project: it adds only the missing checks, each with a frozen baseline, so nothing already there turns red), `/harness-setup` for the full harness, or not now. Run the chosen skill only on a yes; record a no as `declined` with the user's reason, and do not offer a `declined` sensor again unprompted. Save the inventory to its committed path only on the user's yes.
+8. **Harness inventory and setup offer** — read `.claude/skills/harness-setup/references/harness-inventory.md` and detect each sensor read-only: no tool runs, no file is written. Apply [Harness Engineering](../shared/protocols/harness-setup.md) and report the Summary and Local Quality Checks rows. Inspect declarations and prior results for local correctness, security and performance. A hosted-only or unverified result remains a gap. Review configured test lanes and fixture owners plus any existing collection, execution, and repeatability proof. Route a detailed read-only test harness audit to `test-review --scope=harness`. For an applicable database foundation, inventory existing [local migration runner proof](../db-migrate/references/local-runner-proof.md) for preserved history, fresh install, upgrades and recovery. Route a requested detailed audit to `db-migrate --mode=review --scope=harness`.
+   - For a migration wiring gap, offer `db-migrate --mode=setup` using the evidenced project history. If the harness is wired and only proof is missing, name the existing local verifier.
+   - For other gaps, offer `linter-setup --mode=brownfield` for mechanical checks or `harness-setup` for broader and performance checks.
+   - Explain the smallest owning setup in plain words via the question tool. Run the chosen skill on consent. Record a declined offer with its reason and retain prior opt-outs. Save the inventory to its committed path only with consent.
 9. **Root instructions** — run `/ai-context-refresh --mode init|update` when `CLAUDE.md` or equivalent root context is missing/stale, preserving user-authored content.
 10. **Codex mirror** — consume the `/ai-context-refresh` completion handoff when Codex files/host are present or requested; otherwise record the Codex-only step as not applicable.
 11. **Enhance** — use `/prompt-enhance` for newly created or materially updated project guidance when prompt quality warrants it.
@@ -310,7 +313,7 @@ Report:
 - Selected reference scans and spec work: outcome plus evidence, or an explicit applicability-based skip/deferral for each.
 - Always-on `lessons.md` and `docs-index-reference.md`: configured paths and health, independently of task-specific `referenceDocs`.
 - Experience applicability matrix: each configured or observed surface, intended outcome, exercise/inspection capability, evidence status, acceptance state, and limitation/`NOT-APPLICABLE`/`ENVIRONMENT-BLOCKED` reason.
-- Harness inventory: each sensor's status with evidence, the runtime row, the setup offered and the user's answer.
+- Harness inventory: Summary and Local Quality Checks for correctness, security and performance, including local reproducibility, actual enforcement, gaps, the runtime row and the setup decision.
 - Final review skill calls: `/changes-review`, `/why-review`, each with outcome and evidence.
 - Graph refresh: `/graph-code --mode=build` sub-agent outcome when selected, or evidence-backed skip.
 - Spec workflow: invoked mode (`init-full`, `audit`, `update`), profile validation result, or evidence-backed deferral reason and next trigger.
@@ -325,6 +328,7 @@ Report:
 
 > **Protocol guides** — Apply each protocol only when its read-when condition holds. If a protocol's text is not in your context, read its file below before you act on it.
 
+- `harness-setup` — Local quality harness for correctness, security and performance; designing, setting up or auditing a project quality harness → .claude/skills/shared/protocols/harness-setup.md
 - `output-quality-principles` — Readable guidance and verified contents for long skill/doc files; writing, updating or auditing a skill or reference document, or another Markdown artifact over 200 lines → .claude/skills/shared/protocols/output-quality-principles.md
 
 <!-- PROTOCOL-GUIDES:END -->

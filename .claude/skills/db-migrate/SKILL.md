@@ -1,7 +1,7 @@
 ---
 name: db-migrate
 version: 2.0.0
-description: '[DevOps] Use when a workflow step or the user asks for creating, running or reviewing database migrations. --mode=review audits migration safety read-only; init and adopt set up greenfield and brownfield projects.'
+description: '[DevOps] Use when a workflow step or the user asks for database migration setup, creation, execution or review. --mode=setup wires local proof. --mode=review audits safety read-only, including --scope=harness.'
 disable-model-invocation: false
 ---
 
@@ -14,7 +14,7 @@ disable-model-invocation: false
 
 <!-- PROMPT-ENHANCE:STEP-TASK-ANCHOR:END -->
 
-> **[BLOCKING] Mode routing — detect FIRST.** Select `--mode=init|adopt|add|update|list|rollback|review`; the legacy positional `add <name>`, `update`, `list` and `rollback` keep the same meaning, and no argument shows status. Read the selected mode's section before acting ([Mode Dispatch](#mode-dispatch)). Every mode works directly without a workflow.
+> **[BLOCKING] Mode routing — detect FIRST.** Select `--mode=setup|init|adopt|add|update|list|rollback|review`; the legacy positional `add <name>`, `update`, `list` and `rollback` keep the same meaning, and no argument shows status. Read the selected mode's section before acting ([Mode Dispatch](#mode-dispatch)). Every mode works directly without a workflow.
 
 ## Quick Summary
 
@@ -27,16 +27,16 @@ disable-model-invocation: false
 1. **Route** — detect the mode, engine, migration paths, baseline and envelope from project config and repository evidence.
 2. **Design** — classify every statement from its SQL, choose the migration shape and write the required header before files exist.
 3. **Approve** — present the design; create files only after explicit user approval.
-4. **Apply and verify** — dry-run/plan, backup advice, non-local `database-admin` review, apply, then verify and record evidence.
-5. **Review** — `--mode=review` runs the eight checks once, validates findings and returns `CLEAN` or `HAS ISSUES`.
+4. **Apply and verify** — verify history, target and local runner proof, then obtain the applicable approvals before plan/apply. Verify and record observed results.
+5. **Review** — `--mode=review` runs the lifecycle checks once, validates findings and returns `CLEAN` or `HAS ISSUES`.
 
 **Key Rules:**
 
 - `SYNC:migration-safety-gate` owns the invariants; this skill owns the procedure. Read the contract's published file when its text is not in context.
 - No migration file is created without explicit user approval of its design, and no non-local apply runs without the `database-admin` review and a second explicit approval.
-- Back up before every destructive migration; name the rollback or recovery path in the migration header.
+- Before destructive work on persistent data, require verified restore evidence and explicit target-bound approval. Name separate application rollback and database recovery paths.
 - Engine syntax and commands come from the configured `framework.backendPatternsDoc`; when it is `N/A` or absent, use the configured tool's documentation and existing repository migrations, and state the fallback. Never invent engine-specific SQL.
-- Never edit an applied migration file; create a new migration. A baselined legacy file follows the touched-file rule in [Brownfield Adoption](#brownfield-adoption----modeadopt).
+- Freeze integrated and applied versioned history. A brownfield risk baseline cannot authorize changing migration bytes or refreshing their hash. Restore altered history and use a forward migration for the repair.
 - Review mode is read-only: no apply, no edit, no second round budget.
 
 **Be skeptical. Apply critical thinking, sequential thinking. Every claim needs traced proof, confidence percentages (Idea should be more than 80%).**
@@ -54,6 +54,7 @@ Database migration: $ARGUMENTS
 - [Apply — `update` / `--mode=update`](#apply--update----modeupdate)
 - [List and Status](#list-and-status)
 - [Rollback — `rollback` / `--mode=rollback`](#rollback--rollback----moderollback)
+- [Setup Routing](#setup-routing)
 - [Greenfield Setup — `--mode=init`](#greenfield-setup----modeinit)
 - [Brownfield Adoption — `--mode=adopt`](#brownfield-adoption----modeadopt)
 - [Review Mode — `--mode=review`](#review-mode----modereview)
@@ -66,15 +67,17 @@ Database migration: $ARGUMENTS
 | Mode                                                                       | Purpose                                                                              | Read in full FIRST          |
 | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ | --------------------------- |
 | _(none)_                                                                   | Status: engine, paths, pending migrations, baseline and envelope state               | —                           |
+| `--mode=setup` | Choose init, adopt or reuse by verified repository and history evidence | — |
 | `--mode=init`                                                              | Greenfield setup: config, class activation, first-migration and test-kit checklist   | —                           |
 | `--mode=adopt`                                                             | Brownfield adoption: inventory, baseline record, class activation, touched-file rule | —                           |
 | `--mode=add <name>` · `add <name>`                                         | Classify, design, approve and create one migration with its header                   | —                           |
 | `--mode=update` · `update`                                                 | Plan/dry-run, evidence, approval and apply                                           | —                           |
 | `--mode=list` · `list`                                                     | List migrations and status, including baseline state                                 | —                           |
 | `--mode=rollback` · `rollback`                                             | Revert the last applied migration with recovery evidence                             | —                           |
-| `--mode=review [--review-only\|--fix-loop] [--loop-owner=caller] [target]` | Read-only safety review through eight checks                                         | `references/mode-review.md` |
+| `--mode=review [--review-only\|--fix-loop] [--loop-owner=caller] [--scope=harness] [target]` | Read-only review of a migration change or project harness                                         | `references/mode-review.md` |
 
 - **[BLOCKING]** `--mode=review` reads `references/mode-review.md` in full FIRST; it replaces every doing step with a read-only pass.
+- Read [local runner proof](references/local-runner-proof.md) for setup, review and execution evidence.
 - Read the published `SYNC:migration-safety-gate` file before creating, changing or applying a migration; the guide entry names its path.
 
 ## Project Context
@@ -84,7 +87,8 @@ Resolve before any doing mode:
 1. Read the project config (default `docs/project-config.json`) and repository evidence: `databases.migrations` (`enabled`, `engine`, `paths`, `baseline`, `commands`, `envelope`), manifests, and existing migration directories.
 2. Resolve the engine syntax reference at `framework.backendPatternsDoc`. When it is `N/A` or absent, use the configured migration tool's documentation and existing repository migrations; record the fallback.
 3. If config is absent, derive the engine and paths from evidence, state the assumption, and offer `--mode=init` (or `/project-config`) once. `list`, status and `review` may continue read-only; `add`, `update` and `rollback` need `init` first when no migration config or history exists.
-4. An absent `databases.migrations` means disabled; a malformed declared block fails closed with the field named. Never guess a disabled project's engine.
+4. An absent `databases.migrations` disables config-driven discovery. Determine applicability independently from the accepted architecture, manifests, runner and history evidence. A malformed declaration fails closed with the field named. Unknown history is a blocker to applying or adopting, even with a valid config.
+5. Before editing or invoking commands, resolve the exact engine/runner versions, owning schema, journal and history, serving app/worker cohorts, and affected tables, tenants and partitions. Verify target identity and connection behavior. Shared access, including status/plan commands that connect, needs explicit target/action authorization.
 
 ## Migration Header
 
@@ -106,11 +110,11 @@ Every new or touched migration records these fields in its file header or migrat
 
 Before `add`, the first greenfield migration, or a touched legacy file:
 
-1. **Classify from the SQL, not from a size estimate:** metadata/O(1) versus data/O(n), and schema versus data versus contract. Never run O(n) work in the deploy path.
+1. **Classify on the target engine:** determine lock mode/wait, scan, rewrite and transaction behavior for each statement and runner option. Only proven bounded metadata work fits the ordinary deploy path. Route data or unknown-cost work to controlled execution.
 2. **Data work is batch-atomic:** keyset cursor, idempotent predicate, bounded batch, resume after a crash, and a final verify query. A failed file must not restart completed batches.
-3. **Writer safety:** capture only when one source row maps to one target row in a new table or column; otherwise freeze with a dedicated error, or stop writers. Never silently drop a write made during the transition.
-4. **Expand → backfill → switch reads → contract:** never drop, rename or narrow in the same release that introduces the replacement; contract only after verify proves completeness.
-5. **Bound lock waits and retries:** retry only transient errors (lock timeout, deadlock, serialization, server restart); throttle background batches and stop after repeated identical failures.
+3. **Writer safety:** demonstrate capture, including updates, deletes, ordering and replay, or freeze or stop affected writers. Verify tenant-owned values after reconciliation.
+4. **Expand → backfill → verify → switch → contract:** preserve all serving cohorts at each applicable committed boundary. Contract in a later release once verification passes and old readers and writers have drained.
+5. **Bound lock waits and retries:** settle journal and database state before retry, then retry only confirmed transient errors within budget. Throttle background batches and stop on repeated failures.
 6. **Ownership and reach:** one owning module; cover every tenant or partition, including inactive ones.
 7. **Rollback or recovery:** name the revert path, or a restore/forward-fix with an owner when the change is irreversible.
 
@@ -119,30 +123,33 @@ Before `add`, the first greenfield migration, or a touched legacy file:
 1. **Design first:** growth class, migration shape, header, writer plan, verify, rollback and envelope — plus the lock-cost recipe for a lock-sensitive change.
 2. **Approval before files:** present the design and wait for explicit user approval before creating any migration file.
 3. **Create:** run the configured add command; for data/document migrations follow the executor and folder the project reference names.
-4. **Verify the file:** header present, ordering safe, no applied file edited, no engine-specific invention.
+4. **Verify the file:** validate the header, native history order/dependencies and associated metadata. Integrated or applied versioned files stay byte-identical. Resolve only unpublished conflicts with the runner's native history model.
 5. **Record evidence:** command, path, classification and approval.
 
 ## Apply — `update` / `--mode=update`
 
-1. **Show the plan:** pending migrations, their growth class, envelope and lock cost; run the tool's dry-run/plan when it supports one.
-2. **Backup advice:** recommend a backup before destructive operations and require a verified backup before a destructive non-local apply.
-3. **Non-local review (MANDATORY):** before staging or production, spawn the `database-admin` review below and present its findings.
-4. **Approval, then apply:** get explicit user approval, run the configured apply command and capture what ran, duration, rows, quarantine and finalize state.
-5. **Verify:** run the header's verify query and finalize check; confirm schema and data. A failure records its cause and recovery — do not retry data, constraint, syntax or statement-timeout errors.
+1. **Preflight:** resolve the target, pinned candidate, migration IDs and history. Stop on missing prerequisites, drift or ambiguous journal/catalog state. Obtain explicit target/action authorization before any shared command that connects, including status/plan. Run the runner's supported plan and show growth, locks and effective budgets.
+2. **Proof before promotion:** inspect current [local runner proof](references/local-runner-proof.md) for fresh install, applicable upgrades and recovery. Record disposable local rehearsal scope and results. Shared target execution has its own authorization. Missing local proof blocks applying to a shared or persistent target.
+3. **Recovery before work:** for destructive operations on persistent data, require an evidenced restore of the affected data scope and the approved handling of writes after the recovery point. For non-local apply, obtain the existing `database-admin` review before execution approval.
+4. **Approval and apply:** obtain explicit approval for the exact candidate, target and actions. Apply with the canonical runner and bounded budgets. Commit migration effects and journal together where supported. Otherwise use the rehearsed nontransactional recovery boundary. An ambiguous outcome stops the run pending journal and catalog reconciliation.
+5. **Verify:** record actual journal, schema, critical reads/writes, writer catch-up and finalization. A failure holds promotion. Retry only an evidenced transient failure from a settled and safe resume point within the budget.
 
 ## List and Status
 
 `list` and no-argument status are read-only:
 
 - Show the engine, migration paths, applied/pending migrations, baseline count and accepted risks, and the recorded envelope.
-- `list` never applies or edits; report a missing or malformed config declaration as a finding, not as clean.
+- `list` never applies or edits. Read available recorded evidence by default. Any command that connects to a shared target requires explicit target/action authorization. Report unresolved config or history as unverified.
 
 ## Rollback — `rollback` / `--mode=rollback`
 
-1. Identify the last applied migration and confirm the header's rollback or recovery path.
-2. Recommend, and for data-destructive work verify, a backup before reverting.
-3. Run the configured rollback command; verify schema and data afterwards.
-4. Record the evidence and any irreversible step. Never rerun a failed rollback blindly.
+1. Resolve the candidate, last applied migration, and actual target and journal. Assess application rollback against the current schema independently of database recovery.
+2. Select the documented safe recovery path and verify prior local rehearsal. Require verified restore evidence for destructive persistent operations and explicit approval before a destructive or shared operation. Review non-local recovery with the database specialist before execution.
+3. Execute only the approved configured command. Verify journal, catalog, data and critical application behavior. Record how later writes were preserved or reconciled. Settle ambiguous outcomes before retry.
+
+## Setup Routing
+
+`--mode=setup` is the single workflow setup entry point. Inspect the accepted database design, migration runner and recorded native history. Reuse a conforming harness when present, with pending proof handed to the named final verifier. Use init when the starting chain is evidenced empty and adopt when an existing versioned history needs a project-owned harness. Unknown history is a blocker, not an empty chain. Preserve all init/adopt approval requirements. Setup may write approved fixtures and commands. It grants no shared database execution authority. Record evidenced N/A when no migration-managed database foundation is in scope.
 
 ## Greenfield Setup — `--mode=init`
 
@@ -152,7 +159,7 @@ Checklist; do not create migration files before the design and approval steps:
 - [ ] `databases.migrations` written with `enabled`, `engine`, `paths`, `commands` and `envelope`.
 - [ ] Detected-class activation: with user approval run `node .claude/hooks/lib/convention-merge.cjs --detect --merge --write --enable` so the first migration path receives the migration class. If the user declines, record `class not activated` and keep the protocol trigger as the route.
 - [ ] First migration designed with its classification, header and envelope — greenfield enforces the contract from the first migration.
-- [ ] Test kit: a check that fails when a new migration omits the header, a dry-run/plan command the project can run locally, and a checkpoint/resume test for data work or an explicit `N/A` with its owner.
+- [ ] Wire the existing project verify entry point to approved [local runner proof](references/local-runner-proof.md): versioned history integrity, real fresh installation, applicable supported upgrades and interrupted execution/recovery. A dry-run/header check supplies static feedback. Record the fixture, local command, proof owner and any pending case for the final verifier.
 - [ ] Report the engine, paths, config diff, activation state and next command.
 
 ## Brownfield Adoption — `--mode=adopt`
@@ -163,13 +170,13 @@ Checklist:
 - [ ] Baseline config: `databases.migrations.baseline = { "path": "<project-owned path>", "format": "json" }`; the path is project-owned and no framework default is invented.
 - [ ] Baseline file: `{ "version": 1, "files": [{ "path": "...", "sha256": "...", "acceptedRisk": "...", "owner": "...", "acceptedAt": "YYYY-MM-DD" }] }`. `acceptedRisk` names why the legacy file is exempt now; `owner` is accountable for it.
 - [ ] Write `databases.migrations`, then with user approval run `node .claude/hooks/lib/convention-merge.cjs --detect --merge --write --enable`. If the user declines, record `class not activated`.
-- [ ] Touched-file rule: editing a baselined file makes it subject to the current contract; keep an exemption only through an explicit accepted-risk entry (owner, date) and update its hash.
+- [ ] Touched-file rule: a legacy risk entry documents the original hash. An edit, deletion, reorder or regenerated metadata change to integrated/applied versioned history fails regardless of a baseline update. Restore the original and append a repair. Only unpublished work can be regenerated under the runner's ordering rules.
 - [ ] Burn-down: new files never enter the baseline; report the accepted-risk count and the remaining owners. Untouched history is not blocked retroactively.
-- [ ] Present the inventory, baseline diff and accepted risks for approval before writing the baseline file.
+- [ ] Present the inventory, baseline diff and accepted risks for approval before writing the baseline file. Reconcile the runner's history and catalog, and wire the local runner proof for supported upgrades and recovery. A project risk baseline is separate from the runner's journal and native baseline operation.
 
 ## Review Mode — `--mode=review`
 
-Read `references/mode-review.md` in full first. It is read-only: no apply, no edit, no create. Standalone defaults to review-only; `--fix-loop --loop-owner=caller` returns the validated report to the caller that owns fixes and re-review. A clean pass reports `Migration review: CLEAN — <paths>`; no migration surface reports `Migration review: SKIPPED — no migration surface in <paths>`.
+Read `references/mode-review.md` in full first. It is read-only: no apply, no edit, no create. `--scope=harness` examines the project migration foundation and existing proof, even with an empty diff. Standalone defaults to review-only; `--fix-loop --loop-owner=caller` returns the validated report to the caller that owns fixes and re-review. A clean pass reports `Migration review: CLEAN — <paths>`; no migration surface reports `Migration review: SKIPPED — no migration surface in <paths>`.
 
 ## Sub-Agent Type Override
 
@@ -201,7 +208,7 @@ Read `references/mode-review.md` in full first. It is read-only: no apply, no ed
 
 <!-- SYNC:migration-safety-gate:reminder -->
 
-- **MUST ATTENTION** migration work: name the smallest clock; keep only O(1) in the deploy path; expand → backfill → contract; batch + cursor + verify for data; capture or refuse writes; retry only transients; record the evidence. No migration surface = say skip.
+- **MUST ATTENTION** freeze integrated/applied history, classify locks and growth on the actual engine, and prove fresh replay, applicable upgrades and recovery with the real local runner. Verify before switching, drain old writers before contract, and reconcile ambiguous commits before retry. Missing proof blocks promotion. Shared actions need explicit target authorization.
 
 <!-- /SYNC:migration-safety-gate:reminder -->
 

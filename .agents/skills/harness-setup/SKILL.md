@@ -20,6 +20,8 @@ description: '[Quality] Use when a workflow step or the user asks for an agent q
 
 ## Quick Summary
 
+Select [Audit Mode](#audit-mode) or [Readiness Mode](#readiness-mode) before the setup phases when requested.
+
 **Goal:** Wire every feedforward guide and feedback sensor into the greenfield project so all later AI coding agents operate with maximum guidance and self-correct against quality gates BEFORE human review — raising first-attempt quality and catching defects at the earliest, cheapest stage.
 
 **Summary:**
@@ -33,10 +35,10 @@ description: '[Quality] Use when a workflow step or the user asks for an agent q
 
 **Main steps (run in order — each BLOCKS the next):**
 
-1. **Guards** — verify `$linter-setup` (linter config + pre-commit hook + CI gate); detect existing inventory and enhance it, never skip it.
+1. **Guards** — verify the local commands, pre-commit and applicable CI wiring. Reuse any existing inventory.
 2. **Phase A — Stack Detection** — read plan / `architecture --mode=design` / tech-stack reports; write `stack-profile.md`; use `ask user question tool` for undetectable fields.
 3. **Phase B — Feedforward Guides** — when `portability.generateClaudeMd` is `false`, the project owns `CLAUDE.md` and `AGENTS.md`: propose their additions for the owner to make by hand and never edit them; otherwise author/enhance CLAUDE.md/AGENTS.md (architecture patterns, anti-patterns, naming, boundaries), skill-activation rules, `docs/architecture/*` notes, and pattern catalog; confirm via `ask user question tool`.
-4. **Phase C — Computational Sensors** — confirm `$linter-setup` outputs and list config paths; invoke it if any are missing.
+4. **Phase C — Computational Sensors** — apply [Harness Engineering](../shared/protocols/harness-setup.md) across correctness, security and performance. Confirm commands, scope and proof or name the verifier.
 5. **Phase D — Inferential Sensors** — wire review skills to lifecycle gates (`$why-review` pre-impl · `$test-review` on every change and pull request, through the required change review · `$code-quality-review` pre-commit · `$domain-analysis --mode=review` post-impl · `$production-readiness-review` + `$security-audit` pre-release · `$scan-codebase-health` recurring · `$integration-test --mode=review` feature-area TC audit BOTH pre-release AND recurring, catching orphaned Section-8 TCs and uncovered behavior); record under `## Review Gates`.
 6. **Phase E — Behaviour Harness** — choose spec format, profile-fit test tiers, fixtures and intent-protecting evidence, and `test-strategy.md`; NEVER gate on line `%`.
 7. **Phase F — Inventory Report** — write the committed harness inventory (`references/harness-inventory.md`: path, detection, runtime row, format) with all sensors and gaps; present it via `ask user question tool`.
@@ -59,6 +61,7 @@ description: '[Quality] Use when a workflow step or the user asks for an agent q
 
 - [Quick Summary](#quick-summary)
 - [Readiness Mode](#readiness-mode)
+- [Audit Mode](#audit-mode)
 - [Activation Guards](#activation-guards)
 - [Phase A — Stack Detection](#phase-a--stack-detection)
 - [Phase B — Feedforward Guide Setup (Inferential)](#phase-b--feedforward-guide-setup-inferential)
@@ -74,9 +77,13 @@ description: '[Quality] Use when a workflow step or the user asks for an agent q
 
 With `--mode=readiness`, read `references/readiness-mode.md` and follow it instead of the guards and phases below. The readiness check owns detection (`.claude/scripts/harness-readiness.cjs`; it reads the inventory Summary this skill writes); the reference owns the consent, the ownership guard, the decline record and the hand-back.
 
+## Audit Mode
+
+With `--mode=audit` or an explicit request to audit/review the harness, enter this read-only mode before setup guards. Apply [Harness Engineering](../shared/protocols/harness-setup.md) and the [Local quality checks inventory](references/harness-inventory.md#local-quality-checks). Inspect correctness, security and performance using repository declarations and available prior results. Report configured coverage, observed candidate results and enforcement separately. Missing or stale proof stays unverified. Reconstruct the rows when no inventory exists and name the smallest local follow-up and owner for each warranted gap. Return the assessment without setup, installs, executions, uploads or changes to project files. Use `test-review --scope=harness` to assess existing lane selection, executed cases and fixture ownership. For an applicable migration-managed database, include the existing evidence or gaps from `db-migrate --mode=review --scope=harness`.
+
 ## Activation Guards
 
-**Check 1 — `$linter-setup` prerequisite (BLOCK if missing):** Before phases, verify it completed by checking for a root linter config (e.g., `.eslintrc`, `pyproject.toml`, `.editorconfig`), pre-commit hook config (e.g., `.husky/`, `.pre-commit-config.yaml`), and CI quality gate definition. If any is missing → `ask user question tool`: "$linter-setup appears incomplete. Computational feedback sensors must be in place before harness setup. Run $linter-setup first, then return here?" **BLOCK** Phases A–E until verification passes. On an existing project, ask in plain words with the recommended option first: run `$linter-setup --mode=brownfield` now (recommended: it adds only the missing checks, each with a baseline, so nothing already there turns red), or continue without them. A recorded no lets the phases run with those sensors listed as `declined` gaps in the inventory.
+**Check 1 — `$linter-setup` prerequisite (BLOCK if missing):** Identify the project-owned local verification command and its rule, pre-commit and applicable CI wiring. A config file alone supplies no execution proof. If required tooling or wiring is missing, offer `$linter-setup` before Phase A. On an existing project, recommend `$linter-setup --mode=brownfield` and explain how its ratchet preserves existing coverage. A recorded no lets an existing project continue with `declined` gaps.
 
 **Check 2 — Existing harness inventory:** Check the committed inventory named in `references/harness-inventory.md`, and the legacy `tmp/harness/harness-inventory.md`, which is merged into it once. If found → `ask user question tool`: "Harness inventory already exists — re-run to enhance existing harness, or skip?" Existing `CLAUDE.md`/`AGENTS.md` are feedforward guides to enhance, NEVER skip signals.
 
@@ -118,7 +125,9 @@ Present created/updated guides via `ask user question tool`: "Feedforward guides
 
 Read `.claude/docs/security-harness-catalog.md` when selecting security controls. Inventory Secret scan, Dependency scan and Security analysis, plus applicable CI/IaC/container/AI checks; reuse existing tools. Record scope/cadence/owner/budget and actual evidence, including failed/unverified results. Task-start security rows are informational; the owning setup/review gate decides enforcement. Security exceptions follow SH-7, never silent blanket baselines.
 
-Confirm `$linter-setup` outputs by checking the root linter config (e.g., `.eslintrc`, `pyproject.toml`, `.editorconfig`), pre-commit hook config (e.g., `.husky/`, `.pre-commit-config.yaml`), and CI quality gate. If any is missing, invoke `$linter-setup` before continuing. Output confirmation with file paths.
+Resolve the [Local quality checks inventory](references/harness-inventory.md#local-quality-checks) from the design or repository. Confirm each warranted local command, scope, provisioning and enforcement evidence, or record its gap. Route missing mechanical and static controls to `$linter-setup` within the setup authority. Use F5 to select the warranted workload and budget. Reuse an existing bounded-work check for the small-profile floor when it fits. If a warranted performance runner is missing and setup is authorized, route its setup to `$performance-test --mode=init`. Record deferred proof with the final verifier and keep its status unverified until it runs. Preserve the performance skill's execution authority.
+
+For an applicable migration wiring gap, route authorized setup to `db-migrate --mode=setup`. When the caller has a dedicated migration setup occurrence, hand it the gap and expected proof. If wiring is already in place, record missing runner results with the existing local verifier.
 
 ---
 
@@ -142,7 +151,7 @@ Add the agreed sensor configuration to CLAUDE.md under "## Review Gates".
 Define the project behaviour harness:
 
 - **Functional spec:** `ask user question tool`: "Feature documentation format?" Options: feature-spec (8-section tech-free), TDD specs only, lightweight ADRs. Establish the business spec root (default `docs/specs`; a `specRoots.business.path` entry in `docs/project-config.json` overrides the path) or an equivalent spec home.
-- **Test tiers:** Select boundaries from the actual architecture and runner. Unit may cover pure rules; integration exercises applicable production boundaries (CQRS or persistence only where present); system/E2E cover warranted user/runtime paths. Record absent tiers as evidence-backed N/A, never impose a real database or CQRS layout on a stack that has neither.
+- **Test tiers:** Select boundaries from the accepted design and real project surfaces. Unit may cover pure rules. Integration exercises applicable production boundaries, and system/E2E cover warranted user and runtime paths. Record N/A only when the tier itself does not apply.
 - **Approved fixtures:** follow the project’s supported data/isolation policy; share only immutable reference snapshots. Preserve persistent/additive data and prove repeatability without destructive reset. After evidence capture, supported cleanup may remove only current-run ephemeral resources, never shared/user-owned or another run’s data.
 
 ### Testability & Execution Matrix (write to `test-strategy.md`)
@@ -155,7 +164,7 @@ Copy the `architecture --mode=design` contract into `test-strategy.md`; resolve 
 | Integration/System | `APPLICABLE` / `N/A — {evidence}` | {owner} | {runner/config} | {root} | {public-path + additive data} | `{command}` | `{filter}` | `{non-zero behavior}` | {gate} | `{command, or .cmd + .sh pair}` | `{two no-reset runs}` |
 | E2E | `APPLICABLE` / `N/A — {evidence}` | {owner} | {configured browser/config} | {root} | {reachable journey data} | `{command}` | `{filter}` | `{non-zero behavior}` | {gate} | `{command, or .cmd + .sh pair}` | `{result or evidence-backed N/A}` |
 
-`APPLICABLE` requires runner/framework/configuration/root/command evidence. If no E2E framework, configuration, and command are verified, record `N/A — {config/source evidence}`; do not infer a browser stack from generic examples. Full/focused commands must be copy-ready, report exact counts/exit status, and fail invalid or zero-match selection.
+Required tiers remain `APPLICABLE` when their runner, config, root or command is missing. Record the setup gap with its owner. Apply the same rule to E2E without assuming a browser stack. Full/focused commands must be copy-ready, report exact counts/exit status, and fail invalid or zero-match selection.
 
 ### Run, Data, Isolation & Repeat Policy (write beside the matrix)
 
@@ -174,7 +183,9 @@ Document the agreed strategy in `docs/architecture/test-strategy.md`.
 
 ## Phase F — Harness Inventory Report
 
-Read `references/harness-inventory.md` and write or update the committed inventory it names: the Summary (each sensor with status, evidence, command and baseline, plus the runtime row), the testability contract copied from `test-strategy.md`, the feedforward guides, both sensor tables and the open gaps. Missing or placeholder evidence stays an open gap, never a PASS.
+Review the configured test lanes and fixture owners against the shared Test Architecture & Execution Contract. Record the expected collection and local execution evidence for each required lane. Name the final verifier when evidence is pending.
+
+Read `references/harness-inventory.md` and write or update the committed inventory it names: the Summary, Local Quality Checks for all three areas, testability contract copied from `test-strategy.md`, feedforward guides, both sensor tables and open gaps. Missing or placeholder evidence stays an open gap, never a PASS.
 
 Present inventory to user for review via `ask user question tool`.
 
@@ -183,6 +194,8 @@ Present inventory to user for review via `ask user question tool`.
 ## Next Steps
 
 > **Inside a workflow:** when this skill runs as a step of an active workflow, skip the prompts in this section and return the result — the workflow's next step decides what runs (`$start-workflow` → Step Execution Protocol, Workflow-step mode).
+
+**Standalone setup:** If a required local check lacks current passing evidence, use the configured local verifier for authorized checks. Finish tracked inventory changes before this run and record results in the candidate receipt or local run report. Preserve each specialist's execution authority. If required proof is still missing, failed or stale, report the blocker and its verification owner. Offer implementation only after required local proof is current and passing.
 
 `ask user question tool`:
 
@@ -199,7 +212,7 @@ Present inventory to user for review via `ask user question tool`.
 > **Protocol guides** — Apply each protocol only when its read-when condition holds. If a protocol's text is not in your context, read its file below before you act on it.
 
 - `engineering-foundation-gate` — Seven engineering-foundation dimensions judged by project profile; creating or reviewing how a project is built, run, tested or checked → .claude/skills/shared/protocols/engineering-foundation-gate.md
-- `harness-setup` — Agent quality harness: feedforward guides and feedback sensors; setting up an agent quality harness → .claude/skills/shared/protocols/harness-setup.md
+- `harness-setup` — Local quality harness for correctness, security and performance; designing, setting up or auditing a project quality harness → .claude/skills/shared/protocols/harness-setup.md
 - `measured-capacity-engineering` — Model demand, reduce measured work safely and prove capacity before scaling; planning, building, testing or reviewing hot paths, caches or capacity → .claude/skills/shared/protocols/measured-capacity-engineering.md
 - `security-harness-gate` — Practical security controls with boundary proof, proportional CI checks and safe brownfield adoption; creating foundations or changing code, dependencies, data, execution or trust → .claude/skills/shared/protocols/security-harness-gate.md
 - `test-architecture-execution-contract` — Testability as an architecture condition: required test types and execution modes; setting up or reviewing a test architecture → .claude/skills/shared/protocols/test-architecture-execution-contract.md
@@ -228,7 +241,7 @@ Present inventory to user for review via `ask user question tool`.
 
 **MUST ATTENTION** Each assertion-bearing test names the behavior or technical contract it protects and asserts an outcome it owns. Use the project's configured/native test format — Given/When/Then is one valid format, never a framework-wide requirement. When `specArtifacts` is valid, link configured owner/case/variant identity and `intent/contracts` evidence; when absent, name the guarded business intent or technical contract. A malformed declared profile BLOCKS without fallback. Broad test-format migration → assign an owner and next step, never rewrite cases outside scope.
 
-**MUST ATTENTION** Before implementation record evidence-backed applicability for the test types and modes the task/project contract requires: copy-ready full and focused commands where available, zero-match behavior, a useful platform-appropriate entry point, supported execution modes and environments, state-isolation requirements, exact results, and repeat evidence where persistent state makes it relevant. Exercise claimed modes; report a missing required capability as `ENVIRONMENT-BLOCKED`. Never invent production targets or impose a test format. Browser/UI E2E uses the configured runner's waits or project helper for observable readiness and outcomes; apply action pacing only where the project contract specifies it. Reuse the project's evidenced test organization — require a POM, base class, or component taxonomy only when the project actually selects it.
+**MUST ATTENTION** Discover the managed test lanes, fixture owners and full/focused commands before implementation. Missing required lanes are gaps. An explicit zero-match filter fails verification. Report what collected, what executed and what passed, failed, skipped, was blocked or passed on retry. Preserve first-failure evidence and prove repeatability where state persists. Use run-owned fixtures and observable readiness. Exercise the declared modes and environments, and report unavailable required capabilities as `ENVIRONMENT-BLOCKED`.
 
 <!-- /SYNC:test-architecture-execution-contract:reminder -->
 
@@ -256,7 +269,7 @@ Present inventory to user for review via `ask user question tool`.
 
 **IMPORTANT MUST ATTENTION Main steps (in order — each BLOCKS the next):** Guards (verify `$linter-setup`) → A Stack Detection (`stack-profile.md`) → B Feedforward Guides (CLAUDE.md patterns/anti-patterns/naming/boundaries + skill-activation rules + pattern catalog) → C Computational Sensors (confirm linter/hook/CI) → D Inferential Sensors (wire `$why-review`, `$code-quality-review`, `$domain-analysis --mode=review`, `$production-readiness-review`, `$security-audit`, `$scan-codebase-health`, `$integration-test --mode=review` missing-test/spec-coverage gate to gates) → E Behaviour Harness (spec format + profile-fit test tiers + intent evidence + `test-strategy.md`) → F Inventory Report (`harness-inventory.md`) → Next Steps. NEVER skip or reorder — why: each phase consumes the prior phase's verified output.
 
-**IMPORTANT MUST ATTENTION** BLOCK on the `$linter-setup` prerequisite first — ALWAYS verify computational sensors (linter config, pre-commit hook, CI gate) exist before any phase runs; on an existing project only the user's recorded no lets the phases continue, with those sensors listed as `declined` gaps — why: keep quality left; cheapest gates must precede inferential ones, and this skill never installs them itself
+**IMPORTANT MUST ATTENTION** Before setup phases, verify the local command and applicable wiring. Proof requires observed results. Audit mode uses existing evidence and returns owned gaps without setup.
 **IMPORTANT MUST ATTENTION** NEVER auto-decide feedforward-guide or sensor content — present the draft and confirm via `ask user question tool` — why: harness conventions bind every future agent; silent choices propagate to all later sessions
 **IMPORTANT MUST ATTENTION** write the committed harness inventory (`references/harness-inventory.md`) incrementally (append after each phase) — NEVER hold findings in memory — why: long context drifts and silently drops findings, and later sessions read the committed file
 **IMPORTANT MUST ATTENTION** walk phases A→F as a hard barrier sequence — NEVER skip or reorder; each phase BLOCKS the next until its guard passes — why: a later phase consumes the prior phase's verified output
@@ -272,7 +285,7 @@ Present inventory to user for review via `ask user question tool`.
 
 | Evasion                                         | Rebuttal                                                                                  |
 | ----------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| "Linter probably set up — skip the prereq check" | Grep for the config files. No `file:line` proof = BLOCK Phase A/B/C/D/E until verified.   |
+| "Linter probably set up — skip the prereq check" | Trace the local command and wiring. Record execution proof separately. |
 | "I'll pick the obvious linter myself"            | NEVER auto-decide — present top 2-3 via `ask user question tool`; the user owns binding conventions. |
 | "High line coverage means tests are strong"      | Coverage is a diagnostic, not a gate. Choose profile-fit intent evidence; lines run without asserting. |
 | "Inventory's small, I'll hold it in memory"      | Append per phase to the inventory file — context loss silently drops findings.            |

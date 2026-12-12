@@ -1,7 +1,7 @@
 ---
 name: test-review
 version: 1.0.0
-description: '[Testing] Use when a workflow step or the user asks for a test review of a change, branch or pull request: coverage of each changed behavior per layer (unit, integration, E2E, performance, seed data) and test quality. --fix-loop repairs tests.'
+description: '[Testing] Use when a workflow step or the user asks for test coverage or quality review per layer (unit, integration, E2E, performance, seed data). --fix-loop repairs tests. --scope=harness audits local test setup and execution evidence.'
 ---
 
 ## Quick Summary
@@ -21,7 +21,7 @@ description: '[Testing] Use when a workflow step or the user asks for a test rev
 
 - MUST ATTENTION this skill is the single owner of test-layer routing for a review (`SYNC:test-review-gate`); review skills call it and never dispatch a layer review themselves.
 - MUST ATTENTION static only: it reads tests and never runs a suite. Execution belongs to the later verify step; the one exception is `--prove-tests`, from a caller with no later verify step, which makes this skill that review's single test-execution owner.
-- MUST ATTENTION a layer is `APPLICABLE` only with runner, configuration or suite evidence; otherwise `N/A — <evidence>`. A layer that applies but cannot be judged is `UNVERIFIED` or `ENVIRONMENT-BLOCKED`, never PASS.
+- MUST ATTENTION classify layer applicability from project requirements, affected surface and runner evidence. A required layer without a runner remains applicable and has a named setup gap. A layer that applies but cannot be judged is `UNVERIFIED` or `ENVIRONMENT-BLOCKED`, never PASS.
 - NEVER accept a retry, skip, widened timeout, weakened assertion or a line-coverage percentage as a fix or as proof.
 
 > **Todo first:** create tasks for triage, coverage matrix, each applicable layer review, cross-layer quality, spec sync, validation, and (in `--fix-loop`) fixes and fresh re-review, before executing; keep one in progress.
@@ -30,6 +30,7 @@ description: '[Testing] Use when a workflow step or the user asks for a test rev
 
 - [Quick Summary](#quick-summary)
 - [Modes and arguments](#modes-and-arguments)
+- [Harness audit](#harness-audit)
 - [Step 1 — Scope and triage](#step-1--scope-and-triage)
 - [Step 2 — Coverage matrix](#step-2--coverage-matrix)
 - [Step 3 — Layer reviews](#step-3--layer-reviews)
@@ -45,18 +46,26 @@ description: '[Testing] Use when a workflow step or the user asks for a test rev
 | Invocation | Behavior |
 | --- | --- |
 | `/test-review [target]` or `--review-only` / `--report-only` | Standalone default: one validated read-only report; no source or test edits. |
+| `--scope=harness` | Read-only project or subsystem test harness audit. Use [Harness audit](#harness-audit) even when no files changed. Accepts report-only flags. If `--fix-loop` or `--prove-tests` is also passed, report the conflict and perform the static audit. |
 | `--fix-loop` | Standalone repair loop under the shared review policy: fix validated test findings at their owner, then a fresh whole-target re-review; five rounds by default. Layer owners run caller-owned (`--loop-owner=caller`) under this loop. |
 | `--fix-loop --loop-owner=caller` | Inside `changes-review` or `workflow-review-changes`: one read-only pass; the caller validates the merged report, fixes and asks for the fresh pass. Never a nested loop. |
 | `--prove-tests` | Only from a review-only caller with no later verify step: this skill owns that review's one test run. When the integration layer applies, pass `--prove-tests` to its owner, then run `/test --proven=<that owner's report>` for every other applicable layer; when it does not, run `/test` for the applicable layers. Record which owner ran which layer; with no applicable layer record `tests-pass: N/A — <evidence>`. |
 
 Target arguments match the caller: current working changes by default; `--target=branch --base=<ref> --staged` for a pull-request snapshot; named files; a commit or an explicit range. Pin the merge-base before reviewing a branch.
 
+## Harness audit
+
+1. Read current project configuration, selected test reference docs and overlays, manifests, runner configuration, CI and release entry points, and representative test and fixture owners. Inventory every required or evidenced layer using `SYNC:test-architecture-execution-contract`. Record full and supported focused local commands, CI and release selectors, test roots, explicit zero-match behavior, scope reached through shared data, fixtures or configuration, prerequisites and run-owned setup/teardown. Record evidence-backed `N/A` for layers the project does not need. Required lanes must be reproducible locally without paid or hosted test services.
+2. Trace representative cases through discovery, fixtures and the real executing assertion. Check new or moved cases against filters and includes. Sample the behavior, independently specified expected result, regression or invariant strength, negative controls and isolation under order, worker and retry changes. Name any unsampled scope. Pass the sampled paths to layer owners for specialist static judgments.
+3. Read existing evidence tied to the audited tree, command, lane and case IDs. Record selected collections separately from executed assertions, applicable failure or mutation proof, and counts for passed, failed, skipped, blocked and retry-rescued outcomes as observed. Mark missing or stale proof `UNVERIFIED`; cite unsuccessful checks and environment blocks with their owner. Link exact local commands for a named verifier. This mode neither launches runners nor produces runtime evidence.
+4. Report lane applicability, configuration and runtime evidence, findings, gaps and owners in `tmp/reports/test-review-<YYMMDD>-<HHmm>-<slug>.md`. Validate findings as in Step 6. Return `Test harness review: <verdict> — <scope and gaps>`. Required failed or unverified evidence blocks setup or promotion under the governing gate. This audit has no changed-behavior `Test review:` verdict.
+
 ## Step 1 — Scope and triage
 
 1. Resolve the target exactly as the caller did and list every changed path. Classify each: production source · test (by layer) · spec or test-case file · test configuration, harness, fixture or helper · seed/test-data code · documentation only.
 2. **Fast path.** No production source, test, spec/test-case or test-configuration change → record `N/A — no testable change` with the inspected paths, emit the `Test review:` line and return. This still counts as the required call.
 3. **Project test facts.** Read the project configuration (`node .claude/scripts/project-context.cjs --context`, then the testing-related sections it names), the layer reference docs the project selects (integration, E2E, performance, seed-test-data), any project overlay for `test-review`, and the per-file conventions of the test paths you will judge. Missing configuration is supported: derive facts from manifests, runner configs and CI, and state the assumption. If the tests cover a knowledge-pack subject, verify the pack's clause is cited in the test intent; a missing citation is a finding.
-4. **Layer applicability.** For unit, integration, E2E, performance and seed data, record `APPLICABLE` with the evidence (runner, config, suite root, CI job) or `N/A — <evidence>`. Use `SYNC:test-architecture-execution-contract` as the matrix owner; never invent a layer the project does not have.
+4. **Layer applicability.** Use `SYNC:test-architecture-execution-contract` for unit, integration, E2E, performance and seed data. Record `APPLICABLE` with the requirement and discovered runner evidence, or `N/A — <evidence>` for a tier outside scope. A required lane can be unwired. Record its missing setup and owner.
 
 ## Step 2 — Coverage matrix
 
@@ -66,7 +75,8 @@ List the changed behaviors from the diff, the governing spec's stories, criteria
 
 - A cell holds the covering test (`file:line` and the assertion that proves the outcome) or `TEST-GAP — <reason> — owner <name>`, or `N/A` when the layer does not apply or a cheaper layer owns the behavior (say which).
 - Include every error path, boundary, state transition, authorization rule and acceptance criterion the change touches, not only the happy path.
-- A bug fix row names its regression test, which must fail without the fix.
+- Include affected consumers of touched shared fixtures, test data, runner configuration and runtime configuration. If the scoped selection cannot cover those consumers, name the broader lane the verifier must run.
+- A bug fix row names its regression test and the assertion that must fail for the reported defect on the pre-fix behavior. A critical invariant row identifies a plausible break and the assertion it must reach. Record available proof or hand it to the final verification owner under `SYNC:verify-last-order`.
 - Optional: a code graph can suggest tests for a changed symbol (`/graph-code --mode=query`); verify each suggestion by reading the test.
 - Line or branch coverage reports may point at untested code; they never fill a cell.
 
@@ -90,7 +100,8 @@ Run each applicable layer's owner on the matrix rows of that layer, passing the 
 
 Apply items 5 and 6 of `SYNC:test-review-gate` to every covering test, whatever its layer:
 
-- **Intent and break.** Each test names the intent or invariant it guards; write down the break (mutant) it must catch. A test that would survive it is `WEAK-TEST`.
+- **Intent and break.** Each test names the intent or invariant it guards and has an expected result defined independently of the implementation under test. Write down the break (mutant) it must catch. A test that would survive it is `WEAK-TEST`.
+- **Meaningful refusal.** Pair a negative case with a permitted control at the same boundary. Vary one prerequisite and assert the exact refusal and unchanged protected state. When identity or scope governs access, use real grants and independently owned fixtures.
 - **Flaky patterns.** Read [references/flaky-test-patterns.md](references/flaky-test-patterns.md) whenever any test is in scope and check each covering test against it. Every hit is a `FLAKY-RISK` finding with its cause-level fix; it blocks in a new or changed test and in an unchanged test that is the only proof of a changed behavior, and is an observation with an owner in any other pre-existing test.
 - **Test code quality.** Setup reuses the project's fixtures and builders; names state behavior, condition and outcome; no loop or branch hides an assertion; no commented-out or skipped test without a named owner; the same behavior is not asserted redundantly at a costlier layer when a cheaper one proves it (LOW, simplification).
 
@@ -133,6 +144,7 @@ Every test-related skill and agent, by need. Use the registered skill; a generic
 | --- | --- |
 | Choose a project's test layers and execution contract | [`/architecture --mode=design`](../architecture/SKILL.md), [`/harness-setup`](../harness-setup/SKILL.md) (Phase E, `--mode=readiness`), [`/scaffold`](../scaffold/SKILL.md) |
 | Start a new project with its test foundation | [`/workflow-greenfield-init`](../workflow-greenfield-init/SKILL.md) |
+| Audit an existing test harness or check a new test foundation | `/test-review --scope=harness` |
 | Mechanical checks beside tests | [`/linter-setup`](../linter-setup/SKILL.md) |
 | Write, review and sync test cases in a spec | [`/spec`](../spec/SKILL.md) (`[mode=tests]`, `[mode=sync]`), [`/work-item --mode=review --type=spec-tests`](../work-item/SKILL.md), [`/workflow-spec-sync`](../workflow-spec-sync/SKILL.md), [`/tech-spec`](../tech-spec/SKILL.md) |
 | Integration tests: write, review, verify | [`/integration-test`](../integration-test/SKILL.md), [`/workflow-integration-test`](../workflow-integration-test/SKILL.md) |
@@ -198,7 +210,7 @@ Before Step 1, resolve project overlays targeting `test-review` (the project ski
 
 **MUST ATTENTION** Each assertion-bearing test names the behavior or technical contract it protects and asserts an outcome it owns. Use the project's configured/native test format — Given/When/Then is one valid format, never a framework-wide requirement. When `specArtifacts` is valid, link configured owner/case/variant identity and `intent/contracts` evidence; when absent, name the guarded business intent or technical contract. A malformed declared profile BLOCKS without fallback. Broad test-format migration → assign an owner and next step, never rewrite cases outside scope.
 
-**MUST ATTENTION** Before implementation record evidence-backed applicability for the test types and modes the task/project contract requires: copy-ready full and focused commands where available, zero-match behavior, a useful platform-appropriate entry point, supported execution modes and environments, state-isolation requirements, exact results, and repeat evidence where persistent state makes it relevant. Exercise claimed modes; report a missing required capability as `ENVIRONMENT-BLOCKED`. Never invent production targets or impose a test format. Browser/UI E2E uses the configured runner's waits or project helper for observable readiness and outcomes; apply action pacing only where the project contract specifies it. Reuse the project's evidenced test organization — require a POM, base class, or component taxonomy only when the project actually selects it.
+**MUST ATTENTION** Discover the managed test lanes, fixture owners and full/focused commands before implementation. Missing required lanes are gaps. An explicit zero-match filter fails verification. Report what collected, what executed and what passed, failed, skipped, was blocked or passed on retry. Preserve first-failure evidence and prove repeatability where state persists. Use run-owned fixtures and observable readiness. Exercise the declared modes and environments, and report unavailable required capabilities as `ENVIRONMENT-BLOCKED`.
 
 <!-- /SYNC:test-architecture-execution-contract:reminder -->
 

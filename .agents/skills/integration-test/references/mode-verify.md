@@ -230,6 +230,7 @@ Before the first test command, record the applicable tier matrix and required re
 | E2E | `APPLICABLE` + `{file:line}` or `N/A — {evidence}` | `{configured command or N/A + evidence}` | `{configured command or N/A + evidence}` | `{documented non-zero behavior}` | `{unique identity; reference/additive mode}` | `{worker/root strategy}` |
 
 - Use only commands from `docs/project-config.json`, named reference docs, or existing runner scripts. Missing focused/partial or simple Windows/macOS/Linux command → record `N/A — <evidence>`; do not invent filters, browser stacks, or `.cmd`/`.ps1`/`.sh` wrappers.
+- Check runner and CI selectors and identify affected consumers of shared test data, fixtures and runtime configuration. Run broader and full-suite scope where that dependency reach or the project's release gate requires it. Record new or moved case identities and prove they are collected and executed in the intended lane.
 - For applicable focused/partial scope, capture exact Passed/Failed/Skipped counts and exit status. An invalid or zero-match explicit selection must fail or follow documented non-green behavior; zero matches never pass. A legitimately empty computed affected selection is reported SKIPPED, naming what it skipped, never as green evidence; only the full run is merge evidence.
 - Record unique run identity/data suffix, supported public-path setup, realistic data, idempotent count-before-create setup, keyed/additive persistence, and parallel-worker isolation. These supplement—not replace—the environment and real-DI/use-case gates.
 
@@ -304,6 +305,8 @@ After all tests complete, emit:
 
 Status: ✅ ALL PASS | ❌ {N} FAILURES
 ```
+
+Record the exact exit status for each command, chosen case identities and observed execution results separately from collection or coverage evidence. Keep blocked and retry-rescued cases visible alongside the runner's passed, failed and skipped totals, with original failure output and attempt identity for timeouts and retries. Retry-rescued results require adjudication and clean proof. For mutation evidence, cite the changed condition, observed failure reason and assertion, and the final restored-tree result. Use the defect assertion on pre-fix behavior as the bug-fix red proof.
 
 **On failure:**
 

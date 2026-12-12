@@ -142,7 +142,7 @@ Implementation and review owner for logging setup, error reference IDs and query
 | 9   | **Seed vs Migration**  | Seed data (default records, system config) lives in startup data seeders, NOT in one-time migration executors |
 | 10  | **Seeder Idempotency** | Data seeders use check-then-create pattern (query before insert) — safe for repeated runs on any environment  |
 
-**Decision test:** _"If the database is reset, does this data still need to exist?"_ Yes → must be in seeder. No → migration acceptable. Migration lifecycle findings route to `db-migrate --mode=review`; this review keeps release readiness and rollout/rollback.
+**Decision test:** _Should these records exist after a fresh database is created, or is this a one-time transition of existing data?_ Route fresh-instance bootstrap to its existing owner and one-time migration safety to `db-migrate --mode=review`. Before recommending promotion for migration changes, check its current local runner proof and the approved release/recovery plan. A green dry-run or missing proof cannot clear a required migration case. Production readiness owns the rollout and recovery decision.
 
 ### Database Performance (max 4)
 

@@ -1407,6 +1407,26 @@ tests.push({
 });
 
 tests.push({
+    name: 'Project setup and audit entry points deliver the shared local quality harness contract',
+    skip: !isFrameworkRepo(REPO_ROOT),
+    fn: () => {
+        const tag = 'harness-setup';
+        const protocolPath = `${PROTOCOLS_DIR}/${tag}.md`;
+        const entryPoints = ['harness-setup', 'linter-setup', 'project-init', 'scaffold', 'workflow-architecture-audit', 'workflow-greenfield-init'];
+        for (const skill of entryPoints) {
+            const skillText = fs.readFileSync(path.join(REPO_ROOT, '.claude', 'skills', skill, 'SKILL.md'), 'utf8');
+            assert.ok(delivery.declaredTags(skillText).includes(tag), `${skill}: missing protocol guide`);
+            assert.ok(skillText.includes(protocolPath), `${skill}: missing fallback path`);
+
+            const event = { hook_event_name: 'PostToolUse', tool_name: 'Skill', tool_input: { skill } };
+            const result = delivery.planDelivery(event, 'design', { projectRoot: REPO_ROOT, host: 'claude' });
+            assert.ok(result.full.includes(tag) || result.named.includes(tag), `${skill}: policy body or explicit read path must survive delivery`);
+            assert.ok(result.text.length <= BIN, `${skill}: delivery exceeds hook budget`);
+        }
+    }
+});
+
+tests.push({
     name: 'Security harness policy preserves containment, proportional checks, exact exceptions and truthful evidence',
     skip: !isFrameworkRepo(REPO_ROOT),
     fn: () => {

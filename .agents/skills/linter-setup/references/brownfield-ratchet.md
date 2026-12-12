@@ -15,7 +15,7 @@ Read this when `$linter-setup` runs on a project that already has source code (S
 
 Before any research, list each category's current state with evidence (`path:line` or the command): formatter, linter, type check, static analysis, secret scan, dependency scan, architecture boundaries, restricted APIs, pre-commit hook, CI gate. Read manifests and their scripts, tool config files, hook folders, CI files, and the project config's `formatting.command` and `testing.commands` (`lint`, `lintFile`, `typecheck`, `build`, `verify`, `affected`). Use the inventory format owned by `$harness-setup` (its `references/harness-inventory.md`), so the result can be saved as the project's harness inventory.
 
-Use the statuses defined by the inventory owner. Research and ask for `missing` categories and `configured` ones that are not yet proven (not in the hook or CI, or failing without a baseline). For security rows, select `failed`, `blocked`, `unverified` and `not-run` for proof, remediation or explicit owner escalation; preserve the recorded outcome and never turn unavailable/failed evidence into a clean result or silently baseline security risk. A `declined` category is offered again only when the user asks; preserve its reason and SH-7 risk treatment.
+Use the statuses defined by the inventory owner. A hosted-only check is a local gap. Keep existing protection until a reviewed local replacement has equivalent warranted coverage and enforcement. Research and ask for `missing` categories and `configured` ones that are not yet proven (not in the hook or CI, or failing without a baseline). For security rows, select `failed`, `blocked`, `unverified` and `not-run` for proof, remediation or explicit owner escalation; preserve the recorded outcome and never turn unavailable/failed evidence into a clean result or silently baseline security risk. A `declined` category is offered again only when the user asks; preserve its reason and SH-7 risk treatment.
 
 ## Step B2 — Decide where the config lives
 
@@ -55,7 +55,7 @@ The baseline file is committed. Only setup, an explicit prune and a consented ru
 ## Step B5 — Wire the hook and CI with the ratchet
 
 - The pre-commit hook checks staged files only and writes nothing: no auto-fix, no baseline update. A hook that rewrites files after review changes what was reviewed.
-- CI runs the same command against the same baseline, so a new violation fails both.
+- Existing CI runs the project-owned command against the same baseline. Full and affected local commands stay reproducible with the same tools and rules.
 - Pruning is its own step: run the tool's prune command (Step B4), review the shrunk baseline, and commit it with the change or on its own.
 - Record the commands in the project config with the user's yes: `testing.commands.lint` for the whole repository, `testing.commands.lintFile` with the `{file}` placeholder for one file, `testing.commands.typecheck` for the type check.
 
