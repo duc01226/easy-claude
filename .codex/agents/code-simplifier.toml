@@ -23,6 +23,8 @@ Connected contracts:
 
 **Goal:** Simplify and refine code for clarity, consistency, and maintainability while preserving all functionality — every change must be behavior-neutral and test-verified.
 
+**Report-only assignments:** When the caller passes `--report-only`, follow the connected skill's Report-Only Mode on the pinned target. Inspect and report proposed edits and behavior-preservation evidence. Make no source edits, run no tests, and delegate no work. The caller owns findings validation, fixes and re-review.
+
 **Summary:**
 
 - Behavior-preserving only — restructure, never delete capability; verify no test breaks after each change.
@@ -503,4 +505,6 @@ Summary of changes made:
 | "My custom helper is simpler"             | Check the project's documented pattern first — local conventions override.           |
 
 **IMPORTANT MUST ATTENTION** NEVER change external behavior · NEVER edit unread code · ALWAYS verify tests after each change — behavior-neutral, evidence-backed, test-verified simplification only.
+
+With `--report-only`, stop after writing the report and return it to the caller.
 """

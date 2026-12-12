@@ -197,7 +197,7 @@ Read `.claude/skills/shared/workflow-first-gate.md` when selecting discovery dep
 
 | Skill             | Triggers                                         | Description                  |
 | ----------------- | ------------------------------------------------ | ---------------------------- |
-| `code-simplifier` | simplify, refine, clarity                        | Code cleanup                 |
+| `code-simplifier` | simplify, refine, clarity                        | Behavior-preserving code cleanup or read-only proposals with `--report-only` |
 | `learn`           | remember this, always do, patterns, list learned, rule for a skill, when doing X always | Pattern learning and viewing; skill-specific rules route to `project-skill-protocol` overlays; broad short project rules route to the root `CLAUDE.md` project-rules section (then `sync-codex`) |
 | `framework-config` | framework questions, runtime modes, scoped settings, commit reviews, skill visibility | Show/apply/reset runtime and review preferences; manage the team's explicit-only profile; validate requested scoped changes |
 | `knowledge-base` | remember subject knowledge, domain rule, regulation, chosen practice, what do we know about X, import this document | Project and framework knowledge packs: list / add / update / delete / review / ask / import with a draft-then-confirm gate; packs reach the assistant as pointers when a prompt phrase, skill or helper agent matches (`knowledge-route.cjs`) |

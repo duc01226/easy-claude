@@ -271,6 +271,8 @@ Task({
 
 **Purpose:** Refactor code for clarity and maintainability.
 
+When a review needs proposals, pass `--report-only` with the pinned review target. The agent returns behavior-preservation evidence to the coordinator, who validates the findings and owns repairs.
+
 **Best For:**
 
 - Post-implementation cleanup

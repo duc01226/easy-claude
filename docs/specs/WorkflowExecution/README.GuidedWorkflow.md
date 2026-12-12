@@ -3900,7 +3900,7 @@ Then one assessment reports the change intent and an evidenced candidate or reas
 And neither the assessment nor a draft activates a guard or records repair proof
 ```
 
-**Expected Result:** Both workflow modes join the independently owned assessment with correctness before mutation. Focused review uses the same owner and PR review presents its result.
+**Expected Result:** Both workflow modes join the independently owned assessment with correctness before mutation. In the fixing mode, eligible source changes also get a read-only simplification review in that group. The coordinator waits for every applicable report before validation and applies only validated fixes. Focused review uses the same assessment owner and PR review presents its result.
 
 **Acceptance Criteria:** One required assessment, an all-return barrier, continued separate repair proof and explicit activation authority.
 
@@ -3912,7 +3912,7 @@ invariant: 'one evidence owner evaluates opportunities, with approval reserved f
 boundaryCounterCase: 'a read-only review repairs nothing and still requires the assessment'
 ```
 
-**Edge Cases:** A fully guarded fix yields an evidenced no-candidate outcome. An explicitly selected historical target stays read-only.
+**Edge Cases:** A fully guarded fix yields an evidenced no-candidate outcome. A fixing review without eligible source records a skip for simplification and proceeds after the required reviews return. An explicitly selected historical target stays read-only.
 
 <!-- machine-only carrier — ignore when reading as BA/QA -->
 
