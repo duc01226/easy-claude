@@ -231,7 +231,7 @@ End-to-end process orchestration with step enforcement. The table below shows th
 
 ### Quality Gates & Review Skills
 
-Run review skills on their own or use `workflow-review-changes` for a complex pull request. The workflow starts `/changes-review` and `/harness-opportunities` on the same diff and waits for both reports before repairs. `/changes-review` calls `/why-review` for the whole target. The workflow adds applicable specialists and test review, validates findings, and re-reviews the branch after any fixes.
+Run review skills on their own or use `workflow-review-changes` for a complex pull request. The workflow starts `/changes-review` and `/harness-opportunities` on the same diff. In fix-loop mode, eligible source changes also get `/code-simplifier --report-only` in that batch. The workflow waits for the reports, applies applicable specialist and test reviews, and validates findings before the coordinator makes repairs. `/changes-review` calls `/why-review` for the whole target and re-reviews the branch after any fixes.
 
 | Review skill                      | Catches                                                                  |
 | --------------------------------- | ------------------------------------------------------------------------ |

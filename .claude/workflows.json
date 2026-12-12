@@ -3667,7 +3667,7 @@
       "name": "Review Current Changes",
       "preActions": {
         "domainEntityReferenceRefresh": "Use the registered domain-refresh occurrence once, immediately before documentation-update, when its condition applies. Otherwise record the cited skip reason.",
-        "injectContext": "Triage all requested files and intent; write a short risk/coverage plan and create occurrence, validation, fix and fresh re-review todo tasks before reviewing. Choose inline work, related groups or specialists from risk, dependencies and context headroom, without fixed file/line/byte caps. Default --fix-loop covers every review child under one main-session fixing coordinator; children passed --loop-owner=caller stay read-only. Explicit --review-only/--report-only overrides the default and stops after validated reports. Start the harness-opportunities assessment alongside initial-changes-review on one pinned target, wait for both, and reconcile its evidence before any edits. Only the coordinator can draft or activate a new guard within its authority. Run the first applicable specialist passes once and wait for every report before repair. changes-review owns the sole whole-target why-review call on each pass. The investigate, fix, prevent-recurrence, domain-refresh and documentation-update occurrences run at most once; do the refresh and docs update after the initial repair batch (or initial review if no repair). Repeat initial-changes-review and tests-review on the whole settled target after each repair. Repeat terminal why-review findings validation when needed. Subsequent repairs stay with the coordinator. Any fix, simplification, spec/doc/test repair or validated blocking finding the fix step rejects needs that fresh review of the whole settled target; a narrower spot check never replaces it. Reconcile changed specialist coverage against current evidence and keep missing required proof blocking. In fix-loop mode, run test proof once after static convergence, or hand it to the named later verifier under --tests=defer. One shared five-round budget by default, enforced by the coordinator through the review-policy eligibility helper. Child lenses, repair re-reviews and resumed or nested invocations retain the same spent budget. Current clean proof ends early; LOW-only at cap is accepted with disclosure. At round 5, MEDIUM/HIGH/CRITICAL, unresolved required evidence or failed required checks ask the user whether to extend by a stated bounded number of rounds or stop with the unresolved report. Wait for an explicit answer before further fixes or review rounds; silence never extends the budget. Record approval and the extra-round limit, preserve inherited findings/scope and spent rounds, and ask again at each exhausted extension. An exhausted executable record requires an approved linked bounded run, never an automatic reset. Preserve required tests, spec/test/code consistency, docs and parity; no staging/commit/push authority.\nMULTILINGUAL UI SYNC CHECK: When UI changes affect a multilingual project, verify its translation updates and retain missing coverage as a finding for authorized repair or caller handoff. State/lifecycle changes need persisted-state assertions and invalid-transition rejection coverage.",
+        "injectContext": "Triage all requested files and intent; write a short risk/coverage plan and create occurrence, validation, fix and fresh re-review todo tasks before reviewing. Choose inline work, related groups or specialists from risk, dependencies and context headroom, without fixed file/line/byte caps. Default --fix-loop covers every review child under one main-session fixing coordinator; children passed --loop-owner=caller stay read-only. Explicit --review-only/--report-only overrides the default and stops after validated reports. Start initial-changes-review and harness-opportunities on one pinned target. In fix-loop mode, start the applicable code-simplifier --report-only occurrence in that same barrier. Wait for all applicable reports and reconcile their evidence before any edits. Only the coordinator can draft or activate a new guard within its authority. Run the first applicable specialist passes once and wait for every report before repair. changes-review owns the sole whole-target why-review call on each pass. The investigate, fix, prevent-recurrence, domain-refresh and documentation-update occurrences run at most once; do the refresh and docs update after the initial repair batch (or initial review if no repair). Repeat initial-changes-review and tests-review on the whole settled target after each repair. Repeat terminal why-review findings validation when needed. Subsequent repairs stay with the coordinator. Any fix, simplification, spec/doc/test repair or validated blocking finding the fix step rejects needs that fresh review of the whole settled target; a narrower spot check never replaces it. Reconcile changed specialist coverage against current evidence and keep missing required proof blocking. In fix-loop mode, run test proof once after static convergence, or hand it to the named later verifier under --tests=defer. One shared five-round budget by default, enforced by the coordinator through the review-policy eligibility helper. Child lenses, repair re-reviews and resumed or nested invocations retain the same spent budget. Current clean proof ends early; LOW-only at cap is accepted with disclosure. At round 5, MEDIUM/HIGH/CRITICAL, unresolved required evidence or failed required checks ask the user whether to extend by a stated bounded number of rounds or stop with the unresolved report. Wait for an explicit answer before further fixes or review rounds; silence never extends the budget. Record approval and the extra-round limit, preserve inherited findings/scope and spent rounds, and ask again at each exhausted extension. An exhausted executable record requires an approved linked bounded run, never an automatic reset. Preserve required tests, spec/test/code consistency, docs and parity; no staging/commit/push authority.\nMULTILINGUAL UI SYNC CHECK: When UI changes affect a multilingual project, verify its translation updates and retain missing coverage as a finding for authorized repair or caller handoff. State/lifecycle changes need persisted-state assertions and invalid-transition rejection coverage.",
         "readFiles": [
           ".claude/skills/workflow-review-changes/SKILL.md"
         ]
@@ -3675,7 +3675,8 @@
       "parallelGroups": [
         {
           "id": "review-and-prevention",
-          "members": ["initial-changes-review", "harness-opportunities"],
+          "members": ["initial-changes-review", "harness-opportunities", "code-simplifier"],
+          "conditionalMembers": ["code-simplifier"],
           "barrier": true
         }
       ],
@@ -3690,6 +3691,16 @@
           "id": "harness-opportunities",
           "skill": "harness-opportunities",
           "role": "gate"
+        },
+        {
+          "id": "code-simplifier",
+          "skill": "code-simplifier",
+          "args": "--report-only",
+          "role": "optional",
+          "applicability": {
+            "when": "The pinned diff changes project-owned source eligible for simplification. Generated files, migrations and vendored code are excluded.",
+            "skipReason": "No source eligible for simplification changed in the pinned target."
+          }
         },
         {
           "id": "architecture-compliance-review",
@@ -3785,16 +3796,6 @@
           "applicability": {
             "when": "The exact diff changes AI code, an AI feature, or documentation that defines its behavior, design, evaluation or operations. Use the AI signal scanner for supported live scopes and inspect the diff, including docs the scanner may exclude. Unresolved scanner uncertainty retains the specialist review.",
             "skipReason": "No AI-feature surface in the target after inspecting the diff, including documentation; record the inspected paths and scanner status when used."
-          }
-        },
-        {
-          "id": "code-simplifier",
-          "skill": "code-simplifier",
-          "args": "--report-only",
-          "role": "optional",
-          "applicability": {
-            "when": "Source code changed in the reviewed diff; the simplifier reports simplifications as a review lens and the fix step applies the validated ones.",
-            "skipReason": "No source code changed, only docs, specs or configuration."
           }
         },
         {
@@ -3900,7 +3901,7 @@
           "executionMode": "inline"
         },
         "code-simplifier": {
-          "executionMode": "inline"
+          "executionMode": "subagent"
         },
         "validate-findings": {
           "executionMode": "inline"
@@ -4127,7 +4128,8 @@
           "parallelGroups": [
             {
               "id": "review-and-prevention",
-              "members": ["initial-changes-review", "harness-opportunities"],
+              "members": ["initial-changes-review", "harness-opportunities", "code-simplifier"],
+              "conditionalMembers": ["code-simplifier"],
               "barrier": true
             }
           ],
@@ -4142,6 +4144,16 @@
               "id": "harness-opportunities",
               "skill": "harness-opportunities",
               "role": "gate"
+            },
+            {
+              "id": "code-simplifier",
+              "skill": "code-simplifier",
+              "args": "--report-only",
+              "role": "optional",
+              "applicability": {
+                "when": "The pinned diff changes project-owned source eligible for simplification. Generated files, migrations and vendored code are excluded.",
+                "skipReason": "No source eligible for simplification changed in the pinned target."
+              }
             },
             {
               "id": "architecture-compliance-review",
@@ -4237,16 +4249,6 @@
               "applicability": {
                 "when": "The exact diff changes AI code, an AI feature, or documentation that defines its behavior, design, evaluation or operations. Use the AI signal scanner for supported live scopes and inspect the diff, including docs the scanner may exclude. Unresolved scanner uncertainty retains the specialist review.",
                 "skipReason": "No AI-feature surface in the target after inspecting the diff, including documentation; record the inspected paths and scanner status when used."
-              }
-            },
-            {
-              "id": "code-simplifier",
-              "skill": "code-simplifier",
-              "args": "--report-only",
-              "role": "optional",
-              "applicability": {
-                "when": "Source code changed in the reviewed diff; the simplifier reports simplifications as a review lens and the fix step applies the validated ones.",
-                "skipReason": "No source code changed, only docs, specs or configuration."
               }
             },
             {
@@ -4375,7 +4377,7 @@
               "executionMode": "inline"
             },
             "code-simplifier": {
-              "executionMode": "inline"
+              "executionMode": "subagent"
             },
             "validate-findings": {
               "executionMode": "inline"
@@ -4396,6 +4398,7 @@
               "steps": [
                 "initial-changes-review",
                 "harness-opportunities",
+                "code-simplifier",
                 "architecture-compliance-review",
                 "domain-entities-design-review",
                 "performance-review",
@@ -4406,7 +4409,6 @@
                 "production-readiness-review",
                 "ui-design-review",
                 "ai-engineering-review",
-                "code-simplifier",
                 "experience-review",
                 "validate-findings",
                 "trace-untraced-defects",

@@ -1123,7 +1123,20 @@ const annotatedRegistryTests = [
                 assertTrue(correctness.args.includes('entities,harness-opportunities '), 'correctness delegates the single assessment');
                 assertEqual(manifest.parallelGroups.length, 1, 'specialist grouping remains adaptive outside the prevention barrier');
                 const barrier = manifest.parallelGroups.find(group => group.id === correctness.barrier);
-                assertDeepEqual(barrier?.members, [correctness.id, assessment.id], 'both readers join before the workflow can advance');
+                const expectedReaders = [correctness.id, assessment.id];
+                if (manifest.mode === 'fix-loop') {
+                    const simplifier = manifest.occurrences.find(step => step.id === 'code-simplifier');
+                    expectedReaders.push('code-simplifier');
+                    assertEqual(simplifier?.role, 'optional', 'the simplifier is conditional on eligible source');
+                    assertEqual(simplifier.args, '--report-only', 'parallel simplification cannot edit the shared target');
+                    assertEqual(manifest.stepMeta[simplifier.id].executionMode, 'subagent', 'the simplifier can run beside the inline review');
+                    assertDeepEqual(barrier?.conditionalMembers, [simplifier.id], 'an inapplicable simplifier does not hold the barrier open');
+                    const validate = manifest.occurrences.findIndex(step => step.id === 'validate-findings');
+                    assertTrue(validate > manifest.occurrences.indexOf(simplifier), 'validation waits for the simplifier report');
+                } else {
+                    assertDeepEqual(barrier?.conditionalMembers, [], 'review-only uses the required readers');
+                }
+                assertDeepEqual(barrier?.members, expectedReaders, 'all applicable readers join before the workflow can advance');
                 assertEqual(barrier.barrier, true);
                 assertEqual(assessment.barrier, barrier.id);
                 const repair = manifest.occurrences.findIndex(step => step.id === 'fix-findings');
