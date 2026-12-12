@@ -13,7 +13,7 @@
 >
 > **Three questions, no overlap.** `AF-*` ask _"should this AI feature exist, and how will we know it works?"_ (plan time). `AE-*` ask _"does the implementation meet the engineering floor?"_ (pass/fail clauses). This checklist asks _"did the review actually LOOK at every AI surface, with evidence, and rank it?"_ — procedure and evidence contract, not a third set of rules. Where a check restates a clause or a UI/security-audit finding, report the defect ONCE.
 >
-> **MUST ATTENTION** apply this checklist ONLY when the change, plan or artifact carries an AI surface. A change with no model call, prompt, agent, retrieval, eval or ML code is `N/A` — say `No AI-feature surface detected` once and stop. NEVER run an AI review to manufacture coverage.
+> **MUST ATTENTION** apply this checklist when the change, plan or artifact carries an AI surface. This includes documentation that defines an AI feature's behavior, design, evaluation or operations. Apply the checks relevant to the changed claims or requirements. When the inspected target has no AI surface, record `No AI-feature surface detected` and stop.
 >
 > **MUST ATTENTION** the project's OWN policy — `docs/project-config.json`, accepted ADRs, declared provider contracts, compliance decisions — **OUTRANKS this checklist**. A deliberate, documented decision is NEVER a defect; surface a genuine conflict to the user with both sides, NEVER resolve it silently.
 >
@@ -34,13 +34,34 @@
 - **Calibrate before judging:** worked true-positive and false-positive cases live in `.claude/docs/ai-engineering-calibration.md` (cases `CAL-1`–`CAL-15`) — read it when a finding's severity or existence is unclear.
 - **No time?** Run §P (10 checks) — it catches the majority of serious defects.
 
+## Contents
+
+- [Quick Summary](#quick-summary)
+- [0. Review Procedure](#0-review-procedure)
+- [A. Prompt & Model Contract](#a-prompt--model-contract-ae-1)
+- [B. Security & Safety](#b-security--safety-ae-2)
+- [C. Agent & Tool Design](#c-agent--tool-design-ae-3)
+- [D. Context & Retrieval](#d-context--retrieval-ae-4)
+- [E. Reliability & Cost](#e-reliability--cost-ae-5)
+- [F. Evaluation & Testing](#f-evaluation--testing-ae-6)
+- [G. Observability & Operations](#g-observability--operations-ae-7)
+- [H. Data, Privacy & Governance](#h-data-privacy--governance-ae-8--items-marked-legal-owner-are-escalate-not-decide)
+- [I. Human Experience](#i-human-experience-ae-9--overlaps-with-ui-gates-report-once-under-the-id-the-consuming-skill-uses)
+- [J. RAG](#j-rag-apply-if-retrieval-feeds-a-model)
+- [K. Agent, Multi-Agent & MCP / Tool Servers](#k-agent-multi-agent--mcp--tool-servers-apply-if-agents-or-tool-servers-are-present)
+- [L. Fine-Tuning, Classical ML, Model Supply Chain, AI-Assisted Code, Multimodal & Voice](#l-fine-tuning-classical-ml-model-supply-chain-ai-assisted-code-multimodal--voice-apply-if-the-surface-is-present)
+- [M. Plan-Review Questions](#m-plan-review-questions-af-1af-6-gate-for-a-plan)
+- [N. Test-Review Questions](#n-test-review-questions-what-tests-of-an-ai-feature-must-contain-to-protect-intent)
+- [O. Report Output Format](#o-report-output-format)
+- [P. Quick Triage Pass (10 checks)](#p-quick-triage-pass-10-checks)
+- [Closing Reminders](#closing-reminders)
 ---
 
 ## 0. Review Procedure
 
 ### 0.1 Before reviewing — establish context (`AR-1`)
 
-Detect AI surfaces objectively: run `node .claude/scripts/ai-signal-scan.cjs --json` when the script exists — add `--base <the review base>` for a branch or PR review (committed-since-merge-base plus the working tree); without a base it covers the working tree against HEAD plus untracked files. Read the JSON `status`: `surface` → review the listed `aiSurface` files · `clean` → a complete scan found no AI surface, skip · `unknown` (git error, rejected or empty base, truncated at the file cap) → `NOT VERIFIABLE`: fall back ONCE to the signal grep below, and if that is also inconclusive treat the AI review as required. The signal grep — search the change (Grep tool or `rg`) for provider SDK imports and hosts, model-ID literals, `messages`/`completions`/`responses`/`embeddings` calls, `tool_use`/`tool_calls`, vector-store and MCP names, and directories named `prompts`, `llm`, `rag`, `agents`, `evals`, `mcp`, `guardrails`. Then fill the table; unknown → `UNKNOWN`.
+Inspect the exact target, including AI feature documentation. Follow [Phase 1 of the review skill](../skills/ai-engineering-review/SKILL.md#phase-1-determine-scope-and-detect-the-ai-surface) for scanner scope and skip evidence. For a scan with status `unknown`, search the change once for provider SDK imports and hosts, model-ID literals, `messages`/`completions`/`responses`/`embeddings` calls, `tool_use`/`tool_calls`, vector-store and MCP names, and directories named `prompts`, `llm`, `rag`, `agents`, `evals`, `mcp`, `guardrails`. Retain the review when the evidence remains inconclusive. Fill the table and record missing context as `UNKNOWN`.
 
 | Field | Why it matters |
 | --- | --- |

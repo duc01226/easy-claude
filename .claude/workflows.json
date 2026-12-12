@@ -3783,8 +3783,8 @@
           "args": "--fix-loop --loop-owner=caller",
           "role": "optional",
           "applicability": {
-            "when": "The diff contains AI-feature surfaces \u2014 files that call a model SDK or provider API, hold prompts, agents, tools, retrieval, evals or guardrails \u2014 inspect the exact requested source and use the AI signal scanner for supported live scopes; unknown evidence retains the specialist gate.",
-            "skipReason": "The scan reports status clean; record `No AI-feature surface` once and read or spawn nothing for this step."
+            "when": "The exact diff changes AI code, an AI feature, or documentation that defines its behavior, design, evaluation or operations. Use the AI signal scanner for supported live scopes and inspect the diff, including docs the scanner may exclude. Unresolved scanner uncertainty retains the specialist review.",
+            "skipReason": "No AI-feature surface in the target after inspecting the diff, including documentation; record the inspected paths and scanner status when used."
           }
         },
         {
@@ -4035,8 +4035,8 @@
               "args": "--review-only",
               "role": "optional",
               "applicability": {
-                "when": "The diff contains AI-feature surfaces \u2014 files that call a model SDK or provider API, hold prompts, agents, tools, retrieval, evals or guardrails \u2014 inspect the exact requested source and use the AI signal scanner for supported live scopes; unknown evidence retains the specialist gate.",
-                "skipReason": "The scan reports status clean; record `No AI-feature surface` once and read or spawn nothing for this step."
+                "when": "The exact diff changes AI code, an AI feature, or documentation that defines its behavior, design, evaluation or operations. Use the AI signal scanner for supported live scopes and inspect the diff, including docs the scanner may exclude. Unresolved scanner uncertainty retains the specialist review.",
+                "skipReason": "No AI-feature surface in the target after inspecting the diff, including documentation; record the inspected paths and scanner status when used."
               }
             },
             {
@@ -4235,8 +4235,8 @@
               "args": "--fix-loop --loop-owner=caller",
               "role": "optional",
               "applicability": {
-                "when": "The diff contains AI-feature surfaces \u2014 files that call a model SDK or provider API, hold prompts, agents, tools, retrieval, evals or guardrails \u2014 inspect the exact requested source and use the AI signal scanner for supported live scopes; unknown evidence retains the specialist gate.",
-                "skipReason": "The scan reports status clean; record `No AI-feature surface` once and read or spawn nothing for this step."
+                "when": "The exact diff changes AI code, an AI feature, or documentation that defines its behavior, design, evaluation or operations. Use the AI signal scanner for supported live scopes and inspect the diff, including docs the scanner may exclude. Unresolved scanner uncertainty retains the specialist review.",
+                "skipReason": "No AI-feature surface in the target after inspecting the diff, including documentation; record the inspected paths and scanner status when used."
               }
             },
             {
