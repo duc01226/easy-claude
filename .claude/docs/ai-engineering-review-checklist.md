@@ -50,7 +50,7 @@
 - [J. RAG](#j-rag-apply-if-retrieval-feeds-a-model)
 - [K. Agent, Multi-Agent & MCP / Tool Servers](#k-agent-multi-agent--mcp--tool-servers-apply-if-agents-or-tool-servers-are-present)
 - [L. Fine-Tuning, Classical ML, Model Supply Chain, AI-Assisted Code, Multimodal & Voice](#l-fine-tuning-classical-ml-model-supply-chain-ai-assisted-code-multimodal--voice-apply-if-the-surface-is-present)
-- [M. Plan-Review Questions](#m-plan-review-questions-af-1af-6-gate-for-a-plan)
+- [M. AI Plan Questions](#m-ai-plan-questions-af-1af-6-gate-for-a-plan)
 - [N. Test-Review Questions](#n-test-review-questions-what-tests-of-an-ai-feature-must-contain-to-protect-intent)
 - [O. Report Output Format](#o-report-output-format)
 - [P. Quick Triage Pass (10 checks)](#p-quick-triage-pass-10-checks)
@@ -386,7 +386,7 @@ Deep catalog: `.claude/docs/ai-engineering-knowledge.md` §L.
 
 ---
 
-## M. Plan-Review Questions _(`AF-1`–`AF-6` gate for a PLAN)_
+## M. AI Plan Questions _(`AF-1`–`AF-6` gate for a PLAN)_
 
 A plan that creates or changes an AI surface must state the items below **per AI phase**. A missing item is a plan gap, not a code finding: severity P1 when the action is irreversible, external or affects people, P2 otherwise, P3 for a suggest-only helper with a dated fill-in milestone. Report "the plan does not state X — add Y".
 

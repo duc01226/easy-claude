@@ -7,7 +7,7 @@
     "universal-3": "ed225d70243a003e2f386e0a32aeab3dcf9ed26f09a1a553f001e58062de3d7a",
     "universal-4": "0e9975096748d5bebf5b0f9b1903f7a612906d7171721b148a5374996f9e5d60",
     "route": "8b1731dbaa95e1f46cd745d7e17e49a25e7db59b1506bad6dc21c23c049495fe",
-    "catalog": "be3fac1276e92c3cc3ec16dc751a298debc5d7286c4a31b7535ca8bcf734247c",
+    "catalog": "3248ada6d40ec99078c5b4f6648331c9cd9ab30b623d3d19506dabe476054337",
     "core": "5091d68377dbf90dd21b3a670db5114e0a64c94a3e74235c9c76fb289b51b8f6"
   },
   "unit": "Every nonblank line of the seven frozen compatible payloads: `id` is `<payload>:<line>` and `sha256` hashes its text. `policyVersion` is the sha256 of the concise core and route texts the dispositions were reviewed against.",
@@ -1837,7 +1837,7 @@
       "id": "catalog:33",
       "source": "catalog",
       "line": 33,
-      "sha256": "1a202bdb0f63d941d2c56283e98427bdda9b82c78ad829d2978951dfc363a7df",
+      "sha256": "6c024ccf690bb57923e7c9a250de4a7610113033d5d24dd043f674c77d6a5060",
       "disposition": "defer",
       "destination": ".claude/scripts/workflow-catalog.cjs",
       "readWhen": "before choosing a workflow"
