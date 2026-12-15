@@ -186,8 +186,12 @@ function writeRecord(ctx, kind, fingerprint, record) {
     return record;
 }
 
+// Not listed: GIT_CEILING_DIRECTORIES. It only stops Git's upward search for a repository and never
+// excludes the working directory, so Git finds the same repository or none: it cannot change the
+// recorded content. Hosts set it above session worktrees. It passes to capture Git unchanged, so
+// discovery there follows the same limit as the commit's.
 const FORBIDDEN_GIT_ENV =
-    /^(?:GIT_(?:INDEX_FILE|DIR|WORK_TREE|COMMON_DIR|OBJECT_DIRECTORY|ALTERNATE_OBJECT_DIRECTORIES|REPLACE_REF_BASE|NO_REPLACE_OBJECTS|PREFIX|CEILING_DIRECTORIES|DISCOVERY_ACROSS_FILESYSTEM|NAMESPACE|ATTR_NOSYSTEM|ATTR_SOURCE|SHALLOW_FILE|INDEX_VERSION|LITERAL_PATHSPECS|GLOB_PATHSPECS|NOGLOB_PATHSPECS|ICASE_PATHSPECS)|GIT_CONFIG(?:_|$))/i;
+    /^(?:GIT_(?:INDEX_FILE|DIR|WORK_TREE|COMMON_DIR|OBJECT_DIRECTORY|ALTERNATE_OBJECT_DIRECTORIES|REPLACE_REF_BASE|NO_REPLACE_OBJECTS|PREFIX|DISCOVERY_ACROSS_FILESYSTEM|NAMESPACE|ATTR_NOSYSTEM|ATTR_SOURCE|SHALLOW_FILE|INDEX_VERSION|LITERAL_PATHSPECS|GLOB_PATHSPECS|NOGLOB_PATHSPECS|ICASE_PATHSPECS)|GIT_CONFIG(?:_|$))/i;
 
 // A closed transport-only compatibility contract, not trust in helper commands or remote URLs.
 // Validate the complete host context BEFORE stripping it: discarding an unknown index/filter/etc.
