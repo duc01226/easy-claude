@@ -40,7 +40,15 @@ if ((require.main === module || !require.main) && require('./lib/framework-runti
  * @matcher Bash
  */
 const { inspectCommand } = require('./lib/command-inspection.cjs');
-const { classifyStatement, findRepository, canonical, AMEND_ABBREVIATIONS } = require('./lib/git-statement.cjs');
+const {
+    classifyStatement,
+    findRepository,
+    canonical,
+    variablesSetBy,
+    exportWideningBy,
+    unfollowedBuiltin,
+    AMEND_ABBREVIATIONS
+} = require('./lib/git-statement.cjs');
 const { runPreToolHookSync, isHookEntryPoint } = require('./lib/hook-runner.cjs');
 const { reportHookInternalError } = require('./lib/debug-log.cjs');
 const {
@@ -50,7 +58,8 @@ const {
     stagedBranchReviewBases,
     reviewGateMode,
     readCurrentBranch,
-    hasAnyReceipt
+    hasAnyReceipt,
+    FORBIDDEN_GIT_ENV
 } = require('./lib/review-receipt.cjs');
 
 function statementCwd(input) {
@@ -102,8 +111,33 @@ const NO_COMMIT_FLAGS = new Set(['--dry-run', '--help', '-h']);
 // Options that make the commit message something other than the literal -m/-F text (work-claim exemption only).
 const MESSAGE_SHAPING_FLAGS = new Set(['--fixup', '--squash', '--template', '-t', '--reuse-message', '-C', '--reedit-message', '-c']);
 const SAFE_SHORT_FLAGS = new Set(['-s', '-q', '-v', '-n']);
-const CONTEXT_GIT_ASSIGNMENT =
-    /^GIT_(?:INDEX_FILE|DIR|WORK_TREE|COMMON_DIR|CONFIG(?:_|$)|OBJECT_DIRECTORY|ALTERNATE_OBJECT_DIRECTORIES|REPLACE_REF_BASE|NO_REPLACE_OBJECTS|PREFIX|CEILING_DIRECTORIES|DISCOVERY_ACROSS_FILESYSTEM|NAMESPACE|ATTR_NOSYSTEM|ATTR_SOURCE|SHALLOW_FILE|INDEX_VERSION|LITERAL_PATHSPECS|GLOB_PATHSPECS|NOGLOB_PATHSPECS|ICASE_PATHSPECS)/i;
+
+/**
+ * A Git context variable the command itself may not set for its commit, as a prefix or in an
+ * earlier statement: every variable `FORBIDDEN_GIT_ENV` names, plus GIT_CEILING_DIRECTORIES,
+ * which is accepted only from the host (TC-FIT-016).
+ */
+function isContextGitVariable(name) {
+    return typeof name === 'string' && (FORBIDDEN_GIT_ENV.test(name) || /^GIT_CEILING_DIRECTORIES$/i.test(name));
+}
+
+/**
+ * How a statement can change the environment of a later statement in the same command without the
+ * hook's own capture seeing it: `{ variable }` when it sets a variable `isGuarded` accepts,
+ * `{ widening }` when it turns on allexport, keyword mode or a name reference (a variable no
+ * statement names can then reach a child process), `{ unreadable: true }` when the tokenizer could
+ * not read it (eval, source, a trap, an expansion: what it sets is unknown), `{ builtin }` when it
+ * runs a shell builtin whose effect no rule follows (`alias`, `zstyle -e`, `mapfile -C`), or null.
+ */
+function earlierEnvironmentChange(statement, isGuarded) {
+    const variable = variablesSetBy(statement).find(isGuarded);
+    if (variable) return { variable };
+    const widening = exportWideningBy(statement);
+    if (widening) return { widening };
+    if (statement.status && statement.status !== 'KNOWN') return { unreadable: true };
+    const builtin = unfollowedBuiltin(statement);
+    return builtin ? { builtin } : null;
+}
 
 function tokenValue(token) {
     return typeof token === 'string' ? token : token?.value;
@@ -140,7 +174,7 @@ function isPotentialCommit(command, statements = []) {
 
 function unsupportedGlobalContext(statement) {
     for (const assignment of statement.assignments || []) {
-        if (CONTEXT_GIT_ASSIGNMENT.test(assignment.name || '')) {
+        if (isContextGitVariable(assignment.name)) {
             return `Git context assignment ${assignment.name} is unsupported`;
         }
     }
@@ -290,6 +324,50 @@ function isLiteralCatHeredoc(inspected) {
     );
 }
 
+const UNREADABLE_COMMIT_REASON = 'Git commit command contains unsupported or ambiguous shell syntax';
+
+/**
+ * The statements a command runs, each with its classification (or the error classifying it threw),
+ * each literal shell payload a wrapper carries (`timeout 10 sh -c '…'`) read in place of the
+ * wrapper: what an earlier statement of the payload sets reaches the commit after it, and every
+ * commit inside it is a commit. A wrapper's own prefix assignments reach everything it runs, so they
+ * stay before the payload as a bare assignment. A wrapper the tokenizer could not read (`eval`, whose
+ * other arguments run too, or an expansion in its own words) stays there as well, keeping its status,
+ * because it can run more than the payload read here. So does the allexport or keyword switch its shell
+ * was started with (`bash -a -c`), as an entry whose `change` the caller counts in place of reading
+ * a statement. Each statement is classified once, at the depth it
+ * was found, so the classifier's nesting limit alone decides how deep a payload is read: a wrapper
+ * past it is classified unknown and kept whole, and the caller refuses it.
+ */
+function commandStatements(statements, cwd, depth = 0) {
+    const entries = [];
+    for (const statement of statements) {
+        let classification;
+        try {
+            classification = classifyStatement(statement, cwd, depth);
+        } catch (error) {
+            entries.push({ statement, error });
+            continue;
+        }
+        if (!classification.payload) {
+            entries.push({ statement, classification });
+            continue;
+        }
+        const standIn = { ...statement, command: null, argv: [], tokens: [], redirects: [] };
+        const unreadable = statement.status && statement.status !== 'KNOWN';
+        if (statement.assignments?.length || unreadable) entries.push({ statement: standIn, classification: { kind: 'none' } });
+        if (classification.payloadWidening) {
+            entries.push({
+                statement: { ...standIn, assignments: [] },
+                classification: { kind: 'none' },
+                change: { widening: classification.payloadWidening }
+            });
+        }
+        entries.push(...commandStatements(classification.payload, cwd, depth + 1));
+    }
+    return entries;
+}
+
 /** Preserve one descriptor per commit statement; never merge by repository. */
 function resolveCommitDescriptors(command, cwd) {
     const inspected = inspectCommand(command);
@@ -303,12 +381,17 @@ function resolveCommitDescriptors(command, cwd) {
     const descriptors = [];
     const messages = [];
     const statementRepos = new Set();
-    for (let index = 0; index < inspected.statements.length; index++) {
-        const statement = inspected.statements[index];
-        let classification;
-        try {
-            classification = classifyStatement(statement, cwd);
-        } catch (error) {
+    // The first earlier statement that sets or exports a Git context variable, lets one be exported
+    // unnamed, cannot be read at all, or runs a builtin no rule follows. Such a variable reaches a
+    // later commit as a prefix would (`export GIT_INDEX_FILE=x; git commit` commits another index),
+    // while capture runs with the hook's own environment and measures the default one.
+    let contextChangedEarlier = null;
+    const entries = commandStatements(inspected.statements, cwd);
+    for (let index = 0; index < entries.length; index++) {
+        const { statement, classification, error, change } = entries[index];
+        const contextBefore = contextChangedEarlier;
+        contextChangedEarlier = contextChangedEarlier || change || earlierEnvironmentChange(statement, isContextGitVariable);
+        if (error) {
             reportHookInternalError('review-commit-gate', 'statement classification failed', error);
             if (isPotentialCommit(command, [statement])) return { known: false, reason: 'Git commit statement classification failed' };
             continue;
@@ -319,11 +402,23 @@ function resolveCommitDescriptors(command, cwd) {
             }
             if (
                 ['cd', 'pushd', 'popd'].includes(String(statement.command?.value || '').toLowerCase()) &&
-                isPotentialCommit(command, inspected.statements.slice(index + 1))
+                isPotentialCommit(
+                    command,
+                    entries.slice(index + 1).map(entry => entry.statement)
+                )
             ) {
                 return { known: false, reason: 'A working-directory change precedes the commit; use git -C with a literal directory' };
             }
             continue;
+        }
+        if (contextBefore?.unreadable) return { known: false, reason: UNREADABLE_COMMIT_REASON };
+        if (contextBefore) {
+            const change = contextBefore.variable
+                ? `Git context variable ${contextBefore.variable} is set earlier in this command`
+                : contextBefore.widening
+                  ? `\`${contextBefore.widening}\` earlier in this command can export a Git context variable without naming it`
+                  : `\`${contextBefore.builtin}\` earlier in this command is a shell builtin whose effect this gate cannot follow`;
+            return { known: false, reason: `${change}; run git commit as its own command without it` };
         }
         if (!classification.resolved?.known || !classification.resolved.repository || !classification.resolved.cwd) {
             return { known: false, reason: classification.reason || classification.resolved?.reason || 'commit repository context is unresolved' };
@@ -340,7 +435,7 @@ function resolveCommitDescriptors(command, cwd) {
         messages.push(parsed.message);
     }
     if (inspected.status !== 'KNOWN' && isPotentialCommit(command, inspected.statements)) {
-        return { known: false, reason: 'Git commit command contains unsupported or ambiguous shell syntax' };
+        return { known: false, reason: UNREADABLE_COMMIT_REASON };
     }
     return { known: true, descriptors, messages };
 }
@@ -703,6 +798,20 @@ function unwrapCommand(argv, assignments) {
     return { argv: rest, names };
 }
 
+const GH_REPO_PREFIX_REASON = 'GH_REPO points gh at a repository this checkout cannot prove; run gh pr without it';
+
+function earlierGhRepoReason(change) {
+    if (change.unreadable) {
+        return 'a statement earlier in this command uses shell syntax this gate cannot read, so GH_REPO or the branch may change before gh pr; run gh pr as its own command';
+    }
+    const what = change.variable
+        ? 'GH_REPO is set earlier in this command and points gh at a repository this checkout cannot prove'
+        : change.widening
+          ? `\`${change.widening}\` earlier in this command can export GH_REPO without naming it`
+          : `\`${change.builtin}\` earlier in this command is a shell builtin whose effect this gate cannot follow`;
+    return `${what}; run gh pr as its own command without it`;
+}
+
 /**
  * Every gated `gh pr` statement with the directory it runs in. A literal `cd`/`pushd` before it is
  * followed; an unresolvable one leaves `dir` null. `headMoved` marks a Git step that moves the branch
@@ -713,7 +822,12 @@ function prStatements(command, cwd) {
     const found = [];
     let dir = cwd;
     let headMoved = false;
+    // GH_REPO set or exported by an earlier statement retargets gh exactly as a prefix does; an earlier
+    // statement this gate cannot read may do so, or move the branch, unseen.
+    let ghRepoSetEarlier = null;
     for (const statement of inspected.statements) {
+        const ghRepoBefore = ghRepoSetEarlier;
+        ghRepoSetEarlier = ghRepoSetEarlier || earlierEnvironmentChange(statement, name => name === 'GH_REPO');
         const { argv, names } = unwrapCommand(tokenValues(statement.argv), statement.assignments || []);
         const name = baseName(argv[0]);
         if (name === 'cd' || name === 'pushd') {
@@ -729,7 +843,11 @@ function prStatements(command, cwd) {
             continue;
         }
         if (name === 'git' && HEAD_MOVING_GIT.has(gitSubcommand(argv))) headMoved = true;
-        if (name === 'gh' && argv[1] === 'pr' && PR_GATED_SUBCOMMANDS.has(argv[2])) found.push({ argv, dir, headMoved, ghRepo: names.includes('GH_REPO') });
+        if (name === 'gh' && argv[1] === 'pr' && PR_GATED_SUBCOMMANDS.has(argv[2])) {
+            // `ghRepo` is the refusal reason when GH_REPO may retarget this statement, or null.
+            const ghRepo = ghRepoBefore ? earlierGhRepoReason(ghRepoBefore) : names.includes('GH_REPO') ? GH_REPO_PREFIX_REASON : null;
+            found.push({ argv, dir, headMoved, ghRepo });
+        }
     }
     const unclear = inspected.status !== 'KNOWN' && found.length === 0 && (GH_PR_TEXT_RE.test(blankQuotedText(command)) || GH_PR_INTERPRETER_RE.test(command));
     // Literal cd targets anywhere in an unreadable command, subshells and -c strings included.
@@ -832,12 +950,12 @@ function evaluatePullRequest(command, cwd, dependencies) {
         if (!repository) {
             // gh outside a repository acts only through --repo or GH_REPO; refuse that where the session enforces.
             const fallback = parsed.error || ghRepo ? enforcingSession() : null;
-            if (fallback) return block(fallback, null, parsed.error || 'GH_REPO points gh at a repository this checkout cannot prove; run gh pr without it');
+            if (fallback) return block(fallback, null, parsed.error || ghRepo);
             continue;
         }
         const mode = modeOf(repository);
         if (mode !== 'enforce') continue;
-        if (ghRepo) return block(repository, null, 'GH_REPO points gh at a repository this checkout cannot prove; run gh pr without it');
+        if (ghRepo) return block(repository, null, ghRepo);
         if (headMoved)
             return block(repository, null, 'a Git step earlier in this command moves the branch; run gh pr as its own command once the branch is final');
         let branch;

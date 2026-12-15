@@ -53,7 +53,7 @@ Traditional CQRS, command/query handlers, controllers, pagination, projection, a
 
 ## Validation Patterns
 
-Reusable validator contract: `{ allowed, message? }`; `runBlockingHook` rejection writes stderr and sets exit code `2`, then returns so queued output drains. Its success/error/timeout contract remains fail-open `0` (`.claude/hooks/lib/hook-runner.cjs:386-425`). Registered security gates may own an explicitly tested deny-closed transport policy, but command-bearing consumers use the pure bounded inspection/policy helpers before applying an exit decision (`.claude/hooks/lib/command-inspection.cjs`, `.claude/hooks/lib/git-statement.cjs`, `.claude/hooks/review-commit-gate.cjs:25-28,288-336`). The rejection branch inside the runner is:
+Reusable validator contract: `{ allowed, message? }`; `runBlockingHook` rejection writes stderr and sets exit code `2`, then returns so queued output drains. Its success/error/timeout contract remains fail-open `0` (`.claude/hooks/lib/hook-runner.cjs:386-425`). Registered security gates may own an explicitly tested deny-closed transport policy, but command-bearing consumers use the pure bounded inspection/policy helpers before applying an exit decision (`.claude/hooks/lib/command-inspection.cjs`, `.claude/hooks/lib/git-statement.cjs`, `.claude/hooks/review-commit-gate.cjs:25-28,371-441`). The rejection branch inside the runner is:
 
 ```js
 if (result && result.allowed === false) {
@@ -98,7 +98,7 @@ Scheduler/recurring job framework: **N/A**. Hooks run only for registered lifecy
 
 ## Authorization
 
-No identity/role/policy layer. Operation authorization lives at static permissions and the `PreToolUse` Bash matcher, where `review-commit-gate` blocks an agent `git commit` whose changeset lacks a review or skip receipt and ignores every non-commit statement (`.claude/settings.json:84-96`, `.claude/settings.json:245-301`, `.claude/hooks/review-commit-gate.cjs:288-327`). Session Git leases (`.claude/hooks/lib/git-operation-lease.cjs`) are bounded bookkeeping rather than user consent or native host permission; no registered hook consumes them.
+No identity/role/policy layer. Operation authorization lives at static permissions and the `PreToolUse` Bash matcher, where `review-commit-gate` blocks an agent `git commit` whose changeset lacks a review or skip receipt and ignores every non-commit statement (`.claude/settings.json:84-96`, `.claude/settings.json:245-301`, `.claude/hooks/review-commit-gate.cjs:371-441`). Session Git leases (`.claude/hooks/lib/git-operation-lease.cjs`) are bounded bookkeeping rather than user consent or native host permission; no registered hook consumes them.
 
 ## Anti-Patterns
 

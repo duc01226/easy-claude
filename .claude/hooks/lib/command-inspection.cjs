@@ -13,15 +13,17 @@
  * Statement: {start,end,raw,tokens,command,argv,assignments,redirects,separator,
  *             status,diagnostics}. command is argv[0] or null; assignment-only and
  * redirect-only statements are valid. Assignment tokens expose name and
- * assignmentValue. Redirects expose {operator,target,fd}; fd is a string or null,
- * operator.value excludes the fd, operator.raw retains it; missing target is null.
+ * assignmentValue; a name+=value word also sets append:true, because its value
+ * is added to the variable's current one. Redirects expose {operator,target,fd};
+ * fd is a string or null, operator.value excludes the fd, operator.raw retains
+ * it; missing target is null.
  * Token: {kind,start,end,raw,value,static,parts}; parts retain quote mode
  * (unquoted/single/double/escape), offsets, raw and decoded value. UNKNOWN token
  * values are evidence text only, NEVER a resolved argument. Diagnostic:
  * {code,start,end,status:'UNKNOWN'}. Separators live on the preceding statement.
  *
- * Supported: ordinary words, quotes, escapes, comments, leading name=value,
- * newline/;/&&/||/pipe, static input/output/append/fd redirects. Unsupported:
+ * Supported: ordinary words, quotes, escapes, comments, leading name=value and
+ * name+=value, newline/;/&&/||/pipe, static input/output/append/fd redirects. Unsupported:
  * expansions, globs/tilde, compound grammar, eval/interpreters, native shell
  * grammar and heredocs. Opaque balanced regions and bounded heredoc delimiters
  * prevent their data becoming commands; an unterminated opaque region consumes
@@ -273,7 +275,7 @@ function readWord(source, start, diagnostics, boundOpaque = true) {
   token.raw = source.slice(start, i);
   const unquotedRuns = token.parts.map(p => isContinuation(p) ? '' : p.quote === 'unquoted' ? p.raw : '\0').join('');
   if (/%[A-Za-z_][A-Za-z0-9_]*%/.test(unquotedRuns) && token.static) unknown(start, i, 'UNSUPPORTED_WORD');
-  if (/^[A-Za-z_][A-Za-z0-9_]*=/.test(lexicalSpelling(token)) && /[=:]~/.test(unquotedRuns)) unknown(start, i, 'UNSUPPORTED_EXPANSION');
+  if (/^[A-Za-z_][A-Za-z0-9_]*\+?=/.test(lexicalSpelling(token)) && /[=:]~/.test(unquotedRuns)) unknown(start, i, 'UNSUPPORTED_EXPANSION');
   return token;
 }
 
@@ -290,17 +292,24 @@ function makeStatement(source, tokens, diagnostics, separator) {
       redirects.push({ operator: token, target, fd: token.fd });
       if (!target) diagnostics.push(diagnostic('MISSING_REDIRECT_TARGET', token.start, token.end));
     } else {
-      const assignment = !argv.length && lexicalSpelling(token).match(/^([A-Za-z_][A-Za-z0-9_]*)=/);
+      // `NAME+=value` is an assignment word in bash and zsh too: as a prefix it reaches the
+      // command's environment. Reading it as the command would hide the real command.
+      const assignment = !argv.length && lexicalSpelling(token).match(/^([A-Za-z_][A-Za-z0-9_]*)(\+?)=/);
       if (assignment) {
         token.kind = 'assignment';
         token.name = assignment[1];
-        token.assignmentValue = token.value.slice(token.name.length + 1);
+        if (assignment[2]) token.append = true;
+        token.assignmentValue = token.value.slice(assignment[0].length);
         assignments.push(token);
       } else argv.push(token);
     }
   }
   const executable = argv[0]?.value.replace(/^.*[\\/]/, '').toLowerCase();
-  if (/^(?:eval|source|\.|exec|env|sudo|command|builtin|if|then|else|elif|fi|for|while|until|do|done|case|esac|function|select|time|!|(?:ba|da|z|k|fi)?sh|python[\d.]*|py|node|perl|ruby|pwsh|powershell|cmd)(?:\.exe)?$/.test(executable || '') || /^[A-Z][a-z]+-[A-Z]/.test(argv[0]?.value || '')) {
+  // Commands whose words run as code this reader cannot follow: code strings (eval, source, trap
+  // actions, zsh emulate -c), precommand modifiers (command, builtin, zsh noglob, nocorrect and `-`),
+  // keywords (zsh repeat and foreach, coproc), wrappers and interpreters. Each can set or export a
+  // variable that no statement here names.
+  if (/^(?:eval|source|\.|trap|emulate|noglob|nocorrect|-|exec|env|sudo|command|builtin|if|then|else|elif|fi|for|while|until|do|done|case|esac|function|select|time|repeat|foreach|coproc|!|(?:ba|da|z|k|fi)?sh|python[\d.]*|py|node|perl|ruby|pwsh|powershell|cmd)(?:\.exe)?$/.test(executable || '') || /^[A-Z][a-z]+-[A-Z]/.test(argv[0]?.value || '')) {
     diagnostics.push(diagnostic('UNSUPPORTED_COMMAND', argv[0].start, argv[0].end));
   }
   return { start, end, raw: source.slice(start, end), tokens, argv,

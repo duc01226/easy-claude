@@ -95,13 +95,21 @@ function loadMutantGate(file, repo, statements) {
     Module._load = function (request, parent, isMain) {
         if (parent?.filename === file) {
             if (request === './lib/command-inspection.cjs') return { inspectCommand: () => ({ status: 'KNOWN', statements }) };
+            // Real modules underneath, so a helper the gate starts importing is present: only the
+            // members this test controls are replaced.
             if (request === './lib/git-statement.cjs')
-                return { classifyStatement, findRepository: () => repo, canonical: value => value, AMEND_ABBREVIATIONS: new Set() };
+                return {
+                    ...require(path.resolve(path.dirname(HOOK), 'lib/git-statement.cjs')),
+                    classifyStatement,
+                    findRepository: () => repo,
+                    canonical: value => value
+                };
             // The entry-point check is stubbed false so requiring the mutant never runs the hook's main.
             if (request === './lib/hook-runner.cjs') return { runPreToolHookSync: () => undefined, isHookEntryPoint: () => false };
             if (request === './lib/debug-log.cjs') return { reportHookInternalError: () => undefined };
             if (request === './lib/review-receipt.cjs')
                 return {
+                    ...receipt(),
                     captureReviewTarget: () => ({ status: 'CLEAN' }),
                     matchReviewReceipt: () => null,
                     matchSkipReceipt: () => null
@@ -269,6 +277,52 @@ const ENFORCE_TESTS = [
                         prGate(fx.repoA, 'env GH_REPO=other/repo gh pr create --title t --body b').stderr,
                         /GH_REPO/,
                         'GH_REPO cannot be proven either'
+                    );
+                    // An earlier statement that sets GH_REPO retargets gh as the prefix does.
+                    for (const command of [
+                        'export GH_REPO=other/repo; gh pr create --title t --body b',
+                        'GH_REPO=other/repo; gh pr ready',
+                        'declare -x GH_REPO=other/repo && gh pr create --title t --body b',
+                        'export GH_REPO=other/repo; git status; gh pr create --title t --body b'
+                    ]) {
+                        assert.match(
+                            prGate(fx.repoA, command)?.stderr || '',
+                            /GH_REPO is set earlier in this command and points gh at a repository/,
+                            `${command}: GH_REPO set earlier`
+                        );
+                    }
+                    // After allexport, GH_REPO can be exported without any statement naming it.
+                    assert.match(
+                        prGate(fx.repoA, 'set -a; gh pr create --title t --body b')?.stderr || '',
+                        /`set -a` earlier in this command can export GH_REPO without naming it/,
+                        'allexport before gh pr is refused'
+                    );
+                    // A statement this gate cannot read may set GH_REPO, or move the branch, unseen.
+                    for (const command of [
+                        'eval "export GH_REPO=other/repo"; gh pr create --title t --body b',
+                        "trap 'export GH_REPO=other/repo' DEBUG; gh pr create --title t --body b",
+                        'source ./env.sh; gh pr ready'
+                    ]) {
+                        assert.match(
+                            prGate(fx.repoA, command)?.stderr || '',
+                            /a statement earlier in this command uses shell syntax this gate cannot read/,
+                            `${command}: unreadable earlier statement`
+                        );
+                    }
+                    assert.match(
+                        prGate(fx.repoA, "zstyle -e ':ctx' repo 'export GH_REPO=other/repo'; gh pr create --title t --body b")?.stderr || '',
+                        /`zstyle` earlier in this command is a shell builtin whose effect this gate cannot follow/,
+                        'a builtin no rule follows before gh pr is refused'
+                    );
+                    assert.equal(
+                        prGate(fx.repoA, 'export PAGER=cat; gh pr create --title t --body b'),
+                        undefined,
+                        'another variable set earlier changes nothing'
+                    );
+                    assert.equal(
+                        prGate(fx.repoA, 'gh pr create --title t --body b; export GH_REPO=other/repo'),
+                        undefined,
+                        'GH_REPO set after the pull request changes nothing'
                     );
 
                     fs.writeFileSync(path.join(fx.repoA, 'feature.txt'), 'changed after review\n');
@@ -531,6 +585,11 @@ const ENFORCE_TESTS = [
                     assert.match(
                         prGate(fx.repoA, `cd ${JSON.stringify(outside)} && gh pr create -R owner/repo --title t --body b`).stderr,
                         /--repo targets a repository/
+                    );
+                    assert.match(
+                        prGate(fx.repoA, `cd ${JSON.stringify(outside)} && export GH_REPO=owner/repo; gh pr create --title t --body b`)?.stderr || '',
+                        /GH_REPO is set earlier in this command and points gh at a repository/,
+                        'GH_REPO set earlier is refused outside a repository too'
                     );
                     // Wrappers with their own operands, and Git global options before a branch move.
                     assert.equal(prGate(fx.repoA, 'timeout 60 gh pr ready').code, 2);
@@ -831,6 +890,288 @@ const tests = [
                     `a potentially real commit with unknown syntax must require review: ${command}`
                 );
             }
+        }
+    },
+    {
+        // A variable one statement sets stays set for the next one, so it reaches a later commit exactly
+        // as a prefix does. Every shell form that leaves a Git context variable set must refuse the commit,
+        // naming the variable; a prefix on another command, or a setting after the commit, must not.
+        name: 'TC-FIT-017 every statement form that leaves a Git context variable set before a commit refuses it; scoped or later ones do not',
+        skip: !GIT,
+        fn: () =>
+            fixture(fx => {
+                makeRepo(fx.repoA);
+                const { resolveCommitDescriptors } = gate();
+                const C = C_WORD;
+                // `levels` wrappers, each holding the next as its literal payload, `inner` innermost.
+                const nest = (inner, levels) => Array.from({ length: levels }).reduce(payload => `timeout 10 sh -c ${JSON.stringify(payload)}`, inner);
+                for (const [command, variable] of [
+                    [`local GIT_DIR=/other/.git; git ${C} -m x`, 'GIT_DIR'],
+                    [`mapfile -t GIT_WORK_TREE < list; git ${C} -m x`, 'GIT_WORK_TREE'],
+                    [`readarray GIT_NAMESPACE < list; git ${C} -m x`, 'GIT_NAMESPACE'],
+                    [`let GIT_INDEX_VERSION=4; git ${C} -m x`, 'GIT_INDEX_VERSION'],
+                    [`getopts ab GIT_PREFIX; git ${C} -m x`, 'GIT_PREFIX'],
+                    [`integer GIT_INDEX_VERSION=4; git ${C} -m x`, 'GIT_INDEX_VERSION'],
+                    [`printf -vGIT_INDEX_FILE %s other; git ${C} -m x`, 'GIT_INDEX_FILE'],
+                    [`print -rv GIT_INDEX_FILE other; git ${C} -m x`, 'GIT_INDEX_FILE'],
+                    [`wait -n -p GIT_DIR; git ${C} -m x`, 'GIT_DIR'],
+                    [`let "count=1, GIT_INDEX_VERSION=4"; git ${C} -m x`, 'GIT_INDEX_VERSION'],
+                    [`export GIT_INDEX_FILE=other; echo staged; git ${C} -m x`, 'GIT_INDEX_FILE'],
+                    [`export git_index_file=other; git ${C} -m x`, 'git_index_file'],
+                    [`declare +x FOO GIT_OBJECT_DIRECTORY=/objects; git ${C} -m x`, 'GIT_OBJECT_DIRECTORY'],
+                    [`GIT_CONFIG_COUNT=1 export FOO; git ${C} -m x`, 'GIT_CONFIG_COUNT'],
+                    [`GIT_INDEX_FILE=other set -e; git ${C} -m x`, 'GIT_INDEX_FILE'],
+                    [`export GIT_DIR=/other/.git; git -C . ${C} -m x`, 'GIT_DIR'],
+                    [`git ${C} -m first; export GIT_INDEX_FILE=other; git ${C} -m second`, 'GIT_INDEX_FILE'],
+                    // An option that takes a value does not end the search for the target option.
+                    [`print -C 1 -v GIT_INDEX_FILE other; git ${C} -m x`, 'GIT_INDEX_FILE'],
+                    [`print -f %s -v GIT_INDEX_FILE other; git ${C} -m x`, 'GIT_INDEX_FILE'],
+                    [`float GIT_INDEX_VERSION=4; git ${C} -m x`, 'GIT_INDEX_VERSION'],
+                    // An array subscript, and zsh's shift count, are arithmetic and can assign.
+                    [`unset 'list[GIT_INDEX_VERSION=4]'; git ${C} -m x`, 'GIT_INDEX_VERSION'],
+                    [`read 'list[GIT_DIR=1]' < list; git ${C} -m x`, 'GIT_DIR'],
+                    [`printf -v 'list[GIT_DIR=1]' %s x; git ${C} -m x`, 'GIT_DIR'],
+                    [`shift GIT_INDEX_VERSION=1; git ${C} -m x`, 'GIT_INDEX_VERSION'],
+                    // Increments and compound operators assign as well; a comparison does not (allowed below).
+                    [`unset 'list[GIT_INDEX_VERSION++]'; git ${C} -m x`, 'GIT_INDEX_VERSION'],
+                    [`shift ++GIT_INDEX_VERSION; git ${C} -m x`, 'GIT_INDEX_VERSION'],
+                    [`unset 'list[GIT_INDEX_VERSION<<=1]'; git ${C} -m x`, 'GIT_INDEX_VERSION'],
+                    [`unset 'list[GIT_INDEX_VERSION+=1]'; git ${C} -m x`, 'GIT_INDEX_VERSION'],
+                    [`unset 'list[GIT_INDEX_VERSION*=2]'; git ${C} -m x`, 'GIT_INDEX_VERSION'],
+                    // Every other assigning operator, and both decrements.
+                    ...['-=', '/=', '%=', '**=', '>>=', '&=', '|=', '^=', '&&=', '||=', '^^='].map(operator => [
+                        `unset 'list[GIT_INDEX_VERSION${operator}1]'; git ${C} -m x`,
+                        'GIT_INDEX_VERSION'
+                    ]),
+                    [`unset 'list[GIT_INDEX_VERSION--]'; git ${C} -m x`, 'GIT_INDEX_VERSION'],
+                    [`shift --GIT_INDEX_VERSION; git ${C} -m x`, 'GIT_INDEX_VERSION'],
+                    // A literal shell payload is read in place of its wrapper, nested ones too, and a
+                    // wrapper's own prefix reaches everything the payload runs.
+                    [`timeout 10 sh -c 'export GIT_INDEX_FILE=other; git ${C} -m x'`, 'GIT_INDEX_FILE'],
+                    [`xargs sh -c 'GIT_WORK_TREE=/other; git ${C} -m x' sh < list`, 'GIT_WORK_TREE'],
+                    [`GIT_INDEX_FILE=other timeout 10 sh -c 'git ${C} -m x'`, 'GIT_INDEX_FILE'],
+                    [`timeout 10 sh -c 'timeout 5 sh -c "export GIT_DIR=/other/.git; git ${C} -m x"'`, 'GIT_DIR'],
+                    // Four levels is the deepest payload read; one level more is refused below.
+                    [nest(`export GIT_INDEX_FILE=other; git ${C} -m x`, 4), 'GIT_INDEX_FILE']
+                ]) {
+                    const resolved = resolveCommitDescriptors(command, fx.repoA);
+                    assert.equal(resolved.known, false, `${JSON.stringify(command)} must be refused`);
+                    assert.equal(
+                        resolved.reason,
+                        `Git context variable ${variable} is set earlier in this command; run git ${C} as its own command without it`
+                    );
+                }
+                // One limit decides how deep a payload is read. Past it the wrapper is refused whole,
+                // so no statement of a deeper payload goes unread, whatever that payload holds.
+                for (const command of [
+                    nest(`export GIT_INDEX_FILE=other; git ${C} -m x`, 5),
+                    nest(`set -a; git ${C} -m x`, 5),
+                    nest(`git ${C} -m x`, 5),
+                    nest(`git ${C} -m x`, 8)
+                ]) {
+                    const resolved = resolveCommitDescriptors(command, fx.repoA);
+                    assert.equal(resolved.known, false, `${command.length}-character nesting must be refused`);
+                    assert.equal(resolved.reason, 'a shell wrapper or command substitution hides the Git command from static parsing');
+                }
+                // A payload is held to the rules of the command itself.
+                for (const [command, reason] of [
+                    [`timeout 10 sh -c 'cd /other && git ${C} -m x'`, 'A working-directory change precedes the commit; use git -C with a literal directory'],
+                    [`timeout 10 sh -c 'git ${C} -m a; git ${C} -m b'`, 'Multiple sequential commits to one repository require separate reviewed invocations']
+                ]) {
+                    const resolved = resolveCommitDescriptors(command, fx.repoA);
+                    assert.equal(resolved.known, false, `${JSON.stringify(command)} must be refused`);
+                    assert.equal(resolved.reason, reason);
+                }
+                // After these, a variable no statement names can reach the commit, so none is modelled.
+                for (const [command, change] of [
+                    [`set -a; git ${C} -m x`, 'set -a'],
+                    [`set -ea; echo staged; git ${C} -m x`, 'set -ea'],
+                    [`set -o allexport; git ${C} -m x`, 'set -o allexport'],
+                    [`set -eo allexport; git ${C} -m x`, 'set -eo allexport'],
+                    [`set -k; git ${C} -m x`, 'set -k'],
+                    [`setopt ALL_EXPORT; git ${C} -m x`, 'setopt ALL_EXPORT'],
+                    [`unsetopt noallexport; git ${C} -m x`, 'unsetopt noallexport'],
+                    [`setopt -a; git ${C} -m x`, 'setopt -a'],
+                    [`setopt -o allexport; git ${C} -m x`, 'setopt -o allexport'],
+                    [`setopt -m 'all*'; git ${C} -m x`, 'setopt -m'],
+                    [`shopt -so allexport; git ${C} -m x`, 'shopt -so allexport'],
+                    [`shopt -s -o allexport; git ${C} -m x`, 'shopt -so allexport'],
+                    [`set -o pipefail -a; git ${C} -m x`, 'set -a'],
+                    [`typeset -gn target=GIT_DIR; git ${C} -m x`, 'typeset -n'],
+                    [`nameref target=GIT_DIR; git ${C} -m x`, 'nameref'],
+                    [`local -n target=GIT_DIR; git ${C} -m x`, 'local -n'],
+                    // zsh `-m` assigns every existing variable whose name the pattern matches.
+                    [`typeset -m 'GIT_CEILING_DIRECTORIE?=/other'; git ${C} -m x`, 'typeset -m'],
+                    [`declare -m 'GIT_CONFI?_KEY_0=core.hooksPath'; git ${C} -m x`, 'declare -m'],
+                    [`typeset -gm 'GIT_CONFI?_VALUE_0=/other'; git ${C} -m x`, 'typeset -m'],
+                    [`private -m 'GIT_CEILING_DIRECTORIE?=/other'; git ${C} -m x`, 'private -m'],
+                    // zsh expands a subscript before evaluating it (`pipestatus` always exists), and bash
+                    // runs a command substitution there, so any such subscript assigns an unnamed variable.
+                    [`unset 'pipestatus[\${GIT_CEILING_DIRECTORIES::=/other}]'; git ${C} -m x`, 'unset pipestatus[…]'],
+                    [`read 'list[$(true)]' < list; git ${C} -m x`, 'read list[…]'],
+                    [`printf -v 'list[\`true\`]' %s x; git ${C} -m x`, 'printf list[…]'],
+                    // The options a payload's shell is started with apply to the whole payload.
+                    [`timeout 10 bash -a -c 'declare -i n; n=GIT_INDEX_FILE=4; git ${C} -m x'`, 'bash -a'],
+                    [`timeout 10 bash -o allexport -c 'git ${C} -m x'`, 'bash -o allexport'],
+                    [`timeout 10 bash -ea -c 'git ${C} -m x'`, 'bash -ea'],
+                    [`timeout 10 bash -c -a 'git ${C} -m x'`, 'bash -a'],
+                    [`timeout 10 bash -k -c 'git ${C} -m x'`, 'bash -k'],
+                    [`timeout 10 /bin/sh -a -c 'git ${C} -m x'`, 'sh -a'],
+                    [`timeout 10 zsh --allexport -c 'git ${C} -m x'`, 'zsh --allexport'],
+                    [`timeout 10 zsh --all-export -c 'git ${C} -m x'`, 'zsh --all-export'],
+                    [`timeout 10 sh -c "timeout 5 bash -a -c 'git ${C} -m x'"`, 'bash -a'],
+                    // bash reads SHELLOPTS from its environment when it starts.
+                    [`SHELLOPTS=allexport timeout 10 bash -c 'git ${C} -m x'`, 'SHELLOPTS'],
+                    [`export SHELLOPTS=allexport; timeout 10 bash -c 'git ${C} -m x'`, 'SHELLOPTS']
+                ]) {
+                    const resolved = resolveCommitDescriptors(command, fx.repoA);
+                    assert.equal(resolved.known, false, `${JSON.stringify(command)} must be refused`);
+                    assert.equal(
+                        resolved.reason,
+                        `\`${change}\` earlier in this command can export a Git context variable without naming it; run git ${C} as its own command without it`
+                    );
+                }
+                // A statement the tokenizer cannot read may export anything. A path-qualified git is
+                // read only as a parsed statement, so the refusal cannot come from the text fallback.
+                for (const command of [
+                    `eval "export GIT_INDEX_FILE=other"; /usr/bin/git ${C} -m x`,
+                    `trap 'export GIT_INDEX_FILE=other' DEBUG; /usr/bin/git ${C} -m x`,
+                    `noglob export GIT_INDEX_FILE=other; /usr/bin/git ${C} -m x`,
+                    `emulate sh -o allexport; /usr/bin/git ${C} -m x`,
+                    // zsh `-` runs the next word as a command; repeat and coproc run a body.
+                    `- export GIT_INDEX_FILE=other; /usr/bin/git ${C} -m x`,
+                    `repeat 1 export GIT_INDEX_FILE=other; /usr/bin/git ${C} -m x`,
+                    `coproc export GIT_INDEX_FILE=other; /usr/bin/git ${C} -m x`,
+                    // eval runs all its arguments, and an expansion in a wrapper's own words is unread, even
+                    // when the payload holding git is read; a commit inside such a payload is refused too.
+                    `eval 'git status' '; export GIT_INDEX_FILE=other'; /usr/bin/git ${C} -m x`,
+                    `timeout $T sh -c 'git status'; /usr/bin/git ${C} -m x`,
+                    `eval 'git status; /usr/bin/git ${C} -m x'`
+                ]) {
+                    const resolved = resolveCommitDescriptors(command, fx.repoA);
+                    assert.equal(resolved.known, false, `${JSON.stringify(command)} must be refused`);
+                    assert.equal(resolved.reason, 'Git commit command contains unsupported or ambiguous shell syntax', command);
+                }
+                // Any other shell builtin can set or export a variable, change what `git` runs, change
+                // directory or run code in a way no rule here follows, so the gate fails closed on it.
+                for (const [command, builtin] of [
+                    [`zstyle -e ':ctx' index 'export GIT_INDEX_FILE=other'; git ${C} -m x`, 'zstyle'],
+                    [`alias git='GIT_INDEX_FILE=other git'; git ${C} -m x`, 'alias'],
+                    [`hash -p /other/git git; git ${C} -m x`, 'hash'],
+                    [`getln GIT_DIR; git ${C} -m x`, 'getln'],
+                    [`strftime -s GIT_DIR %s 0; git ${C} -m x`, 'strftime'],
+                    [`chdir /other; git ${C} -m x`, 'chdir'],
+                    [`mapfile -tC 'export GIT_DIR=/other/.git;:' -c 1 lines < list; git ${C} -m x`, 'mapfile -C'],
+                    // bash's option parser also takes an option's argument attached to it.
+                    [`mapfile -C'export GIT_DIR=/other/.git;:' -c 1 lines < list; git ${C} -m x`, 'mapfile -C'],
+                    [`readarray -tC'export GIT_DIR=/other/.git;:' -c1 lines < list; git ${C} -m x`, 'readarray -C'],
+                    // An option argument, in its own word or attached, does not end the search for `-C`.
+                    [`mapfile -n 1 -C 'export GIT_DIR=/other/.git;:' -c 1 lines < list; git ${C} -m x`, 'mapfile -C'],
+                    [`mapfile -dX -C 'export GIT_DIR=/other/.git;:' lines < list; git ${C} -m x`, 'mapfile -C']
+                ]) {
+                    const resolved = resolveCommitDescriptors(command, fx.repoA);
+                    assert.equal(resolved.known, false, `${JSON.stringify(command)} must be refused`);
+                    assert.equal(
+                        resolved.reason,
+                        `\`${builtin}\` earlier in this command is a shell builtin whose effect this gate cannot follow; run git ${C} as its own command without it`
+                    );
+                }
+                for (const command of [
+                    `GIT_INDEX_FILE=other git ls-files; git ${C} -m x`,
+                    `GIT_INDEX_FILE=other printf -v FOO %s x; git ${C} -m x`,
+                    `read -r REPLY < answer; git ${C} -m x`,
+                    `export GIT_TRACE=1 GIT_AUTHOR_EMAIL=a@example.invalid; git ${C} -m x`,
+                    `git ${C} -m x && GIT_INDEX_FILE=other`,
+                    `set -euo pipefail; git ${C} -m x`,
+                    `set -- -a; git ${C} -m x`,
+                    `set +o allexport; git ${C} -m x`,
+                    `unsetopt allexport; git ${C} -m x`,
+                    `setopt extendedglob; git ${C} -m x`,
+                    `setopt +a; git ${C} -m x`,
+                    `unsetopt -a; git ${C} -m x`,
+                    `shopt -o allexport; git ${C} -m x`,
+                    `shopt -u -o allexport; git ${C} -m x`,
+                    `shopt -s nullglob; git ${C} -m x`,
+                    `declare -x FOO=1; git ${C} -m x`,
+                    `print -r -- -v GIT_INDEX_FILE; git ${C} -m x`,
+                    `git ${C} -m x; set -a`,
+                    // Inert builtins, programs, and modeled builtins that set no Git context variable.
+                    `echo staged; true; pwd; umask 022; unset FOO; git ${C} -m x`,
+                    `npm test && git ${C} -m x`,
+                    `unset 'list[1]'; git ${C} -m x`,
+                    `unset 'list[GIT_INDEX_VERSION==1]'; git ${C} -m x`,
+                    `unset 'list[GIT_INDEX_VERSION!=1]' 'list[GIT_INDEX_VERSION<=1]' 'list[GIT_INDEX_VERSION>=1]'; git ${C} -m x`,
+                    `typeset -x FOO=1; git ${C} -m x`,
+                    `mapfile -t lines < list; git ${C} -m x`,
+                    // A `C` that is another option's argument (here the delimiter) runs no callback.
+                    `mapfile -d C lines < list; git ${C} -m x`,
+                    `mapfile -tdC lines < list; git ${C} -m x`,
+                    // A path-qualified word runs a program, and builtin names are case-sensitive.
+                    `/usr/local/bin/hash -p /x git; git ${C} -m x`,
+                    `R --version; git ${C} -m x`,
+                    // A commit inside a literal payload keeps its one descriptor, after a git add too.
+                    `timeout 10 sh -c 'git ${C} -m x'`,
+                    `timeout 10 sh -c 'git add -A && git ${C} -m x'`,
+                    // Payload shell options that leave allexport and keyword mode off.
+                    `timeout 10 bash -e -c 'git ${C} -m x'`,
+                    `timeout 10 bash -lc 'git ${C} -m x'`,
+                    `timeout 10 bash --norc -O extglob -c 'git ${C} -m x'`,
+                    `timeout 10 bash +a -c 'git ${C} -m x'`,
+                    `timeout 10 zsh --no-all-export -c 'git ${C} -m x'`,
+                    nest(`git ${C} -m x`, 4)
+                ]) {
+                    const resolved = resolveCommitDescriptors(command, fx.repoA);
+                    assert.equal(resolved.known, true, `${JSON.stringify(command)} must stay supported: ${resolved.reason}`);
+                    assert.equal(resolved.descriptors.length, 1, `${JSON.stringify(command)} keeps its one commit`);
+                }
+            })
+    },
+    {
+        // The gate fails closed on a shell builtin it does not follow, and treats any word it does not
+        // list as a program, so a builtin missing from the list would set variables unseen. The lists
+        // are recorded, so the result is the same on every host: re-record them with
+        // `bash --norc --noprofile -c 'compgen -b; compgen -k'` and
+        // `zsh -f -c 'print -l ${(k)builtins} ${(k)reswords}'` when a shell version adds a word.
+        name: 'TC-FIT-018 every recorded bash and zsh builtin and reserved word is in the gate catalog, and the inert list is pinned',
+        fn: () => {
+            const { SHELL_BUILTINS, INERT_BUILTINS } = require(path.resolve(path.dirname(HOOK), 'lib/git-statement.cjs'));
+            const words = parts => parts.join(' ').split(' ');
+            const recorded = {
+                'bash 5.2': words([
+                    '. : [ alias bg bind break builtin caller cd command compgen complete compopt continue declare dirs disown echo enable eval exec',
+                    'exit export false fc fg getopts hash help history jobs kill let local logout mapfile popd printf pushd pwd read readarray readonly',
+                    'return set shift shopt source suspend test times trap true type typeset ulimit umask unalias unset wait',
+                    '! [[ ]] case coproc do done elif else esac fi for function if in select then time until while { }'
+                ]),
+                'zsh 5.9': words([
+                    '! - . : [ [[ alias autoload bg bindkey break builtin bye case cd chdir command compadd comparguments compcall compctl',
+                    'compdescribe compfiles compgroups compquote compset comptags comptry compvalues continue coproc declare dirs disable disown do',
+                    'done echo echotc echoti elif else emulate enable end esac eval exec exit export false fc fg fi float for foreach function',
+                    'functions getln getopts hash history if integer jobs kill let limit local log logout nocorrect noglob popd print printf private',
+                    'pushd pushln pwd r read readonly rehash repeat return sched select set setopt shift source suspend test then time times trap',
+                    'true ttyctl type typeset ulimit umask unalias unfunction unhash unlimit unset unsetopt until vared wait whence where which while',
+                    'zcompile zformat zle zmodload zparseopts zregexparse zstyle { }'
+                ])
+            };
+            for (const [shell, listed] of Object.entries(recorded)) {
+                assert.deepEqual(
+                    listed.filter(word => !SHELL_BUILTINS.has(word)),
+                    [],
+                    `${shell} knows builtins SHELL_BUILTINS does not list; add each, and to INERT_BUILTINS only when it cannot set, export or redefine anything`
+                );
+            }
+            // A word joins the inert list only when it cannot set, export or redefine anything a later
+            // statement reads (zsh `test -v`/`-t` can, a recorded gap); this pin makes each addition reviewed.
+            const inert = words([
+                ': true false test [ [[ echo pwd type which whence where help times log dirs cd pushd popd ulimit limit unlimit umask kill shift',
+                'exit bye logout return break continue unset unalias unhash unfunction rehash'
+            ]);
+            assert.deepEqual([...INERT_BUILTINS].sort(), [...inert].sort(), 'INERT_BUILTINS changed; justify each word in the test');
+            assert.deepEqual(
+                inert.filter(word => !SHELL_BUILTINS.has(word)),
+                [],
+                'every inert word is a builtin'
+            );
         }
     },
     {
