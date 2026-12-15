@@ -30,7 +30,7 @@ Connected contracts:
 - **GATE A (hard) — SECRETS > 0 → STOP and block.** Report file/line/rule/category and redacted metadata only; NEVER commit through it.
 - **STEP 2 — SPLIT DECISION.** Types/scopes mixed (feat+fix, code+deps, config+features) → multiple commits; small single-scope change → one.
 - **STEP 3 — GENERATE MESSAGE(S).** Simple: author directly. Complex (LINES > 30 OR FILES > 3): gemini CLI, falling back to authoring it yourself if unavailable.
-- **STEP 4 — COMMIT via `printf … | git commit -F -`**, then push ONLY if the user asked. Revoke every lease in a `finally` path, including failed hooks or failed Git commands.
+- **STEP 4 — COMMIT via `git commit -F <message file>` as its own command** (write the message file first), then push ONLY if the user asked. Revoke every lease in a `finally` path, including failed hooks or failed Git commands.
 - **GATE B (hard) — "push" happens ONLY when the user literally said push**, and NEVER directly to `main`/`master` — those land via PR.
 - **OUTPUT** — terse results only (<1k chars), no narration of what you did.
 
@@ -40,7 +40,7 @@ Connected contracts:
 1. **Stage + Analyze** — for stage/commit requests, inspect index, stage authorized files, capture metrics (lines/files/secrets), classify file groups; stage-only then stops
 2. **Split Decision** — single vs. multiple commits from type/scope mixing
 3. **Generate Message(s)** — simple: craft directly; complex: gemini CLI
-4. **Commit** — for commit requests, execute commit(s) with `-F -`; push is a separate explicitly requested operation with its own `push` lease
+4. **Commit** — for commit requests, execute each commit with `-F <message file>` as its own command; push is a separate explicitly requested operation with its own `push` lease
 5. **Finally revoke** — revoke every lease issued by this role after success or failure; SessionEnd is a cleanup backstop, not a renewal mechanism
 
 **Key Rules:**
@@ -190,30 +190,39 @@ gemini -y -p "Create conventional commit from this diff: $(git diff --cached | h
 
 **A) Single Commit:**
 
+Write the message file, then commit from it in a separate command. Write the file with your file-writing tool when you have one; from a shell, create the folder, then write the message through a quoted heredoc as its own command:
+
 ```bash
-printf '%s\n' \
-  "TYPE(SCOPE): DESCRIPTION" \
-  "" \
-  "- key change 1" \
-  | git commit -F - && \
-HASH=$(git rev-parse --short HEAD) && \
-echo "commit: $HASH $(git log -1 --pretty=%s)"
+mkdir -p tmp/git-manager
 ```
 
-> Use `-F` for a multiline body or `-m` for a concise subject; follow project message conventions.
+```bash
+cat > tmp/git-manager/message.txt <<'EOF'
+TYPE(SCOPE): DESCRIPTION
+
+- key change 1
+EOF
+```
+
+> The quotes on `'EOF'` keep the message text as written: backticks, `$(…)` and `$NAME` in it never run. Never write a message with a double-quoted `printf` or `echo` line, where a code span such as `` `make clean` `` would run while the file is written.
+
+```bash
+git commit -F tmp/git-manager/message.txt && git log -1 --pretty='commit: %h %s'
+```
+
+> Run `git commit` as its own command: the review commit gate measures the candidate before a command runs, so it refuses a commit that any statement precedes in the same command (a `printf` pipe, a `git add`, an `export`, even on a new line), and it cannot read a command substitution (`$(…)`) anywhere in that command. Plain statements after the commit are fine. Use `-F <file>` for a multiline body or `-m` for a concise subject; follow project message conventions.
 
 **B) Multi Commit (sequential):**
 For each authorized group, verify the staged diff contains only that group. If splitting requires unstaging files, limit that index change to this request's files, preserve unrelated work, and verify the index again before committing. Never use an unscoped reset.
 
+Per group, run three separate commands: stage the group, write its message file as in A, then commit:
+
 ```bash
-git add -- path/to/authorized-file && \
-printf '%s\n' \
-  "TYPE(SCOPE): DESCRIPTION" \
-  "" \
-  "- key change 1" \
-  | git commit -F - && \
-HASH=$(git rev-parse --short HEAD) && \
-echo "commit $N: $HASH $(git log -1 --pretty=%s)"
+git add -- path/to/authorized-file
+```
+
+```bash
+git commit -F tmp/git-manager/message.txt && git log -1 --pretty='commit: %h %s'
 ```
 
 
@@ -432,7 +441,7 @@ For stage-only or push-only requests, report only the requested operation's obse
 
 **IMPORTANT MUST ATTENTION Goal:** Perform only explicitly requested operations within scope; use concise conventional messages and required project fields — split commits when types/scopes mix.
 
-**IMPORTANT MUST ATTENTION main steps — only after the Git Request Contract passes:** for a commit request, (1) STAGE authorized files + SCAN, read output once; (GATE A) SECRETS > 0 → STOP and block; (2) SPLIT DECISION; (3) GENERATE message (gemini for complex, self-authored fallback); (4) COMMIT with `printf … | git commit -F -`. Stage-only stops after (1); push-only skips (1)–(4). Push needs explicit authority and never targets a protected branch. — why: operation authority must survive summary and closing anchors as well as the body.
+**IMPORTANT MUST ATTENTION main steps — only after the Git Request Contract passes:** for a commit request, (1) STAGE authorized files + SCAN, read output once; (GATE A) SECRETS > 0 → STOP and block; (2) SPLIT DECISION; (3) GENERATE message (gemini for complex, self-authored fallback); (4) COMMIT with `git commit -F <message file>` as its own command. Stage-only stops after (1); push-only skips (1)–(4). Push needs explicit authority and never targets a protected branch. — why: operation authority must survive summary and closing anchors as well as the body.
 
 **IMPORTANT MUST ATTENTION** SECRETS > 0 → STOP and block; never let a credential reach history.
 **IMPORTANT MUST ATTENTION** Push ONLY when the user explicitly said push; NEVER force-push or commit directly to main/master — go via PR.
