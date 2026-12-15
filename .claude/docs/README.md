@@ -89,6 +89,7 @@ Project-owned branches below sit at their DEFAULT roots; `docs/project-config.js
 | Review integration tests   | `/integration-test --mode=review`           | `integration-test --mode=review`     |
 | Verify test traceability   | `/integration-test --mode=verify`           | `integration-test --mode=verify`     |
 | Review an AI feature       | `/ai-engineering-review`             | `ai-engineering-review`       |
+| Audit a whole AI assistant | `/ai-engineering-review --mode=audit` | `ai-engineering-review --mode=audit` |
 | Enhance AI prompts         | `/prompt-enhance`                    | `prompt-enhance`              |
 | Create task visual mockup   | `/work-item --mode=mockup`                        | `work-item --mode=mockup`                  |
 
@@ -105,6 +106,7 @@ Project-owned branches below sit at their DEFAULT roots; `docs/project-config.js
 | How to ask the user a question              | [question-quality.md](./question-quality.md) — brief, per-option trade-offs, host matrix and templates          |
 | Session lifecycle (init → compact → resume) | [hooks/README.md#session-lifecycle](./hooks/README.md#session-lifecycle)                                        |
 | Workflow detection and routing              | Default-on `workflow-route-inject.cjs` (gate) and `workflow-catalog-inject.cjs` (catalog), the only carriers of the route; per-person mode `ask` / `auto` / `off` (project default, `~/.claude/.ck.json`, `.claude/.ck.local.json`, env `CK_WORKFLOW_ROUTE_MODE`); definitions in `.claude/workflows.json` |
+| What a tool-using AI assistant must handle  | [assistant gate](../skills/shared/protocols/ai-assistant-gate.md) — rules `AS-1`–`AS-8`; then the [case catalog](./ai-assistant-cases.md) when writing its evals |
 | How to create custom hooks                  | [hooks/extending-hooks.md](./hooks/extending-hooks.md)                                                          |
 | How to configure output                     | [configuration/output-styles.md](./configuration/output-styles.md)                                              |
 | Manual tracker maintenance and shell discovery | [manual-operations.md](../skills/task-track/references/manual-operations.md) — exact requests, placing a record in context, catalogue, authority and recovery |

@@ -306,6 +306,64 @@ const tests = [
                     assert.doesNotMatch(pr.stderr, /HEAD is detached/);
                 })
             )
+    },
+    {
+        name: 'TC-FIT-016 a host ceiling above the repository is accepted and reaches capture Git unchanged; a ceiling that hides it fails discovery as Git does',
+        skip: !GIT,
+        fn: () =>
+            fixture(({ root }) => {
+                // Desktop hosts set the ceiling to the parent folder of every session worktree.
+                const above = path.dirname(root);
+                const input = { tool_name: 'Bash', cwd: root, tool_input: { command: 'git commit -m candidate' } };
+                withGitEnvironment({ GIT_CEILING_DIRECTORIES: above }, () => {
+                    assert.equal(receipts.gitEnvironmentError(process.env), null, 'a discovery limit is not a content redirect');
+                    assert.equal(
+                        receipts.gitEnvironmentError({ ...profile(), GIT_CEILING_DIRECTORIES: above }),
+                        null,
+                        'it combines with admitted transport settings'
+                    );
+                    const seen = [];
+                    const spy = (command, args, options) => {
+                        seen.push(options.env?.GIT_CEILING_DIRECTORIES);
+                        return cp.execFileSync(command, args, options);
+                    };
+                    const candidate = receipts.captureReviewTarget({ repository: root, cwd: root, target: 'staged', exec: spy });
+                    assert.equal(candidate.status, 'CHANGED');
+                    assert.ok(seen.length > 0, 'capture ran Git');
+                    assert.ok(
+                        seen.every(value => value === above),
+                        'capture Git keeps the ceiling, so its discovery follows the same limit as the commit'
+                    );
+                    const unreviewed = gate.evaluate(input);
+                    assert.equal(unreviewed.code, 2, 'the ceiling never stands in for a review');
+                    assert.doesNotMatch(unreviewed.stderr, /UNSUPPORTED_GIT_ENVIRONMENT/);
+                    receipts.issueReceipt({ repository: root, snapshot: candidate, kind: 'changes-review', scope: 'full-changeset' });
+                    assert.notEqual(gate.evaluate(input)?.code, 2, 'a reviewed candidate commits under the host ceiling');
+                    const inline = gate.evaluate({ ...input, tool_input: { command: `GIT_CEILING_DIRECTORIES=${above} git commit -m candidate` } });
+                    assert.equal(inline.code, 2, 'setting the ceiling in the command itself stays refused');
+                });
+                const sub = path.join(root, 'sub');
+                fs.mkdirSync(sub);
+                withGitEnvironment({ GIT_CEILING_DIRECTORIES: root }, () => {
+                    const probe = cp.spawnSync('git', ['rev-parse', '--show-toplevel'], {
+                        cwd: sub,
+                        env: { ...fixtureGitEnvironment(), GIT_CEILING_DIRECTORIES: root },
+                        encoding: 'utf8',
+                        windowsHide: true
+                    });
+                    assert.notEqual(probe.status, 0, 'precondition: Git itself finds no repository from below this ceiling');
+                    assert.throws(() => receipts.requireRepository(sub), { code: 'REPOSITORY_UNAVAILABLE' }, 'checked discovery sees what Git sees');
+                    assert.equal(
+                        receipts.canonicalDirectory(receipts.requireRepository(root)),
+                        receipts.canonicalDirectory(root),
+                        'Git never excludes the working directory'
+                    );
+                });
+                assert.ok(
+                    receipts.gitEnvironmentError({ GIT_CEILING_DIRECTORIES: above, GIT_DISCOVERY_ACROSS_FILESYSTEM: '1' }),
+                    'other discovery overrides stay refused'
+                );
+            })
     }
 ];
 

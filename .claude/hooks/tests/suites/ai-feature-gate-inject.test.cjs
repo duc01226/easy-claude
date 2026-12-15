@@ -786,7 +786,9 @@ const tests = [
                     ['pom.xml', '<dependency><groupId>com.anthropic</groupId><artifactId>anthropic-java</artifactId></dependency>'],
                     ['build.gradle', 'implementation("dev.langchain4j:langchain4j:0.35.0")'],
                     ['Api/Api.csproj', '<ItemGroup><PackageReference Include="Azure.AI.OpenAI" Version="2.0.0" /></ItemGroup>'],
-                    ['services/api/requirements.txt', 'sentence-transformers==3.0\n']
+                    ['services/api/requirements.txt', 'sentence-transformers==3.0\n'],
+                    ['requirements.txt', 'fastapi==0.115\nopenai-agents==0.3.3\n'],
+                    ['requirements.txt', 'llama-cpp-python==0.3.2\n']
                 ];
                 for (const [file, content] of cases) {
                     clear();

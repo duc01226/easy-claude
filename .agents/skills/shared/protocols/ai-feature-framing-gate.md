@@ -9,4 +9,6 @@
 > - `AF-5` **Data & trust boundaries.** State what data reaches the model and provider, what untrusted content enters context, and where output flows (sinks). Run the lethal-trifecta check (private data + untrusted content + outbound channel). Name tenant and permission boundaries.
 > - `AF-6` **Operate.** Cost, latency and token budget per request and per user · observability · prompt/model versioning with rollback and a kill switch · provider-outage behaviour · a named owner.
 >
+> **An assistant or agent that chooses between tools, or serves open-ended requests?** Also read `.claude/skills/shared/protocols/ai-assistant-gate.md` and plan `AS-1`–`AS-8`: capability map, tool scale, choice by meaning in any language, tool quality, model profiles, case coverage.
+>
 > **Skip ONLY** when nothing in the plan calls a model or changes how one is called — state that reason explicitly so the skip is auditable.

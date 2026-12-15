@@ -292,6 +292,8 @@ TEST_ARCHITECTURE_CONTRACT = [
 # `ai-gate-zero-cost.test.cjs`). No skill holds a guide line for these protocols: the `plan` and
 # `integration-test` review modes (`plan/references/mode-review.md`, `integration-test/references/mode-review.md`)
 # hold a conditional pointer line instead. Do NOT add any other skill to these lists.
+# `ai-assistant-gate` has no carrier at all, the reviewer included: it applies only to an assistant that
+# chooses between tools, so the two gates and the reviewer point to its published file.
 AI_FEATURE_FRAMING = ["ai-engineering-review"]
 AI_ENGINEERING_FLOOR = ["ai-engineering-review"]
 AI_REVIEW_PROCEDURE = ["ai-engineering-review"]

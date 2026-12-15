@@ -341,6 +341,13 @@ const AI_SDK = Object.freeze({
         'vertexai',
         'google.generativeai',
         'google.genai',
+        'google.adk',
+        'pydantic_ai',
+        'smolagents',
+        'semantic_kernel',
+        'agent_framework',
+        'llama_cpp',
+        'vllm',
         'pinecone',
         'weaviate',
         'qdrant_client',
@@ -353,14 +360,17 @@ const AI_SDK = Object.freeze({
     pythonPrefixes: Object.freeze(['langchain', 'llama_index']),
     js: Object.freeze([
         'openai',
+        '@openai/agents',
         'ai',
         '@google/generative-ai',
         '@google/genai',
+        '@google/adk',
         'langchain',
         'llamaindex',
         '@mistralai/mistralai',
         'cohere-ai',
         'ollama',
+        'node-llama-cpp',
         '@modelcontextprotocol/sdk',
         '@huggingface/inference',
         '@xenova/transformers',
@@ -370,7 +380,7 @@ const AI_SDK = Object.freeze({
         'faiss-node',
         'vectordb'
     ]),
-    jsScopes: Object.freeze(['@anthropic-ai/', '@ai-sdk/', '@langchain/', '@pinecone-database/', '@qdrant/', '@zilliz/', '@lancedb/']),
+    jsScopes: Object.freeze(['@anthropic-ai/', '@ai-sdk/', '@langchain/', '@mastra/', '@pinecone-database/', '@qdrant/', '@zilliz/', '@lancedb/']),
     other: Object.freeze([
         'com.anthropic',
         'com.openai',
@@ -383,14 +393,41 @@ const AI_SDK = Object.freeze({
         'azure.ai.openai',
         'microsoft.semantickernel',
         'microsoft.extensions.ai',
+        'microsoft.agents.ai',
+        'ollamasharp',
         'anthropic.sdk'
     ]),
+    // Names only the OpenAI Agents SDK for Python exports. Its module is called `agents`, like a package many ordinary
+    // projects have, so the module name alone, or a plain word such as `Agent`, `Runner` or `handoff`, proves nothing.
+    agentsModuleNames: Object.freeze([
+        'function_tool',
+        'RunConfig',
+        'RunContextWrapper',
+        'ItemHelpers',
+        'ModelSettings',
+        'GuardrailFunctionOutput',
+        'OpenAIChatCompletionsModel'
+    ]),
     // Package names whose manifest spelling has no import-name twin above.
-    manifestOnly: Object.freeze(['google-cloud-aiplatform', 'pyautogen', 'haystack-ai', 'farm-haystack', 'dspy-ai', 'spring-ai'])
+    manifestOnly: Object.freeze([
+        'google-cloud-aiplatform',
+        'pyautogen',
+        'haystack-ai',
+        'farm-haystack',
+        'dspy-ai',
+        'spring-ai',
+        'openai-agents',
+        'llama-cpp-python'
+    ])
 });
 
 const escapeRegex = text => String(text).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const alternation = names => names.map(escapeRegex).join('|');
+
+// `from agents import ...` naming an SDK-only name; `nameChar` keeps the match inside one import list. Content patterns compile
+// case-insensitively, so `Agent` and `Runner` cannot be told apart from an in-house `agent` or `runner` module and do not count.
+const agentsSdkImport = (open, nameChar) =>
+    `(?:^|\\n|\\\\n|")[ \\t]*from[ \\t]+agents[ \\t]+import\\b${open}${nameChar}{0,300}?\\b(?:${alternation(AI_SDK.agentsModuleNames)})\\b`;
 
 // Known model-id literals: the value half of the AI-feature gate's `model: '<id>'` content signal.
 const MODEL_ID_LITERAL =
@@ -456,6 +493,12 @@ const AI_FEATURE_GATE = Object.freeze({
         '\\b(?:models?|genai|gemini\\w*|client)\\.(?:generateContent|generate_content)(?:Stream|_stream)?\\(',
         // Provider hosts
         '\\b(?:api\\.anthropic\\.com|api\\.openai\\.com|generativelanguage\\.googleapis\\.com|bedrock-runtime|api\\.mistral\\.ai|api\\.cohere\\.(?:ai|com)|openai\\.azure\\.com)',
+        // OpenAI-compatible servers (vLLM, llama.cpp, LM Studio, gateways) and a local Ollama, called over plain HTTP
+        '/(?:chat/completions|v1/embeddings)\\b',
+        '\\b(?:localhost|127\\.0\\.0\\.1|host\\.docker\\.internal|ollama):11434\\b',
+        // OpenAI Agents SDK for Python: names in parentheses over several lines, or on one line
+        agentsSdkImport('[ \\t]*\\(', '[^)]'),
+        agentsSdkImport('', '[^\\n(]'),
         // A `model` argument naming a model id (the bare literal alone also occurs in tables, fixtures and prose)
         '\\bmodel(?:[_ ]?id|[_ ]?name)?["\'`]?[ \\t]*[:=][ \\t]*["\'`]' + MODEL_ID_LITERAL,
         // MCP server classes

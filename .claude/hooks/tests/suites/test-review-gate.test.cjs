@@ -9,7 +9,8 @@
  * Coverage:
  *   TC-TRV-001 — one routing owner: every review entry point reaches test-review; none dispatches a layer review itself.
  *   TC-TRV-002 — changes-review calls it on every pass; deferral lands on the `tests-review` gate in every workflow mode.
- *   TC-TRV-003 — each of the five layers has an existing owner with a static review mode, e2e-test --mode=review included.
+ *   TC-TRV-003 — each of the six layers has an existing owner with a static review mode, e2e-test --mode=review included;
+ *                evals go to the AI review, and only for a feature that calls a model.
  *   TC-TRV-004 — the shared gate owns the per-behavior, per-layer coverage matrix and is registered under its size cap.
  *   TC-TRV-005 — a covering test names the break it must catch; one that survives it is a weak test.
  *   TC-TRV-006 — the flaky-pattern catalogue fixes each pattern at its cause and refuses masking fixes.
@@ -87,7 +88,7 @@ const tests = [
             const rows = tableRows(section(hub(), 'Step 3 — Layer reviews'));
             assert.deepEqual(
                 rows.map(row => row[0]),
-                ['Unit', 'Integration', 'E2E', 'Performance', 'Seed data'],
+                ['Unit', 'Integration', 'E2E', 'Performance', 'Seed data', 'Evals'],
                 'one row per test layer'
             );
             // When each review entry point is read
@@ -162,6 +163,12 @@ const tests = [
                 // Then the owner exists and declares its review mode
                 assert.match(skill(owner), /--mode=review/, `${owner} declares --mode=review`);
             }
+            // And evals go to the AI review, which exists and has a read-only mode, and only for a feature that calls a model
+            const evals = rows.get('Evals');
+            assert.match(evals[1], /^Only when the feature calls a model/, 'no other change pays for evals');
+            assert.match(evals[2], /\[`\/ai-engineering-review`\]\(\.\.\/ai-engineering-review\/SKILL\.md\)/, 'evals route to the AI review');
+            assert.match(evals[3], /--report-only/, 'evals are judged read-only');
+            assert.match(skill('ai-engineering-review'), /--report-only/, 'the AI review declares its read-only mode');
             // And the E2E review mode is static: it routes first, reads the shared protocol and never runs the runner
             const e2e = skill('e2e-test');
             assert.match(e2e, /explicit `--mode=review` selects the static test-quality review/);

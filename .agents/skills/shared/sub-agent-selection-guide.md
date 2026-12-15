@@ -13,7 +13,7 @@
 | Code review (general quality) | `code-reviewer`            | Patterns, conventions, code smells, SOLID                     |
 | Architecture review           | `architect`                | Cross-service, ADR creation, system-level security/perf       |
 | Security audit                | `security-auditor`         | OWASP, auth flows, injection, CVE, microservices boundaries   |
-| AI-feature review (plan or code) | `ai-engineering-reviewer` | LLM calls, prompts, agents, RAG, tool use / MCP, evals, guardrails, cost, safety — spawn ONLY when `node .claude/scripts/ai-signal-scan.cjs --base <review base>` reports `status: surface` (`clean` skips; `unknown` → fallback search or run) or the plan adds one |
+| AI-feature review (plan or code) | `ai-engineering-reviewer` | LLM calls, prompts, agents, RAG, tool use / MCP, evals, guardrails, cost, safety — spawn when `node .claude/scripts/ai-signal-scan.cjs --base <review base>` reports `status: surface`, or the diff or plan changes a model call, prompt, agent, tool an assistant uses, retrieval or eval; also for an audit of a whole assistant. `clean` is a hint: skip only when the diff shows none of these either. `unknown` → fallback search or run |
 | Performance analysis          | `performance-optimizer`    | N+1, query plans, bundle size, memory, RxJS, change detection |
 | Database / migrations         | `database-admin`           | Schema, index impact, locking, replication, backup/restore; use `$db-migrate --mode=review` for the migration lifecycle verdict |
 | E2E tests                     | `e2e-runner`               | Test generation, visual baselines, TC spec traceability       |

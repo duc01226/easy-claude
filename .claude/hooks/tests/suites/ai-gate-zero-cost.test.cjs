@@ -6,7 +6,7 @@
  *
  * Business intent (user requirement): "ensure it does not cause running waste — only when the changes or target have an
  * AI-feature implementation, an AI technique to audit, or a plan to implement an AI feature. Do not waste tokens."
- * Six invariants, each with its own failing evidence:
+ * Seven invariants, each with its own failing evidence:
  *   1. No skill or agent other than the AI reviewer pair carries the AI protocols (a marker or guide line makes a hook
  *      DELIVER the full body on every load of that carrier, AI task or not).
  *   2. Every other carrier keeps ONE conditional pointer: short, naming exactly one protocol file that exists.
@@ -15,6 +15,7 @@
  *   5. The change-set scan is the cheap oracle: an empty list for a non-AI change set, a hit for an AI one, and vendor
  *      mentions in prose or comments are not signals.
  *   6. Every protocol path a digest, route, pointer or static block tells the reader to open exists.
+ *   7. One short routing line reaches every session whatever language it works in, because words cannot be matched in all of them.
  * Plus the static context (template and generated root file) keeps its AI block short.
  * Repository-content checks (invariants 1, 2, 6 over this repo's skills, agents and root file) run only in the framework
  * repo; the scanners themselves are proven on fixtures everywhere, so a broken rule cannot pass by doing nothing.
@@ -38,10 +39,15 @@ const GATE = conventions.AI_FEATURE_GATE;
 const PROTOCOL_DIR = '.claude/skills/shared/protocols';
 const GATE_FILE = `${PROTOCOL_DIR}/ai-engineering-gate.md`;
 const FRAMING_FILE = `${PROTOCOL_DIR}/ai-feature-framing-gate.md`;
+const ASSISTANT_FILE = `${PROTOCOL_DIR}/ai-assistant-gate.md`;
+const CHECKLIST_FILE = '.claude/docs/ai-engineering-review-checklist.md';
+const CASES_FILE = '.claude/docs/ai-assistant-cases.md';
+const ROUTING_TAG = 'quality-skill-routing';
 const OWNER_SKILL = 'ai-engineering-review';
 const OWNER_AGENT = 'ai-engineering-reviewer';
-const TAGS = ['ai-feature-framing-gate', 'ai-engineering-gate', 'ai-review-checklist'];
+const TAGS = ['ai-feature-framing-gate', 'ai-engineering-gate', 'ai-assistant-gate', 'ai-review-checklist'];
 const POINTER_MAX_CHARS = 400;
+const ALWAYS_ON_MAX_CHARS = 450;
 const DIGEST_MAX_CHARS = 1400;
 const DIRECTIVE_MAX_CHARS = 700;
 const MINUTE = 60 * 1000;
@@ -108,6 +114,10 @@ const NEGATIVE_CORPUS = {
     'src/transcript.test.ts': `test('counts tool_use blocks', () => expect(parse({ type: 'tool_use' })).toBe(1));\n`,
     'lib/car.rb': `Car.create(model: 'Corolla', make: 'Toyota')\nVehicle.new(model_name: 'Model 3')\n`,
     'lib/settings.py': `MODEL = "resnet-50"\nSYSTEM = "linux"\n`,
+    'shop/agents/views.py': `from agents import models, views\nclass Runner:\n    pass\n`,
+    'calls/assign.py': `from agents import runner, models\nfrom agents import handoff\nfrom agents import agent, runner\nfrom agents import runner, agent\nclass Runner:\n    pass\n`,
+    'calls/notes.py': `# from agents import Agent, Runner, function_tool\nAGENTS = 3\n`,
+    'src/ports.ts': `const PORT = 11434;\nconst route = '/api/chat';\nconst path = '/chat/completionsList';\n`,
     'src/data.ts': `import { messages } from './i18n';\nexport const t = messages.create;\n`,
     'src/vendors.py': `# import openai\n"""\nsee https://example.com/openai for the vendor list\n"""\nOPENAI_LABEL = "openai"\n`
 };
@@ -128,7 +138,19 @@ const POSITIVE_CORPUS = {
     'm.py': `from pinecone import Pinecone\n`,
     'n.ts': `import { QdrantClient } from '@qdrant/js-client-rest';\n`,
     'o.py': `server = FastMCP("tools")\n`,
-    'p.ts': `const server = new McpServer({ name: 'tools', version: '1' });\n`
+    'p.ts': `const server = new McpServer({ name: 'tools', version: '1' });\n`,
+    // Local models, agent frameworks, and plain HTTP to an OpenAI-compatible server
+    'q.py': `from llama_cpp import Llama\n`,
+    'r.py': `from agents import Agent, Runner, function_tool\n`,
+    's.py': `from agents import (\n    Agent,\n    ModelSettings,\n    Runner,\n)\n`,
+    's2.py': `from agents import (\n    Agent,  # the assistant\n    GuardrailResult,\n    HandoffOutputItem,\n    InputGuardrail,\n    MessageOutputItem,\n    ToolCallItem,\n    Runner,\n    RunConfig,\n)\n`,
+    't.py': `from pydantic_ai import Agent\n`,
+    'u.py': `from google.adk.agents import LlmAgent\n`,
+    'v.ts': `import { Agent } from '@openai/agents';\n`,
+    'w2.py': `r = requests.post(f"{base}/v1/embeddings", json=body)\n`,
+    'w.ts': `const r = await http.post(\`\${base}/v1/chat/completions\`, body);\n`,
+    'x.ts': `await fetch('http://localhost:11434/api/chat', { method: 'POST', body });\n`,
+    'y.cs': `using Microsoft.Agents.AI;\n`
 };
 const contentMatches = (rel, text) => conventions.explainGroupMatch(GATE, rel, { readContent: () => text }, false).member;
 
@@ -536,6 +558,148 @@ const tests = [
                 false,
                 'the root file carries no gate block (run ai-context-refresh --mode update --strip-legacy-universal)'
             );
+        }
+    },
+    {
+        // INVARIANT 7 — the language-neutral carrier. The prompt route is a shortcut made of English words, so it
+        // can miss a request in any language; the rule that reaches every session must not depend on the words of the prompt.
+        // Given AI-assistant requests in several languages, at least one of which the word-based route misses
+        // When the always-on routing bin answers each of them as a session's first prompt
+        // Then every session receives the same one AI line, which says to judge by meaning and names documents that exist
+        name: 'TC-AIZ-011 every session gets one short AI-routing line whatever language the prompt is in, also where the word-based route is silent',
+        fn: () =>
+            withFixture(fx => {
+                const shared = path.join(REPO_ROOT, '.claude', 'skills', 'shared');
+                const target = path.join(fx.root, '.claude', 'skills', 'shared');
+                fs.mkdirSync(target, { recursive: true });
+                fs.cpSync(path.join(shared, 'protocols'), path.join(target, 'protocols'), { recursive: true });
+                fs.copyFileSync(path.join(shared, 'protocol-groups.json'), path.join(target, 'protocol-groups.json'));
+                const bins = JSON.parse(fs.readFileSync(path.join(shared, 'protocol-groups.json'), 'utf8')).groups.universal.bins;
+                const bin = bins.findIndex(tags => tags.includes(ROUTING_TAG)) + 1;
+                assert.ok(bin > 0, 'the routing protocol belongs to the always-on bundle');
+                const PROMPTS = {
+                    en: 'Plan the AI assistant so it can handle anything a user asks in our system',
+                    vi: 'Lập kế hoạch xây dựng trợ lý AI cho hệ thống quản lý nhân sự',
+                    ja: '社内システム用のAIアシスタントを設計して、どんな質問にも答えられるようにしてください',
+                    zh: '为我们的系统规划一个人工智能助手，让它能够处理用户的任何请求',
+                    ko: '우리 시스템의 AI 어시스턴트 도구 검색을 구현해 주세요',
+                    de: 'Plane den KI-Assistenten für unser ERP-System'
+                };
+                const inject = (index, session, prompt) => {
+                    const result = spawnSync(process.execPath, [path.join(HOOKS_DIR, `protocol-inject-universal-${index}.cjs`)], {
+                        cwd: fx.root,
+                        encoding: 'utf8',
+                        windowsHide: true,
+                        env: fx.env(),
+                        input: JSON.stringify({ hook_event_name: 'UserPromptSubmit', session_id: session, prompt, cwd: fx.root })
+                    });
+                    assert.equal(result.status, 0, result.stderr);
+                    return result.stdout.trim() ? (JSON.parse(result.stdout).hookSpecificOutput?.additionalContext || '').split('\n') : [];
+                };
+                const lines = Object.entries(PROMPTS).map(([language, prompt]) => {
+                    const found = inject(bin, `lang-${language}`, prompt).filter(line => line.startsWith('- **AI features:**'));
+                    assert.equal(found.length, 1, `${language}: exactly one AI-routing line`);
+                    return found[0];
+                });
+                assert.equal(new Set(lines).size, 1, 'the line does not depend on the prompt');
+                // And no other always-on line is about models or evals, in any bin: every session pays for this one line only
+                const aboutModels = bins.flatMap((_, index) =>
+                    inject(index + 1, `all-${index + 1}`, PROMPTS.en).filter(line =>
+                        /calls a model|\bevals?\b|ai-(?:engineering|feature-framing|assistant)[\w-]*\.md|\bai-engineering-review(?:er)?\b/i.test(line)
+                    )
+                );
+                assert.deepEqual(aboutModels, [lines[0]], 'one AI line in the whole always-on bundle');
+                assert.ok(
+                    Object.values(PROMPTS).some(
+                        prompt => route.evaluate({ hook_event_name: 'UserPromptSubmit', session_id: 's', prompt }, { env: {}, rawSettings: {} }) === ''
+                    ),
+                    'tripwire: the word-based route still misses at least one of these, so this carrier is needed'
+                );
+                const [line] = lines;
+                assert.ok(line.length <= ALWAYS_ON_MAX_CHARS, `the line every session pays for is ${line.length} chars (limit ${ALWAYS_ON_MAX_CHARS})`);
+                assert.match(line, /judge by meaning, in any language/, 'the model decides; no words to match');
+                assert.match(line, /calls a model/, 'the condition is stated');
+                assert.match(line, /with evals/, 'changed model behavior is proved with evals');
+                // And the concise profile keeps its own one-line route to the building document and the AI review
+                const conciseRoutes = fs
+                    .readFileSync(path.join(shared, 'protocols', 'concise-agent-core.md'), 'utf8')
+                    .split('\n')
+                    .filter(row => row.includes('ai-engineering-gate.md'));
+                assert.equal(conciseRoutes.length, 1, 'one concise AI route');
+                assert.ok(conciseRoutes[0].includes(OWNER_SKILL), 'the concise route names the AI review');
+                assert.match(line, /Otherwise skip this line/, 'work without a model call is told to skip it');
+                assert.ok(line.includes(OWNER_SKILL), 'and the review route is named');
+                assert.deepEqual(
+                    [...line.matchAll(/`([^`]+\.md)` to (\w+)/g)].map(match => [match[2], match[1]]),
+                    [
+                        ['plan', FRAMING_FILE],
+                        ['build', GATE_FILE]
+                    ],
+                    'plan and build each lead to their own document'
+                );
+            })
+    },
+    {
+        // INVARIANT 6 — the assistant gate, its checks and its cases stay one connected set.
+        // Given the assistant gate, the checklist, the knowledge doc and the case catalog
+        // When their ids and links are read
+        // Then planning, building and reviewing lead to the assistant gate, a feature with no assistant is told to stop, every clause, check and case id is
+        // defined once, the ranges the docs state match the rows they hold, and every document the gate names exists
+        name: 'TC-AIZ-012 the assistant gate is reachable from planning, building and reviewing, skips features without an assistant, and its ids are each defined exactly once',
+        fn: () => {
+            // This repository's own documents: an adopting project may add cases and checks of its own
+            if (!isFrameworkRepo(REPO_ROOT)) return;
+            const read = rel => fs.readFileSync(path.join(REPO_ROOT, ...rel.split('/')), 'utf8');
+            const gate = read(ASSISTANT_FILE);
+            const reviewers = [`.claude/skills/${OWNER_SKILL}/SKILL.md`, `.claude/agents/${OWNER_AGENT}.md`];
+            for (const entry of [FRAMING_FILE, GATE_FILE, ...reviewers])
+                assert.ok(read(entry).includes(ASSISTANT_FILE), `${entry} leads to the assistant gate`);
+            for (const report of [...reviewers, CHECKLIST_FILE])
+                assert.match(read(report), /\bAS-1`? ?[–…] ?`?AS-8\b[^\n]*one `N\/A` row/, `${report} reports a status for the assistant clauses`);
+            // The scope sentences: without them every single model call starts paying for the assistant rules
+            assert.match(gate, /binds ONLY when the feature is an assistant or agent that chooses between tools or serves open-ended requests/);
+            assert.match(gate, /that does neither is `N\/A`: say so and stop/);
+            assert.match(gate, /\*\*Skip ONLY\*\* when the feature neither chooses between tools nor serves open-ended requests/);
+            assert.equal(GATE.referenceDocs.includes(ASSISTANT_FILE), false, 'an ordinary model call is not told to read it');
+            const ids = (text, pattern) => [...text.matchAll(pattern)].map(match => match[1]);
+            const upTo = (prefix, count) => Array.from({ length: count }, (_, i) => `${prefix}${i + 1}`);
+            assert.deepEqual(ids(gate, /^> - `(AS-\d+)` \*\*/gm), upTo('AS-', 8), 'eight clauses, in order, once each');
+            const checklist = read(CHECKLIST_FILE);
+            assert.deepEqual(ids(checklist, /^\| (Q\d+) \|/gm), upTo('Q', 15), 'the assistant sweep');
+            assert.deepEqual(ids(checklist, /^\| (T\d+) \|/gm), upTo('T', 15), 'the tool quality card');
+            const cases = ids(read(CASES_FILE), /^\| `?(ASC-\d+\.\d+)`? \|/gm);
+            // Cases per family, in order. Change a number only together with the cases: a trimmed family is a class of problem nobody tests
+            const CASES_PER_FAMILY = [6, 5, 5, 7, 6, 8, 9, 6, 5, 7, 8, 8, 5, 5];
+            assert.deepEqual(
+                cases,
+                CASES_PER_FAMILY.flatMap((count, family) => upTo(`ASC-${family + 1}.`, count)),
+                'fourteen families, each case numbered once and in order'
+            );
+            // A reader navigates by the ranges the docs state, so a stated range must end at the last row that exists
+            const knowledge = read('.claude/docs/ai-engineering-knowledge.md');
+            const lastRow = (text, letter) => ids(text, new RegExp(`^\\| (${letter}\\d+) \\|`, 'gm')).length;
+            const calibration = read('.claude/docs/ai-engineering-calibration.md');
+            const reviewSkillText = read('.claude/skills/ai-engineering-review/SKILL.md');
+            const rangeTexts = [checklist, knowledge, calibration, reviewSkillText];
+            const statedRanges = rangeTexts.flatMap(text => [...text.matchAll(/`([A-Z])1`[…–]`\1(\d+)`/g)]);
+            for (const letter of ['Q', 'T'])
+                assert.ok(
+                    statedRanges.some(match => match[1] === letter),
+                    `tripwire: the ${letter} range is stated`
+                );
+            for (const [range, letter, last] of statedRanges)
+                assert.equal(Number(last), lastRow(checklist, letter), `the stated range ${range} matches its rows`);
+            assert.deepEqual(ids(knowledge, /^\| (K-Q\d+) \|/gm), upTo('K-Q', 10), 'the assistant rationale rows');
+            const caseRanges = rangeTexts.flatMap(text => [...text.matchAll(/`CAL-1`[…–]`CAL-(\d+)`/g)]);
+            assert.ok(caseRanges.length >= 3, 'tripwire: the calibration range is stated');
+            const workedCases = ids(calibration, /^## (CAL-\d+) /gm);
+            for (const [range, last] of caseRanges)
+                assert.deepEqual(workedCases, upTo('CAL-', Number(last)), `the stated range ${range} matches the worked cases`);
+            for (const doc of gate.match(/\.claude\/docs\/[\w.-]+\.md/g)) assert.ok(fs.existsSync(path.join(REPO_ROOT, ...doc.split('/'))), `${doc} exists`);
+            // The rules the gate exists for, stated as rules: meaning over words, per-language evidence, strong models untouched
+            assert.match(gate, /Code NEVER chooses a tool, group, intent or route by matching words, keywords or patterns/);
+            assert.match(gate, /Each language is an eval slice with its own threshold/);
+            assert.match(gate, /NEVER shape the shared prompt or tools around the weakest model/);
         }
     }
 ];

@@ -33,6 +33,10 @@ if ((require.main === module || !require.main) && require('./lib/framework-runti
  * the JSON context envelope. A sub-agent spawn is its own scope; a compaction report delivers at once
  * and absorbs the boundary the host writes after it (`deliverWithCompaction`).
  *
+ * Word lists cannot cover every language, synonym or typo, and this file does not try: the carrier that works for any
+ * language is the one always-on line in `quality-skill-routing`, which leaves the judgement to the model. Do not answer a
+ * missed prompt by adding translated keywords here.
+ *
  * Accelerator only: the same protocol reaches the model through the `ai-feature-gate` convention class
  * (file-convention-inject.cjs, static table + `--lookup`) and the review skill. A false negative falls back
  * to those; a false positive costs one short directive per window. Advisory plaintext; always exit 0.

@@ -2,7 +2,7 @@
 
 > **Role:** calibration set for `ai-engineering-review-checklist.md` (check IDs, P0–P4 map, escalation rules), `SYNC:ai-engineering-gate` (`AE-*`) and `SYNC:ai-feature-framing-gate` (`AF-*`). Each case states the situation, the evidence a reviewer must gather, the findings a correct review produces (check ID and severity), what is NOT a finding, and what would change the verdict. Use it to calibrate severity before a review, and as the fixture set for evaluating review output.
 >
-> **Id spaces.** Cases are `CAL-1`–`CAL-15`. A bare `A1`–`N10` (for example `B6`, `C7`) is always a CHECK id from `ai-engineering-review-checklist.md`, which owns severity; `K-<letter><n>` rows belong to the knowledge catalog and are rationale pointers only. Cite a case as `CAL-<n>`, never `C<n>`.
+> **Id spaces.** Cases are `CAL-1`–`CAL-18`. A bare `A1`–`N16`, `Q1`–`Q15` or `T1`–`T15` (for example `B6`, `C7`) is always a CHECK id from `ai-engineering-review-checklist.md`, which owns severity; `K-<letter><n>` rows belong to the knowledge catalog and are rationale pointers only. Cite a case as `CAL-<n>`, never `C<n>`.
 >
 > **Both directions matter.** Half of these cases are false positives or de-escalations. A review that flags every model-ID literal and every missing test is as wrong as one that misses an unescaped `innerHTML`. Read the case nearest your finding before you file it; read `.claude/docs/ai-engineering-review-checklist.md` §0.3 when a severity needs escalating or de-escalating.
 >
@@ -369,6 +369,62 @@ def send_receipt(order_id, email):
 **What would change the verdict.** A measured gate with a tested skip branch plus a claim-support check bring B to a P2 eval gap; dropping "hallucination-free" and reporting rates closes `J13`. Sending A's summary to customers, or acting on it, gives it B's treatment.
 
 **Fix shape.** Rerank and threshold in code, with the threshold set from the eval; check sufficiency and abstain or escalate when it fails; check each claim against its source; add unanswerable and near-miss eval rows; report wrong-answer and abstention rates; state limits instead of accuracy promises.
+
+---
+
+## CAL-16 — Keyword tool router in front of a multilingual assistant (true positive)
+
+**Situation.** A back-office assistant has 120 tools. Before each model call, code matches the user's message against a keyword list per module and sends only the matching modules' tools; with no match it sends all 120. The product is used in three countries and the lists are in English.
+
+**Evidence to gather.** The router and its word lists · what reaches the model when nothing or only part matches · the languages users write in · whether the model can ask for more tools · eval results per language.
+
+**Expected findings.**
+
+| ID | Severity | Why |
+| --- | --- | --- |
+| `Q4` | P1 | The code decides by the user's words. Other languages, synonyms and follow-ups miss, and a partial match hides the needed tool with no way back. |
+| `Q3` | P2 | The no-match path sends the whole catalog; nothing counts its tokens. |
+| `Q7` | P1 | Three countries, no result per language. |
+
+**NOT a finding.** The wish to send fewer tools: that is right, only the method is wrong.
+
+**What would change the verdict.** A per-language eval with no loss and a tool-search path the model can use when the router misses lowers `Q4` to P2.
+
+**Fix shape.** Filter by role, then keep a small core loaded, describe the groups in the prompt and let the model search with its own query. Do not add keyword lists for more languages.
+
+---
+
+## CAL-17 — Code that narrows tools by facts (false positive twin of CAL-16)
+
+**Situation.** An assistant sends the tools allowed for the user's role, plus those of the screen the user is on. A `/report` command typed or clicked by the user loads the reporting group. The model can search for any other tool the role allows.
+
+**Evidence to gather.** The filter's inputs · the search path · whether a command is an explicit choice or guessed from prose.
+
+**Expected findings.** None under `Q4`: role, screen and an explicit command are facts, not a reading of the user's words, and nothing the role allows is out of reach.
+
+**What would change the verdict.** Without the search path, a request about another screen is stuck: `Q5` P2. Guessing the command from free text makes it CAL-16.
+
+---
+
+## CAL-18 — One prompt for a frontier model and a small local model
+
+**Situation A.** To support an on-premise 8B model, the team rewrites the shared system prompt and tool descriptions in short steps and turns off parallel calls for every model. One eval runs, on the hosted model, before the change.
+
+**Situation B.** The small model has its own profile: six tools, guided steps, constrained output, no write tools. A test compares the strong profile's rendered prompt and tool payload before and after, and they are identical.
+
+**Expected findings.**
+
+| ID | Severity | Why |
+| --- | --- | --- |
+| `F1` | P1 (A) | The shared prompt and tool descriptions changed after the only eval run, so nothing measures the change on either model. |
+| `Q9` | P2 (A) | The strong model now works from text and limits chosen for the weak one. P1 if its eval drops. Report it once, with `F1`. |
+| `Q11` | P1 (A) | The small model keeps the same write tools with no result of its own. |
+
+**NOT a finding.** In B, the smaller scope: a declared limit is the right trade.
+
+**What would change the verdict.** In A, a rerun of the strong model's eval with no drop closes `F1` and `Q9` for that model; `Q11` stays until the small model has its own result.
+
+**Fix shape.** One shared contract, one profile per model, a payload test for the strong profile, and scope that follows each model's measured result.
 
 ---
 

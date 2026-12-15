@@ -5,7 +5,7 @@ feature_code: TRV
 entities: [TestLayer, CoverageRow, TestFinding, TestReviewVerdict, ProjectTestRule]
 status: active
 owner: Framework maintainers
-last_updated: '2026-11-17'
+last_updated: '2026-12-15'
 scope_mode: FRAMEWORK-LIBRARY
 roadmap: null
 milestone_id: null
@@ -32,7 +32,7 @@ roadmap_status: null
 
 ## 1. Overview
 
-Every time the assistant reviews a change — a focused diff, a risky change set, a whole branch before it is marked ready, a pull request or a single commit — it also reviews the tests of that change. One test review owns that job. It maps each changed behavior to the tests that cover it at every test layer the project uses (unit, integration, end-to-end, performance and seed data), judges whether those tests would fail when the behavior breaks, flags patterns that make tests flaky, and checks that the specification, the tests and the code still agree. Each layer is judged by its own review owner; the test review decides which layers a change needs and merges their findings. A pull request records the test review's verdict and the specification sync result, so a reviewer can see that untested or weakly tested behavior did not slip through. A new project gets the same review wired into its quality harness from its first foundation, and a project can add its own test rules on top without changing the framework.
+Every time the assistant reviews a change — a focused diff, a risky change set, a whole branch before it is marked ready, a pull request or a single commit — it also reviews the tests of that change. One test review owns that job. It maps each changed behavior to the tests that cover it at every test layer the project uses (unit, integration, end-to-end, performance, seed data and, for a feature that calls a model, evals), judges whether those tests would fail when the behavior breaks, flags patterns that make tests flaky, and checks that the specification, the tests and the code still agree. Each layer is judged by its own review owner; the test review decides which layers a change needs and merges their findings. A pull request records the test review's verdict and the specification sync result, so a reviewer can see that untested or weakly tested behavior did not slip through. A new project gets the same review wired into its quality harness from its first foundation, and a project can add its own test rules on top without changing the framework.
 
 Large-idea decomposition: not applicable. The capability has one outcome — every review path reviews the tests of the change — and ships as one slice.
 
@@ -43,7 +43,7 @@ Large-idea decomposition: not applicable. The capability has one outcome — eve
 | Term               | Definition                                                                                                                                                                                        | Context                                                                 |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
 | Test review        | The review of a change's tests: coverage of each changed behavior at each applicable layer, and the quality of the covering tests                                                                 | Owned by one review; every review entry point reaches it                |
-| Test layer         | One kind of test the project uses: unit, integration, end-to-end, performance or seed data                                                                                                        | A layer is applicable only with evidence of its runner or configuration |
+| Test layer         | One kind of test the project uses: unit, integration, end-to-end, performance, seed data, or evals for a feature that calls a model                                                                 | A layer is applicable only with evidence of its runner or configuration |
 | Layer review owner | The review that judges one layer in depth; the test review judges unit tests itself                                                                                                               | Each layer has exactly one owner                                        |
 | Review entry point | A review the developer starts: changes review, the multi-reviewer review workflow, the final branch review, the pull-request route or the commit review                                           | Each must reach the test review                                         |
 | Coverage row       | One changed behavior mapped to its covering test at each applicable layer, or to a named gap                                                                                                      | The unit of the coverage matrix                                         |
@@ -77,7 +77,7 @@ Large-idea decomposition: not applicable. The capability has one outcome — eve
 
 **Acceptance Criteria:**
 
-- **AC-TRV-04** — **Given** the five test layers **When** the test review routes a change **Then** unit tests are judged by the test review itself and integration, end-to-end, performance and seed-data tests by their own review modes, each of which exists
+- **AC-TRV-04** — **Given** the six test layers **When** the test review routes a change **Then** unit tests are judged by the test review itself, integration, end-to-end, performance and seed-data tests by their own review modes, each of which exists, and evals by the AI review only when the feature calls a model
 - **AC-TRV-05** — **Given** a layer the project does not use **When** the test review runs **Then** that layer records not applicable with the evidence, never a pass
 
 ### US-TRV-03: Tests are judged for quality, not only presence
@@ -161,7 +161,7 @@ IF a review entry point routes test layers itself instead of reaching the test r
 
 ### BR-TRV-03: Every test layer has a review owner [HARD]
 
-**Statement:** Unit tests are judged by the test review itself; integration, end-to-end, performance and seed-data tests by their own review modes. A layer applies only with evidence of its runner or configuration; otherwise it records not applicable with that evidence.
+**Statement:** Unit tests are judged by the test review itself; integration, end-to-end, performance and seed-data tests by their own review modes; evals by the AI review, and only when the feature calls a model and the change alters its prompt, model, tools, retrieval or eval set. A layer applies only with evidence of its runner or configuration; otherwise it records not applicable with that evidence.
 
 ### BR-TRV-04: Coverage is mapped per changed behavior and per layer [HARD]
 
@@ -211,7 +211,7 @@ erDiagram
 
 ### Entity: TestLayer
 
-A kind of test the project uses: unit, integration, end-to-end, performance or seed data. Has an applicability (applicable with evidence, or not applicable with evidence) and exactly one review owner.
+A kind of test the project uses: unit, integration, end-to-end, performance, seed data, or evals for a feature that calls a model. Has an applicability (applicable with evidence, or not applicable with evidence) and exactly one review owner.
 
 ### Entity: CoverageRow
 
@@ -397,6 +397,7 @@ Given the test review's routing table
 When a maintainer follows each layer's row
 Then unit tests are judged by the test review's own unit gates
 And integration, end-to-end, performance and seed-data rows each lead to an existing review mode of their owner
+And the evals row leads to the AI review and applies only when the feature calls a model
 And a layer without evidence of a runner records not applicable, never a pass
 ```
 
@@ -405,19 +406,20 @@ And a layer without evidence of a runner records not applicable, never a pass
 | Dimension               | Expectation                     |
 | ----------------------- | ------------------------------- |
 | **UI**                  | Not applicable                  |
-| **System behavior**     | Five rows, five existing owners |
+| **System behavior**     | Six rows, six existing owners   |
 | **Business data state** | Each owner's review mode exists |
 | **Data shown on UI**    | Not applicable                  |
 
 **Acceptance Criteria:**
 
 - ✅ Every row resolves to an existing review mode.
+- ✅ The evals row routes to the AI review's read-only mode and applies only to a feature that calls a model.
 - ❌ A row whose owner has no review mode fails the case.
 
 **Test Data:** The routing table and the owners' review-mode guidance.
 
 ```yaml
-inputDomain: 'the five test layers: unit, integration, end-to-end, performance, seed data'
+inputDomain: 'the six test layers: unit, integration, end-to-end, performance, seed data, evals'
 invariant: 'for ALL layers exactly one owner judges it, and that owner has a static review mode'
 boundaryCounterCase: 'the unit row points to the test review itself, which counts as its owner'
 ```
@@ -427,7 +429,7 @@ boundaryCounterCase: 'the unit row points to the test review itself, which count
 <!-- machine-only carrier — ignore when reading as BA/QA -->
 
 > **Evidence:** `[Source: constraint/skills/test-review]`
-> **Related Behaviors:** `constraint/skills/e2e-test`, `constraint/skills/integration-test`, `constraint/skills/performance-test`, `constraint/skills/seed-test-data`
+> **Related Behaviors:** `constraint/skills/e2e-test`, `constraint/skills/integration-test`, `constraint/skills/performance-test`, `constraint/skills/seed-test-data`, `constraint/skills/ai-engineering-review`
 > **CoveredBy:** `.claude/hooks/tests/suites/test-review-gate.test.cjs::TC-TRV-003` · **Status:** Tested
 
 ### Quality Tests

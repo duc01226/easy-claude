@@ -2,14 +2,14 @@
 
 > **How to read cheaply — by section.** List sections by searching this file for headings that start with `## ` (Grep tool, or `rg -n "^## "`). The dedicated reviewer reads it whole; anyone else reads §0 (§0.1 context, §0.2 evidence, §0.3 severity) plus ONLY the sweep for the surface at hand.
 > - Sweeps with check ids: §A `A1`–`A13` prompt and model contract · §B `B1`–`B13` security · §C `C1`–`C14` agent and tool design · §D `D1`–`D11` context and retrieval · §E `E1`–`E14` reliability and cost · §F `F1`–`F13` evaluation · §G `G1`–`G12` observability · §H `H1`–`H13` data and governance · §I `I1`–`I13` human experience
-> - Conditional, only when the surface exists: §J `J1`–`J9` RAG · §K `K1`–`K10` agents, multi-agent and MCP · §L `L1`–`L11` fine-tuning, ML, supply chain, multimodal
-> - By mode: plan review → §M · test review → §N · report shape → §O · short on time → §P (10 checks). Deep rationale: `.claude/docs/ai-engineering-knowledge.md`, by section; severity calibration: `.claude/docs/ai-engineering-calibration.md`, by case (`CAL-<n>`). **Id spaces:** this file owns check ids `A1`–`N10` and the severity of every finding; knowledge rows are `K-<letter><n>` (rationale pointers only, no severity); calibration cases are `CAL-<n>`; a finding cites clause + check id + `file:line`.
+> - Conditional, only when the surface exists: §J `J1`–`J13` RAG · §K `K1`–`K13` agents, multi-agent and MCP · §L `L1`–`L12` fine-tuning, ML, supply chain, multimodal · §Q `Q1`–`Q15` assistants that choose between tools, with the tool quality card `T1`–`T15`
+> - By mode: plan review → §M · test review → §N · report shape → §O · short on time → §P (10 checks). Deep rationale: `.claude/docs/ai-engineering-knowledge.md`, by section; severity calibration: `.claude/docs/ai-engineering-calibration.md`, by case (`CAL-<n>`). **Id spaces:** this file owns check ids `A1`–`N16`, `Q1`–`Q15` and `T1`–`T15` and the severity of every finding; knowledge rows are `K-<letter><n>` (rationale pointers only, no severity); calibration cases are `CAL-<n>`; a finding cites clause + check id + `file:line`.
 
-> **Role:** the **executable review procedure** for any plan, diff or artifact that carries an AI feature — LLM calls, prompts, agents, tool use, RAG, MCP, evals, guardrails, fine-tuned or classical ML. Every check has a stable ID, a detection signal you can grep or read, a default severity, the clause it enforces, and the case where it is a false positive. Owns the REVIEW PROCEDURE (§0), the CHECK CATALOG (§A–§L), the PLAN questions (§M), the TEST questions (§N), the REPORT FORMAT (§O) and the QUICK TRIAGE (§P). Owns NO design reasoning — the deep catalog (principles, best and bad practice, sources) is `.claude/docs/ai-engineering-knowledge.md`, addressed here by section letter only.
+> **Role:** the **executable review procedure** for any plan, diff or artifact that carries an AI feature — LLM calls, prompts, agents, tool use, RAG, MCP, evals, guardrails, fine-tuned or classical ML. Every check has a stable ID, a detection signal you can grep or read, a default severity, the clause it enforces, and the case where it is a false positive. Owns the REVIEW PROCEDURE (§0), the CHECK CATALOG (§A–§L, §Q), the PLAN questions (§M), the TEST questions (§N), the REPORT FORMAT (§O), the QUICK TRIAGE (§P) and the TOOL QUALITY CARD (§Q). Owns NO design reasoning — the deep catalog (principles, best and bad practice, sources) is `.claude/docs/ai-engineering-knowledge.md`, addressed here by section letter only.
 >
 > **Consumed by:** any skill or agent that carries an inline `SYNC:ai-review-checklist` block — grep that tag for the current set. A carrier belongs on the list ONLY if it carries the block; NEVER add an aspirational consumer.
 >
-> **Drift-guard:** this file is AUTHORITATIVE for check IDs `A1`…`L11`, the P0–P4 map and the report format. The clause texts live in their own single sources — NEVER duplicate them here: `AF-1`–`AF-6` in `SYNC:ai-feature-framing-gate`, `AE-1.1`–`AE-9.4` in `SYNC:ai-engineering-gate`, `AR-1`–`AR-6` in `SYNC:ai-review-checklist` (all in `.claude/skills/shared/sync-inline-versions.md`). On any change here, grep `ai-engineering-review-checklist` and update every consuming carrier.
+> **Drift-guard:** this file is AUTHORITATIVE for check IDs `A1`…`L12`, `Q1`…`Q15`, `T1`…`T15`, the P0–P4 map and the report format. The clause texts live in their own single sources — NEVER duplicate them here: `AF-1`–`AF-6` in `SYNC:ai-feature-framing-gate`, `AE-1.1`–`AE-9.4` in `SYNC:ai-engineering-gate`, `AS-1`–`AS-8` in `SYNC:ai-assistant-gate`, `AR-1`–`AR-6` in `SYNC:ai-review-checklist` (all in `.claude/skills/shared/sync-inline-versions.md`). On any change here, grep `ai-engineering-review-checklist` and update every consuming carrier.
 >
 > **Three questions, no overlap.** `AF-*` ask _"should this AI feature exist, and how will we know it works?"_ (plan time). `AE-*` ask _"does the implementation meet the engineering floor?"_ (pass/fail clauses). This checklist asks _"did the review actually LOOK at every AI surface, with evidence, and rank it?"_ — procedure and evidence contract, not a third set of rules. Where a check restates a clause or a UI/security-audit finding, report the defect ONCE.
 >
@@ -30,8 +30,8 @@
 - **Context first (§0.1).** AI-surface map, autonomy level, data sensitivity, users, environment, project policy. Fewer than four known → say so and mark affected findings low confidence.
 - **Evidence or nothing (§0.2).** Cite `file:line`; NEVER invent a cost, latency or accuracy number; runtime-only claims are `NOT VERIFIABLE` without eval or trace output.
 - **Severity is consequence (§0.3).** P0 blocks ship · P1 fix before release · P2 next iteration · P3 later · P4 note; escalation and de-escalation rules are explicit and evidence-gated.
-- **Sweeps in order:** §A prompt & model contract → §B security & safety → §C agent & tool design → §D context & retrieval → §E reliability & cost → §F evaluation & testing → §G observability & operations → §H data, privacy & governance → §I human experience → **§J RAG · §K agent/multi-agent & MCP · §L fine-tune, ML, supply chain, multimodal (conditional)** → §M plan questions → §N test questions → §O report → §P triage.
-- **Calibrate before judging:** worked true-positive and false-positive cases live in `.claude/docs/ai-engineering-calibration.md` (cases `CAL-1`–`CAL-15`) — read it when a finding's severity or existence is unclear.
+- **Sweeps in order:** §A prompt & model contract → §B security & safety → §C agent & tool design → §D context & retrieval → §E reliability & cost → §F evaluation & testing → §G observability & operations → §H data, privacy & governance → §I human experience → **§J RAG · §K agent/multi-agent & MCP · §L fine-tune, ML, supply chain, multimodal · §Q assistants and tool quality (conditional)** → §M plan questions → §N test questions → §O report → §P triage.
+- **Calibrate before judging:** worked true-positive and false-positive cases live in `.claude/docs/ai-engineering-calibration.md` (cases `CAL-1`–`CAL-18`) — read it when a finding's severity or existence is unclear.
 - **No time?** Run §P (10 checks) — it catches the majority of serious defects.
 
 ## Contents
@@ -54,6 +54,7 @@
 - [N. Test-Review Questions](#n-test-review-questions-what-tests-of-an-ai-feature-must-contain-to-protect-intent)
 - [O. Report Output Format](#o-report-output-format)
 - [P. Quick Triage Pass (10 checks)](#p-quick-triage-pass-10-checks)
+- [Q. Assistant Sweep & Tool Quality Card](#q-assistant-sweep--tool-quality-card-apply-if-an-assistant-or-agent-chooses-between-tools-or-serves-open-ended-requests)
 - [Closing Reminders](#closing-reminders)
 ---
 
@@ -110,8 +111,9 @@ Assign the consequence FIRST with the P-level definition, then translate to the 
 
 | Mode | Evidence | What the review produces |
 | --- | --- | --- |
-| **Code** (default) | `file:line` in diff and the surrounding call graph; tests; config | Findings per check ID; §A–§L sweeps; AI Gate Report |
+| **Code** (default) | `file:line` in diff and the surrounding call graph; tests; config | Findings per check ID; §A–§L and §Q sweeps; AI Gate Report |
 | **Plan** | Plan section, ADRs, design notes; no runtime | Plan gaps per `AF-*` clause via §M; the sweeps become "does the plan state a control for this?"; runtime claims are `NOT VERIFIABLE`; a missing element for an irreversible or high-impact action is P1 |
+| **Audit** | A whole existing assistant: its tools, prompts, profiles, evals and traces, not a diff | The §Q audit tables, all sweeps, AI Gate Report |
 | **Plan vs code** | Both | A code path the plan never mentions (new tool, new data source, new sink) is a finding; a plan promise the code does not implement is a finding |
 
 Before the sweeps expand each changed file to the AI surface it belongs to (call site → prompt → tools → sinks → data sources) and review the surface WHOLE. A prompt file, tool schema, model constant or retriever config changes behavior of every call site that reads it; state the sample when many consume it.
@@ -175,7 +177,7 @@ Before the sweeps expand each changed file to the AI surface it belongs to (call
 | C5 | Tools never trust model-supplied identity or tenant arguments | Tool signature `user_id`/`tenant_id`/`account` filled by the model and used without an authz check | P0 | AE-2.5, AE-3.2 | Value is overwritten from the authenticated session before use |
 | C6 | Irreversible or high-impact actions need approval or are reversible | delete, drop, pay, send, publish, deploy, permission change reachable with no confirm, dry-run, soft-delete or undo; agent pointed at production | P0 | AE-3.4 | Action is reversible and logged, or approval is enforced in the executor |
 | C7 | Approval shows the real action and is not bypassed | `auto_approve=True`, `--yolo`, `bypassPermissions`, `requires_approval=False`; approval text authored by the model; approval asked after the side effect | P1 | AE-3.4 | Bypass exists only inside a disposable sandbox |
-| C8 | Tool contracts are model-usable: verb-noun names, descriptions with when-not-to-use, typed schemas, enums | One-line descriptions; `{"type":"string"}` for ids and enums; one `args` blob; near-duplicate tool names; more than ~15 tools in one agent | P2 | AE-3.3 | Tool set is small and covered by an agent eval |
+| C8 | Tool contracts are model-usable: verb-noun names, descriptions with when-not-to-use, typed schemas, enums | One-line descriptions; `{"type":"string"}` for ids and enums; one `args` blob; near-duplicate tool names; more than ~15 tools loaded at once (see Q3 for the fix) | P2 | AE-3.3 | Tool set is small and covered by an agent eval |
 | C9 | Tool results are bounded and paginated | No `limit`/`cursor`/`max_chars`; whole file or unfiltered `SELECT` returned; silent truncation with no marker | P2 | AE-3.3, AE-4.1 | Results are inherently small and fixed |
 | C10 | Tool errors are actionable and leak nothing | Bare `raise` kills the loop; `return "error"`; `str(e)` with paths, SQL or tokens sent to the model; error returned as success | P2 | AE-3.3, AE-5.2 | Errors are mapped centrally to typed error results |
 | C11 | Side-effecting tools are idempotent or take an idempotency key | `send_*`/`create_*`/`charge_*` with no key, natural-key upsert or check-then-act; retry wrapper or resume-from-checkpoint around a POSTing tool | P1 | AE-3.3, AE-5.1 | Provider or downstream dedupes on a business key (cite it) |
@@ -399,7 +401,7 @@ A plan that creates or changes an AI surface must state the items below **per AI
 | AF-5 Data & trust boundaries | What data reaches the model and the provider; every untrusted content source; every output sink; the trifecta analysis; tenant and permission boundaries; provider terms and region `[LEGAL-OWNER]` | No data-flow diagram; sinks unlisted; no trifecta or rule-of-two analysis |
 | AF-6 Operate | Cost, latency and token budget per request and per user; observability fields; prompt and model versioning; kill switch and rollback; provider-outage behavior; a named owner | No budget; no kill switch; rollback means redeploy; no owner |
 
-Per AI phase also require: **model + pinned version + fallback**, **eval + baseline**, **cost/latency budget**, **failure modes + fallback**, **autonomy + approval**, **data flow + sinks**, **rollout + kill switch + owner**, and for RAG **why retrieval + its evidence gate** (J10–J12). Additionally: `AR` sweeps become questions — is there a threat model naming injection sources and the worst tool call (B1–B3)? which model IDs and are they current and pinned (A9–A10, verified per §0.2)? which tools with which credentials (C3–C6)? which caches, memories and indexes hold whose data, and how does erasure reach them (D7–D9, H5)? which named test protects each invariant (§N)? Ask the plan about a `[LEGAL-OWNER]` item only to confirm a decision is recorded.
+Per AI phase also require: **model + pinned version + fallback**, **eval + baseline**, **cost/latency budget**, **failure modes + fallback**, **autonomy + approval**, **data flow + sinks**, **rollout + kill switch + owner**, for RAG **why retrieval + its evidence gate** (J10–J12), and for an assistant that chooses between tools **capability map + tool groups and token cost + languages + model profiles + case matrix** (§Q, `AS-1`–`AS-8`). Additionally: `AR` sweeps become questions — is there a threat model naming injection sources and the worst tool call (B1–B3)? which model IDs and are they current and pinned (A9–A10, verified per §0.2)? which tools with which credentials (C3–C6)? which caches, memories and indexes hold whose data, and how does erasure reach them (D7–D9, H5)? which named test protects each invariant (§N)? Ask the plan about a `[LEGAL-OWNER]` item only to confirm a decision is recorded.
 
 ---
 
@@ -422,6 +424,7 @@ Per AI phase also require: **model + pinned version + fallback**, **eval + basel
 | N13 | Does CI fail on regression and does a change to prompts, model IDs, tool schemas, retriever or embedding config trigger the eval job? | Eval job exists but never gates | AE-6.1 |
 | N14 | Are tests isolated — fresh state per trial, no shared cache or database — and free of real secrets or PII in cassettes? | Shared temp state; keys in fixtures | AE-6.2, AE-8.2 |
 | N15 | For RAG, do evals include unanswerable, out-of-corpus and near-miss queries, test the gate's skip branch, and report wrong-answer, unsupported-claim and abstention rates separately? | One blended score; no case where abstaining is correct | AE-4.4, AE-6.1 |
+| N16 | For an assistant, does every family in `.claude/docs/ai-assistant-cases.md` have a test, an owner or a reason, per language and model profile, with reads graded on facts? | Happy requests in one language on one model; only final state graded | AS-4, AS-7, AS-8 |
 
 ---
 
@@ -430,7 +433,7 @@ Per AI phase also require: **model + pinned version + fallback**, **eval + basel
 Write ONE report at the path the consuming skill names (default under `tmp/reports/`), appended per surface as each is finished — never held for a final batch write.
 
 ```markdown
-# AI-Engineering Review — [Feature / Change] — [Date] — [code | plan | plan-vs-code]
+# AI-Engineering Review — [Feature / Change] — [Date] — [code | plan | plan-vs-code | audit]
 
 ## Context
 Surfaces · Autonomy level · Data sensitivity · Users and tenancy · Environment · Model and provider (verified per §0.2, URLs) · Project policy read
@@ -452,6 +455,7 @@ Known gaps: [what was unavailable, and which findings are therefore low confiden
 | --- | --- | --- |
 | AF-1 … AF-6 (plan mode, or code mode where the plan is available) | | |
 | AE-1.1 … AE-9.4 (one row per clause) | | |
+| AS-1 … AS-8 (one row per clause; one `N/A` row with the reason when no assistant is involved) | | |
 | AR-1 … AR-6 (context, evidence, severity, sweeps, report, triage) | | |
 
 ## Findings
@@ -485,7 +489,8 @@ Known gaps: [what was unavailable, and which findings are therefore low confiden
 | G Observability & operations | 12 | | | | |
 | H Data, privacy & governance | 13 | | | | |
 | I Human experience | 13 | | | | |
-| J RAG · K Agent & MCP · L ML & supply chain (conditional) | 13 · 10 · 11 | | | | |
+| J RAG · K Agent & MCP · L ML & supply chain (conditional) | 13 · 13 · 12 | | | | |
+| Q Assistant · T Tool card (conditional) | 15 · 15 per tool | | | | |
 ```
 
 Rules: a clean sweep says "no issues found"; a status of `PASS` needs its evidence cell filled; the top-10 cap applies to P2 and below; any P0 caps the verdict at **Do not ship**; a `[LEGAL-OWNER]` finding appears as a question to the owner, never as a legal conclusion.
@@ -507,6 +512,70 @@ When a full review is not possible, run only these. They catch the majority of s
 9. Is every call traceable without raw PII, and is there a kill switch? _(G1, G2, G6)_
 10. Can the user correct, undo, see limits and reach a human — and is the AI labelled? _(I1, I5, I6, H8)_
 
+For an assistant that chooses between tools, add three: does code match the user's words (Q4), does every supported language have its own result (Q7), and what happens when no tool fits (Q2)?
+
+---
+
+## Q. Assistant Sweep & Tool Quality Card _(apply if an assistant or agent chooses between tools or serves open-ended requests)_
+
+Clauses `AS-1`–`AS-8`: `.claude/skills/shared/protocols/ai-assistant-gate.md`. Rationale and sources: `.claude/docs/ai-engineering-knowledge.md` §Q. Test cases: `.claude/docs/ai-assistant-cases.md`. A single model call or fixed workflow that does neither is `N/A`.
+
+**Think:** take a real user who writes in another language, uses the wrong word and has fewer rights than you expect — which tool does the assistant reach, what does it send, and how does that user learn when it cannot help?
+
+| ID | Check | Detection signal | Sev | Clause | Not a finding when |
+| --- | --- | --- | --- | --- | --- |
+| Q1 | A capability map covers each user group and job in the declared scope; an assistant that claims the whole product also has a check that flags a new action with no row | "The user can ask anything"; no list by role; tools generated from an API with no job behind them | P2 | AS-1 | The assistant's job is one named task |
+| Q2 | Unsupported requests have a designed answer: cannot do it, what it can do, next step | No branch or prompt rule for "no tool"; no case that expects a refusal or hand-off | P2 | AS-1 | — |
+| Q3 | Tool definitions are counted and their effect measured; a set that hurts selection or crowds the context loads on demand from described groups with a small core | Every definition in the model's context on every call; no token count; no groups; more than ~15-20 tools loaded at once (report once with C8) | P2 (P1 when an eval shows wrong picks or the definitions crowd out the conversation) | AS-2 | The set is small, an eval shows no loss at this size, or the request carries every definition but the provider defers them out of the context |
+| Q4 | No code picks a tool, group, intent or route by matching the user's words | Keyword lists, regexes, `includes(`/`contains(`/`startsWith(` or an intent dictionary run on the user's message; one keyword list per language | P1 | AS-3 | The match reads an explicit command or button, or only adds protection (stop, opt out, crisis hand-off) or a hint, hides no tool and is not the only detector (CAL-17) |
+| Q5 | Tool search can recover | Raw user text passed as the search query; an empty result ends the run or loads the whole catalog into the context; the model cannot see the groups; only the last message is used | P2 | AS-3 | — |
+| Q6 | The system prompt says what each turn must achieve, the groups, ask-or-act and confirmation rules, honesty and language, and describes only reachable tools; date, time zone, user and screen are supplied | A manual per tool in the system prompt; tools named that this user or turn does not have; no rule for when to ask; the model must guess today's date | P2 | AS-6 | The prompt is deliberately brief and its evals pass |
+| Q7 | Each supported language has its own eval slice and threshold | Cases in one language for a product used in several; one blended score | P1 in a launched language, else P2 | AS-4 | Single-language product, stated |
+| Q8 | The language and format of each argument are stated and checked | No rule for names, search text, enums, dates, numbers or time zone; search text in the user's language only, over data in another; no case that asks in one language for a value stored in another | P2 | AS-4 | Arguments are IDs the app supplies |
+| Q9 | Shared prompts and tools are not reduced to the weakest supported model | Text "simplified" or parallel calls switched off for every model because of one; one payload for models of very different strength with no eval per model | P2 (P1 when the strong model's eval drops) | AS-7 | One model, or an eval shows no loss on the strong one |
+| Q10 | A weak-model change cannot alter the strong profile unseen | No snapshot or hash test of the rendered prompt and tool payload per profile, and no eval run | P2 | AS-7 | One profile |
+| Q11 | A model's scope and authority match its measured result, a local profile never reaches a hosted provider unseen, and a model you host meets a stated speed and load target | Same write tools for an unevaluated or failing model; a hosted fallback configured for an on-premise deployment; no latency or concurrency result from the real hardware (P2) | P1 | AS-7 | The data policy allows the fallback and says so |
+| Q12 | Reads are graded on expected facts and writes on final state | A grader that only inspects the database; a wrong read answer cannot fail | P2 (P1 for pay, legal, medical or safety answers) | AS-8 | — |
+| Q13 | Every family of the case catalog is tested, planned or `N/A`, and a tested family names the cases it left out | Only happy requests plus injection; no mid-task correction, duplicate match, partial failure, double submit or "no tool" case | P2 | AS-8 | — |
+| Q14 | Limits fit together; waiting for approval does not use up the run's time, and a late approval is checked again | Approval inside the run's wall clock; an approval with no expiry; the stored payload runs with no new check of rights and record; a token budget that cannot fit the cost cap | P2 (P1 when a stale approval can act) | AS-8 | — |
+| Q15 | The trace shows which tools were offered, searched and chosen | Only executed calls are logged, so a hidden tool looks like a model mistake | P2 | AS-8 | All tools are always loaded |
+
+### Tool quality card
+
+Run it on every tool for an audit, or on the tools the change touches. All rows enforce `AS-5`; default severity P2, raised by consequence (§0.3). Where a row repeats a §C check, report it once under the §C id.
+
+| ID | A good tool | Failing sign | Not a finding when |
+| --- | --- | --- | --- |
+| T1 | **Search fits the data:** free text plus typed filters, sort and paging; full-text, typo-tolerant, semantic or a mix chosen by the data and measured; the description says which | "List all" is the only way to find a record; exact match on names; semantic search for codes or IDs | The set is small and fixed |
+| T2 | **Search works in every supported language:** word splitting for languages without spaces, with or without accents, other scripts | Default text index on multilingual data; no test query per language | Single-language data |
+| T3 | **Names resolve to records:** returns candidates with the fields that tell them apart | The model is told to supply an ID it has no way to get; the first match wins | The app supplies the ID |
+| T4 | **Totals come from the tool:** count, sum, group, rank, trend over the full set | The model adds up or ranks returned rows | — |
+| T5 | **One result envelope:** items, total (or "more exist" when an exact count is not available), returned, next page, filters applied, data time | A different shape per tool; no sign that more exist; truncation without a marker (C9) | Single-record read |
+| T6 | **Empty results help:** which filters applied and what to try; for permissions the same notice every time ("results cover only what you may see") | A bare `[]`; a filter effect reported as "none"; a notice that appears only when something was hidden, which reveals it | — |
+| T7 | **Values explain themselves:** ID plus label, enum code plus meaning, unit, currency, time zone, and a link to the record built by the tool | Raw codes; amounts with no currency; timestamps with no zone; a link the model has to invent | — |
+| T8 | **Size is a choice:** short and detailed modes; only useful fields; format picked by eval | Whole records for every call; nested payloads the model never uses (D2) | The result is small |
+| T9 | **Output has a contract:** a declared schema, tested, versioned | Shape known only from code; a field renamed with no failing test | — |
+| T10 | **The description teaches use:** when, when not, what runs first, what usually follows, how it differs from its nearest neighbour | One line; two tools a person could not tell apart (C8) | — |
+| T11 | **Errors lead to a fix:** field, allowed values, whether to retry; invalid, not found, not allowed and conflict are different | One generic failure; a missing right for an action or record type reported as "not found"; a refusal that confirms one hidden record exists (C10) | A single record the user may not see reads "not found or no access" |
+| T12 | **Writes are safe to automate:** idempotent, return the new state, detect a changed record, cap bulk size, preview when destructive (C6, C11) | Returns only "ok"; last write wins; no cap on an ID list | — |
+| T13 | **Batch lookup:** one call takes many IDs, with a result per ID | One call per row in a loop | Callers never need more than one |
+| T14 | **Behaviour labels:** read, write, destructive, safe to repeat; the app uses them for confirmation | The app guesses from the name; labels from an outside server trusted as a control | — |
+| T15 | **Measured:** picked when needed, not picked when not, valid arguments first time, recovery after an error, tokens and time; rerun when a description changes | Handler unit tests only; no eval goes through a model | — |
+
+### Audit of a running assistant
+
+Used by `ai-engineering-review --mode=audit`. Add these tables to the report, before the findings:
+
+| Table | Columns |
+| --- | --- |
+| Tool inventory | tool · group · read, write or destructive · roles · definition tokens · always loaded or on demand · eval cases |
+| Capability map | user group · job · tool, answer only, hand-off or refuse · gap and reason |
+| Tool card | tool · failing `T` rows · evidence |
+| Languages and models | language or profile · eval threshold · last result · scope allowed |
+| Cases | the coverage matrix of the case catalog |
+
+Measure tokens with the provider's count or usage data; a number nobody measured is `NOT VERIFIABLE`. For a large set, audit every write tool and a stated sample of the reads.
+
 ---
 
 ## Closing Reminders
@@ -515,18 +584,19 @@ When a full review is not possible, run only these. They catch the majority of s
 
 **IMPORTANT MUST ATTENTION** establish §0.1 context FIRST (surfaces, autonomy, data sensitivity, users, environment, project policy). Fewer than four known → state the gap and mark affected findings low confidence — why: a check judged against an unknown blast radius is a guess wearing an ID.
 
-**IMPORTANT MUST ATTENTION** walk the sweeps in order — §A prompt & contract → §B security → §C agents & tools → §D context → §E reliability & cost → §F evaluation → §G operations → §H data & governance → §I human experience → §J/§K/§L when present → §M plan or §N test questions → §O report → §P triage — why: a section skipped in the long middle silently becomes an unreported defect class.
+**IMPORTANT MUST ATTENTION** walk the sweeps in order — §A prompt & contract → §B security → §C agents & tools → §D context → §E reliability & cost → §F evaluation → §G operations → §H data & governance → §I human experience → §J/§K/§L/§Q when present → §M plan or §N test questions → §O report → §P triage — why: a section skipped in the long middle silently becomes an unreported defect class.
 
 **IMPORTANT MUST ATTENTION** evidence or nothing — `file:line` for every finding, NEVER an invented cost, latency or accuracy number, and provider facts verified from current docs with the URL cited; unverifiable → `NOT VERIFIABLE` — why: a stale remembered fact produces a confident false finding.
 
 **IMPORTANT MUST ATTENTION** severity by consequence with the §0.3 map; de-escalate only with a cited working control, never for a prompt-only defense, and route every `[LEGAL-OWNER]` item to its owner instead of deciding it — why: relabeling severity to reach a verdict bounds nothing.
 
-**IMPORTANT MUST ATTENTION** apply this checklist ONLY to changes that carry an AI surface, report a defect ONCE across `AF`/`AE`/`AR`/UI/`security-audit` overlaps, cap the report at the top 10, and give every P0 and P1 a concrete fix.
+**IMPORTANT MUST ATTENTION** apply this checklist ONLY to changes that carry an AI surface, report a defect ONCE across `AF`/`AE`/`AS`/`AR`/UI/`security-audit` overlaps, cap the report at the top 10, and give every P0 and P1 a concrete fix.
 
 **Anti-Rationalization:**
 
 | Evasion | Rebuttal |
 | --- | --- |
+| "The router has keywords for every language we support" | It still misses synonyms, typos and follow-ups. The model picks by meaning; code narrows only by facts (Q4). |
 | "The prompt already tells the model not to do that" | A prompt is not a boundary. Find the code that enforces it, or file B3 / C5. |
 | "We added a moderation classifier, so the tool is safe" | A classifier is one probabilistic layer. Ask what still holds when it misses. |
 | "I remember that model or parameter is retired" | Memory is not evidence. Verify from current provider docs and cite the URL, or mark it `NOT VERIFIABLE`. |

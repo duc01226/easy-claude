@@ -53,16 +53,30 @@
       ]
     },
     {
+      "tag": "ai-assistant-gate",
+      "group": "design",
+      "summary": "AI-assistant gate AS-1 to AS-8: capability map, tool scale and on-demand loading, choice by meaning in any language, tool quality card, system prompt, model profiles, case coverage",
+      "when": "planning, building or reviewing an assistant or agent that chooses between tools or serves open-ended requests",
+      "chars": 6827,
+      "file": ".claude/skills/shared/protocols/ai-assistant-gate.md",
+      "parts": [
+        {
+          "file": ".claude/skills/shared/protocols/ai-assistant-gate.md",
+          "chars": 6827
+        }
+      ]
+    },
+    {
       "tag": "ai-engineering-gate",
       "group": "design",
       "summary": "Thirty-eight AI-engineering clauses, AE-1.1 to AE-9.4: prompt contract, security, agents, retrieval, reliability, evals, operations, governance, UX",
       "when": "planning, building or reviewing a feature that calls a model",
-      "chars": 8996,
+      "chars": 8994,
       "file": ".claude/skills/shared/protocols/ai-engineering-gate.md",
       "parts": [
         {
           "file": ".claude/skills/shared/protocols/ai-engineering-gate.md",
-          "chars": 8996
+          "chars": 8994
         }
       ]
     },
@@ -71,12 +85,12 @@
       "group": "design",
       "summary": "Plan-time AI-feature framing AF-1 to AF-6: job and fit, eval first, blast radius, autonomy, data boundaries, operations",
       "when": "planning or specifying a feature that uses an LLM, agent, RAG or ML model",
-      "chars": 2618,
+      "chars": 2904,
       "file": ".claude/skills/shared/protocols/ai-feature-framing-gate.md",
       "parts": [
         {
           "file": ".claude/skills/shared/protocols/ai-feature-framing-gate.md",
-          "chars": 2618
+          "chars": 2904
         }
       ]
     },
@@ -99,12 +113,12 @@
       "group": "design",
       "summary": "Executable AI-feature review protocol AR-1 to AR-6: context, evidence, severity, sweeps, report, triage",
       "when": "reviewing a plan or code that calls a model",
-      "chars": 3473,
+      "chars": 3640,
       "file": ".claude/skills/shared/protocols/ai-review-checklist.md",
       "parts": [
         {
           "file": ".claude/skills/shared/protocols/ai-review-checklist.md",
-          "chars": 3473
+          "chars": 3640
         }
       ]
     },
@@ -953,12 +967,12 @@
       "group": "universal",
       "summary": "Route common work to the project's registered skills first",
       "when": "delivered by the universal hook",
-      "chars": 3769,
+      "chars": 4151,
       "file": ".claude/skills/shared/protocols/quality-skill-routing.md",
       "parts": [
         {
           "file": ".claude/skills/shared/protocols/quality-skill-routing.md",
-          "chars": 3769
+          "chars": 4151
         }
       ]
     },
@@ -1461,12 +1475,12 @@
       "group": "spec-test",
       "summary": "Every review of a change reviews its tests per layer through one owner",
       "when": "reviewing a change, a branch, a pull request or a commit, or the tests of one",
-      "chars": 4550,
+      "chars": 4662,
       "file": ".claude/skills/shared/protocols/test-review-gate.md",
       "parts": [
         {
           "file": ".claude/skills/shared/protocols/test-review-gate.md",
-          "chars": 4550
+          "chars": 4662
         }
       ]
     },

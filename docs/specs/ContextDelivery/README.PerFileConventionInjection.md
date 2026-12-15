@@ -5,7 +5,7 @@ feature_code: 'PFCI'
 entities: ['ConventionClass', 'ClassMatcher', 'ContentSignal', 'ConventionDigest', 'DeliveryRecord', 'WorkingContext', 'PromptAdvisory', 'ChangeSetScan']
 status: draft
 owner: 'Framework maintainers'
-last_updated: '2026-12-03'
+last_updated: '2026-12-15'
 scope_mode: FRAMEWORK-LIBRARY
 large_idea_decomposition: null
 roadmap: null
@@ -45,7 +45,7 @@ roadmap_status: null
 
 In long working sessions an AI assistant tends to change a file after the conventions for that kind of file have faded from its attention, so its edits ignore the project's own rules. This capability lets a project describe kinds of files together with the conventions that govern them, and puts a short, non-repeating reminder of exactly those conventions in front of the assistant when it opens or changes such a file — early enough to shape the edit it is about to write, and again whenever the reminder may have been lost or pushed far back. The same conventions stay available through the always-loaded project instructions and an on-demand lookup, so assistants without automatic delivery still get identical guidance.
 
-A kind of file can be recognised by where it lives or what it is called, and — for source-code files — by what it contains, so a file that calls an AI model receives the AI-engineering protocol even when its location says nothing about AI. The framework ships three built-in classes of this kind: one for user-facing surfaces, one for AI features, and one for migration surfaces. The no-config fallback carries the first two; the migration class is proposed by setup detection and stays silent in a project with no database evidence. The AI-feature class also reaches the assistant when a user's prompt asks to build, plan or review an AI feature, and a review-time scan tells a reviewer which files of a change are AI-feature surfaces, using the same class and the same membership decision as delivery. AI-engineering guidance is pay-as-you-go: a task with no AI surface pays nothing, a task with one pays one compact reminder per reminder window, and deeper guidance is read by section only when the work needs it (BR-PFCI-27).
+A kind of file can be recognised by where it lives or what it is called, and — for source-code files — by what it contains, so a file that calls an AI model receives the AI-engineering protocol even when its location says nothing about AI. The framework ships three built-in classes of this kind: one for user-facing surfaces, one for AI features, and one for migration surfaces. The no-config fallback carries the first two; the migration class is proposed by setup detection and stays silent in a project with no database evidence. The AI-feature class also reaches the assistant when a user's prompt asks to build, plan or review an AI feature, and a review-time scan tells a reviewer which files of a change are AI-feature surfaces, using the same class and the same membership decision as delivery. AI-engineering guidance is pay-as-you-go: a task with no AI surface pays nothing beyond one short always-on line, a task with one pays one compact reminder per reminder window, and deeper guidance is read by section only when the work needs it (BR-PFCI-27).
 
 ---
 
@@ -78,7 +78,7 @@ A kind of file can be recognised by where it lives or what it is called, and —
 | Content Sample      | The bounded opening part of a file that is examined for content signals                                                              | 64 KiB for the framework's own AI-feature class, 16 KiB for patterns a project supplies; files above 2 MiB are never examined (BR-PFCI-22) |
 | AI-Feature Class    | The framework's built-in class for files that call AI models or hold prompts, retrieval, agents, tools or evaluations                | Delivers one compact gate with a single document to read; carried by the built-in fallback (BR-PFCI-23)                                    |
 | Prompt Advisory     | A short directive shown at most once per reminder window when a user's prompt asks to build, plan or review an AI feature            | An accelerator of the AI-feature class, never the only carrier (BR-PFCI-24)                                                                |
-| Zero-Cost Rule      | The rule that AI-engineering guidance costs nothing where a task has no AI surface and grows only as far as the task needs           | Applies to file reminders, prompt advisories, skills, agents and root instruction files, which carry no AI block (BR-PFCI-27)              |
+| Zero-Cost Rule      | The rule that AI-engineering guidance costs one short always-on line where a task has no AI surface and grows only with the need      | Applies to file reminders, prompt advisories, skills, agents and root instruction files, which carry no AI block (BR-PFCI-27)              |
 | Change-Set Scan     | A review-time listing of the files of a change that belong to the AI-feature class, each with the signals that matched               | Uses the same class and membership decision as delivery (BR-PFCI-25)                                                                       |
 
 ---
@@ -239,11 +239,11 @@ A kind of file can be recognised by where it lives or what it is called, and —
 
 - **AC-PFCI-58** — **Given** a completed scan **When** it reports its answer **Then** the status is "surface" when at least one AI-feature file was found, "clean" when the scan finished every classification over the whole change set and found none, and "unknown" when it could not finish — a version-control failure, a base revision that is missing, empty or rejected, a change set cut at the size cap with no hit, or a location classification that exceeded its regex budget; only "clean" can support a scan-based skip, and the plain-text form of an unknown answer says so and never claims that no AI surface exists
 
-### US-PFCI-12: AI-engineering guidance costs nothing without an AI surface
+### US-PFCI-12: Without an AI surface, AI-engineering guidance costs one short line
 
 **As a** user paying for every token an assistant reads
 **I want** AI-engineering guidance to reach the assistant only when the task builds, plans, changes or reviews an AI feature, in the smallest form that does the job
-**So that** work with no AI surface — including work on this framework's own hooks, skills and agents — carries no AI guidance at all, and work with one pays a single compact reminder instead of a long one
+**So that** work with no AI surface — including work on this framework's own hooks, skills and agents — carries no AI guidance beyond one short always-on routing line, and work with one pays a single compact reminder instead of a long one
 
 **Acceptance Criteria:**
 
@@ -252,7 +252,9 @@ A kind of file can be recognised by where it lives or what it is called, and —
 - **AC-PFCI-50** — **Given** a prompt **When** it names an AI technique **Then** the directive is shown only if the prompt also asks to act on it, and a prompt about the framework's own machinery (assistant folders, skills, helper agents, hooks, workflows, gates, protocols, mirrors, or the cost of running them) is silent when it carries two distinct framework cues, and is silent with one cue unless it also names a concrete product technique (a provider's API or library, retrieval over documents, embeddings, a vector store, prompt injection, function calling, fine-tuning, semantic search, model routing)
 - **AC-PFCI-51** — **Given** a directive was already delivered in a working context **When** another matching prompt arrives in the same reminder window **Then** nothing is shown, whatever its wording; after a condensation, a clear, or about 150,000 tokens of further conversation the next matching prompt delivers again; a prompt with no conversation identifier delivers nothing, because it could not be de-duplicated
 - **AC-PFCI-52** — **Given** a directive is shown **When** it is built **Then** it stays within 700 characters by construction — the named signals, at most three, are dropped from the end until the whole text fits, and the list is omitted when even one cannot fit — names one document to read (the framing questions when the prompt is about planning, otherwise the protocol), routes reviews to the AI review or its reviewer agent, and never points at the checklist or knowledge documents
-- **AC-PFCI-53** — **Given** the framework's skills, helper agents, root instruction files and the root-file template **When** they are inspected **Then** only the AI review procedure and its reviewer agent carry the AI-engineering protocols; every other skill or agent holds at most one conditional pointer of at most 400 characters that names one existing protocol document or the AI review and says to skip it when the change has no AI surface, and no root instruction file or template carries an AI-engineering block — the gate reaches the assistant by the path-scoped class, the prompt router and the trigger-gated protocol
+- **AC-PFCI-53** — **Given** the framework's skills, helper agents, root instruction files and the root-file template **When** they are inspected **Then** only the AI review procedure and its reviewer agent carry the AI-engineering protocols; every other skill or agent holds at most one conditional pointer of at most 400 characters that names one existing protocol document or the AI review and says to skip it when the change has no AI surface, and no root instruction file or template carries an AI-engineering block — the gate reaches the assistant by the path-scoped class, the prompt router, the trigger-gated protocol and the one always-on line of AC-PFCI-61
+- **AC-PFCI-61** — **Given** a session in any language under the full delivery profile **When** its first request arrives **Then** the always-on rules carry exactly one AI-guidance line of at most 450 characters that tells the assistant to judge by meaning whether the work calls a model, names the planning document, the building document, evals for changed model behavior and the AI review, and says to skip it otherwise; no other always-on line is about AI; the line is the same for every request, so it also reaches requests the prompt advisory does not recognise; the concise profile keeps its own one-line route to the building document and the AI review
+- **AC-PFCI-62** — **Given** an AI feature in which an assistant or agent chooses between tools or serves open-ended requests **When** it is planned, built or reviewed **Then** the planning and building guidance lead to the assistant rules, which cover capabilities, tool scale, choice by meaning in every supported language, tool quality, the system prompt, model profiles and case coverage, with each rule, check and case identified once, and the review reports a status for each assistant rule; an AI feature without such an assistant is told that those rules do not apply
 
 ---
 
@@ -288,7 +290,7 @@ A kind of file can be recognised by where it lives or what it is called, and —
 | BR-PFCI-24 | Prompt advisory for AI-feature work                     | Presentation  | [HARD]      |
 | BR-PFCI-25 | Review-time scan uses the delivery decision             | Matching      | [HARD]      |
 | BR-PFCI-26 | Per-class reminder window and evidence of presence      | Deduplication | [HARD]      |
-| BR-PFCI-27 | AI guidance costs nothing without an AI surface         | Presentation  | [HARD]      |
+| BR-PFCI-27 | AI guidance costs one short line without an AI surface  | Presentation  | [HARD]      |
 | BR-PFCI-28 | Bounded, fail-open location matching                    | Safety        | [HARD]      |
 
 ### BR-PFCI-01: Explicit opt-in and silence when nothing is deliverable [HARD]
@@ -507,17 +509,17 @@ The scan only reads. It never fails the review: version-control or configuration
 
 A load counts only when its complete returned text matches the current complete project-owned content and is the successful reply to a distinct preceding request in this working context. Both the request and its completion must be within the reminder window and after the latest condensation. A request alone, a failed or partial load, content from another project, an unresolved skill, a launch acknowledgment, or an unrecognized or unverifiable reply never counts; the reminder stays eligible. Completion sets the evidence's position in the conversation; when all listed documents are required, the oldest required completion sets their reminder window. A fully loaded listed skill remains sufficient on its own.
 
-### BR-PFCI-27: AI guidance costs nothing without an AI surface [HARD]
+### BR-PFCI-27: AI guidance costs one short line without an AI surface [HARD]
 
-**Statement:** AI-engineering guidance is paid for only where the task has an AI surface — a change that contains an AI feature, an audit target that contains an AI technique, or a plan that proposes to create or change an AI feature — and in three tiers of increasing cost:
+**Statement:** Beyond one short always-on routing line per session, AI-engineering guidance is paid for only where the task has an AI surface — a change that contains an AI feature, an audit target that contains an AI technique, or a plan that proposes to create or change an AI feature — and in three tiers of increasing cost:
 
 | Tier | When                                                                | Cost allowed                                                                                                                                                  |
 | ---- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| None | The task has no AI surface                                          | Nothing, except one short conditional pointer (at most 400 characters, one document path, "skip when no AI surface") where a skill or agent decides its route |
+| None | The task has no AI surface                                          | Nothing, except one short conditional pointer (at most 400 characters, one document path, "skip when no AI surface") where a skill or agent decides its route, and one always-on line (at most 450 characters) per session and reminder window |
 | Gate | An AI surface is detected by a file, a change-set scan or a prompt  | One compact digest or directive per reminder window (BR-PFCI-23, BR-PFCI-24): the protocol document is the only document it names to read                     |
 | Deep | The dedicated AI review, or its reviewer agent, is actually started | The checklist is read whole; the knowledge and calibration documents are read by section, only for the AI surfaces present                                    |
 
-Only the AI review procedure and its reviewer agent carry the AI protocols; every other skill and helper agent hold only the tier-None pointer, and no root instruction file or template carries an AI block: the gate is delivered by the path-scoped class, the prompt router and the trigger-gated protocol. Incidental mentions do not create a surface: prose, a vendor name inside a comment or string, and work on the framework's own assistant folders are not AI surfaces. The change-set scan (BR-PFCI-25) is the first step of a routing decision: an empty answer means no AI surface. Every read pointer that a digest, directive, skill or agent gives names a document that exists.
+Only the AI review procedure and its reviewer agent carry the AI protocols; every other skill and helper agent hold only the tier-None pointer, and no root instruction file or template carries an AI block: the gate is delivered by the path-scoped class, the prompt router, the trigger-gated protocol and the always-on line. That line is the only carrier that works in every language, because the prompt router matches words; it is a deliberate, bounded cost for every session. The assistant rules are read only when the feature is an assistant or agent that chooses between tools or serves open-ended requests. Incidental mentions do not create a surface: prose, a vendor name inside a comment or string, and work on the framework's own assistant folders are not AI surfaces. The change-set scan (BR-PFCI-25) is the first step of a routing decision: an empty answer is a hint that there is none, and the diff decides. Every read pointer that a digest, directive, skill or agent gives names a document that exists.
 
 ### BR-PFCI-28: Bounded, fail-open location matching [HARD]
 
@@ -782,9 +784,9 @@ Setup detection acts on the delivery switch only on a maintainer's explicit requ
 | Priority  | Count  | Automated | Manual |
 | --------- | ------ | --------- | ------ |
 | P0        | 12     | 12        | 0      |
-| P1        | 62     | 62        | 0      |
+| P1        | 65     | 65        | 0      |
 | P2        | 12     | 12        | 0      |
-| **Total** | **86** | **86**    | **0**  |
+| **Total** | **89** | **89**    | **0**  |
 
 | Category                                  | TCs                                                                                                                                           |
 | ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -800,7 +802,7 @@ Setup detection acts on the delivery switch only on a maintainer's explicit requ
 | Content Signal and AI-Feature Class Tests | TC-PFCI-094, TC-PFCI-095, TC-PFCI-096, TC-PFCI-097, TC-PFCI-098, TC-PFCI-099, TC-PFCI-100, TC-PFCI-101, TC-PFCI-102, TC-PFCI-103, TC-PFCI-104 |
 | Migration Class Tests                     | TC-PFCI-124                                                                                                                                   |
 | Prompt Advisory and Change-Set Scan Tests | TC-PFCI-105, TC-PFCI-106, TC-PFCI-107, TC-PFCI-108, TC-PFCI-109                                                                               |
-| Zero-Cost Invariant Tests                 | TC-PFCI-110, TC-PFCI-111, TC-PFCI-112, TC-PFCI-113, TC-PFCI-114, TC-PFCI-115, TC-PFCI-116                                                     |
+| Zero-Cost Invariant Tests                 | TC-PFCI-110, TC-PFCI-111, TC-PFCI-112, TC-PFCI-113, TC-PFCI-114, TC-PFCI-115, TC-PFCI-116, TC-PFCI-125, TC-PFCI-126                           |
 | Hardening Tests                           | TC-PFCI-117, TC-PFCI-118, TC-PFCI-119, TC-PFCI-120, TC-PFCI-121, TC-PFCI-122, TC-PFCI-123                                                     |
 
 ### Core Delivery Tests
@@ -5771,6 +5773,136 @@ And the path-scoped class, the floor protocol document and the planning protocol
 > **Evidence:** `[Source: rule/hooks/ai-guidance-cost-ceiling]`
 > **Related Behaviors:** `rule/hooks/ai-guidance-cost-ceiling` · `constraint/hooks/static-parity` · `test/hooks/ai-gate-zero-cost`
 > **CoveredBy:** `.claude/hooks/tests/suites/ai-gate-zero-cost.test.cjs::TC-AIZ-009 every protocol path the digest and the route point at exists under the shipped protocol directory`, `.claude/hooks/tests/suites/ai-gate-zero-cost.test.cjs::TC-AIZ-010 no root file or template carries a static AI-engineering block; the class, the route and the protocol deliver it` · **Status:** Tested
+
+---
+
+#### TC-PFCI-125: A request in any language reaches the AI guidance through one always-on line [P1]
+
+**Objective:** Prove that the first request of a session, in any language, is accompanied by the same single short line that tells the assistant to judge by meaning whether the work calls a model, and that this holds for requests the word-based prompt advisory does not recognise.
+
+**Business Intent / Invariant Guarded:** The prompt advisory is built from word lists and cannot cover every language, synonym or typo, so a user who writes in Japanese or Vietnamese must not get weaker guidance than one who writes in English (US-PFCI-12, BR-PFCI-24, BR-PFCI-27).
+
+**Traces:** AC-PFCI-61 / BR-PFCI-24 / BR-PFCI-27
+
+**Preconditions:**
+
+- A fixture project that holds the published always-on rules
+- Requests to build an AI assistant in six languages, at least one of which the word-based advisory misses
+
+**Real-World Reachability:** A user opens a session and asks, in their own language, to plan an assistant for their system.
+
+**Demo Flow:** Start six sessions, each with the request in another language, and compare the always-on text each one receives.
+
+```gherkin
+Given requests to build an AI assistant in six languages, some of which the word-based advisory misses
+When each one opens a session
+Then every session receives exactly one AI-guidance line, and it is the same line
+And no other line of the always-on rules is about AI
+And the line says to judge by meaning in any language, names the planning and the building document, evals for changed model behavior and the AI review, and says to skip it otherwise
+And the line is at most 450 characters
+And the concise core keeps one line that routes model work to the building document and the AI review
+```
+
+**Expected Result:**
+
+| Dimension               | Expectation                                                                  |
+| ----------------------- | ---------------------------------------------------------------------------- |
+| **UI**                  | Not applicable — the observable surface is the text the assistant receives   |
+| **System behavior**     | The same line for every language; the wording of the request is not examined |
+| **Business data state** | The always-on rules are recorded as delivered, once per session              |
+| **Data shown on UI**    | One line naming two existing documents and the AI review                     |
+
+**Acceptance Criteria:**
+
+- ✅ One identical line in every session, whatever the language
+- ✅ The concise core keeps its own one-line route to the building document and the AI review
+- ✅ The word-based advisory stays silent for at least one of the requests, so the test proves the line is needed
+- ❌ A line that depends on words of the request, is longer than the limit, or names a missing document
+
+**Test Data:**
+
+```json
+{
+    "languages": ["en", "vi", "ja", "zh", "ko", "de"],
+    "lineLimitCharacters": 450
+}
+```
+
+**Edge Cases:**
+
+- A session whose work calls no model receives the same line and is told to skip it
+
+<!-- machine-only carrier — ignore when reading as BA/QA -->
+
+> **Evidence:** `[Source: rule/hooks/ai-guidance-cost-ceiling]`
+> **Related Behaviors:** `rule/hooks/ai-guidance-cost-ceiling` · `test/hooks/ai-gate-zero-cost`
+> **CoveredBy:** `.claude/hooks/tests/suites/ai-gate-zero-cost.test.cjs::TC-AIZ-011 every session gets one short AI-routing line whatever language the prompt is in, also where the word-based route is silent` · **Status:** Tested
+
+---
+
+#### TC-PFCI-126: The assistant rules, checks and cases stay one connected set [P1]
+
+**Objective:** Prove that planning, building and reviewing guidance all lead to the rules for assistants, that a feature with no assistant is told to stop, that each rule, check, tool-quality item and case has one id used once, and that every document those rules name exists.
+
+**Business Intent / Invariant Guarded:** A review cites these ids; a missing or repeated id, or a dangling document, makes a finding impossible to trace and lets a whole family of assistant problems go unreviewed (US-PFCI-12, BR-PFCI-27).
+
+**Traces:** AC-PFCI-62 / BR-PFCI-27
+
+**Preconditions:**
+
+- The published assistant rules, the review checklist and the case catalog
+
+**Real-World Reachability:** A maintainer renumbers the checklist or renames the case catalog.
+
+**Demo Flow:** Read the rules, checklist and catalog; list their ids; follow each document the rules name.
+
+```gherkin
+Given the assistant rules, the review checklist and the case catalog
+When their ids and links are read
+Then the planning and building guidance, the AI review and its reviewer agent all name the assistant rules
+And the review report has a status for each assistant rule, or one not-applicable row
+And the assistant rules say that a feature with no assistant stops there
+And the eight rules, fifteen assistant checks, fifteen tool-quality items and every case id are each defined exactly once, and no case is missing from its family
+And the id ranges the documents state end at the last row they hold
+And every document the assistant rules name exists
+And an ordinary model call is not told to read the assistant rules
+```
+
+**Expected Result:**
+
+| Dimension               | Expectation                                                   |
+| ----------------------- | ------------------------------------------------------------- |
+| **UI**                  | Not applicable — the observable surface is the published text |
+| **System behavior**     | Read-only checks over the published documents                 |
+| **Business data state** | No change                                                     |
+| **Data shown on UI**    | Complete, unrepeated id lists and existing document links     |
+
+**Acceptance Criteria:**
+
+- ✅ Every entry point leads to the assistant rules; every id is unique and complete
+- ❌ A repeated or missing id, a trimmed case family, a range that no longer matches its rows, a dangling document, or the assistant rules pushed to work that has no assistant
+
+**Test Data:**
+
+```json
+{
+    "rules": 8,
+    "assistantChecks": 15,
+    "toolQualityItems": 15,
+    "caseFamilies": 14,
+    "cases": 90
+}
+```
+
+**Edge Cases:**
+
+- A feature that makes one fixed model call is told the assistant rules do not apply
+
+<!-- machine-only carrier — ignore when reading as BA/QA -->
+
+> **Evidence:** `[Source: rule/hooks/ai-guidance-cost-ceiling]`
+> **Related Behaviors:** `rule/hooks/ai-guidance-cost-ceiling` · `test/hooks/ai-gate-zero-cost`
+> **CoveredBy:** `.claude/hooks/tests/suites/ai-gate-zero-cost.test.cjs::TC-AIZ-012 the assistant gate is reachable from planning, building and reviewing, skips features without an assistant, and its ids are each defined exactly once` · **Status:** Tested
 
 ---
 

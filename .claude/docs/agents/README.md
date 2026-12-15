@@ -175,7 +175,7 @@ Task({
 | Debug failing tests           | `debugger`             | Systematic issue investigation                              |
 | Run and analyze tests         | `tester`               | Test execution and coverage analysis                        |
 | Review code quality           | `code-reviewer`        | Security, performance, best practices                       |
-| Review an AI-feature plan or diff | `ai-engineering-reviewer` | Model calls, prompts, agents, RAG, tool use, evals; `AF`/`AE`/`AR` gates with provider facts verified |
+| Review an AI-feature plan or diff | `ai-engineering-reviewer` | Model calls, prompts, agents, RAG, tool use, evals; `AF`/`AE`/`AS`/`AR` gates with provider facts verified |
 | Clean up code                 | `code-simplifier`      | Refactor for clarity and maintainability                    |
 | Commit changes                | `git-manager`          | Conventional commits with proper messages                   |
 | Update documentation          | `docs-manager`         | Technical docs maintenance (`/docs-manager --mode=update`)   |

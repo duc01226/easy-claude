@@ -5,7 +5,7 @@
     "universal-1": "e5037decd778b7f383d4d0c0674943476a6550d67b834aeec257eaf112849552",
     "universal-2": "da3e2365efaefb7e4a7ad4e3fe1e705fefc88a2b819f6d5c756375a0c15ede20",
     "universal-3": "ed225d70243a003e2f386e0a32aeab3dcf9ed26f09a1a553f001e58062de3d7a",
-    "universal-4": "0e9975096748d5bebf5b0f9b1903f7a612906d7171721b148a5374996f9e5d60",
+    "universal-4": "f66f8a472fd8292f79f889cbdb250e7c0050fdbcd2540619969f72a6df387b14",
     "route": "8b1731dbaa95e1f46cd745d7e17e49a25e7db59b1506bad6dc21c23c049495fe",
     "catalog": "3248ada6d40ec99078c5b4f6648331c9cd9ab30b623d3d19506dabe476054337",
     "core": "5091d68377dbf90dd21b3a670db5114e0a64c94a3e74235c9c76fb289b51b8f6"
@@ -1095,6 +1095,16 @@
       "id": "universal-4:22",
       "source": "universal-4",
       "line": 22,
+      "sha256": "c127c2ee3bb24c422feda99832bb631d519cc6684e8be7b0dae1289183e46360",
+      "disposition": "defer",
+      "destination": ".claude/skills/shared/protocols/quality-skill-routing.md",
+      "readWhen": "planning, building, testing or reviewing something that calls a model",
+      "note": "The concise core keeps its own row for changed model calls, prompts, agents, tools, retrieval or evals: the ai-engineering-gate document and the ai-engineering-review skill. The planning document is reached through the protocol index."
+    },
+    {
+      "id": "universal-4:23",
+      "source": "universal-4",
+      "line": 23,
       "sha256": "0b469abb45f3e974d72c6b1b12a4d95792e7ba1a6fae9e1070e08df7ffe143a5",
       "disposition": "defer",
       "destination": ".claude/skills/shared/protocols/quality-skill-routing.md",
@@ -1102,9 +1112,9 @@
       "note": "The concise core retains the investigation route. The common skill digest is available on genuine prompts and refreshed by tool results in both profiles."
     },
     {
-      "id": "universal-4:23",
+      "id": "universal-4:24",
       "source": "universal-4",
-      "line": 23,
+      "line": 24,
       "sha256": "11ea1dfe13134758574d99f8ac0659c69da21519f4c7ecfdd205abad07a6c3b8",
       "disposition": "defer",
       "destination": ".claude/skills/shared/protocols/quality-skill-routing.md",
@@ -1112,9 +1122,9 @@
       "note": "The concise core reaches the full routing through the protocol index. Both profiles receive the common skill digest naming prompt-enhance and code-simplifier."
     },
     {
-      "id": "universal-4:24",
+      "id": "universal-4:25",
       "source": "universal-4",
-      "line": 24,
+      "line": 25,
       "sha256": "12e155917cb1d8375bedfd7b7bea643794cc85e66ca250c16f2f95b173b69486",
       "disposition": "defer",
       "destination": ".claude/skills/shared/protocols/quality-skill-routing.md",
@@ -1122,9 +1132,9 @@
       "note": "The concise core retains the investigation route. The common skill digest is available on genuine prompts and refreshed by tool results in both profiles."
     },
     {
-      "id": "universal-4:25",
+      "id": "universal-4:26",
       "source": "universal-4",
-      "line": 25,
+      "line": 26,
       "sha256": "f0a0346a407a536a06010a54e0ad194949f724bf91cd90765c5a6106a07ea827",
       "disposition": "defer",
       "destination": ".claude/skills/shared/protocols/quality-skill-routing.md",
@@ -1132,28 +1142,18 @@
       "note": "The concise core retains the investigation route. The common skill digest is available on genuine prompts and refreshed by tool results in both profiles."
     },
     {
-      "id": "universal-4:27",
+      "id": "universal-4:28",
       "source": "universal-4",
-      "line": 27,
+      "line": 28,
       "sha256": "8ab8dd7c008d488ff2f15a6f53127d286fd3490e421eb3d62986d34c75a96003",
       "disposition": "remove-wrapper",
       "destination": null
     },
     {
-      "id": "universal-4:29",
+      "id": "universal-4:30",
       "source": "universal-4",
-      "line": 29,
+      "line": 30,
       "sha256": "cc0eb4f0d73cd2ea22c4320d5ba45c81b5f53c4981cc171fca07fb18375d9b97",
-      "disposition": "defer",
-      "destination": ".claude/skills/shared/protocols/test-coverage-goal.md",
-      "readWhen": "planning, writing or reviewing the tests of a code change",
-      "note": "The concise core keeps the Verification bullet (protect changed intent with meaningful, isolated tests); the per-layer coverage aim and the story and acceptance-criterion mapping are read from the protocol file found by its index summary."
-    },
-    {
-      "id": "universal-4:31",
-      "source": "universal-4",
-      "line": 31,
-      "sha256": "59d0bc2ac5fa765ce72d36c1730cbfa20c81f46505d131e096323af63ba468ec",
       "disposition": "defer",
       "destination": ".claude/skills/shared/protocols/test-coverage-goal.md",
       "readWhen": "planning, writing or reviewing the tests of a code change",
@@ -1163,7 +1163,7 @@
       "id": "universal-4:32",
       "source": "universal-4",
       "line": 32,
-      "sha256": "45f6a1262020e9fa8a2a3b49e0e16fae4538b1b8e62ebaf004565a0454a529f6",
+      "sha256": "59d0bc2ac5fa765ce72d36c1730cbfa20c81f46505d131e096323af63ba468ec",
       "disposition": "defer",
       "destination": ".claude/skills/shared/protocols/test-coverage-goal.md",
       "readWhen": "planning, writing or reviewing the tests of a code change",
@@ -1173,7 +1173,7 @@
       "id": "universal-4:33",
       "source": "universal-4",
       "line": 33,
-      "sha256": "8a2666b61c84897ab947786e295ac363b06f58718bf42212821118cd3ecef1c1",
+      "sha256": "45f6a1262020e9fa8a2a3b49e0e16fae4538b1b8e62ebaf004565a0454a529f6",
       "disposition": "defer",
       "destination": ".claude/skills/shared/protocols/test-coverage-goal.md",
       "readWhen": "planning, writing or reviewing the tests of a code change",
@@ -1183,6 +1183,16 @@
       "id": "universal-4:34",
       "source": "universal-4",
       "line": 34,
+      "sha256": "8a2666b61c84897ab947786e295ac363b06f58718bf42212821118cd3ecef1c1",
+      "disposition": "defer",
+      "destination": ".claude/skills/shared/protocols/test-coverage-goal.md",
+      "readWhen": "planning, writing or reviewing the tests of a code change",
+      "note": "The concise core keeps the Verification bullet (protect changed intent with meaningful, isolated tests); the per-layer coverage aim and the story and acceptance-criterion mapping are read from the protocol file found by its index summary."
+    },
+    {
+      "id": "universal-4:35",
+      "source": "universal-4",
+      "line": 35,
       "sha256": "1652219ad3025d21293ea59068692c5d3d7ba4c42a3ea848f2eb88f20c3b0bd1",
       "disposition": "defer",
       "destination": ".claude/skills/shared/protocols/test-coverage-goal.md",
@@ -1190,9 +1200,9 @@
       "note": "The concise core keeps the Verification bullet (protect changed intent with meaningful, isolated tests); the per-layer coverage aim and the story and acceptance-criterion mapping are read from the protocol file found by its index summary."
     },
     {
-      "id": "universal-4:36",
+      "id": "universal-4:37",
       "source": "universal-4",
-      "line": 36,
+      "line": 37,
       "sha256": "a2507404b5ff5c527c61321b191b10aa79e77b62c1a9ce1528f332e2f5169e85",
       "disposition": "defer",
       "destination": ".claude/skills/shared/protocols/test-coverage-goal.md",
@@ -1200,9 +1210,9 @@
       "note": "The concise core keeps the Verification bullet (protect changed intent with meaningful, isolated tests); the per-layer coverage aim and the story and acceptance-criterion mapping are read from the protocol file found by its index summary."
     },
     {
-      "id": "universal-4:38",
+      "id": "universal-4:39",
       "source": "universal-4",
-      "line": 38,
+      "line": 39,
       "sha256": "608b0f567bc5d3b84fe4fda4979c75dbc6c5c9c815524100f27a4613ac606d54",
       "disposition": "merge",
       "destination": ".claude/skills/shared/protocols/concise-agent-core.md",

@@ -1,4 +1,4 @@
-> **AI-Feature Review Checklist** — the EXECUTABLE review procedure for any plan or code that calls a model (LLM calls, prompts, agents, RAG, tool use / MCP, evals, guardrails, ML). Full catalog (sweep sections `A`–`L` with numbered checks, failure signals and default severities): **`.claude/docs/ai-engineering-review-checklist.md`**; worked calibration cases, including false positives: `.claude/docs/ai-engineering-calibration.md`. This gate carries the protocol; the file carries the checks.
+> **AI-Feature Review Checklist** — the EXECUTABLE review procedure for any plan or code that calls a model (LLM calls, prompts, agents, RAG, tool use / MCP, evals, guardrails, ML). Full catalog (sweep sections `A`–`L` and `Q` with numbered checks, failure signals and default severities): **`.claude/docs/ai-engineering-review-checklist.md`**; worked calibration cases, including false positives: `.claude/docs/ai-engineering-calibration.md`. This gate carries the protocol; the file carries the checks.
 >
 > **Applies when — and ONLY when — the change, plan or artifact carries an AI-feature surface.** A diff with no model call, prompt or AI configuration is `N/A`: state that once and move on. NEVER run an AI review on a non-AI change to manufacture coverage. When it DOES apply, **MUST ATTENTION READ `.claude/docs/ai-engineering-review-checklist.md` and work its sections** — citing a check ID without opening the catalog is asserting, not checking.
 >
@@ -8,9 +8,9 @@
 >
 > **`AR-3` Severity by consequence, not by pattern.** `P0` exploitable or irreversible harm, or data exposure · `P1` supported-path harm, cost or contract risk · `P2` bounded consequential gap · `P3` polish · `P4` note. Map to Critical / High / Medium / Low via `SYNC:severity-rubric`. Every `P0`/`P1` carries a concrete fix; a clean section reports "no issues found" — NEVER pad.
 >
-> **`AR-4` Section sweep `A`–`L`, one focused pass per dimension.** Conditional sections (RAG, agent/tool, fine-tune/classical ML, multimodal/voice) run ONLY when that surface is present. Report each sweep `PASS` / `FAIL` / `N/A` with evidence.
+> **`AR-4` Section sweep `A`–`L` and `Q`, one focused pass per dimension.** Conditional sections (RAG, agent/tool, fine-tune/classical ML, multimodal/voice, and `Q` for an assistant that chooses between tools: `AS-1`–`AS-8` plus the tool card) run ONLY when that surface is present. Report each sweep `PASS` / `FAIL` / `N/A` with evidence.
 >
-> **`AR-5` Report shape.** AI-surface map (one row per surface) → trust-boundary and trifecta table → **AI Gate Report** (`AF-*` / `AE-*` / `AR-*` rows `PASS` / `FAIL` / `N/A` with evidence) → findings (clause ID + `file:line` + severity + fix) → deferred and `NOT VERIFIABLE` list.
+> **`AR-5` Report shape.** AI-surface map (one row per surface) → trust-boundary and trifecta table → **AI Gate Report** (`AF-*` / `AE-*` / `AS-*` / `AR-*` rows `PASS` / `FAIL` / `N/A` with evidence; `AS-*` is one `N/A` row when no assistant is involved) → findings (clause ID + `file:line` + severity + fix) → deferred and `NOT VERIFIABLE` list.
 >
 > **`AR-6` Short on time — the 10-check triage.** Model call bounded? Output validated? Untrusted content in context handled? Every sink safe? Authorization in code? Loop capped? Cost capped? Eval present? Trace and kill switch? Can the user correct the result?
 >
