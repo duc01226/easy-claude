@@ -435,6 +435,38 @@ const operandTests = [
         }
     },
     {
+        name: 'TC-HARNESS-001/CI05: an append assignment is a leading assignment, never the command it precedes',
+        fn() {
+            // bash and zsh both put `NAME+=value` into the next command's environment, so reading the
+            // word as the command hid `git` from every consumer.
+            const statement = load().inspectCommand('GIT_INDEX_FILE+=other.index FOO=1 git commit -m x').statements[0];
+            assert.deepEqual(
+                statement.assignments.map(token => [token.name, token.assignmentValue, token.append === true]),
+                [
+                    ['GIT_INDEX_FILE', 'other.index', true],
+                    ['FOO', '1', false]
+                ]
+            );
+            assert.equal(statement.command.value, 'git');
+            assert.deepEqual(values(statement), ['git', 'commit', '-m', 'x']);
+            const bare = load().inspectCommand('PATH+=:/opt/bin; git status').statements;
+            assert.deepEqual(
+                bare[0].assignments.map(token => [token.name, token.assignmentValue, token.append]),
+                [['PATH', ':/opt/bin', true]]
+            );
+            assert.equal(bare[0].command, null, 'an assignment-only statement has no command');
+            assert.equal(bare[1].command.value, 'git');
+            // Only a leading word is an assignment; `+=` after the command is an ordinary argument.
+            assert.deepEqual(values(load().inspectCommand('echo A+=1').statements[0]), ['echo', 'A+=1']);
+            assert.equal(load().inspectCommand('"A+=1" git status').statements[0].assignments.length, 0);
+            assert.equal(load().inspectCommand('A+ =1 git status').statements[0].command.value, 'A+', 'a space ends the word');
+            // Tilde in an append value expands like any assignment value, so it stays unsupported.
+            const tilde = load().inspectCommand('GIT_DIR+=~/fake git status');
+            assert.equal(tilde.status, 'UNKNOWN');
+            assert.ok(tilde.diagnostics.some(item => item.code === 'UNSUPPORTED_EXPANSION'));
+        }
+    },
+    {
         name: 'TC-HARNESS-002/CI06: every static path/redirect keeps its own quote and operator provenance',
         fn() {
             const source = 'cat <"fake dir/.env" >out >>log 3<>data 2>&1 4<&0 >|clobber';
@@ -850,6 +882,16 @@ module.exports = {
             fn() {
                 for (const input of [
                     'eval "git add fake"',
+                    // A trap action, zsh emulate -c and the zsh precommand modifiers run words as code too.
+                    "trap 'export FAKE=1' DEBUG",
+                    'emulate sh -c "export FAKE=1"',
+                    'noglob export FAKE=1',
+                    'nocorrect export FAKE=1',
+                    // zsh `-` runs the next word as a command; repeat, foreach and coproc run a body.
+                    '- export FAKE=1',
+                    'repeat 1 export FAKE=1',
+                    'foreach v (a) export FAKE=1',
+                    'coproc export FAKE=1',
                     'bash -c "git push"',
                     'python -c "print(1)"',
                     'node -e "1"',
@@ -974,7 +1016,7 @@ module.exports = {
                     ['const nextIndex = skipContinuations(source, start + 1);', 'const nextIndex = start + 1;'],
                     ['if (offset) end = skipContinuations(source, end);', 'if (offset) end += 0;'],
                     ["c === '~' && !hasWordSyntax", "c === '~' && from === start"],
-                    ['/^[A-Za-z_][A-Za-z0-9_]*=/.test(lexicalSpelling(token)) && /[=:]~/.test(unquotedRuns)', 'false'],
+                    ['/^[A-Za-z_][A-Za-z0-9_]*\\+?=/.test(lexicalSpelling(token)) && /[=:]~/.test(unquotedRuns)', 'false'],
                     ["c === '#' && frame.shell && frame.commentBoundary", "c === '#' && frame.shell && /[\\s(;]/.test(source[i - 1])"],
                     ['/%[A-Za-z_][A-Za-z0-9_]*%/.test(unquotedRuns) && token.static', 'false']
                 ];

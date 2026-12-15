@@ -347,6 +347,10 @@ async function run() {
             `git -C ${shellPath(f.foreign)} reset --hard`,
             `git --git-dir=${shellPath(f.foreign)} clean -fd`,
             `GIT_DIR=${shellPath(f.foreign)} git reset --hard`,
+            // An appended repository variable extends a value this parser cannot see.
+            `GIT_DIR+=${shellPath(f.foreign)} git reset --hard`,
+            // An append assignment is a prefix: the destructive command behind it is still read.
+            'FOO+=1 git reset --hard',
             `git -C ${shellPath(f.repo)} -C ${shellPath(f.foreign)} push --force`,
             'git -C missing reset --hard',
             'git --git-dir clean -fd'
@@ -396,7 +400,11 @@ async function run() {
             ['git reset --hard', f.session, 0],
             ['git clean -fd', f.session, 0],
             ['git branch -D topic', f.session, 0],
-            ['git reset --hard', `${f.session}-other`, 2]
+            ['git reset --hard', `${f.session}-other`, 2],
+            // A literal GIT_DIR naming the leased repository is that repository; an appended one
+            // extends a value this parser cannot see, so no lease can cover it.
+            [`GIT_DIR=${shellPath(path.join(f.repo, '.git'))} git reset --hard`, f.session, 0],
+            [`GIT_DIR+=${shellPath(path.join(f.repo, '.git'))} git reset --hard`, f.session, 2]
         ]) {
             const result = await runHook(bashInput(command, f, sid), env);
             logResult(`LEASE discard ${command} (${sid === f.session ? 'matching' : 'wrong session'})`, result.code === expected, result.stderr);

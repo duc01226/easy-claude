@@ -1340,6 +1340,8 @@ module.exports = {
     VERIFY_RESULTS_PREFIX,
     canonicalDirectory,
     receiptStoreDirectory,
+    // The commit gate refuses these when a command sets them itself; one list for both rules.
+    FORBIDDEN_GIT_ENV,
     gitEnvironmentError,
     gitEnvironmentIssue,
     gitEnvironmentWithoutContext,
