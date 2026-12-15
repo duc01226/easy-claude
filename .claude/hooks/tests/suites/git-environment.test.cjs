@@ -366,100 +366,92 @@ const tests = [
             })
     },
     {
-        name: 'TC-FIT-017 a Git context variable set or exported earlier in the same command is refused like the prefix form, even with a valid receipt',
+        // The gate captures the candidate before the command runs. A statement before the commit runs
+        // after that, so it can stage, write or redirect what the commit records: the receipt would
+        // cover a tree the commit never records. Every such statement refuses the commit, named.
+        name: 'TC-FIT-017 a statement before a reviewed commit refuses it even with a valid receipt, because the commit could record content the review never saw',
         skip: !GIT,
         fn: () =>
-            fixture(({ root, git }) => {
-                const other = path.join(root, 'other-index');
-                const withOtherIndex = args =>
-                    cp.execFileSync('git', args, {
-                        cwd: root,
-                        env: { ...fixtureGitEnvironment(), GIT_INDEX_FILE: other },
-                        encoding: 'utf8',
-                        stdio: 'pipe',
-                        windowsHide: true
-                    });
-                withOtherIndex(['read-tree', 'HEAD']);
-                fs.writeFileSync(path.join(root, 'unreviewed.txt'), 'never reviewed\n');
-                withOtherIndex(['add', '--', 'unreviewed.txt']);
-                assert.notEqual(
-                    withOtherIndex(['write-tree']).trim(),
-                    git(['write-tree']).trim(),
-                    'precondition: a commit under the other index records content the receipt never measured'
-                );
+            fixture(({ root }) => {
                 const reviewed = receipts.captureReviewTarget({ repository: root, cwd: root, target: 'staged' });
                 assert.equal(reviewed.status, 'CHANGED');
                 receipts.issueReceipt({ repository: root, snapshot: reviewed, kind: 'changes-review', scope: 'full-changeset' });
                 const run = command => gate.evaluate({ tool_name: 'Bash', cwd: root, tool_input: { command } });
                 assert.notEqual(run('git commit -m candidate')?.code, 2, 'precondition: the reviewed candidate commits');
 
+                // Precondition: staging before the commit changes the tree it records (measured on a scratch index).
+                fs.writeFileSync(path.join(root, 'unreviewed.txt'), 'never reviewed\n');
+                const scratch = path.join(root, 'scratch-index');
+                fs.copyFileSync(path.join(root, '.git', 'index'), scratch);
+                const withScratch = args =>
+                    cp.execFileSync('git', args, {
+                        cwd: root,
+                        env: { ...fixtureGitEnvironment(), GIT_INDEX_FILE: scratch },
+                        encoding: 'utf8',
+                        stdio: 'pipe',
+                        windowsHide: true
+                    });
+                withScratch(['add', '--', 'unreviewed.txt']);
+                assert.notEqual(withScratch(['write-tree']).trim(), reviewed.candidateTree, 'precondition: a git add first records another tree');
+                fs.rmSync(scratch);
+
                 const q = value => `'${value.replace(/'/g, "'\\''")}'`;
-                const index = q(other);
-                const ceiling = q(path.dirname(root));
-                for (const [command, variable] of [
-                    [`export GIT_INDEX_FILE=${index}; git commit -m candidate`, 'GIT_INDEX_FILE'],
-                    [`GIT_INDEX_FILE=${index}; git commit -m candidate`, 'GIT_INDEX_FILE'],
-                    [`export GIT_INDEX_FILE=${index} && git commit -m candidate`, 'GIT_INDEX_FILE'],
-                    [`GIT_INDEX_FILE=${index}\ngit commit -m candidate`, 'GIT_INDEX_FILE'],
-                    [`git status && export GIT_INDEX_FILE=${index}; git commit -m candidate`, 'GIT_INDEX_FILE'],
-                    // The setting lasts for every later statement, not only the next one.
-                    [`export GIT_INDEX_FILE=${index}; echo staged; git commit -m candidate`, 'GIT_INDEX_FILE'],
-                    [`GIT_INDEX_FILE=${index}; export GIT_INDEX_FILE; git commit -m candidate`, 'GIT_INDEX_FILE'],
-                    [`export FOO=1 GIT_INDEX_FILE=${index}; git commit -m candidate`, 'GIT_INDEX_FILE'],
-                    [`export -- GIT_INDEX_FILE=${index}; git commit -m candidate`, 'GIT_INDEX_FILE'],
-                    [`declare -x GIT_INDEX_FILE=${index}; git commit -m candidate`, 'GIT_INDEX_FILE'],
-                    [`typeset -gx GIT_INDEX_FILE=${index}; git commit -m candidate`, 'GIT_INDEX_FILE'],
-                    [`readonly GIT_INDEX_FILE=${index}; git commit -m candidate`, 'GIT_INDEX_FILE'],
-                    [`GIT_INDEX_FILE+=${index}; git commit -m candidate`, 'GIT_INDEX_FILE'],
-                    [`printf -v GIT_INDEX_FILE %s ${index}; git commit -m candidate`, 'GIT_INDEX_FILE'],
-                    [`read GIT_INDEX_FILE < index-path.txt; git commit -m candidate`, 'GIT_INDEX_FILE'],
-                    [`print -v GIT_INDEX_FILE ${index}; git commit -m candidate`, 'GIT_INDEX_FILE'],
-                    [`print -C 1 -v GIT_INDEX_FILE ${index}; git commit -m candidate`, 'GIT_INDEX_FILE'],
-                    // A wrapper's literal shell payload, and a prefix on the wrapper, reach the commit inside it.
-                    [`timeout 60 sh -c "export GIT_INDEX_FILE=${index}; git commit -m candidate"`, 'GIT_INDEX_FILE'],
-                    [`GIT_INDEX_FILE=${index} timeout 60 sh -c 'git commit -m candidate'`, 'GIT_INDEX_FILE'],
-                    // After allexport, keyword mode or a name reference, a builtin this gate does not model
-                    // (zsh `zstyle -s`, a bash nameref) can export a variable no statement names.
-                    [`set -a; zstyle -s ':ctx' index GIT_INDEX_FILE; git commit -m candidate`, 'set -a'],
-                    [`setopt allexport; echo staged; git commit -m candidate`, 'setopt allexport'],
-                    [`setopt -a; zstyle -s ':ctx' index GIT_INDEX_FILE; git commit -m candidate`, 'setopt -a'],
-                    [`shopt -so allexport; read -r REPLY < answer.txt; git commit -m candidate`, 'shopt -so allexport'],
-                    [`declare -n target=GIT_INDEX_FILE; export target=${index}; git commit -m candidate`, 'declare -n'],
-                    // POSIX shells keep an assignment written before a special builtin.
-                    [`GIT_INDEX_FILE=${index} :; git commit -m candidate`, 'GIT_INDEX_FILE'],
-                    [`export GIT_DIR=${q(path.join(root, '.git'))}; git commit -m candidate`, 'GIT_DIR'],
-                    [`export GIT_CONFIG_GLOBAL=${q(path.join(root, 'other-config'))}; git commit -m candidate`, 'GIT_CONFIG_GLOBAL'],
-                    // The host may set the ceiling (TC-FIT-016); a command that sets its own stays refused, as the prefix does.
-                    [`export GIT_CEILING_DIRECTORIES=${ceiling}; git commit -m candidate`, 'GIT_CEILING_DIRECTORIES'],
-                    // An append assignment is a prefix assignment too; it once hid the whole commit from the gate.
-                    [`GIT_INDEX_FILE+=${index} git commit -m candidate`, 'GIT_INDEX_FILE']
+                const index = q(path.join(root, 'other-index'));
+                for (const [command, label] of [
+                    ['git add -A && git commit -m candidate', 'git add'],
+                    ['git add -- unreviewed.txt; git commit -m candidate', 'git add'],
+                    ['echo more >> file.txt; git commit -a -m candidate', 'echo'],
+                    [`export GIT_INDEX_FILE=${index}; git commit -m candidate`, 'export'],
+                    [`GIT_INDEX_FILE=${index}; git commit -m candidate`, 'GIT_INDEX_FILE=…'],
+                    [`GIT_INDEX_FILE=${index}\ngit commit -m candidate`, 'GIT_INDEX_FILE=…'],
+                    ['export FOO=bar; git commit -m candidate', 'export'],
+                    ['git status && git commit -m candidate', 'git status'],
+                    ["timeout 60 sh -c 'git add -A && git commit -m candidate'", 'git add']
                 ]) {
                     const refused = run(command);
                     assert.equal(refused?.code, 2, `${JSON.stringify(command)} must be refused`);
-                    assert.match(refused.stderr, new RegExp(`Reason: .*${variable}`), `${JSON.stringify(command)} names ${variable}`);
-                    assert.match(refused.stderr, /Candidate fingerprint: unavailable/, 'refused before any candidate is captured');
+                    assert.ok(refused.stderr.includes(`\`${label}\` runs before the commit in this command`), `${JSON.stringify(command)} names ${label}`);
+                    // The refusal asks for the commit as its own command; it never claims the receipt is missing.
+                    assert.match(refused.stderr, /Commit refused — run git commit as its own command/, 'the refusal names the fix');
+                    assert.doesNotMatch(refused.stderr, /no matching review fix-loop receipt|Skip is unavailable/, 'a valid receipt is not called missing');
                 }
-                // Statements that set variables at run time hide what they set; the gate cannot read them, so it fails closed.
+                // A statement the gate cannot read beside the reviewed commit is a matter of shape too: the refusal
+                // asks for the commit as its own command and does not call the valid receipt missing.
                 for (const command of [
-                    `eval "export GIT_INDEX_FILE=${other}"; git commit -m candidate`,
-                    // A trap action runs before the next command; zsh noglob runs the export it precedes.
-                    `trap 'export GIT_INDEX_FILE=${other}' DEBUG; git commit -m candidate`,
-                    `noglob export GIT_INDEX_FILE=${index}; git commit -m candidate`,
-                    'source ./index-env.sh && git commit -m candidate',
-                    '. ./index-env.sh; git commit -m candidate',
-                    'export "$INDEX_NAME=other-index"; git commit -m candidate',
-                    `export GIT_INDEX_FILE=$(pwd)/other-index; git commit -m candidate`,
-                    // zsh `-` runs the export after it; other builtins can set or export it unseen.
-                    `- export GIT_INDEX_FILE=${index}; git commit -m candidate`,
-                    `zstyle -e ':ctx' index 'export GIT_INDEX_FILE=other-index'; git commit -m candidate`,
-                    `alias git='GIT_INDEX_FILE=other-index git'; git commit -m candidate`
+                    '(git add -A) && git commit -m candidate',
+                    'echo "$(git rev-parse HEAD)"; git commit -m candidate',
+                    'git commit -m candidate && echo "$(git rev-parse HEAD)"',
+                    'git commit -m candidate && bash ./post.sh'
                 ]) {
-                    assert.equal(run(command)?.code, 2, `${JSON.stringify(command)} must fail closed`);
+                    const refused = run(command);
+                    assert.equal(refused?.code, 2, `${JSON.stringify(command)} must be refused`);
+                    assert.match(refused.stderr, /Commit refused — run git commit as its own command/, `${JSON.stringify(command)} names the fix`);
+                    assert.doesNotMatch(
+                        refused.stderr,
+                        /no matching review fix-loop receipt|Skip is unavailable/,
+                        `${JSON.stringify(command)}: a valid receipt is not called missing`
+                    );
+                }
+                // A commit the gate cannot read itself is refused, but not as a matter of shape.
+                const unreadableCommit = run('git commit -m "$(cat message.txt)"');
+                assert.equal(unreadableCommit?.code, 2, 'an unreadable commit is refused');
+                assert.doesNotMatch(unreadableCommit.stderr, /run git commit as its own command/, 'running an unreadable commit alone would not help');
+                // An unreadable statement, a prefix on the wrapper and a directory change keep their own reasons.
+                for (const [command, reason] of [
+                    [`eval "export GIT_INDEX_FILE=${index}"; git commit -m candidate`, /unsupported or ambiguous shell syntax/],
+                    ['source ./index-env.sh && git commit -m candidate', /unsupported or ambiguous shell syntax/],
+                    [`GIT_INDEX_FILE=${index} timeout 60 sh -c 'git commit -m candidate'`, /Git context assignment GIT_INDEX_FILE is unsupported/],
+                    [`GIT_INDEX_FILE+=${index} git commit -m candidate`, /Git context assignment GIT_INDEX_FILE is unsupported/],
+                    ['cd . && git commit -m candidate', /use git -C with a literal directory/]
+                ]) {
+                    const refused = run(command);
+                    assert.equal(refused?.code, 2, `${JSON.stringify(command)} must be refused`);
+                    assert.match(refused.stderr, reason, JSON.stringify(command));
                 }
             })
     },
     {
-        name: 'TC-FIT-017 ordinary statements around a reviewed commit still pass, and an append-assignment prefix no longer hides a commit',
+        name: 'TC-FIT-017 a reviewed commit passes as its own command or with readable statements after it, and an append-assignment prefix no longer hides a commit',
         skip: !GIT,
         fn: () =>
             fixture(({ root }) => {
@@ -472,32 +464,19 @@ const tests = [
                 for (const command of [
                     'git commit -m candidate',
                     'FOO+=1 git commit -m candidate',
-                    'export FOO=bar; git commit -m candidate',
-                    'FOO=bar; git commit -m candidate',
-                    // Identity variables are not Git context: the prefix form is accepted too.
-                    'export GIT_AUTHOR_NAME=Fixture; git commit -m candidate',
-                    // A prefix on an ordinary command lasts only for that command.
-                    'GIT_INDEX_FILE=other-index git status; git commit -m candidate',
-                    // Text that only looks like an assignment sets nothing.
-                    'echo GIT_INDEX_FILE=other-index; git commit -m candidate',
-                    "printf '%s\\n' GIT_INDEX_FILE; git commit -m candidate",
-                    'unset GIT_INDEX_FILE; git commit -m candidate',
+                    // Identity variables are not Git context: the prefix form is accepted.
+                    'GIT_AUTHOR_NAME=Fixture git commit -m candidate',
                     // A reviewed commit inside a wrapper's literal payload passes as the plain one does.
                     "timeout 60 sh -c 'git commit -m candidate'",
-                    // Shell options that export nothing, and an allexport turned on after the commit.
-                    'set -euo pipefail; git commit -m candidate',
-                    'set -x && git commit -m candidate',
-                    'set -- -a; git commit -m candidate',
-                    'set +a; git commit -m candidate',
-                    'setopt extendedglob; git commit -m candidate',
+                    // After the commit: the commit never sees these.
+                    'git commit -m candidate && git status',
                     'git commit -m candidate; set -a',
-                    // Set after the commit: the commit never sees it.
                     'git commit -m candidate; export GIT_INDEX_FILE=other-index'
                 ]) {
                     assert.notEqual(run(command)?.code, 2, `${JSON.stringify(command)} must pass`);
                 }
                 withGitEnvironment({ GIT_CEILING_DIRECTORIES: path.dirname(root) }, () => {
-                    assert.notEqual(run('export FOO=bar; git commit -m candidate')?.code, 2, 'an inherited host ceiling stays accepted');
+                    assert.notEqual(run('git commit -m candidate')?.code, 2, 'an inherited host ceiling stays accepted');
                 });
             })
     }

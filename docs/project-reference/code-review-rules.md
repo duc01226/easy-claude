@@ -45,7 +45,7 @@
 
 1. **Match runtime boundary** — Hooks and hook libraries are strict CommonJS `.cjs`; ESM tooling stays in `.mjs` (`.claude/hooks/graph-session-init.cjs:1-25`; `.claude/scripts/codex/sync-context-workflows.mjs:1-8`).
 2. **Centralize event adaptation** — Use `runHook`/`runHookSync` for standard lifecycle handling; use `runPreToolHookSync`/`runPreToolHook` for stream-safe PreToolUse result and exit control (`.claude/hooks/lib/hook-runner.cjs:237-273,288-353`; `.claude/hooks/lib/stdin-parser.cjs:28-97`).
-3. **Separate policy rejection from runtime failure** — Exit `2` only for a proved unsafe operation; malformed input, timeouts, and exceptions remain fail-open unless a tested deny-closed model exists (`.claude/hooks/review-commit-gate.cjs:1165-1171` opts into deny-closed input/error codes; `.claude/hooks/lib/hook-runner.cjs:237-273` defaults them to `0`).
+3. **Separate policy rejection from runtime failure** — Exit `2` only for a proved unsafe operation; malformed input, timeouts, and exceptions remain fail-open unless a tested deny-closed model exists (`.claude/hooks/review-commit-gate.cjs:1190-1196` opts into deny-closed input/error codes; `.claude/hooks/lib/hook-runner.cjs:237-273` defaults them to `0`).
 4. **Protect output channels** — stdout carries intentional result/context; diagnostics and rejection reasons use stderr (`.claude/hooks/lib/hook-runner.cjs:171-196`; `.claude/hooks/lib/debug-log.cjs:80-117`).
 5. **Canonical source before mirrors** — Edit `.claude` owners, then generate `.agents`, `.codex`, `.opencode`, and `AGENTS.md`; verify parity and provenance (`.claude/skills/shared/sync-inline-versions.md:3-7`; `.claude/skills/sync-codex/SKILL.md:89-95`; `package.json:2`).
 6. **Entrypoints depend inward** — Hook files orchestrate lifecycle events and delegate reusable behavior to `hooks/lib` or focused hook-local subsystems (`.claude/hooks/session-end.cjs:15-48`; `.claude/hooks/doc-sync-gate.cjs:44-45,246-260`).
@@ -79,7 +79,7 @@
 
 - Standard asynchronous lifecycle: `graph-session-init.cjs` uses `runHook`, returns early when configuration or graph prerequisites are absent, and suppresses result output (`.claude/hooks/graph-session-init.cjs:27-47,64-84`).
 - Standard synchronous lifecycle: `session-end.cjs` uses `runHookSync` and delegates cleanup/state operations to shared libraries (`.claude/hooks/session-end.cjs:16-38,40-79`).
-- Explicit blocking policy: `review-commit-gate.cjs` runs through `runPreToolHookSync`; irrelevant commands return `undefined` (allow), while unresolved commit candidates, missing review/skip coverage, or an enforced verification failure return `{ code: 2, stderr }`. In enforce mode, its supported non-draft `gh pr create`/`ready` path also checks branch review. These receipts do not grant publication authority (`.claude/hooks/review-commit-gate.cjs:901-1007,1072-1153,1165-1171`; read its `evaluatePullRequest` owner when reviewing the PR branch).
+- Explicit blocking policy: `review-commit-gate.cjs` runs through `runPreToolHookSync`; irrelevant commands return `undefined` (allow), while unresolved commit candidates, missing review/skip coverage, or an enforced verification failure return `{ code: 2, stderr }`. In enforce mode, its supported non-draft `gh pr create`/`ready` path also checks branch review. These receipts do not grant publication authority (`.claude/hooks/review-commit-gate.cjs:922-1030,1095-1178,1190-1196`; read its `evaluatePullRequest` owner when reviewing the PR branch).
 
 ### Exit Code Rules
 
@@ -92,7 +92,7 @@
 
 ### Error Handling
 
-Runner-managed hooks inherit fail-open exception and timeout handling from `runHook`/`runHookSync` (`.claude/hooks/lib/hook-runner.cjs:288-353`). Blockers must catch runtime failures separately from verified policy rejection, as `review-commit-gate.cjs` does: a capture exception is reported via `reportHookInternalError` and blocked with a distinct reason (`.claude/hooks/review-commit-gate.cjs:1100-1114`).
+Runner-managed hooks inherit fail-open exception and timeout handling from `runHook`/`runHookSync` (`.claude/hooks/lib/hook-runner.cjs:288-353`). Blockers must catch runtime failures separately from verified policy rejection, as `review-commit-gate.cjs` does: a capture exception is reported via `reportHookInternalError` and blocked with a distinct reason (`.claude/hooks/review-commit-gate.cjs:1125-1139`).
 
 ### Performance
 
@@ -122,7 +122,7 @@ No application-wide frontend framework or component-tier convention is declared 
 | Canonical → generated     | Edit `.claude` owners, then run sync + parity/provenance verification (`.claude/skills/shared/sync-inline-versions.md:3-7`; `.claude/skills/sync-codex/SKILL.md:89-95`; `package.json:2`)                                        | Hand-edit `.agents`, `.codex`, `.opencode`, or `AGENTS.md`; those consumers are overwritten                |
 | Entrypoints → libraries   | Register lifecycle handlers declaratively and import reusable helpers inward (`.claude/settings.json`, `hooks`; `.claude/hooks/session-end.cjs:16-38,40-79`)                                 | Import top-level hooks from libraries or duplicate reusable infrastructure inside entrypoints |
 | One protocol owner        | Own shared protocol bodies in `sync-inline-versions.md`; publish them through `build-protocol-projection.cjs` and verify every carrier                                         | Maintain standalone or copy-pasted protocol bodies without a canonical owner/parity check     |
-| Narrow security blocking  | Prefilter untrusted input; exit `2` on a verified policy breach, or fail closed where a tested deny-closed model owns the input (`.claude/hooks/review-commit-gate.cjs:1072-1125,1165-1171`) | Treat advisory/context gates as security violations, or fail closed on input the gate does not own |
+| Narrow security blocking  | Prefilter untrusted input; exit `2` on a verified policy breach, or fail closed where a tested deny-closed model owns the input (`.claude/hooks/review-commit-gate.cjs:1095-1150,1190-1196`) | Treat advisory/context gates as security violations, or fail closed on input the gate does not own |
 | Isolated tests            | Use temp directories and restore environment state (`.claude/hooks/tests/lib/test-utils.cjs:11-20,156-192`)                                                                          | Leak cwd, environment variables, or shared temp state across suites                           |
 | Schema-driven config/docs | Keep config shape in the shared schema and doc impact in the shared classifier (`.claude/hooks/lib/project-config-schema.cjs`; `.claude/hooks/lib/doc-sync-classify.cjs:24`) | Hardcode module/spec roots, credentials, or doc-impact rules in individual hooks              |
 
