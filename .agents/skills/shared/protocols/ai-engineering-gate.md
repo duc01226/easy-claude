@@ -1,13 +1,13 @@
 > **[BLOCKING] AI-engineering floor (`AE-1.1`–`AE-9.4`, 38 pass/fail clauses) — binds on ANY task that plans, implements or reviews a feature that calls a model (LLM calls, prompts, agents, RAG, tool use, MCP, evals).** Catalog: `.claude/docs/ai-engineering-knowledge.md`; review procedure: `.claude/docs/ai-engineering-review-checklist.md`; severity cases: `.claude/docs/ai-engineering-calibration.md`. Cite findings as `AE-<clause>` + `file:line`.
 >
-> **Precedence:** accepted product/AI decisions and ADRs → project config and reference docs → applicable clauses. A genuine conflict is SURFACED with both sides, NEVER resolved silently. Provider facts (model IDs, parameters, limits, deprecations) change — verify against current provider docs, never memory. Record N/A when a clause's capability is absent. Companions: `AF-1`–`AF-6` (framing), `AR-1`–`AR-6` (review); report a defect ONCE.
+> **Precedence:** accepted product/AI decisions and ADRs → project config and reference docs → applicable clauses. SURFACE a genuine conflict with both sides. Verify provider facts (model IDs, parameters, limits, deprecations) in current provider docs, never memory. Record N/A when a clause's capability is absent. Companions: `AF-1`–`AF-6` (framing), `AR-1`–`AR-6` (review); report a defect ONCE. Tool-choosing assistant or agent: also `.claude/skills/shared/protocols/ai-assistant-gate.md`.
 >
 > **1.0 Prompt & model contract**
 >
 > - `AE-1.1` Prompts are versioned, reviewable artifacts (template files or constants, named variables, one owner each), not string concatenation across call sites.
 > - `AE-1.2` Instructions and untrusted data are structurally separated (system/developer vs user roles, delimiters or tags). User or retrieved content is never spliced into the instruction channel or obeyed as instructions.
 > - `AE-1.3` Output has a contract: schema-constrained output or tool use, validated at the boundary, bounded retry with error feedback, safe fallback. No regex, `eval` or parse-and-hope on prose. Handle `stop_reason`/`finish_reason` (length, refusal, tool_use).
-> - `AE-1.4` Model and parameters are explicit, centralized, pinned: model ID from config (dated snapshot where offered), task-fit temperature/`max_tokens`/timeout, one place to swap, deprecation and fallback plan. No scattered hard-coded IDs.
+> - `AE-1.4` Model and parameters are explicit, centralized, pinned: model ID from config (dated snapshot where offered), task-fit temperature/`max_tokens`/timeout, one place to swap, deprecation and fallback plan.
 >
 > **2.0 Security & safety**
 >
@@ -19,7 +19,7 @@
 >
 > **3.0 Agent & tool design**
 >
-> - `AE-3.1` Every loop is bounded: max steps/turns, wall-clock, token and cost budget, repeated-call/stuck detection, explicit termination. No unbounded model loop.
+> - `AE-3.1` Every loop is bounded: max steps/turns, wall-clock, token and cost budget, repeated-call/stuck detection, explicit termination.
 > - `AE-3.2` Tools follow least privilege: explicit allowlist, scoped credentials, read/write split, code-validated arguments. No generic shell/SQL/HTTP/file tool without a sandbox and allowlist.
 > - `AE-3.3` Tool contracts are model-usable: clear names and descriptions, typed schemas, actionable errors, bounded or paginated results, idempotency keys on side-effecting calls.
 > - `AE-3.4` Irreversible or high-impact actions (delete, pay, send, publish, deploy, permission change) need human confirmation or are reversible (dry-run, undo). The approval UI shows the real action, not the model's summary.

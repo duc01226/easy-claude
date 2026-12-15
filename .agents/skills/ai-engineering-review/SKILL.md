@@ -1,6 +1,6 @@
 ---
 name: ai-engineering-review
-description: '[Code Quality] Use when a workflow step or the user asks for AI code or plan review: LLM calls, prompts, agents, RAG, evals and guardrails. --mode={code|plan}; --report-only is read-only.'
+description: '[Code Quality] Use when a workflow step or the user asks for AI code or plan review, or an audit of a whole assistant: LLM calls, prompts, agents, tools, RAG, evals. --mode={code|plan|audit}; --report-only is read-only.'
 ---
 
 > Codex compatibility note:
@@ -18,7 +18,7 @@ description: '[Code Quality] Use when a workflow step or the user asks for AI co
 **Summary:**
 
 - Load protocols and project policy → detect AI surfaces and skip when none → map kind, autonomy, data, sinks and trifecta legs.
-- Check framing (`AF-1`–`AF-6`) → nine focused engineering passes (`AE-1.1`–`AE-9.4`) → conditional RAG / agent / ML sweeps → verify provider facts from current docs.
+- Check framing (`AF-1`–`AF-6`) → nine focused engineering passes (`AE-1.1`–`AE-9.4`) → conditional RAG / agent / ML / assistant (`AS-1`–`AS-8`) sweeps → verify provider facts from current docs.
 - Write the AI Gate Report → validate findings with `$why-review` → report, or repair and freshly re-review under standalone `--fix-loop`. Code and plan modes share this authority rule.
 
 <!-- PROMPT-ENHANCE:STEP-TASK-ANCHOR:START -->
@@ -32,7 +32,7 @@ description: '[Code Quality] Use when a workflow step or the user asks for AI co
 
 **Default scope:** The change set under review — uncommitted changes (staged + unstaged) by default, or the branch / PR range when a review base exists (`--base <the review base>`). Honor the caller's pinned target and expand evidenced AI surfaces beyond the changed files (call site → prompt → tools → sinks → data sources). Override: specify files, directories, a surface, or a plan path.
 
-**Modes:** `--mode=code` (default) reviews a diff across source, prompts, tool schemas, config, tests and documentation · `--mode=plan` reviews a plan, spec or design against `AF-1`–`AF-6` and returns plan gaps plus REQUIRED plan additions. Both default to read-only. Standalone `--fix-loop` authorizes scoped repairs followed by fresh review.
+**Modes:** `--mode=code` (default) reviews a diff across source, prompts, tool schemas, config, tests and documentation · `--mode=plan` reviews a plan, spec or design against `AF-1`–`AF-6` and returns plan gaps plus REQUIRED plan additions · `--mode=audit` reviews a whole existing assistant or AI feature and returns its tool inventory, capability map, gaps and fix order. All default to read-only; an audit never fixes. Standalone `--fix-loop` authorizes scoped repairs followed by fresh review.
 
 > **CONDITIONAL — SKIP when no AI-feature surface is in scope.** In workflow context this skill is SKIPPED when Phase 1 finds no AI surface. Standalone with no AI surface → announce `No AI-feature surface detected — ai-engineering-review skipped` and report clean; never run an AI review to manufacture coverage.
 
@@ -49,10 +49,11 @@ description: '[Code Quality] Use when a workflow step or the user asks for AI co
 > **MANDATORY MUST ATTENTION** Plan tasks to READ the protocol and docs BEFORE reviewing:
 >
 > 1. `SYNC:ai-feature-framing-gate` (`AF-1`–`AF-6`), `SYNC:ai-engineering-gate` (`AE-1.1`–`AE-9.4`) and `SYNC:ai-review-checklist` (`AR-1`–`AR-6`) — protocol guides below; a hook delivers each text, and each guide line names the file to read when the text is not in your context
-> 2. `.claude/docs/ai-engineering-review-checklist.md` — the review procedure: §0 context, evidence and severity map, sweeps §A–§L, plan questions §M, test questions §N, report shape §O, triage §P
+> 2. `.claude/docs/ai-engineering-review-checklist.md` — the review procedure: §0 context, evidence and severity map, sweeps §A–§L and §Q, plan questions §M, test questions §N, report shape §O, triage §P, tool quality card and audit tables §Q
 > 3. `.claude/docs/ai-engineering-calibration.md` — worked true-positive and false-positive cases; read it when a finding's severity or existence is unclear
-> 4. `.claude/docs/ai-engineering-knowledge.md` — the deep catalog, addressed by section letter (§A–§L) when a check needs its rationale
-> 5. The project's own AI policy — `docs/project-config.json`, accepted ADRs, declared provider and compliance decisions (resolved via the docs index)
+> 4. `.claude/docs/ai-engineering-knowledge.md` — the deep catalog, addressed by section letter (§A–§L, §Q) when a check needs its rationale
+> 5. `.claude/skills/shared/protocols/ai-assistant-gate.md` (`AS-1`–`AS-8`) and `.claude/docs/ai-assistant-cases.md` — ONLY when the surface is an assistant or agent that chooses between tools or serves open-ended requests
+> 6. The project's own AI policy — `docs/project-config.json`, accepted ADRs, declared provider and compliance decisions (resolved via the docs index)
 
 **Workflow:**
 
@@ -61,7 +62,7 @@ description: '[Code Quality] Use when a workflow step or the user asks for AI co
 3. **Phase 2: Surface map** — AI-surface map, trust-boundary / lethal-trifecta table, autonomy and action map (`AR-1`, `AR-5`)
 4. **Phase 3: Framing pass** — `AF-1`–`AF-6` (checklist §M)
 5. **Phase 4: Nine AE dimension passes** — one dimension at a time, `Think:` first (checklist §A–§I)
-6. **Phase 5: Conditional sweeps** — §J RAG · §K agent, multi-agent and MCP · §L fine-tune, classical ML, supply chain, multimodal
+6. **Phase 5: Conditional sweeps** — §J RAG · §K agent, multi-agent and MCP · §L fine-tune, classical ML, supply chain, multimodal · §Q assistant and tool quality
 7. **Phase 6: Provider-fact verification** — current model IDs, parameters, limits, retention terms, deprecations from provider docs; else `NOT VERIFIABLE`
 8. **Phase 7: Finalize** — write `tmp/reports/ai-engineering-review-{date}-{slug}.md` with the AI Gate Report
 9. **Phase 8: Why-review validation gate** — `$why-review --validate-findings` before any fix
@@ -71,6 +72,7 @@ description: '[Code Quality] Use when a workflow step or the user asks for AI co
 
 - **`--report-only`:** read-only leaf for a caller that owns every fix — Phases 0–8 only, no fix of any size, no nested sub-agents, no user question, no writer beyond the report; see [Report-Only Mode](#report-only-mode---report-only).
 - **`--mode=plan`:** report gaps per `AF-*` clause and REQUIRED plan additions; standalone fix-loop may repair the plan artifact after validation; see [Plan Mode](#plan-mode---modeplan).
+- **`--mode=audit`:** review the whole assistant from its entry point, not a change set; see [Audit Mode](#audit-mode---modeaudit).
 - Project policy outranks these clauses: a documented decision is never a defect; a genuine conflict goes to the user with both sides.
 - Every finding names a clause (`AF-n` / `AE-x.y`), a checklist ID, `file:line` (or plan section), a P-level, a trigger path and a concrete fix at the owner of the violated contract. Never invent a cost, latency or accuracy number — unmeasurable is `NOT VERIFIABLE`.
 - Review is read-only until `$why-review --validate-findings` confirms findings; a fix that blocks the current round restarts a full review from Phase 0 with brand-new tasks.
@@ -81,6 +83,7 @@ description: '[Code Quality] Use when a workflow step or the user asks for AI co
 - [Your Mission](#your-mission)
 - [Report-Only Mode (`--report-only`)](#report-only-mode---report-only)
 - [Plan Mode (`--mode=plan`)](#plan-mode---modeplan)
+- [Audit Mode (`--mode=audit`)](#audit-mode---modeaudit)
 - [First Principle — Easy to Change · Easy to Scale · Easy to Maintain](#first-principle--easy-to-change--easy-to-scale--easy-to-maintain)
 - [Review Mindset (NON-NEGOTIABLE)](#review-mindset-non-negotiable)
 - [Phase 0: Load (MANDATORY FIRST) (MUST ATTENTION)](#phase-0-load-mandatory-first-must-attention)
@@ -129,6 +132,10 @@ $ARGUMENTS
 
 Read [references/plan-mode.md](references/plan-mode.md) when `--mode=plan` is selected or the target is a plan, spec or design that creates or changes an AI surface; it holds how Phases 0–6 read a plan (AI phases, map and trifecta from the plan, §M per `AF` clause as the main pass, `AE` controls stated, provider facts asserted), the plan-gap severities, the report and REQUIRED plan additions, who applies them, and the plan-versus-code cross-check.
 
+## Audit Mode (`--mode=audit`)
+
+Read [references/audit-mode.md](references/audit-mode.md) when `--mode=audit` is selected or the user asks to audit an existing assistant or AI feature as a whole; it holds how to find the full surface from the entry point, the audit tables, what counts as measured, and the fix order. A diff stays in code mode.
+
 ## First Principle — Easy to Change · Easy to Scale · Easy to Maintain
 
 > The full gate is `SYNC:core-engineering-principles` (protocol guide below; a hook delivers its text); its closing digest ends this file.
@@ -147,7 +154,7 @@ Skeptical. Every claim needs traced proof, confidence >80%.
 - NEVER invent a measurement; cost, latency, accuracy and hit-rate come from eval or trace output, else `NOT VERIFIABLE`
 - Before flagging: is it a false positive? (a one-off script with a hard-coded model ID; an approval gate enforced in code on the dangerous leg; a trusted single-user local tool) — read the matching calibration case and record the compensating control with `file:line`
 - De-escalate only with a cited working control; never for a prompt-only defense. A secret exposed to the model, logs or a client bundle stays P0. `[LEGAL-OWNER]` items are routed to the owner as a question, never decided
-- Report a defect ONCE across `AF` / `AE` / `AR`, UI (`UX-*`, `UI-*`, `AD-*`, `DD-*`, `CL-*`) and `security-audit` overlaps, under the ID the consuming skill already uses; cluster a systemic defect into one finding
+- Report a defect ONCE across `AF` / `AE` / `AS` / `AR`, UI (`UX-*`, `UI-*`, `AD-*`, `DD-*`, `CL-*`) and `security-audit` overlaps, under the ID the consuming skill already uses; cluster a systemic defect into one finding
 
 ## Phase 0: Load (MANDATORY FIRST) (MUST ATTENTION)
 
@@ -155,8 +162,9 @@ Skeptical. Every claim needs traced proof, confidence >80%.
 
 - confirm `AF-1`–`AF-6`, `AE-1.1`–`AE-9.4` and `AR-1`–`AR-6` are in context; if a text is missing, read the file its guide line names
 - read `.claude/docs/ai-engineering-review-checklist.md` whole (§0 context, evidence rules and P0–P4 map, then the sweeps)
-- read `.claude/docs/ai-engineering-knowledge.md` and `.claude/docs/ai-engineering-calibration.md` BY SECTION only — the `K-<letter>` sections and `CAL-<n>` cases for the AI surfaces present, never whole. Id spaces: cite clause + checklist check id (`A1`–`N10`) + `file:line`; `K-` rows are rationale pointers with no severity (the checklist owns severity); calibration cases are `CAL-<n>`
+- read `.claude/docs/ai-engineering-knowledge.md` and `.claude/docs/ai-engineering-calibration.md` BY SECTION only — the `K-<letter>` sections and `CAL-<n>` cases for the AI surfaces present, never whole. Id spaces: cite clause + checklist check id (`A1`–`N16`, `Q1`–`Q15`, `T1`–`T15`) + `file:line`; `K-` rows are rationale pointers with no severity (the checklist owns severity); calibration cases are `CAL-<n>`
 - run sweeps J, K and L only when that surface (retrieval, agents or MCP, fine-tuning or ML) exists; record the others `N/A`
+- when the surface is an assistant or agent that chooses between tools or serves open-ended requests, read `.claude/skills/shared/protocols/ai-assistant-gate.md` and `.claude/docs/ai-assistant-cases.md` and run sweep Q; otherwise record `AS-*` and Q `N/A` without opening them
 - web-verify provider facts only for the claims the change actually depends on
 - read the project policy: `docs/project-config.json`, the docs index, accepted ADRs, declared provider / risk-tier / compliance decisions, and any project AI conventions. Record `Project policy read: <paths>` or `none found (checked: <paths>)`
 - record which docs are absent (a missing knowledge doc is not a blocker — rely on the checklist and cite its section)
@@ -171,7 +179,7 @@ node .claude/scripts/ai-signal-scan.cjs --base <review base> --json  # branch / 
 git status && git diff && git diff --cached                          # the changes the scan classifies
 ```
 
-- For a supported live branch or PR scan, pass `--base <the review base>`. Read the JSON `status`. `surface` lists matches in `aiSurface`. `clean` means the completed scan found no matching file. For `unknown` or an unavailable scanner, use the fallback search in checklist §0.1 once. If it remains inconclusive, retain the review and state the gap.
+- For a supported live branch or PR scan, pass `--base <the review base>`. Read the JSON `status`. `surface` lists matches in `aiSurface`. `clean` means the completed scan found no matching file; it is a hint, because an in-house tool registry or a raw HTTP call to a model can look like ordinary code, so check the diff before skipping. For `unknown` or an unavailable scanner, use the fallback search in checklist §0.1 once. If it remains inconclusive, retain the review and state the gap.
 - Inspect the exact diff and the caller's applicability evidence. A prompt template, tool schema, retriever config, eval dataset or document defining an AI feature's behavior, design, evaluation or operations can establish an AI surface even when the scanner finds no match. For docs-only changes, judge the changed claims or requirements against the affected feature and apply only the checks those changes implicate.
 - Use the scanner only when its scope matches the requested target. Inspect the selected sides of historical or staged branch snapshots directly. Skip with `No AI-feature surface detected — ai-engineering-review skipped` only when the evidence establishes absence across the target. Inconclusive evidence retains the review.
 - Optional: when a changed call site, prompt or tool has a high-risk blast radius grep may miss and `.code-graph/graph.db` exists, `python .claude/scripts/code_graph trace <file> --direction both --json` (`--node-mode file` first) can hint at callers and covering tests (`tests_for`). The graph can be stale or incomplete — verify by reading; an absent graph is never a finding.
@@ -233,6 +241,7 @@ Run only when the surface is present; record `N/A` with evidence otherwise.
 - **§K Agent, multi-agent and MCP / tool servers** — agents, sub-agents, MCP servers or code-executing tools: tool provenance and scopes, handoff contracts, budgets, memory, sandboxing
 - **Remote skill delivery or discovery:** when MCP-served workflows, shared skills across runtimes, or deferred tool discovery are in scope, read `.claude/knowledge-base/skills-over-mcp.md`. Check supported host loading, origin/manifest-bound approval, cache isolation and measured context costs. A missing remote-skill mechanism is an optional opportunity, not a defect by itself.
 - **§L Fine-tuning, classical ML, model supply chain, AI-assisted code, multimodal and voice** — data lineage, leakage, drift, safe model formats, licences, modality-specific abuse
+- **§Q Assistant and tool quality** — an assistant or agent that chooses between tools or serves open-ended requests: capability map, tool scale and discovery, choice by meaning in any language, tool quality card, model profiles, case coverage (`AS-1`–`AS-8`)
 
 Same finding rules and no-double-counting as Phase 4.
 
@@ -257,7 +266,7 @@ Every finding or PASS that depends on a provider fact — a model being retired,
 
 ## Phase 7: Finalize — AI Gate Report
 
-Finish the report in the checklist §O shape: Context (+ known gaps) · AI-surface map · trust boundaries and trifecta · Verdict (`Ship` / `Ship with fixes` / `Do not ship`) · **AI Gate Report** (one row per `AF-1`–`AF-6`, `AE-1.1`–`AE-9.4` and `AR-1`–`AR-6`: `PASS` / `FAIL` / `N/A` / `NOT VERIFIABLE`, each with evidence — a gate that is not reported counts as not checked) · findings by P-level · Deferred and `NOT VERIFIABLE` · Coverage table.
+Finish the report in the checklist §O shape: Context (+ known gaps) · AI-surface map · trust boundaries and trifecta · Verdict (`Ship` / `Ship with fixes` / `Do not ship`) · **AI Gate Report** (one row per `AF-1`–`AF-6`, `AE-1.1`–`AE-9.4`, `AS-1`–`AS-8` (one `N/A` row when no assistant is involved) and `AR-1`–`AR-6`: `PASS` / `FAIL` / `N/A` / `NOT VERIFIABLE`, each with evidence — a gate that is not reported counts as not checked) · findings by P-level · Deferred and `NOT VERIFIABLE` · Coverage table.
 
 **Severity.** Assign the consequence FIRST with the checklist §0.3 P-level, then translate; escalate one level for an unattended, multi-tenant, regulated-data, irreversible, person-affecting or production surface, and de-escalate only with a cited working control. Cap the report at the top 10 by severity unless a full audit was requested; every P0 and P1 carries a concrete fix at the owner of the violated contract. A clean sweep says "no issues found". Any P0 caps the verdict at `Do not ship`.
 
@@ -442,7 +451,7 @@ Before reporting ANY work done:
 
 <!-- SYNC:ai-review-checklist:reminder -->
 
-- **MUST ATTENTION** when the change, plan or artifact has an AI-feature surface, READ `.claude/docs/ai-engineering-review-checklist.md` and run it: `AR-1` classify each surface, autonomy, data sensitivity, users and environment first — project decisions OUTRANK the clauses · `AR-2` cite `file:line`, NEVER invent a cost, latency or accuracy figure (unmeasurable → `NOT VERIFIABLE`), confirm provider facts from current provider docs · `AR-3` severity by consequence `P0`–`P4` mapped through `SYNC:severity-rubric`, concrete fix on every `P0`/`P1`, NEVER pad · `AR-4` sweep `A`–`L`, conditional sections only when present, each `PASS`/`FAIL`/`N/A` · `AR-5` report the surface map, trifecta table, AI Gate Report, findings, deferred list · `AR-6` short on time → the 10-check triage. Report a defect ONCE across `AF-*`/`AE-*`/`AR-*`. Skip when nothing calls a model, stated.
+- **MUST ATTENTION** when the change, plan or artifact has an AI-feature surface, READ `.claude/docs/ai-engineering-review-checklist.md` and run it: `AR-1` classify each surface, autonomy, data sensitivity, users and environment first — project decisions OUTRANK the clauses · `AR-2` cite `file:line`, NEVER invent a cost, latency or accuracy figure (unmeasurable → `NOT VERIFIABLE`), confirm provider facts from current provider docs · `AR-3` severity by consequence `P0`–`P4` mapped through `SYNC:severity-rubric`, concrete fix on every `P0`/`P1`, NEVER pad · `AR-4` sweep `A`–`L` and `Q`, conditional sections only when present, each `PASS`/`FAIL`/`N/A` · `AR-5` report the surface map, trifecta table, AI Gate Report, findings, deferred list · `AR-6` short on time → the 10-check triage. Report a defect ONCE across `AF-*`/`AE-*`/`AS-*`/`AR-*`. Skip when nothing calls a model, stated.
 
 <!-- /SYNC:ai-review-checklist:reminder -->
 
@@ -462,7 +471,7 @@ Before reporting ANY work done:
 
 **IMPORTANT MUST ATTENTION Goal:** Review a plan or a change that calls a model — LLM calls, prompts, agents, tool use, RAG, MCP, evals, guardrails, fine-tuned or classical ML — against the AI-engineering protocol, and report evidence-backed findings ranked by real consequence. Skip when nothing in scope touches a model.
 
-**IMPORTANT MUST ATTENTION Workflow:** Phase 0 cheap scope/surface preflight then required AI/unknown depth → Phase 1 scope expansion and AI-surface detection (scan, expand file → surface; skip with the announcement when none) → Phase 2 surface map, trifecta table, autonomy and action map → Phase 3 framing `AF-1`–`AF-6` → Phase 4 nine `AE` dimension passes with `Think:` first → Phase 5 conditional RAG / agent / ML sweeps → Phase 6 verify provider facts → Phase 7 write the AI Gate Report → Phase 8 validate findings with `$why-review` → Phase 9 repair validated blocking findings and freshly review code or plan in standalone fix-loop; review-only/caller-owned passes return findings.
+**IMPORTANT MUST ATTENTION Workflow:** Phase 0 cheap scope/surface preflight then required AI/unknown depth → Phase 1 scope expansion and AI-surface detection (scan, expand file → surface; skip with the announcement when none) → Phase 2 surface map, trifecta table, autonomy and action map → Phase 3 framing `AF-1`–`AF-6` → Phase 4 nine `AE` dimension passes with `Think:` first → Phase 5 conditional RAG / agent / ML / assistant sweeps → Phase 6 verify provider facts → Phase 7 write the AI Gate Report → Phase 8 validate findings with `$why-review` → Phase 9 repair validated blocking findings and freshly review code or plan in standalone fix-loop; review-only/caller-owned passes return findings.
 
 **Critical reminders:**
 
@@ -470,7 +479,7 @@ Before reporting ANY work done:
 - Skip only when no AI surface exists, announcing `No AI-feature surface detected — ai-engineering-review skipped`. Read AF / AE / AR and the checklist before findings; project policy and ADRs outrank them.
 - Every finding needs a clause, checklist ID, `file:line` (or plan section), confidence, P-level, reachable trigger and owner-level fix. Never invent measurements; unmeasurable claims are `NOT VERIFIABLE`. Verify provider facts from current docs with a URL.
 - Require code-enforced authorization, approval, bounds and validation; prompts, classifiers and guardrails cannot be the only boundary. De-escalate only with a cited working control. Route `[LEGAL-OWNER]` questions to their owner; never decide legality.
-- Run nine AE passes serially with `Think:` first. Report every AF / AE / AR gate; deduplicate across AI, UI and security lenses, cluster systemic defects, and retain the top-10 cap unless a full audit was requested.
+- Run nine AE passes serially with `Think:` first. Report every AF / AE / AS / AR gate; deduplicate across AI, UI and security lenses, cluster systemic defects, and retain the top-10 cap unless a full audit was requested.
 - Respect the round bar: round 1 clears at zero open validated findings, with no-edit LOW deferral; round 2 clears Critical/High/Medium and defers Low. Binary gates always block. Every applied fix needs fresh Phase 0 review and tasks; when delegating, use a fresh `ai-engineering-reviewer` if available.
 - Review-only and caller-owned passes: Phases 0–8 only; no fix, nested fan-out, user question or writer beyond the report. Return validated Critical/High/Medium/Low groups (P0/P1/P2/P3 respectively). Standalone fix-loop may repair code or plan after validation, then freshly review it.
 - Choose supported recommendations without a routine next-step question; caller-owned/report-only leaves return them. Keep legal-owner, indispensable facts, actual authority and bounded-extension questions.

@@ -1,7 +1,7 @@
 ---
 name: test-review
-version: 1.0.0
-description: '[Testing] Use when a workflow step or the user asks for test coverage or quality review per layer (unit, integration, E2E, performance, seed data). --fix-loop repairs tests. --scope=harness audits local test setup and execution evidence.'
+version: 1.1.0
+description: '[Testing] Use when a workflow step or the user asks for test coverage or quality review per layer (unit, integration, E2E, performance, seed data, evals). --fix-loop repairs tests. --scope=harness audits local test setup and execution evidence.'
 ---
 
 ## Quick Summary
@@ -65,13 +65,13 @@ Target arguments match the caller: current working changes by default; `--target
 1. Resolve the target exactly as the caller did and list every changed path. Classify each: production source · test (by layer) · spec or test-case file · test configuration, harness, fixture or helper · seed/test-data code · documentation only.
 2. **Fast path.** No production source, test, spec/test-case or test-configuration change → record `N/A — no testable change` with the inspected paths, emit the `Test review:` line and return. This still counts as the required call.
 3. **Project test facts.** Read the project configuration (`node .claude/scripts/project-context.cjs --context`, then the testing-related sections it names), the layer reference docs the project selects (integration, E2E, performance, seed-test-data), any project overlay for `test-review`, and the per-file conventions of the test paths you will judge. Missing configuration is supported: derive facts from manifests, runner configs and CI, and state the assumption. If the tests cover a knowledge-pack subject, verify the pack's clause is cited in the test intent; a missing citation is a finding.
-4. **Layer applicability.** Use `SYNC:test-architecture-execution-contract` for unit, integration, E2E, performance and seed data. Record `APPLICABLE` with the requirement and discovered runner evidence, or `N/A — <evidence>` for a tier outside scope. A required lane can be unwired. Record its missing setup and owner.
+4. **Layer applicability.** Use `SYNC:test-architecture-execution-contract` for unit, integration, E2E, performance and seed data; evals apply only to a feature that calls a model. Record `APPLICABLE` with the requirement and discovered runner evidence, or `N/A — <evidence>` for a tier outside scope. A required lane can be unwired. Record its missing setup and owner.
 
 ## Step 2 — Coverage matrix
 
 List the changed behaviors from the diff, the governing spec's stories, criteria, rules and cases, and the plan or task that motivated the change. For each behavior, write one row:
 
-`behavior | source (file:line / AC / BR / TC) | unit | integration | E2E | performance | seed | verdict`
+`behavior | source (file:line / AC / BR / TC) | unit | integration | E2E | performance | seed | verdict` — add an `eval` column only when the feature calls a model
 
 - A cell holds the covering test (`file:line` and the assertion that proves the outcome) or `TEST-GAP — <reason> — owner <name>`, or `N/A` when the layer does not apply or a cheaper layer owns the behavior (say which).
 - Include every error path, boundary, state transition, authorization rule and acceptance criterion the change touches, not only the happy path.
@@ -91,6 +91,7 @@ Run each applicable layer's owner on the matrix rows of that layer, passing the 
 | E2E | Executable E2E, browser or user-flow tests exist or a changed journey is E2E-covered | [`/e2e-test --mode=review`](../e2e-test/SKILL.md) | `--report-only`, or `--loop-owner=caller` |
 | Performance | Performance, load, soak or benchmark scenarios, their harness, workload or data profiles, resource constraints, collectors or gate/report evaluator changed, or a changed hot path has one; a document merely mentioning performance tests is not a trigger. Product bottlenecks stay with `/performance-review` | [`/performance-test --mode=review`](../performance-test/SKILL.md) | `--report-only --loop-owner=caller`, scope plus affected consumers |
 | Seed data | Seeders or test-data builders changed | [`/seed-test-data --mode=review`](../seed-test-data/SKILL.md) | Read-only audit |
+| Evals | Only when the feature calls a model and the change alters its prompt, model, tools, retrieval or eval set; else `N/A` | [`/ai-engineering-review`](../ai-engineering-review/SKILL.md) (checklist §N; §Q for an assistant) | `--report-only`; reuse the caller's own AI review when it already runs one |
 
 - An owner that cannot judge its layer (missing runner, unreadable config) returns `UNVERIFIED` or `ENVIRONMENT-BLOCKED`; carry it into the matrix, never as PASS.
 - Independent depth may go to the matching agent (`integration-tester`, `e2e-runner`, `performance-tester`) when delegation is authorized; brief it with the scope, matrix rows and the shared reviewer template, and read its full report.
@@ -132,7 +133,7 @@ Verdict: PASS | NEEDS_WORK | BLOCKED
 ## Limits (unverified layers, environment blocks, assumptions)
 ```
 
-5. Return to the caller the verdict, the matrix and one line for the pull-request body: `Test review: <verdict> — unit <covered>/<behaviors>, integration …, E2E …, performance …, seed …; gaps: <none | list with owners>`.
+5. Return to the caller the verdict, the matrix and one line for the pull-request body: `Test review: <verdict> — unit <covered>/<behaviors>, integration …, E2E …, performance …, seed … (and evals … when the feature calls a model); gaps: <none | list with owners>`.
 
 PASS requires every applicable layer judged, no open MEDIUM+ test finding, and every gap left either fixed or accepted by the user with an owner (disclosed, never silent).
 
@@ -190,7 +191,7 @@ Before Step 1, resolve project overlays targeting `test-review` (the project ski
 
 <!-- SYNC:test-review-gate:reminder -->
 
-**IMPORTANT MUST ATTENTION** every review of a change runs `/test-review` on the whole target — static, `N/A` with the inspected paths when nothing testable changed: a per-layer coverage matrix of each changed behavior (unit, integration, E2E, performance, seed data, applicable only from evidence), each layer judged by its one owner's review mode, every covering test naming its intent and the break it catches, flaky patterns fixed at their cause (never a retry, skip or longer timeout), and spec ↔ tests ↔ code triangulated. An untested changed behavior is HIGH, and so is a flaky pattern in a new or changed test or in the only proof of a changed behavior.
+**IMPORTANT MUST ATTENTION** every review of a change runs `/test-review` on the whole target — static, `N/A` with the inspected paths when nothing testable changed: a per-layer coverage matrix of each changed behavior (unit, integration, E2E, performance, seed data and, for a feature that calls a model, evals; applicable only from evidence), each layer judged by its one owner's review mode, every covering test naming its intent and the break it catches, flaky patterns fixed at their cause (never a retry, skip or longer timeout), and spec ↔ tests ↔ code triangulated. An untested changed behavior is HIGH, and so is a flaky pattern in a new or changed test or in the only proof of a changed behavior.
 
 <!-- /SYNC:test-review-gate:reminder -->
 
@@ -225,7 +226,7 @@ Before Step 1, resolve project overlays targeting `test-review` (the project ski
 **IMPORTANT MUST ATTENTION Goal:** every changed behavior covered at each applicable layer by a test that names its intent, catches its break and runs the same way every time; spec, tests and code in agreement.
 
 - **MUST ATTENTION — MAIN STEPS:** scope/triage (`N/A` fast path) → coverage matrix → layer owners → cross-layer quality and flaky patterns → spec sync → validate → report or caller-owned fix.
-- **MUST ATTENTION** one owner per layer: unit here, integration/E2E/performance/seed data through their `--mode=review`; never PASS a layer that applies but was not judged.
+- **MUST ATTENTION** one owner per layer: unit here, integration/E2E/performance/seed data through their `--mode=review`, evals through `/ai-engineering-review` only for a feature that calls a model; never PASS a layer that applies but was not judged.
 - **MUST ATTENTION** static review only; `--prove-tests` from a review-only caller with no later verify step is the one exception, and then this skill owns that review's single test run.
 - **NEVER** accept a retry, skip, widened timeout, weakened assertion or a coverage percentage as a fix or proof; an untested changed behavior is HIGH, and so is a flaky pattern in a new or changed test or in the only proof of a changed behavior.
 - **MUST ATTENTION** return the `Test review:` and `Spec sync:` lines so a pull request can record them.

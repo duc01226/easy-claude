@@ -15,7 +15,7 @@ Read this index when locating the authoritative document for a project question 
 - Resolve configured roots; regenerate category globs into a normalized unique-path union.
 - Compare broad `docs/**/*.md` results with the category union and expose every remainder.
 - Verify relationships and lookup paths; keep every path real, unique, and traceable to the current tree.
-- Index <!-- COUNT:markdown:authored -->650<!-- /COUNT --> unique authored Markdown files across 14 categories; `docs/` contains <!-- COUNT:markdown:docs -->74<!-- /COUNT --> files with 0 uncategorized. Design System is a one-file Project Reference subset counted once.
+- Index <!-- COUNT:markdown:authored -->653<!-- /COUNT --> unique authored Markdown files across 14 categories; `docs/` contains <!-- COUNT:markdown:docs -->74<!-- /COUNT --> files with 0 uncategorized. Design System is a one-file Project Reference subset counted once.
 
 ## Contents
 
@@ -45,7 +45,7 @@ Read this index when locating the authoritative document for a project question 
 
 ## Documentation System
 
-<!-- COUNT:markdown:authored -->650<!-- /COUNT --> unique authored markdown files across 14 indexed categories. Last scanned: 2026-12-03. Benchmark inventory/navigation impact verified: 2026-10-27.
+<!-- COUNT:markdown:authored -->653<!-- /COUNT --> unique authored markdown files across 14 indexed categories. Last scanned: 2026-12-03. Benchmark inventory/navigation impact verified: 2026-10-27.
 
 **Relocatable roots.** Resolve these configurable roots before running their category globs:
 
@@ -70,8 +70,8 @@ The **Reproducible scope** column states each glob relative to its category's ro
 | Knowledge Reports      |                                                       2 | `docs/knowledge/**/*.md`                                                                                      |
 | Knowledge Packs        | <!-- COUNT:markdown:knowledge-packs -->4<!-- /COUNT --> | `*.md` in the packs directory named by `knowledge-base-reference.md` (default `docs/knowledge-base/`)         |
 | Project Protocols      |                                                       1 | `*.md` in the protocols directory named by `skill-protocols-reference.md` (default `docs/project-protocols/`) |
-| Framework Docs         |                                                      47 | `.claude/docs/**/*.md`                                                                                        |
-| Skill Markdown         |        <!-- COUNT:markdown:skills -->526<!-- /COUNT --> | `rg --files .claude/skills -g '*.md'`                                                                         |
+| Framework Docs         |                                                      48 | `.claude/docs/**/*.md`                                                                                        |
+| Skill Markdown         |        <!-- COUNT:markdown:skills -->528<!-- /COUNT --> | `rg --files .claude/skills -g '*.md'`                                                                         |
 
 The unique total is the normalized union returned by `rg --files` for Root-Level Docs, all `docs/**/*.md`, Framework Docs, and Skill Markdown. Design System is nested inside Project Reference, so its count is informative rather than additive. For this inventory, the authored/tracked scope includes generated protocol projections deliberately published as reader-facing documentation; Codex/OpenCode mirrors are excluded. Ignored dependency artifacts such as skill-local `.venv/` files are excluded.
 
@@ -165,14 +165,14 @@ easy-claude/
 │   │   └── stageshow-and-reusable-agent-skills.md
 │   ├── knowledge-base/                            # project knowledge packs + generated index.json; each pack is listed in knowledge-base-reference.md
 │   └── templates/                                 # 1 Feature Spec template
-├── .claude/docs/                                  # 46 framework docs
-│   ├── 28 direct Markdown files (includes README.md)
+├── .claude/docs/                                  # 48 framework docs
+│   ├── 30 direct Markdown files (includes README.md)
 │   ├── agents/                                    # 2
 │   ├── configuration/                             # 5
 │   ├── hooks/                                     # 3
 │   ├── skills/                                    # 2
 │   └── team-artifacts/templates/                  # 6
-└── .claude/skills/                                # <!-- COUNT:markdown:skills -->526<!-- /COUNT --> authored/tracked markdown assets
+└── .claude/skills/                                # <!-- COUNT:markdown:skills -->528<!-- /COUNT --> authored/tracked markdown assets
 ```
 
 Absent whitelist branches: Operations only.
@@ -199,7 +199,9 @@ CLAUDE.md
 ├── .claude/docs/{hooks,skills}/README.md
 ├── .claude/docs/agents/agent-patterns.md
 ├── .claude/skills/shared/protocols/ai-engineering-gate.md   # AI surface only
-│   └── .claude/docs/ai-engineering-{review-checklist,knowledge,calibration}.md   # by section, on demand
+│   ├── .claude/docs/ai-engineering-{review-checklist,knowledge,calibration}.md   # by section, on demand
+│   └── .claude/skills/shared/protocols/ai-assistant-gate.md   # an assistant that chooses between tools
+│       └── .claude/docs/ai-assistant-cases.md   # when writing or reviewing its evals
 └── docs/adr/0002-canonical-count-metrics.md
 
 .claude/skills/design-spec/SKILL.md
@@ -290,6 +292,8 @@ Read `docs/project-config.json` first for any project question or task — paths
 | Framework Docs         | reviewing an AI feature or plan — read the section for the touched surface only, never whole unless running the AI review                                                                                                                                                                                     | `.claude/docs/ai-engineering-review-checklist.md`                                                           |
 | Framework Docs         | needing the rationale or a clause of AI-engineering practice (RAG, tool use, agents, evals, safety, cost) — read by clause                                                                                                                                                                                    | `.claude/docs/ai-engineering-knowledge.md`                                                                  |
 | Framework Docs         | calibrating the severity of an AI-feature finding — read by section                                                                                                                                                                                                                                           | `.claude/docs/ai-engineering-calibration.md`                                                                |
+| Skill Markdown         | planning, building or reviewing an assistant or agent that chooses between tools or serves open-ended requests — after the AI-engineering gate, never for a single model call                                                                                                                                 | `.claude/skills/shared/protocols/ai-assistant-gate.md`                                                      |
+| Framework Docs         | writing or reviewing the eval cases of an AI assistant — read the families that apply                                                                                                                                                                                                                         | `.claude/docs/ai-assistant-cases.md`                                                                        |
 | Knowledge Reports      | researching skill authoring, activation scope, verification, or evaluation trade-offs                                                                                                                                                                                                                         | `docs/knowledge/research/ai-agent-skills-best-and-bad-practices.md`                                         |
 | Knowledge Reports      | translating expert UI decisions, StageShow, or visual feedback into reusable agent skills                                                                                                                                                                                                                     | `docs/knowledge/research/stageshow-and-reusable-agent-skills.md`                                            |
 | Operations             | looking for getting-started, deployment, or runbook docs                                                                                                                                                                                                                                                      | No authored Operations file                                                                                 |

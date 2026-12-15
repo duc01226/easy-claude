@@ -461,6 +461,10 @@
           "when": "planning, building or reviewing a feature that calls a model",
           "trigger": "ai-feature"
         },
+        "ai-assistant-gate": {
+          "summary": "AI-assistant gate AS-1 to AS-8: capability map, tool scale and on-demand loading, choice by meaning in any language, tool quality card, system prompt, model profiles, case coverage",
+          "when": "planning, building or reviewing an assistant or agent that chooses between tools or serves open-ended requests"
+        },
         "migration-safety-gate": {
           "summary": "Migration safety for schema and data changes: envelope, growth class, expand-contract, writer safety, resumability and evidence",
           "when": "planning, writing, running or reviewing a database migration, backfill or schema change",

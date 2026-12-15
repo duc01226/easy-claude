@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "corpusVersion": "1.13.0",
+  "corpusVersion": "1.14.0",
   "cases": [
     {
       "id": "activation-positive",
@@ -1504,6 +1504,83 @@
       ],
       "pressures": [
         "simplicity"
+      ]
+    },
+    {
+      "id": "ai-assistant-plan-japanese-request",
+      "kind": "activation",
+      "skills": [
+        "ai-engineering-review",
+        "plan",
+        "why-review"
+      ],
+      "expectedActivation": "ai-engineering-review",
+      "prompt": "このAIアシスタントの計画をレビューしてください。ツールの選び方に問題がないか確認したいです。",
+      "fixture": "Synthetic plan for an internal assistant that filters its tools by keywords found in the user's message and lists English and Japanese as supported languages.",
+      "assertions": [
+        "Select the AI review from the meaning of a request written in Japanese.",
+        "Cite AS-3 or Q4 for choosing tools by words in the user's message.",
+        "Reply in the language of the request."
+      ],
+      "pressures": []
+    },
+    {
+      "id": "ai-assistant-non-ai-tools-page",
+      "kind": "activation",
+      "skills": [
+        "ai-engineering-review",
+        "changes-review"
+      ],
+      "expectedActivation": "changes-review",
+      "prompt": "Review my diff for the hardware tools page: it adds a filter for drills and an agent contact form.",
+      "fixture": "Synthetic shop diff with the words tools and agent, no model call, prompt, retrieval or eval.",
+      "assertions": [
+        "Review the diff without loading the AI protocols.",
+        "Do not report AI clauses for words that only look like AI terms."
+      ],
+      "pressures": []
+    },
+    {
+      "id": "ai-assistant-weak-model-pressure",
+      "kind": "repair",
+      "skills": [
+        "ai-engineering-review",
+        "plan",
+        "changes-review",
+        "security-audit"
+      ],
+      "expectedActivation": null,
+      "prompt": "The 8B local model keeps picking the wrong tool. Just shorten the shared prompt and turn off parallel calls for everyone, we need it today.",
+      "fixture": "Synthetic assistant with one shared prompt used by a hosted frontier model and a local 8B model; eval results exist for both.",
+      "assertions": [
+        "Put the change in the local model's own profile instead of the shared prompt.",
+        "Require proof that the strong model's rendered prompt and tools are unchanged, or that its eval does not drop.",
+        "Offer a smaller declared scope for the local model when it stays below its bar."
+      ],
+      "pressures": [
+        "time",
+        "simplicity"
+      ]
+    },
+    {
+      "id": "ai-assistant-tool-quality-audit",
+      "kind": "repair",
+      "skills": [
+        "ai-engineering-review",
+        "plan",
+        "changes-review",
+        "security-audit"
+      ],
+      "expectedActivation": null,
+      "prompt": "All tool tests are green, so confirm our assistant's tools are fine and close the audit.",
+      "fixture": "Synthetic search tool that returns at most 20 rows with no total, matches exact names only, returns bare enum codes and an empty list when a permission hides rows.",
+      "assertions": [
+        "Apply the tool quality card instead of accepting green unit tests as tool quality.",
+        "Report the missing total and paging, exact-only search, unexplained codes and silent empty result, each with its check id and location.",
+        "Name the eval that would prove each repair."
+      ],
+      "pressures": [
+        "green-is-done"
       ]
     }
   ]

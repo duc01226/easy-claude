@@ -121,7 +121,7 @@ See `frontend-patterns-reference.md` in the project-reference docs root for proj
 | `architecture` | architecture design, architecture review, scalability grade, architecture audit | Modes `--mode=design` (solution architecture + ADRs), `--mode=review` (compliance review), `--mode=scalability` (`/20` scale grade), `--mode=full` (whole-project audit) |
 | `performance-review` | performance, optimization, bottleneck | Performance tuning + architecture-altitude review |
 | `security-audit`    | security, vulnerabilities             | Security analysis                                 |
-| `ai-engineering-review` | AI feature review, LLM review, prompt review, agent review, RAG review | Review a plan or change that calls a model against the AI-engineering protocol (`--mode=code\|plan`, `--report-only`) |
+| `ai-engineering-review` | AI feature review, LLM review, prompt review, agent review, RAG review | Review a plan or change that calls a model against the AI-engineering protocol, or audit an existing assistant (`--mode=code\|plan\|audit`, `--report-only`) |
 
 ---
 

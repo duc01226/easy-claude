@@ -1,6 +1,6 @@
 ---
 name: scenario
-version: 1.0.0
+version: 1.1.0
 description: '[Planning] Use when a workflow step or the user asks for adversarial scenarios for failure, data integrity, access, replay and recovery risks before planning.'
 argument-hint: '[owning artifact, scope brief, or explicit milestone]'
 disable-model-invocation: false
@@ -92,6 +92,7 @@ Derive situations from the actual journey, not a canned count. Cover applicable 
 | Deletion / relationships | Does deletion leave orphaned variants, assets, references, or history? |
 | Partial failure / recovery | What if a dependent action succeeds halfway, times out, or is repeated? |
 | Evidence / operations | Can completion evidence hide failure or expose secrets/sensitive data? |
+| AI assistant | **AI surface?** Only if the scope has an assistant that chooses between tools or serves open-ended requests: read `.claude/skills/shared/protocols/ai-assistant-gate.md` and walk the case families its `AS-8` names (unclear requests, no suitable tool, duplicate matches, partial failure, every supported language, weaker models, false success); otherwise skip this row |
 
 For each scenario assign `SCN-{MILESTONE}-{NNN}`, severity (`Critical`, `High`, `Medium`, `Low`), trigger, precondition, expected business outcome/invariant, bad outcome, prevention/detection expectation, owner, and TC/evidence mapping. Use one concrete digital-catalog example only when it clarifies a non-obvious pattern; do not force irrelevant dimensions.
 
