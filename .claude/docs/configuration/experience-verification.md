@@ -206,6 +206,12 @@ first and reuse one final runtime exercise for the latter two lenses. `--tests=d
 assigns that exercise to the named later verifier. UI changes require visual review even
 without changed E2E files; `--visual-review=false` cannot waive this requirement.
 
+Changes to accessible names, navigation, input, focus or status feedback count
+even when the pixels stay the same. Read
+`.claude/skills/shared/protocols/accessible-navigation.md` for semantic journey
+evidence, applicable accessibility standards and proof for any declared AI client.
+Review these outcomes in the same final-candidate exercise.
+
 An unavailable app, runner, fixture or screenshot-inspection capability permits a
 clearly marked **UNVERIFIED** handoff: attempted check, missing proof, reason, next
 owner/action. No additional bypass question is required. It is neither PASS nor a

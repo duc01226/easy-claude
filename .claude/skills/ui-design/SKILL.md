@@ -139,6 +139,8 @@ The local index is a research aid owned by this skill. It supplies structured ca
 
 `--mode=review` remains the owner of source-level findings, evidence, severity, component ownership, and review procedure. This contract makes the same quality floor explicit while authoring a design; it does not duplicate or replace the review mode.
 
+For new or changed interactive journeys, read `.claude/skills/shared/protocols/accessible-navigation.md`. Specify the semantic controls, names, focus and feedback that let people and accessibility-based agents discover, operate and recover through the intended path. Include the expected outcomes in the design handoff.
+
 ## UX Journey Contract (all design modes)
 
 The journey-first gate (`UX-1`–`UX-11`, `SYNC:ux-journey-gate`; deep catalog `.claude/docs/ux-journey-process.md`) binds EVERY design mode (`--mode=review` applies it through its own reference) and runs BEFORE `UI-*`/`DD-*`/`CL-*`, because those judge a surface whose purpose it defines. Steps 0 and 0b above deliver `UX-1` and `UX-2`.

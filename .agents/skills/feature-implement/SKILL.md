@@ -109,6 +109,8 @@ All three live under the reference-docs root (default `docs/project-reference`; 
 - Styling reference: `configured styling reference`
 - Design system tokens: `design-system/README.md`
 
+For changed web or native interactions, read `.claude/skills/shared/protocols/accessible-navigation.md`. Build the public accessibility semantics with the shared controls and map the changed accessible journey to the final verifier's checks.
+
 **AI surface?** Only if the task creates or changes a model call, prompt, agent, tool/MCP, retrieval or eval (see `node .claude/scripts/ai-signal-scan.cjs`): read `.claude/skills/shared/protocols/ai-engineering-gate.md` and apply it; otherwise skip this line.
 
 **Ultrathink** plan and implement these tasks with maximum verification:

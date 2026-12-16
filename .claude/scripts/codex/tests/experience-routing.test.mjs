@@ -84,12 +84,18 @@ test('TC-PCI-093: UI source applicability follows rendered effects in every revi
     const workflow = workflows['workflow-review-changes'];
     for (const sequence of [workflow.sequence, ...Object.values(workflow.variants).map(variant => variant.sequence)]) {
         const source = occurrence(sequence, 'ui-design-review');
+        const runtime = occurrence(sequence, 'experience-review');
         assert.equal(source.skill, 'ui-design');
+        assert.equal(source.role, 'optional');
+        assert.equal(runtime.role, 'optional');
         for (const effect of ['templates', 'assets', 'configuration', 'callers']) assert.ok(source.applicability.when.includes(effect), effect);
+        assert.match(source.applicability.when, /Accessibility semantics, keyboard\/focus, navigation or state feedback count even without a visual change/);
+        assert.match(runtime.applicability.when, /including accessibility semantics without a visual change/);
         assert.match(source.applicability.when, /not the sole trigger/);
         assert.match(source.applicability.skipReason, /no actual UI surface changes/);
         assert.match(source.applicability.skipReason, /NOT-APPLICABLE/);
-        assert.ok(sequence.indexOf(source) < sequence.indexOf(occurrence(sequence, 'experience-review')));
+        assert.match(runtime.applicability.skipReason, /no configured or likely observable surface/);
+        assert.ok(sequence.indexOf(source) < sequence.indexOf(runtime));
     }
 });
 
@@ -141,7 +147,47 @@ test('TC-PCI-093: standalone planning, review and PR carriers reach one shared U
     assert.match(contract, /Unavailable|unavailable/);
     assert.match(contract, /Actual failed checks\/known blocking defects[^\n]+still block/);
     assert.match(contract, /Missing\/stale\/unread evidence never becomes PASS or N\/A/);
+    assert.match(contract, /semantic changes without a visual delta[^\n]+protocols\/accessible-navigation\.md/);
+    const accessibleNavigation = read('shared/protocols/accessible-navigation.md');
+    assert.match(accessibleNavigation, /WCAG 2\.2 AA[\s\S]+WCAG2ICT[\s\S]+informative guidance/);
+    assert.match(accessibleNavigation, /Inspect computed semantics[\s\S]+exercise the changed path[\s\S]+Assert discovery, operation, and the outcome/);
+    assert.match(accessibleNavigation, /Screenshot-only checks[\s\S]+no evidence of semantic discoverability/);
+    assert.match(accessibleNavigation, /Accessibility conformance and actual AI client task completion each require their own evidence/);
+    assert.match(accessibleNavigation, /declares an AI client[\s\S]+exercise that client[\s\S]+\x60UNVERIFIED\x60[\s\S]+deterministic and model-free/);
+    for (const carrier of [
+        'feature-implement/SKILL.md',
+        'ui-design/SKILL.md',
+        'ui-design/references/mode-review.md',
+        'design-spec/references/accessibility-audit.md',
+        'experience-review/SKILL.md',
+        'workflow-review-changes/SKILL.md'
+    ]) {
+        assert.match(read(carrier), /read `\.claude\/skills\/shared\/protocols\/accessible-navigation\.md`/i, carrier);
+    }
+    const uiSource = read('ui-design/references/mode-review.md');
+    const uiIntake = uiSource.split('## Quick Summary')[1].split('## Contents')[0];
+    const uiClosing = uiSource.slice(uiSource.indexOf('## Closing Reminders'));
+    for (const entry of [uiIntake, uiClosing]) {
+        assert.match(entry, /Skip only when the target has no actual UI effects/);
+        assert.doesNotMatch(entry, /skip[^\n]*when no (?:frontend |UI )?files match/i);
+    }
+    assert.match(uiSource, /Skip with `NOT-APPLICABLE`[^\n]+only when the target has no actual UI effects/);
+    const uiComposition = uiSource.split('## Phase 2B: Surface Composition')[1].split('## Phase 2C: Surface UX Pass')[0];
+    assert.match(uiComposition, /--tests=defer[^\n]+UNVERIFIED[^\n]+continue the static review/);
+    assert.match(uiComposition, /Blocked until:[^\n]+UNVERIFIED[^\n]+named verifier[^\n]+ENVIRONMENT-BLOCKED/);
     const e2e = read('e2e-test/references/mode-verify.md');
+    const defaultE2e = e2e.split('## Mode: Fix-Loop')[0];
+    assert.match(defaultE2e, /## Step 0[\s\S]+read `\.claude\/skills\/shared\/protocols\/accessible-navigation\.md`/);
+    assert.match(defaultE2e, /## Step 3[\s\S]+collect computed semantics and journey outcomes in this attempt before teardown/);
+    assert.match(defaultE2e, /## Step 4[\s\S]+accessible-navigation evidence or an explicit `UNVERIFIED` handoff/);
+    assert.match(experience, /already completed E2E exercise for this candidate[^\n]+Reuse the current observations[^\n]+without starting another exercise/);
+    const inspectExperience = experience.split('### 4. Inspect and judge')[1].split('### 5. Repair and re-exercise')[0];
+    assert.match(
+        inspectExperience,
+        /caller-supplied exercise and a newly run exercise[^\n]+Read the captured logs[^\n]+visual-captures\.md[^\n]+before the first image/
+    );
+    const convergenceRound = e2e.split('### Step FL-4 — Run a bounded convergence round')[1];
+    assert.match(convergenceRound, /Invoke `\/experience-review --rounds=0`[^\n]+supply the current attempt's evidence from Steps 3–4/);
     assert.doesNotMatch(e2e, /There is no framework-wide (?:visual|screenshot) default/);
     assert.match(e2e, /actual UI changes under `experience-acceptance-contract`/i);
     assert.match(e2e, /cannot waive a framework- or project-required visual gate/);
