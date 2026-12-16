@@ -59,6 +59,8 @@ Read `.claude/skills/harness-setup/references/check-guidance.md` when authoring 
 
 For deterministic guards, an existing tracked rule with a working pre-action route is sufficient. Keep the link discoverable in planning, implementation and static review when routes change. TC-GWF-100 in `.claude/hooks/tests/suites/workflow.test.cjs` checks that guidance reaches those routes before a failure. Run `node .claude/hooks/tests/run-all-tests.cjs --filter=workflow` for that check.
 
+Before revising a guarded skill or protocol, search its test suites for the source path and two or three short phrases from the rule. Update matching assertions to preserve what the rule protects.
+
 ---
 
 ## Existing checks and examples

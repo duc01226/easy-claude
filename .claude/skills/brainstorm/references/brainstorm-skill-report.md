@@ -12,6 +12,10 @@ Create a Markdown summary report:
 - Date: [YYYY-MM-DD]
 - Input: [Original question/problem]
 
+## User Workflows
+
+[Evidence and scope dispositions from the workflow research. Link reused findings or record N/A for a technical-only decision. Tie shortlisted ideas to the workflows they serve and carry open questions to the next step.]
+
 ## Problem Statement
 
 [POV format]

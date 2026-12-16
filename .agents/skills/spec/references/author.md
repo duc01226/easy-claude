@@ -2,6 +2,7 @@
 
 ## Contents
 
+- [Workflow evidence before authoring](#workflow-evidence-before-authoring)
 - [Business Choices](#business-choices)
 - [Native Profile Procedure](#native-profile-procedure)
 - [Strict Default Feature-Spec Procedure](#strict-default-feature-spec-procedure)
@@ -21,6 +22,12 @@
 - [Phase 3.5: Verification (4 Passes)](#phase-35-verification-4-passes)
 - [Quality Checklist](#quality-checklist)
 - [Standalone Chain](#standalone-chain)
+
+## Workflow evidence before authoring
+
+**[BLOCKING]** For every profile, apply [Research the user's work](../../../../.claude/docs/ux-journey-process.md#research-the-users-work) in `draft` and `init`, and in `update` or `amend` when actors, outcomes or process paths change. Reuse the brainstorm or discovery evidence at the same scope and research missing or changed paths before authoring stories and acceptance criteria. For `init`, trace observable behavior through the implementation and firsthand evidence when available. For `draft`, keep unresolved behavior provisional under the selected profile. Audits and test-only modes retain their own steps.
+
+Use the accepted workflows to derive user stories, observable acceptance criteria and end-to-end process paths in the selected profile's existing roles. Trace every meaningful in-scope variant to those outcomes, including secondary roles and recoveries. Code and existing cases help find overlooked paths. Give an unknown or deferred case a reason and owner in the run handoff. Send UI-relevant story identities and paths to the design step. Use the existing clarify decision for open business choices.
 
 ## Business Choices
 

@@ -1195,6 +1195,15 @@ const annotatedRegistryTests = [
                     `${name} reaches the guidance while its decision can still affect the work`
                 );
             }
+            const learnGuard = skill('learn')
+                .split('\n')
+                .find(line => line.startsWith('When choosing or repairing a deterministic guard'));
+            assertTrue(
+                learnGuard?.includes('what must hold and what failure it prevents') &&
+                    learnGuard.includes('before planning, coding and review') &&
+                    learnGuard.includes('Link detailed examples and commands'),
+                'learn gives agents the required guard outcome before work and links to the details'
+            );
             assertTrue(
                 assessor.includes('Harness opportunities: no candidate') && assessor.includes('inspected paths and a brief reason'),
                 'a small change can complete the assessment with evidence'
@@ -1278,6 +1287,47 @@ const annotatedRegistryTests = [
                 );
             }
             assertTrue(assessor.includes('requires explicit approval for the exact guard'), 'a draft never authorizes activation');
+        }
+    },
+    {
+        name: '[guided-workflow] TC-GWF-102 workflow evidence precedes solutions and reaches the mockup walkthrough',
+        skip: FRAMEWORK_REGISTRY_SKIP,
+        fn: () => {
+            const read = file => fs.readFileSync(path.join(PROJECT_ROOT, '.claude', file), 'utf8');
+            const guidePath = path.join(PROJECT_ROOT, '.claude', 'docs', 'ux-journey-process.md');
+            const researchSteps = [
+                ['skills/brainstorm/SKILL.md', '\n### 1.1 — Problem Statement'],
+                ['skills/spec/references/mode-discovery.md', '\n### Step 5: Scope-Decision Gate'],
+                ['skills/spec/references/author.md', '\n## Business Choices'],
+                ['skills/design-spec/SKILL.md', '**Confirm before generating:**'],
+                ['skills/work-item/references/mode-mockup.md', '**Write the Journey Report**']
+            ];
+            for (const [file, nextStep] of researchSteps) {
+                const body = read(file);
+                const link = body.match(/\]\(([^)]*ux-journey-process\.md)#research-the-users-work\)/);
+                assertTrue(link && link.index < body.indexOf(nextStep), `${file} reaches workflow research before ${nextStep.trim()}`);
+                for (const surface of ['.claude', '.agents']) {
+                    const destination = path.resolve(PROJECT_ROOT, surface, path.dirname(file), link[1]);
+                    assertEqual(destination, guidePath, `${surface}/${file} reaches the same research guide`);
+                }
+            }
+
+            assertTrue(
+                read('skills/spec/references/mode-discovery.md').includes('complete Step 4 with the framed scope, workflow evidence'),
+                'greenfield discovery still collects workflow evidence'
+            );
+            assertTrue(
+                read('skills/spec/references/author.md').includes('every meaningful in-scope variant'),
+                'spec authoring carries the selected variants into acceptance and process paths'
+            );
+            assertTrue(
+                read('skills/work-item/references/mode-mockup.md').includes('a demonstrable path or a visible handoff'),
+                'the mockup gate keeps secondary paths or existing-flow handoffs reachable'
+            );
+            assertTrue(
+                read('skills/ui-design/references/mode-review.md').includes('main journeys and distinct in-scope variants'),
+                'independent review walks the retained variants'
+            );
         }
     },
     {

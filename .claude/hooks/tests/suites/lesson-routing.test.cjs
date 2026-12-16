@@ -92,7 +92,7 @@ const tests = [
             assertOrdered(depth, ['**1. Impossible by design**', '**2. Automatic check**', '**3. Test**', '**4. Hook**', '**5. Prose — last**'], 'tier table');
             assert.match(depth, /\*\*structure-first\*\*/);
             assert.match(depth, /A structural tier replaces a standalone prose lesson/);
-            assert.match(depth, /The short guidance that accompanies a deterministic guard belongs with that guard/);
+            assert.match(depth, /Pair the guard with a few lines at the existing owner/);
             assert.match(
                 depth,
                 /lint rule or architecture test in the project's own toolchain/,

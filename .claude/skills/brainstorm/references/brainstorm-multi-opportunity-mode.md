@@ -15,6 +15,7 @@
 - An **opportunity map of 3–8 distinct, RICE-scored opportunities**, ranked descending by RICE.
 - Documented in **`plans/{plan-dir}/brainstorm-opportunity-map.md`** (plans root default `plans/`; `docsRoots.plans.path` in `docs/project-config.json` overrides).
 - Each opportunity carries: a one-line problem/value framing, RICE components (Reach × Impact × Confidence / Effort) + RICE score, and (where known) a Kano class — so each can seed a downstream task.
+- Keep the Phase 1 workflow evidence and open questions with the map. Connect each opportunity to the work it serves.
 
 ```markdown
 # Opportunity Map: [Vision/Problem]

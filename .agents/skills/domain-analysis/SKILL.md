@@ -73,6 +73,8 @@ Find the active `*/plan.md` by modification time. Read its scope/goals/decisions
 
 Read the active plan, business evaluation (where `$business-evaluation` writes it: `docs/knowledge/strategy/business/`, or the path the caller supplies), refined task and discovery notes from the resolved roots. Extract nouns (candidate entities), verbs (events), roles (permissions/views) and processes (business workflows).
 
+Before modeling a new or changed domain process, reuse the user-workflow evidence from discovery. Use [Research the user's work](../../../.claude/docs/ux-journey-process.md#research-the-users-work) for uncovered actors, handoffs and exception paths. Trace relevant processes into the domain model and keep open business decisions in the existing report.
+
 ### Step 2: Identify Bounded Contexts
 
 Group related entities by DDD principles; apply the context-boundary signals in `references/ddd-reference.md` (Strategic Design).

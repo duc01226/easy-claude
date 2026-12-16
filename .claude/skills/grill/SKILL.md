@@ -71,6 +71,8 @@ This skill and `/why-review` are complements: this one puts the choices to the u
 3. Answer every factual question yourself; use a sub-agent for a wide search and keep working meanwhile. A fact still being looked up blocks only the decisions that depend on it.
 4. An unknown only the user can supply is a question; one you could still look up is not.
 
+When the decision changes how people do their work, ground it in [Research the user's work](../../../.claude/docs/ux-journey-process.md#research-the-users-work). Reuse available workflow evidence before framing options. Put unresolved, consequential workflow facts into the existing interview rounds.
+
 ## Phase 1: Brief the User
 
 Brief per the protocol, citing the file or evidence behind each statement.
