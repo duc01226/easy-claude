@@ -65,11 +65,11 @@ Naming `docs/project-config.json` on the line is what clears the root-literal ga
 | Gate | Catches |
 | --- | --- |
 | `verify-no-project-residue.mjs` | Consumer project names and this codebase's framework symbols |
-| `verify-configurable-root-literals.mjs` | Root literals not written as form (b) |
+| `verify-configurable-root-literals.mjs` | Standalone authoring sweep for root literals missing form (b) |
 | `portable-paths.test.mjs` | Bare `scripts/` and other non-portable path references |
 | `verify-sync-divergence.mjs` | A mirror that drifted from its source |
 
-Run them together with `node .claude/skills/sync-codex/scripts/run-codex-sync.mjs`.
+Use `node .claude/skills/sync-codex/scripts/run-codex-sync.mjs --verify-only` to run the configured sync checks on the current tree. Read `--list-stages` when selecting a targeted check. When authoring configurable-root references, run `node .claude/scripts/codex/verify-configurable-root-literals.mjs` for the separate literal sweep. When an authored source change requires regenerated mirrors, run the full sync from that source after your edits.
 
 A gate passing is not proof of portability — it proves only what the gate checks. The residue gate
 listed just two consumer names for a long time, so another project's spec paths, package names and
