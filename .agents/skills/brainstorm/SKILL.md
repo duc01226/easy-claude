@@ -33,7 +33,7 @@ disable-model-invocation: false
 **Workflow:**
 
 1. **Session Setup** — `ask user question tool` detects scenario, role, known context; load domain or market context.
-2. **Problem Framing/diverge** — POV, root cause when applicable, JTBD, HMW.
+2. **Problem Framing/diverge** — research user workflows, then frame the problem and pick the applicable discovery techniques.
 3. **Opportunity Framing/converge** — scenario-specific OST, Lean Canvas, ERRC, Value Proposition.
 4. **Ideation/diverge** — SCAMPER, Crazy 8s, Brainwriting, Impact Mapping, Analogy; no judgment.
 5. **Evaluation/converge** — Dot Vote, RICE, Kano, 2×2, MoSCoW; rank 3–5 candidates or a 3–8 opportunity map.
@@ -172,6 +172,8 @@ Ask:
 
 **Time-box:** 20–45 minutes.
 
+**[BLOCKING] Research user workflows before framing or ideation.** For a product or domain opportunity, read [Research the user's work](../../../.claude/docs/ux-journey-process.md#research-the-users-work). Reuse current evidence and fill gaps about what each affected role does today, their goals, handoffs, regular work and exceptions. Carry the workflow map and open questions into the report or opportunity-map handoff. Use the existing framing questions to confirm consequential inferences. For a technical-only decision with no actor workflow effect, record why this step is N/A.
+
 ### 1.1 — Problem Statement (POV Format)
 
 Formulate a crisp problem statement BEFORE any ideation:
@@ -219,7 +221,7 @@ From the POV statement:
 - Too broad = "How might we improve HR?" (useless); too narrow = "How might we add a sort button?" (skip ideation, just build it).
 - Sweet spot: one-concept questions inviting multiple solutions.
 
-**Phase 1 output (selected-route techniques only):** Problem statement (POV); root cause (5 Whys or Fishbone, Problem-Solving only); 3–5 Job Stories; 5–10 HMW questions.
+**Phase 1 output:** Workflow evidence and scope, problem statement (POV), and the outputs of the selected techniques. Job-story and HMW shortlists summarize the ranked work. Keep the other workflow variants visible in the handoff.
 
 ---
 

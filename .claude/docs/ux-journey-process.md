@@ -1,8 +1,8 @@
 # UX Journey Process — Journey-First Design, from the User's Job to the Screen
 
-> **Role:** the **authoritative knowledge body** for _how an expert UX designer derives an interface from the people who use it_. Owns the JOURNEY-FIRST LAWS, the NINE-STAGE EXPERT PROCESS, the JOURNEY REPORT template, the MAIN-JOURNEY selection rule, the INFORMATION-PRIORITY method, the BUSINESS-LOGIC → INTERACTION map, the UX LAWS reference, and the WALKTHROUGH validation method. Owns NO procedure — procedure lives in the consuming skills; the executable gate is `SYNC:ux-journey-gate` (`UX-1`–`UX-11`).
+> **Role:** Research the work people do and use that evidence to shape ideas, business specs and interfaces. This guide owns the research method, Journey Report, journey ranking, information priority and walkthrough method. Consuming skills own when to apply them. `SYNC:ux-journey-gate` (`UX-1`–`UX-11`) defines the UX gates.
 >
-> **Consumed by:** `ui-design` (all modes and both lanes) · `design-spec` · `work-item --mode=mockup` · `plan` · `work-item --mode=review` · `workflow-spec-to-mockup` · `workflow-planned-work`, plus the `ui-ux-designer` agent. A carrier belongs here ONLY if it carries `SYNC:ux-journey-gate` (inline, as a guide line, or as a reminder) or an explicit pointer to this file. NEVER add an aspirational consumer.
+> **Consumed by:** `brainstorm`, `grill`, `domain-analysis` and `spec` for workflow research (§3) · `ui-design` (all modes and both lanes) · `design-spec` · `work-item --mode=mockup` · `plan` · `work-item --mode=review` · `workflow-spec-to-mockup` · `workflow-planned-work`, plus the `ui-ux-designer` agent. A carrier belongs here ONLY if it carries `SYNC:ux-journey-gate` (inline, as a guide line, or as a reminder) or an explicit pointer to this file. NEVER add an aspirational consumer.
 >
 > **Drift-guard:** the `UX-*` clause text is single-sourced in `SYNC:ux-journey-gate` (`.claude/skills/shared/sync-inline-versions.md`); this file is the deep catalog behind it. On any change here, grep `ux-journey-process.md` and `SYNC:ux-journey-gate` and update every consumer.
 >
@@ -40,6 +40,25 @@
 - **Measure interaction cost and wayfinding (§12):** per main journey count steps, clicks, view changes, fields, decisions and waits against a baseline; every view answers where am I, where can I go, and how do I get back. The primary tier sits in the first viewport; there is no "3-click rule".
 - **Close with the UI/UX Gate Report (§13):** one row per gate — `UX-*`, `UI-*`, `AD-*`, `DD-*`, `VO-*` (when option discovery ran), `CL-*`, UI copy — each `PASS` / `FAIL → fixed` / `N/A` with evidence; an unresolved `FAIL` blocks hand-off.
 - **Depth scales with scope (§10)** — a one-component tweak gets a three-line journey note; a new flow gets the full report. Never zero for a new or reshaped view.
+
+## Contents
+
+- [Quick Summary](#quick-summary)
+- [Journey-first design laws](#1-the-laws-of-journey-first-design)
+- [Expert process](#2-the-expert-process--nine-stages)
+- [Evidence sources](#3-evidence-sources--where-journeys-come-from)
+  - [Research the user's work](#research-the-users-work)
+- [Journey Report template](#4-the-journey-report--template-the-blocking-first-deliverable-ux-1)
+- [Choosing main journeys](#5-choosing-the-main-journeys)
+- [Information priority](#6-information-priority-method)
+- [Business rules and interaction](#7-business-logic--interaction-map)
+- [UX laws and heuristics](#8-ux-laws--heuristics--reference)
+- [Walkthrough and traceability](#9-validation--walk-the-journeys)
+- [Depth by scope](#10-depth-by-scope--proportional-never-zero)
+- [Consumers and ownership](#11-consumers--single-sourcing-map)
+- [Interaction cost and navigation](#12-interaction-cost--navigation-ux-9-ux-10)
+- [UI/UX Gate Report](#13-the-uiux-gate-report-ux-11)
+- [Closing Reminders](#closing-reminders)
 
 ---
 
@@ -112,7 +131,7 @@ Apply §7 per rule and per step. For every view, list the states the journey can
 
 ### S9 Validate and hand off
 
-Run §9: a cognitive walkthrough per main journey and the traceability matrix. Then run §12: the interaction-cost table per journey and the wayfinding checklist per view. Then write the §13 UI/UX Gate Report, covering `UX-*`, applicable `UI-*`, `AD-*`, `DD-*`, a `CL-5` triage (or the full `CL-*` sweep for a review deliverable) and UI copy. Hand off with the Journey Report, the traceability matrix, the interaction-cost table, the Gate Report, the states per view, the open questions, and the success metric, so the implementer builds the journey and not only the picture.
+Run §9: a cognitive walkthrough of main journeys and distinct in-scope variants, with the traceability matrix. Then run §12: the interaction-cost table per journey and the wayfinding checklist per view. Then write the §13 UI/UX Gate Report, covering `UX-*`, applicable `UI-*`, `AD-*`, `DD-*`, a `CL-5` triage (or the full `CL-*` sweep for a review deliverable) and UI copy. Hand off with the Journey Report, the traceability matrix, the interaction-cost table, the Gate Report, the states per view, the open questions, and the success metric.
 
 ---
 
@@ -129,6 +148,22 @@ Read in this order, and stop when the journeys are well evidenced. Cite each sou
 7. **The brief** — the user's own words, always authoritative on intent.
 
 Tag every journey claim `SOURCED (<location>)` or `INFERRED (<reason>)`. When the **primary actor, their main job, or the success outcome** can only be inferred, confirm it with the user before generating. The gate blocks on those three while the user can be asked; with no question tool (sub-agent, headless run), record each as `INFERRED — unconfirmed (no question tool)` in the report's assumptions and the hand-off, and continue — never block. Other inferences stay in the report as labelled assumptions and open questions.
+
+### Research the user's work
+
+Start with the selected domain or feature and the work before, during and after its proposed use. Reuse a current workflow map with sources. For gaps, ask people to walk through a recent actual case or inspect available observations, support records, process documents, work artifacts and existing flows. In greenfield work, use the brief and credible domain sources to identify cases to confirm. A related product is evidence of a possible pattern. Local practice needs its own evidence.
+
+For each affected role, trace the trigger, goal, current sequence and tools, decisions, handoffs, workarounds and observable end result. Check daily and repeat work, first use, power or bulk work, periodic work, related workflows, interruptions and resumption, permission limits, exceptions and recovery where they can occur. Combine equivalent paths and give separate rows to variants with different actors, outcomes or rules. Record evidence, gaps and sampling limits. A plausible scenario without evidence stays `INFERRED`.
+
+Keep the map in the existing brainstorm, discovery, authoring or Journey Report. A narrow change can use a few lines. For a larger effort, use one row per distinct workflow or meaningful variant:
+
+| Actor and trigger | Current work and handoff | Goal and success | Evidence | Scope and story or flow |
+| --- | --- | --- | --- | --- |
+| {role, context, frequency} | {steps, tools, friction, variant} | {what done looks like} | {location or inference} | {in scope, existing owner, deferred, or open} |
+
+Trace each accepted workflow to an actor/goal story, observable acceptance criteria and a process path. In UI work, carry the same story or flow identifiers into the Journey Report. Give secondary work, handoffs and recovery their own reachable path or a branch of a shared path. Name the owner and reason for deferred cases and the question behind unknowns. Expand the map when new evidence changes a decision.
+
+For example, a team that submits requests daily may also delegate review when a lead is absent and reopen returned requests. Submission can be the primary journey. Delegation and reopening still need paths when their actors and outcomes are in scope. A reported spreadsheet workaround remains a research question until confirmed.
 
 ---
 
@@ -157,6 +192,9 @@ Entry: {where the user comes from} · Exit: {where they go next}
 
 {repeat per main journey}
 
+### Story coverage
+{story ID or source → main step, variant, secondary path or existing-flow handoff}
+
 ### Derived design requirements
 - **Views (step → view):** {view role: steps it hosts · container · why}
 - **Information priority per view:** {top 3 items · primary action · deferred items}
@@ -183,7 +221,7 @@ Score each candidate journey 1–3 on four factors and keep the top 3–5 (the t
 | **Risk / consequence** | a mistake loses data or money, breaks compliance, or is irreversible |
 | **First-use criticality** | it is the path a new user must succeed on (onboarding, first creation, first success) |
 
-Rare paths still get designed, as reachable but quiet: admin, bulk and error-recovery paths live in the tertiary tier or a secondary view. A journey you drop from "main" is not deleted; list it under "other journeys" with where it is served.
+Ranking sets which journeys receive the most detail. Record every other in-scope story as a branch, a secondary path or a handoff to its existing flow. For example, an infrequent recovery path may use a quieter action or a separate view while still offering a way to finish the work.
 
 ---
 
@@ -255,7 +293,7 @@ Use these as reasoning tools when a decision needs a WHY. They are heuristics, n
 
 ## 9. Validation — walk the journeys
 
-**Cognitive walkthrough** `[published: Wharton, Rieman, Lewis & Polson 1994]` — for each main journey, step through the produced design as the named actor, and for every step answer:
+**Cognitive walkthrough** `[published: Wharton, Rieman, Lewis & Polson 1994]` — step through each main journey as the named actor. Walk in-scope secondary or recovery paths that change the outcome, permissions or handoff. Group equivalent variants and trace them to the same walk. For every step answer:
 
 1. Will the user try to achieve the right effect — do they know this step is needed?
 2. Will they notice that the correct action is available?

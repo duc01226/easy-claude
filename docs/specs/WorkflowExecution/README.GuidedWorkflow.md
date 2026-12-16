@@ -254,6 +254,15 @@ Every workflow states the goal it must reach and the quality results a finished 
   A proposed deterministic guard identifies the short preventive instruction, its tracked owner and its route before editing and during review. A new or materially changed check in the reviewed change is checked against that instruction.
 - **AC-GWF-48** — **Given** an approved project check **When** the developer verifies a PR or asks for a full scan **Then** the same check accepts both scopes, reports which scope was checked, reports when no files apply, and widens when shared inputs make the affected scope insufficient. Failed checks or unavailable required proof stay visible.
 
+### US-GWF-12: Shape an idea around the work people do
+
+**As a** product or domain owner exploring a capability,
+**I want** the assistant to learn how affected people do their work before proposing solutions
+**so that** the specification and mockup support the work they need to finish.
+
+- **AC-GWF-49** — **Given** a product idea or a meaningful change to people's work **When** the assistant frames the problem or prepares the specification **Then** it records evidence of affected roles, current work, goals, handoffs and distinct routine or exceptional paths before committing to a solution. It reuses current findings and records uncertain or deferred cases explicitly.
+- **AC-GWF-50** — **Given** accepted workflows for a feature **When** the assistant writes its specification or designs its mockup **Then** each selected path traces to an observable story outcome. The mockup supports the in-scope interface paths, including meaningful recovery or handoffs, and walks them before handoff.
+
 ---
 
 ## 4. Business Rules
@@ -288,6 +297,7 @@ Every workflow states the goal it must reach and the quality results a finished 
 | BR-GWF-25 | A prevention record is checked, holds no secret, and the commit line warns by default | Quality      | [HARD]      |
 | BR-GWF-26 | Reviews assess opportunities before changes and approval governs activation | Quality | [HARD] |
 | BR-GWF-27 | Approved checks distinguish affected, full and skipped scope | Quality | [HARD] |
+| BR-GWF-28 | Evidence of user work precedes solution and interface design | Quality | [HARD] |
 
 ### BR-GWF-01: Gate steps are fixed [HARD]
 
@@ -477,6 +487,10 @@ IF the route starts no catalog workflow
 ### BR-GWF-27: Approved checks distinguish affected, full and skipped scope [HARD]
 
 **Statement:** Verification runs the repository's approved checks on the affected part of the exact PR candidate or uses already current proof for those checks. A project can require full verification independently. The same check is callable for a manual full scan. The check accounts for moves, deletions and shared inputs that can affect the outcome. If scope cannot be safely narrowed, the report says why it expanded. Empty selections are skipped and missing required proof is unavailable. An unchanged working snapshot and a different reviewed snapshot cannot share one verdict.
+
+### BR-GWF-28: Evidence of user work precedes solution and interface design [HARD]
+
+**Statement:** Before shaping a product opportunity or authoring changed business intent, the assistant grounds the scope in how each affected role works and what outcome they need. For each distinct supported case it records what is known, what remains open and where the work will be served. Accepted cases inform the stories, acceptance criteria and process paths. For visible interactions, the assistant uses those stories before drawing and walks the selected paths, including meaningful variants and handoffs, before handing over the mockup. Equivalent variants may share a path. A technical decision with no effect on user work needs no new user-work analysis.
 
 ## 5. Domain Model
 
@@ -687,6 +701,10 @@ ReadinessCheck N──0..1 ReadinessDecision (the recorded answer that covers it
 | 4    | Assistant | Asks once; the user answers                          | Yes → set up and recorded as proven; no → answer recorded       | 6        |
 | 5    | System    | Reports ready, or an answer that still covers the gaps | The step is skipped with its declared reason                  | 6        |
 | 6    | Assistant | Continues the task                                   | —                                                               | end      |
+
+### Flow: From user work to specification and mockup
+
+Research the current work and agree the scope. Use the workflow evidence to frame the opportunity, then carry accepted stories and their outcomes into the specification. For visible interactions, map those stories to journeys and walk the primary, secondary and recovery paths in scope. Record what is deferred or uncertain for the next owner.
 
 ---
 
@@ -3963,6 +3981,47 @@ boundaryCounterCase: 'a shared input changes while the source selection is small
 > **Evidence:** `[Source: operation/verification/affected-approved-check]`
 > **Related Behaviors:** `operation/verification/affected-approved-check`
 > **CoveredBy:** `.claude/scripts/tests/framework-ci.test.cjs::TC-GWF-101 the static lane runs native tools on the selected paths and widens when their inputs change` · **Status:** Implemented
+
+#### TC-GWF-102: Workflow evidence carries through discovery, specification and mockup [P1]
+
+**Objective:** Verify that workflow evidence precedes solution choices and stays traceable through stories and mockup walkthroughs.
+
+**Business Intent / Invariant Guarded:** Everyday work and meaningful exception paths remain in scope until they are served, deferred with a reason or raised as open (BR-GWF-28).
+
+**Traces:** AC-GWF-49 / AC-GWF-50 / BR-GWF-28
+
+**Preconditions:** A team describes a daily submission, an occasional delegated review and reopening a rejected submission.
+
+**Real-World Reachability:** A brief may name only the daily submission. An actor's account or existing practice can reveal the handoff and recovery.
+
+**Demo Flow:** Explore the idea, author the specification and mock up the selected paths. Compare each output's stories and variants with the workflow evidence.
+
+```gherkin
+Given a product idea with evidenced routine work and a distinct recovery or handoff
+When the assistant frames the idea and prepares the specification and mockup
+Then it researches the actor workflows before proposing solutions
+And each in-scope workflow traces to an observable accepted outcome and its supported path
+And the mockup walkthrough includes the distinct variants in scope
+```
+
+**Expected Result:** The same needs are visible in the problem framing, accepted stories and mockup. Missing evidence stays open. An unchanged external flow can own a handoff when its boundary is shown.
+
+**Acceptance Criteria:** Discovery also covers ideas with no existing implementation. Authoring keeps the project's specification format. Direct mockup and workflow runs use the same story coverage.
+
+**Test Data:**
+
+```yaml
+inputDomain: 'new or changed work across one or more roles, routine events and exceptions'
+invariant: 'for every accepted path the story and supported interaction are traceable to the researched work'
+boundaryCounterCase: 'a rare recovery retained in scope remains reachable even when it is outside the highest-ranked journeys'
+```
+
+**Edge Cases:** Equivalent variants share a walkthrough. A technical decision with no change to user work records that the research step does not apply.
+
+<!-- machine-only carrier — ignore when reading as BA/QA -->
+
+> **Evidence:** `[Source: operation/skills/spec-author]` · `[Source: constraint/skills/ux-journey-gate]`
+> **CoveredBy:** `.claude/hooks/tests/suites/workflow.test.cjs::[guided-workflow] TC-GWF-102 workflow evidence precedes solutions and reaches the mockup walkthrough` · **Status:** Implemented — instruction contract. Semantic discovery needs a model-driven walkthrough.
 
 ---
 

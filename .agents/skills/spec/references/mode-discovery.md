@@ -17,7 +17,7 @@
 - It runs BEFORE `spec [mode=draft]` and feeds it. Its job is to decide WHETHER a new standalone spec is even the right move — the alternative is extending an existing spec, which only a spec-corpus scan can reveal.
 - It is INLINE on the main agent (NOT a sub-agent) because step 5 is a BLOCKING `ask user question tool` scope-decision gate that only works inline. It MAY spawn sub-agents for parallel spec reads, but it orchestrates and gates inline.
 - **Optional input `--investigation=<report path>`** — a same-run `$investigate` report the caller (or the plan) explicitly names. Step 2 reuses it instead of re-running `$investigate` and delegates only slices it does not cover. Without the input, Step 2 runs `$investigate {keywords}` as usual — never assume an earlier investigation from context you were not handed.
-- Greenfield short-circuit: when there are no specs AND no code, auto-detect it, record the reason, skip the heavy discovery, and hand off a minimal landscape — never grind through empty discovery.
+- Greenfield short-circuit: when there are no specs AND no code, record the reason, skip corpus discovery, and carry workflow evidence and open questions into the draft.
 - **Main steps (0→6) — do ALL in order:** (0) frame scope = keywords/entities/bucket → (1) spec-corpus discovery = Glob all candidate specs under the spec root (default `docs/specs`; a `specRoots.business.path` entry in `docs/project-config.json` overrides the path), read §1/§4/§5/§8, classify each EXTENDS/OVERLAPS/DEPENDS-ON/AFFECTED/UNRELATED with `file:line` → (2) code-logic discovery = `$investigate` + optional graph hint, bridge code→spec via §8 `[Source:]` → (3) gap & invariant analysis = missing features, missing TCs/user stories, system unknowns, [HARD]/§5 invariant landscape → (4) report incrementally to `plans/.../spec-discovery-{slug}.md` → (5) BLOCKING `ask user question tool` scope gate = recommend NEW / EXTEND X / SPLIT, confirm cross-refs → (6) handoff to `domain-analysis` + `spec [mode=draft|update]`.
 
 **Workflow:**
@@ -75,7 +75,7 @@
 | **Code only**               | No specs yet, code exists                                             | Steps 2, 3, 4, 5 — step 1 records "no existing specs", bridge gaps from code |
 | **Greenfield (empty)**      | No specs AND no source for keywords                                  | **Short-circuit** — record reason, skip heavy discovery, minimal handoff     |
 
-> **Greenfield / empty-corpus short-circuit.** When Phase 0 detects no specs AND no code: record `Corpus: greenfield — no specs, no code for {keywords}` with the `Glob`/grep evidence that proved it, skip steps 1–3, write a minimal landscape report (just the framed scope + open questions), and hand off to `spec [mode=draft]`. Run the step 5 scope gate ONLY if there is something to decide (e.g. two plausible buckets); with nothing to decide, default to NEW and state the assumption in one line.
+> **Greenfield / empty-corpus short-circuit.** When Phase 0 detects no specs AND no code: record `Corpus: greenfield — no specs, no code for {keywords}` with the `Glob`/grep evidence that proved it, skip steps 1–3, and complete Step 4 with the framed scope, workflow evidence from the brief, users or domain sources, and open questions. Hand off to `spec [mode=draft]`. Run the step 5 scope gate ONLY if there is something to decide (e.g. two plausible buckets); with nothing to decide, default to NEW and state the assumption in one line.
 
 ---
 
@@ -160,6 +160,8 @@ From Steps 1–2, synthesize four lists (every item `file:line`-cited or marked 
 
 ### Step 4: Report
 
+**[BLOCKING] Research user workflows before the scope decision.** Apply [Research the user's work](../../../../.claude/docs/ux-journey-process.md#research-the-users-work) even on the greenfield route. Reuse current brainstorm evidence, reconcile it with the landscape found here, and record missing variants and uncertain scope in the existing report. Use this coverage to compare NEW, EXTEND or SPLIT.
+
 Write `<plans root>/{plan-dir}/research/spec-discovery-{slug}.md` — plans root default `plans/`; a `docsRoots.plans.path` entry in `docs/project-config.json` overrides the path — (resolve `{plan-dir}` from the active plan; fall back to `tmp/reports/spec-discovery-{YYMMDD}-{HHmm}-{slug}.md`, a FIXED framework path, when no plan dir exists). Persist **incrementally** — append each section as it is produced, never hold the whole report in memory:
 
 ```markdown
@@ -167,6 +169,9 @@ Write `<plans root>/{plan-dir}/research/spec-discovery-{slug}.md` — plans root
 
 ## Framed Scope
 {keywords, candidate entities/actors, target bucket}
+
+## User Workflows
+{actor/goal and meaningful variants, evidence, scope dispositions and open questions}
 
 ## Related Specs
 | Spec | Relationship | Overlap evidence | Action implied |
@@ -206,7 +211,7 @@ Also confirm WHICH existing specs (the DEPENDS-ON / AFFECTED set) the author mus
 Feed the discovery forward:
 
 - **→ `domain-analysis`** — the related entities + invariant landscape (so the domain model is consistent with existing specs).
-- **→ `spec [mode=draft]`** (or `spec [mode=update]` if Step 5 chose EXTEND) — the framed scope, the missing features/TCs, the cross-references to link, and the [HARD] rules to respect.
+- **→ `spec [mode=draft]`** (or `spec [mode=update]` if Step 5 chose EXTEND) — the framed scope, evidenced workflows and unresolved cases, the missing features/TCs, the cross-references to link, and the [HARD] rules to respect.
 
 ---
 

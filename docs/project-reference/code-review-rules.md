@@ -17,7 +17,7 @@
 - Treat `.claude` as authored source and generated mirrors as verification outputs.
 - Require repository evidence for findings and observable verification for completion claims.
 
-**Read when:** editing or reviewing framework code, skills, agents, or generated output.
+**Read when:** planning, editing or reviewing framework code, skills, agents, specs, configuration or CI. Consult [Existing checks and examples](#existing-checks-and-examples) for the affected paths.
 
 **Review sequence:** classify the changed artifact → trace its dependencies → apply the relevant rules/checklist and fix the settled change → regenerate affected mirrors/docs → verify the final tree. For code-changing work, read `.claude/skills/shared/protocols/verify-last-order.md` when deciding test timing; tests run after implementation and static review, with its mutation, failure and re-review rules.
 
@@ -27,6 +27,10 @@
 
 - [Quick Summary](#quick-summary)
 - [Critical Rules](#critical-rules)
+- [Existing checks and examples](#existing-checks-and-examples)
+  - [Source and test changes](#source-and-test-changes)
+  - [Workflow, protocol and documentation changes](#workflow-protocol-and-documentation-changes)
+  - [Hook, CI and release changes](#hook-ci-and-release-changes)
 - [Backend Rules](#backend-rules)
 - [Frontend Rules](#frontend-rules)
 - [Architecture Rules](#architecture-rules)
@@ -55,7 +59,47 @@ Read `.claude/skills/harness-setup/references/check-guidance.md` when authoring 
 
 For deterministic guards, an existing tracked rule with a working pre-action route is sufficient. Keep the link discoverable in planning, implementation and static review when routes change. TC-GWF-100 in `.claude/hooks/tests/suites/workflow.test.cjs` checks that guidance reaches those routes before a failure. Run `node .claude/hooks/tests/run-all-tests.cjs --filter=workflow` for that check.
 
+Before revising a guarded skill or protocol, search its test suites for the source path and two or three short phrases from the rule. Update matching assertions to preserve what the rule protects.
+
 ---
+
+## Existing checks and examples
+
+Read the row for the affected artifact before choosing an implementation or reviewing it. Apply the rule to the authored source. Check the current settings, runner, or skill for exact scope and applicability. The project structure reference points planners here, and the root Doc Lookup and per-file conventions point authors and reviewers here.
+
+### Source and test changes
+
+| Check or surface | Rule and example to follow | Verification |
+| --- | --- | --- |
+| ESLint and Prettier for framework JavaScript | Follow `eslint.config.mjs` and the checked-in formatter configuration. Use `const` for a binding that stays fixed, throw an `Error` object, and use strict comparison where coercion would change the result. Format the authored file with the project Prettier version. Frozen findings can be pruned after a fix. A deliberately introduced rule and its native baseline belong in the same reviewed change. | `node .claude/scripts/framework-ci.cjs --lane=static --scope=changed` for an affected check. `node .claude/scripts/framework-ci.cjs --lane=static --scope=full` for the complete static lane. |
+| Dynamic string replacements | Under `.claude/`, pass computed replacement text through a callback so a dollar sequence in the text stays literal. Use `markdown.replace(pattern, () => updatedFrontmatter)`, as in `.claude/scripts/codex/migrate-claude-to-codex.mjs`. Literal replacements remain valid when their substitution syntax is intentional. | Same static lane. The rule lives in `eslint.config.mjs`. |
+| Dependency direction for hooks | Keep a shared implementation in `.claude/hooks/lib/` and import it from the hook entrypoint. Follow `.claude/hooks/doc-sync-gate.cjs` calling `.claude/hooks/lib/doc-sync-classify.cjs`. When two hook consumers need behavior currently inside an entrypoint, first give the behavior a shared owner. | Same static lane and the suites exercising affected consumers. The lint matcher covers the configured relative require/import shapes. |
+| Hook unit and integration tests, including inventory counts | Prove the observable result at the boundary. A hook refusal test checks the exit status and diagnostic, and also exercises an allowed case. Follow [Integration Test Reference](integration-test-reference.md#test-helpers) for owned fixtures and native process launch. If a suite changes the number of discovered tests, update the two aggregate totals in [Hooks](../../.claude/docs/hooks/README.md) and the two in the [Framework Guide](../../.claude/docs/claude-ai-agent-framework-guide.md). Count discovery includes tests skipped at runtime. The sync `counts` stage refreshes inventories inside `COUNT` markers. | `node .claude/hooks/tests/test-all-hooks.cjs` for hook unit tests. `node .claude/hooks/tests/run-all-tests.cjs --filter=<suite-name>` for a targeted suite. Run the unfiltered aggregate to exercise its post-summary count guard. |
+| Optional skill-local validators and artifacts | Read the specific skill's input contract before authoring its artifact. For example, use the `review` deck profile for a feature review deck, the skill-local cut validator for an edited-video workspace, and the configured subset test when proposing a localized font. The task-track browser journey uses its own fixture and evidence contract. | Use the check named by the owning skill. Start with [presentation-builder](../../.claude/skills/presentation-builder/references/web-runtime-contract.md), [edit-video](../../.claude/skills/edit-video/SKILL.md), [UI font briefs](../../.claude/skills/ui-design/references/explore/briefs.md), or [task-track browser tests](e2e-test-reference.md) when that artifact is in scope. |
+
+### Workflow, protocol and documentation changes
+
+For a targeted sync check, run `node .claude/skills/sync-codex/scripts/run-codex-sync.mjs --verify-only --only=<stage-ids>` with the comma-separated IDs shown below. Read `--list-stages` for the live roster. A targeted Codex run verifies only the selected stages. An unfiltered `--verify-only` also verifies generated OpenCode surfaces when present.
+
+| Check or surface | Rule and example to follow | Sync stage or verifier |
+| --- | --- | --- |
+| Workflow registry and skill handoff | Change the registry mode or occurrence at its owner, then regenerate the affected skill's `WORKFLOW-CALLS` block. Keep the occurrence, full arguments, roles, applicability and parallel barriers together. A conditional UI review consumes the manifested condition for each mode, and a semantic-only UI change still reaches the applicable UI lenses. | `wf-cycle` and `node .claude/scripts/lib/workflow-skill-contract.cjs --check`. Use the workflow suite for behavior and routing fixtures. |
+| Review-family skills and findings validation | Route surviving findings through terminal `why-review --validate-findings` with the pinned report and target. With `--loop-owner=caller`, return read-only findings to the coordinator, which validates the merged report once. Follow `.claude/skills/harness-opportunities/SKILL.md` for candidate validation. A validate-only grader returns a verdict for the owner to reconcile. | `sk-proto,review-validate-coverage`. The coverage stage checks for route text and the grader boundary. Trace call ownership in the workflow registry and skill instructions. Use an actual invocation for execution evidence. |
+| Shared protocols and host projections | Edit the canonical SYNC body and use the declared projection or carrier. A guide-backed skill points to its published protocol with the required reminder. Keep hook registrations in the canonical owner and generate the host variants. Follow [Protocol Delivery](../../.claude/docs/hooks/README.md#protocol-delivery) for host support and conditional delivery. | `sk-proto,hooks-parity,sync-adoption-parity,sync-divergence`. Run `node .claude/scripts/build-protocol-projection.cjs --check` for the published protocol files. |
+| Portable roots and project residue | Resolve configurable paths before use. For a documented default, use the applicable override on the same line, such as `the business spec root (default docs/specs; specRoots.business.path in docs/project-config.json overrides it)`. Put repository-specific conventions in project references. | `residue` and the portable-path cases in `tests`. Use the standalone root-literal sweep described in [Framework Portability](../../.claude/docs/framework-portability.md#gates) when authoring a configurable-root reference. |
+| Spec/evidence boundaries and provenance | Keep implementation details in their source evidence carriers. For example, write the expected user outcome in business prose and link the owning assertion through the selected evidence field. In guarded architecture catalog sections, set the default basis in the section banner and put a row-specific override on the affected row. Use `[model-knowledge] — VERIFY` for an unverified model claim and retain the consumer's verification instruction. | `sdd,provenance-markers`. `tech-spec-freshness,feature-registry` apply only when their corresponding project contracts are configured. |
+| Doc impact and freshness | Follow the impact route to the existing authoritative reference. Update a changed command or rule at that owner. If the reference is still accurate after inspection, record that verdict against the exact change using the docs-manager route. If a later edit changes the candidate, inspect the affected references again. | `node .claude/scripts/doc-impact-map.cjs --json <path>` and `node .claude/scripts/docs-staleness-check.cjs`. `hooks-doc-sync` checks the separate runtime warning behavior. |
+
+### Hook, CI and release changes
+
+| Check or surface | Rule and example to follow | Verification |
+| --- | --- | --- |
+| Startup installation, commit and verification receipts | Use the supported startup lifecycle and synthetic fixtures for startup recovery changes. For a commit, use the commit skill with review and verification evidence for the same candidate. Stage and inspect the exact content first, then send the commit as its own command. Review and verify receipts establish their own checks, and Git authority still comes from the operator. | `node .claude/hooks/tests/run-all-tests.cjs --filter=startup-install`, `--filter=review-commit-gate`, and `--filter=verify-receipt` as applicable. See [Startup safety and recovery](../../.claude/docs/hooks/README.md#startup-safety-and-recovery-contract). |
+| Advisory and routing sensors | Treat `doc-sync-gate.cjs` output as a warning and follow its spec or docs owner. The AI and migration signal scans use the same path conventions as their guidance. On `surface` inspect the named area. On `unknown` inspect the affected paths before deciding applicability. A zero exit status confirms the scanner returned normally. | `node .claude/scripts/ai-signal-scan.cjs --json --staged` and `node .claude/scripts/migration-signal-scan.cjs --json --staged` for the staged scope. For per-file guidance before shell edits, use the explicit `file-conventions.cjs --lookup` route. |
+| Recurrence prevention and experience evidence | A guarded recurrence record names the guard tier, repository path and sibling sweep. Record candidate-bound proof in the verification evidence. For a changed accessible journey, exercise the real flow through a named role or accessibility action and inspect its outcome. Apply the [accessible navigation rules](../../.claude/skills/shared/protocols/accessible-navigation.md) and use [Experience verification](../../.claude/docs/configuration/experience-verification.md#structural-ui-evidence-check) to check record structure and applicability. | `node .claude/hooks/tests/run-all-tests.cjs --filter=prevention-record`. For experience tooling and routing, run `node --test .claude/scripts/tests/experience-verification.test.cjs .claude/scripts/codex/tests/experience-routing.test.mjs`. |
+| CI plan, startup matrix and dependency audit | Keep selection in `framework-ci.cjs`. For example, a shared test helper change expands the advisory plan to full scope. Preserve the always-selected native startup-install job on Windows, macOS and Linux and its required aggregation. The network-dependent `npm audit --audit-level=high` job runs on selected sync dispatches. Keep a dependency finding with the affected package owner and lockfile. | `node --test .claude/scripts/tests/framework-ci.test.cjs` and `node .claude/hooks/tests/run-all-tests.cjs --filter=startup-install` verify the definitions. Use the full local runner for local merge evidence and the actual hosted result for hosted jobs. |
+
+Pre-commit runs the staged formatter and linter through `.husky/pre-commit` and the root `lint-staged` configuration. The local full runner, any separately dispatched GitHub run, and the PR docs freshness check each have their own evidence and targets.
 
 ## Backend Rules
 
@@ -296,7 +340,7 @@ $LASTEXITCODE  # Verify exit code
 - Every hook must have observable test coverage in `hooks/tests/`
 - Export helpers when a unit seam is useful; process-test entrypoints when exported helpers would be artificial
 - Tests must run before push — DO NOT ignore failed tests to pass CI
-- Run the same checks as CI and the pre-commit hook: `npx eslint .` (existing violations are frozen in `eslint-suppressions.json`; new code must be clean, and after fixing frozen ones run `npx eslint . --prune-suppressions`) and `npx prettier --check "**/*.{cjs,mjs,js}"`. Never add suppression entries by hand. Preserve syntax checks and required source/mirror verifiers.
+- Use the static lane commands above for CI-equivalent ESLint (including the warning budget and frozen suppressions) and Prettier. Use `npx eslint . --prune-suppressions` after fixing frozen lint findings. Let ESLint maintain its suppression file. Preserve syntax checks and required source/mirror verifiers.
 - Batch code-changing verification after the settled static review; read `.claude/skills/shared/protocols/verify-last-order.md` when organizing implementation verification
 - New hooks: add manual test command in extending-hooks pattern
 

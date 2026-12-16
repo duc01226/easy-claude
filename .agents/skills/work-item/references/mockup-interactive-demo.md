@@ -20,7 +20,7 @@ Render-side reference for `work-item --mode=mockup`. Governs the **scripted clic
 
 ## §1. Flow-Spec Schema
 
-The planning step (`references/mode-mockup.md` Step 2c) fills ONE flow-spec per main journey of the Step 2a Journey Report (`UX-1`) — the MVP happy path of each main user story. The flow-spec is the single source the engine renders; regenerate the prototype from it whenever the task's design/flow changes (cheap to re-author, avoids drift).
+The planning step (`references/mode-mockup.md` Step 2c) fills one flow-spec per main journey of the Step 2a Journey Report (`UX-1`). Reuse the same views for a distinct in-scope variant and give it a separate scripted walkthrough when its step sequence differs. A handoff shows the next destination and outcome at the boundary. The flow-spec is the source the engine renders. Regenerate from it when the design or flow changes.
 
 | Field      | Meaning                                                                                          |
 | ---------- | ------------------------------------------------------------------------------------------------ |
@@ -279,7 +279,7 @@ The prototype is an **illusion of behavior**, not behavior — it conveys "how i
 The checklist `references/mode-mockup.md` Step 8 (Demo-Quality Review Gate) enforces. Record `Demo quality: PASS | FAIL`.
 
 - [ ] **Every main-story flow clicks end-to-end** — each flow-spec's `steps[]` reach the `endState` via real hotspots; no path dead-ends.
-- [ ] **Journey walkthrough + traceability (`UX-8`)** — every Journey Report main journey walked on the prototype (knows the step is needed · sees the action · links it to the goal · sees progress); traceability matrix has no unserved step and no orphan element.
+- [ ] **Journey walkthrough + traceability (`UX-8`)** — each main journey and distinct in-scope variant walked on the prototype (knows the step is needed · sees the action · links it to the goal · sees progress). The traceability matrix has no unserved step and no orphan element.
 - [ ] **No dead controls** — every button/hotspot advances the demo or is visibly disabled-with-tooltip.
 - [ ] **Actions & attention (`AD-1`–`AD-6`)** — apply the shared rules to each product view, including the applicable scope, exceptions and supported inputs. Exclude demo chrome. Follow Step 8 item 12 and record the measurements and verdict in the Step 6 report, with `actions-report.json` when the evidence tool ran.
 - [ ] **Narration present + tech-agnostic** — every step shows its `explain`; copy is business-language (M1/M2), not class names.

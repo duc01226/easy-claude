@@ -222,9 +222,9 @@ Route to the **most relevant file** based on lesson content. Every bare `*.md` f
 
 ### Prevention Depth Assessment (MANDATORY before saving)
 
-When choosing or repairing a deterministic guard, read `.claude/skills/harness-setup/references/check-guidance.md`. Pair the guard with its short preventive rule at the governing reference, inventory or existing example. If a recurring failure shows the current rule was inaccessible or misleading, update its discovery route or correction there. This companion instruction is part of the guard's handoff. Use the regular carrier and approval rules for a standalone lesson.
+When choosing or repairing a deterministic guard, read `.claude/skills/harness-setup/references/check-guidance.md`. Pair the guard with a few lines at the existing owner stating when it applies, what must hold and what failure it prevents. Make the rule findable before planning, coding and review. Link detailed examples and commands there. Repair the rule or its read path when repeat failures expose a gap. Follow the regular carrier and approval rules for standalone lessons.
 
-A recurring mistake is prevented best where nobody has to remember it. Route every lesson that passed the Triage Gate **structure-first**: take the first tier that fits at a cost proportional to the recurrence. A structural tier replaces a standalone prose lesson. The short guidance that accompanies a deterministic guard belongs with that guard. The Value and Recurrence gates still decide whether anything is kept at all.
+A recurring mistake is prevented best where nobody has to remember it. Route every lesson that passed the Triage Gate **structure-first**: take the first tier that fits at a cost proportional to the recurrence. A structural tier replaces a standalone prose lesson. The Value and Recurrence gates still decide whether anything is kept at all.
 
 | Tier (strongest first) | When it fits | Example |
 | --- | --- | --- |

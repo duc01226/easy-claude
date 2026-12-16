@@ -8,6 +8,8 @@ Read [framework-benchmark](../../skills/framework-benchmark/SKILL.md) when compa
 
 Read [UI verification policy](../configuration/experience-verification.md#ui-changing-tasks-and-pull-requests) for the shared planning/review/PR contract: source design review, real changed-journey E2E and inspected screenshots/logs; unavailable proof allows a clearly marked UNVERIFIED handoff. Existing specialist skills own each lens.
 
+Read [Research the user's work](../ux-journey-process.md#research-the-users-work) when shaping a product idea, writing new business intent or deriving an interface. Brainstorm, spec and mockup steps reuse the same evidence about roles, day-to-day work and meaningful variants.
+
 ## Quick Summary
 
 **Goal:** Discover, execute and author portable skills through the active host while preserving canonical ownership and required gates.

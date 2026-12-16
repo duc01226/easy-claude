@@ -55,6 +55,8 @@ The guided work-claim opt-in lives in the project work-claim policy and runs thr
 
 ## Build, Delivery & Operations
 
+Read [Existing checks and examples](code-review-rules.md#existing-checks-and-examples) before planning changes to framework code, skills, specs, generated inputs, or CI. It routes each affected area to its rule, an example that follows it, and the relevant check.
+
 Read `.claude/scripts/framework-ci.cjs:1–45` when planning or running local/GitHub CI: it owns lane commands and affected-test selection. `--scope=changed` compares with `origin/main`, includes the working tree and is advisory; `--scope=full` runs every lane and the unfiltered hook aggregate for merge evidence. `--plan` previews without executing; one commit is `--base=<sha>~1 --head=<sha>`. GitHub dispatch is a separate authorized operation, using the examples in `.github/workflows/ci.yml:1–10`.
 
 Use these platform-neutral Node entry points on Windows, macOS and Linux:
