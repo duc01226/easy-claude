@@ -570,7 +570,7 @@ Update report with final sections:
 
 1. Read own finalized report from `tmp/reports/ui-review-{date}-{slug}.md` (the exact path written in Phase 3 — NOT `{skill}-…`)
 2. Invoke `/why-review --validate-findings tmp/reports/ui-review-{date}-{slug}.md`
-3. Read the validation verdict path returned by why-review, expected as `tmp/reports/why-review-validate-{date}.md`
+3. Open the exact verdict path returned by why-review for this review.
 4. **If why-review demotes/removes any finding:** UPDATE own finalized report with revised severities, remove false positives, and add a `## Why-Review Validation Notes` section citing what changed and why
 5. **If why-review confirms all findings:** Append `## Why-Review Validation` line to own report stating "All N findings re-validated against actual code; no severity changes."
 6. **If the report changed after validation:** re-run this validation gate, maximum 5 validation passes, until the report's remaining findings are validated or zero findings remain.

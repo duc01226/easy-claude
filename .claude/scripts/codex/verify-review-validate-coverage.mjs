@@ -38,12 +38,13 @@ const rootResolution = resolveProjectRoot({
 });
 const rootDir = rootResolution.rootDir;
 
-// SC3 review-family allow-list — the 7 finding-producing review skills. The scan is scoped to
+// SC3 review-family allow-list — the finding-producing review skills. The scan is scoped to
 // these names ONLY (never a repo-wide glob) so a non-review skill using "finding"/"Severity" is
 // never flagged (TC-CONVLOOP-043).
 export const REVIEW_FAMILY_SKILLS = [
     'changes-review',
     'code-quality-review',
+    'harness-opportunities',
     'security-audit',
     'performance-review',
     'production-readiness-review',

@@ -249,8 +249,8 @@ Every workflow states the goal it must reach and the quality results a finished 
 **I want** to see which recurring mistakes could be prevented, and to check approved rules on the affected work
 **So that** the project learns from past changes without adding unnecessary rules or repeating entire scans for local edits
 
-- **AC-GWF-46** — **Given** a focused review, a workflow review in either mode, or an explicit historical review **When** the target is reviewed **Then** one read-only assessment classifies its intent, examines fixes and refactors for reusable prevention, and returns evidence before any repair. The workflow can run it alongside correctness review. The PR summary carries its result.
-- **AC-GWF-47** — **Given** a candidate guard or lesson **When** review completes **Then** a read-only review can report it and an authorized fixing owner can draft it. Only the project owner can approve enforcement after evidence of useful detection, acceptable exclusions and baseline impact. Candidates never satisfy proof of a completed repair.
+- **AC-GWF-46** — **Given** a focused review, a workflow review in either mode, or an explicit historical review **When** the target is reviewed **Then** one read-only assessment classifies its intent, examines the change and relevant follow-up for reusable prevention, and returns evidence before any repair. A small or editorial change may conclude with a brief, evidenced no-candidate result. The workflow can run it alongside correctness review. The PR summary carries its result.
+- **AC-GWF-47** — **Given** a candidate guard or lesson **When** review completes **Then** each candidate is validated for correctness and value before it can be recommended or drafted. A read-only review can report validated candidates and an authorized fixing owner can draft them. Only the project owner can approve enforcement after evidence of useful detection, acceptable exclusions and baseline impact. Candidates never satisfy proof of a completed repair.
 - **AC-GWF-48** — **Given** an approved project check **When** the developer verifies a PR or asks for a full scan **Then** the same check accepts both scopes, reports which scope was checked, reports when no files apply, and widens when shared inputs make the affected scope insufficient. Failed checks or unavailable required proof stay visible.
 
 ---
@@ -471,7 +471,7 @@ IF the route starts no catalog workflow
 
 ### BR-GWF-26: Reviews assess opportunities before changes and approval governs activation [HARD]
 
-**Statement:** Each review target receives one prevention assessment, including changes that arrive already fixed. Classify mixed intent with evidence. An evidenced no-candidate result completes the assessment. A candidate that duplicates an existing guard, costs more than its value or lacks evidence does not enable a rule. A workflow joins the assessment and correctness evidence before repair. A change to the evidence or protected invariant refreshes the assessment. Read-only and historical reviews report only. An authorized fixing owner may draft, and activation needs owner approval on the proved bad and valid examples, affected scope and frozen legacy baseline where applicable. Existing repair and review outcomes retain their own proof.
+**Statement:** Each review target receives one prevention assessment, including changes that arrive already fixed. Classify mixed intent with evidence and scale the depth to the risk of later drift or regression. A brief check completes the assessment with a no-candidate result when the affected paths and reason show no concrete prevention question. A small change to a governing rule or existing check still merits review. The assessor sends every candidate to findings validation before recommendation. The validation checks whether the gap is supported by evidence and whether the proposed improvement is worth its cost given existing protection and simpler alternatives. A candidate lacking validation remains unverified. A workflow joins the assessment and correctness evidence before repair. A change to the evidence or protected invariant refreshes the assessment. Read-only and historical reviews report only. An authorized fixing owner may draft, and activation needs owner approval on the proved bad and valid examples, affected scope and frozen legacy baseline where applicable. Existing repair and review outcomes retain their own proof.
 
 ### BR-GWF-27: Approved checks distinguish affected, full and skipped scope [HARD]
 
@@ -3902,17 +3902,17 @@ And neither the assessment nor a draft activates a guard or records repair proof
 
 **Expected Result:** Both workflow modes join the independently owned assessment with correctness before mutation. In the fixing mode, eligible source changes also get a read-only simplification review in that group. The coordinator waits for every applicable report before validation and applies only validated fixes. Focused review uses the same assessment owner and PR review presents its result.
 
-**Acceptance Criteria:** One required assessment, an all-return barrier, continued separate repair proof and explicit activation authority.
+**Acceptance Criteria:** One required assessment, evidence-backed validation for candidate correctness and value before recommendation, an all-return barrier, separate repair proof and explicit activation authority. Validation can use an observed prior failure or a traceable scenario in a documented follow-up. Each validation keeps its own result tied to the assessed findings. A missing or mismatched result leaves the candidate unverified.
 
 **Test Data:**
 
 ```yaml
 inputDomain: 'both workflow modes, focused review and pull request evidence'
 invariant: 'one evidence owner evaluates opportunities, with approval reserved for activation'
-boundaryCounterCase: 'a read-only review repairs nothing and still requires the assessment'
+boundaryCounterCase: 'an editorial-only change still gets a brief assessment and an evidenced no-candidate result'
 ```
 
-**Edge Cases:** A fully guarded fix yields an evidenced no-candidate outcome. A fixing review without eligible source records a skip for simplification and proceeds after the required reviews return. An explicitly selected historical target stays read-only.
+**Edge Cases:** A fully guarded fix or a prose-only correction with no affected behavior, reusable pattern, rule or check yields an evidenced no-candidate outcome. A small change to a governing rule or verification input still merits assessment. A fixing review without eligible source records a skip for simplification and proceeds after the required reviews return. An explicitly selected historical target stays read-only.
 
 <!-- machine-only carrier — ignore when reading as BA/QA -->
 

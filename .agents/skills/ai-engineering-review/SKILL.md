@@ -290,7 +290,7 @@ Group files by AI SURFACE first (one sub-agent owns a surface end to end so no s
 
 1. Read the finalized report `tmp/reports/ai-engineering-review-{date}-{slug}.md`.
 2. Invoke `$why-review --validate-findings tmp/reports/ai-engineering-review-{date}-{slug}.md` when the skill is available. When it is not (no skill invocation in this context), run the adversarial self-validation pass instead — re-trace each finding to its `file:line`, look for the compensating control, and drop every finding without a reachable trigger path — and record `Validation: self adversarial re-read — caller runs $why-review --validate-findings`. Record which of the two was used.
-3. Read the validation verdict path why-review returns (expected `tmp/reports/why-review-validate-{date}.md`).
+3. Open the exact verdict path returned by why-review for this review.
 4. **Demoted or removed findings:** update the report with revised severities, remove false positives, and add a `## Why-Review Validation Notes` section stating what changed and why.
 5. **All confirmed:** append a `## Why-Review Validation` line stating "All N findings re-validated against actual code; no severity changes."
 6. **Report changed:** re-run this gate, maximum 5 validation passes.

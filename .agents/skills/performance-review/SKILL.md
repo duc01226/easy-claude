@@ -506,7 +506,7 @@ Read [references/performance-review-delegation-and-fix-loop.md](references/perfo
 
 1. Read own finalized report from `tmp/reports/performance-{date}-{slug}.md` or the exact report path written by the caller.
 2. Invoke `$why-review --validate-findings <performance-report-path>`.
-3. Read the validation verdict path returned by why-review, expected as `tmp/reports/why-review-validate-{date}.md`.
+3. Open the exact verdict path returned by why-review for this review.
 4. **If why-review demotes/removes any finding:** update the performance report with revised severity, removed false positives, and a `## Why-Review Validation Notes` section.
 5. **If why-review confirms all findings:** append `## Why-Review Validation` stating all findings were re-validated against measurement/static evidence.
 6. **If the report changed after validation:** re-run this validation gate, maximum 5 validation passes, until the report's remaining findings are validated or zero findings remain.

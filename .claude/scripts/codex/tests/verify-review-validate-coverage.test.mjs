@@ -71,6 +71,7 @@ test('TC-CONVLOOP-043: allow-list includes the review-family skills plus the rev
     assert.deepEqual(REVIEW_FAMILY_SKILLS, [
         'changes-review',
         'code-quality-review',
+        'harness-opportunities',
         'security-audit',
         'performance-review',
         'production-readiness-review',

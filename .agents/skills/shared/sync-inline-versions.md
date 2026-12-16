@@ -32,6 +32,7 @@
 | `scan-and-update-reference-doc` | [Rule](#syncscan-and-update-reference-doc) | [Reminder](#syncscan-and-update-reference-docreminder) |
 | `red-flag-stop-conditions` | [Rule](#syncred-flag-stop-conditions) | [Reminder](#syncred-flag-stop-conditionsreminder) |
 | `review-policy` | [Rule](#syncreview-policy) | [Reminder](#syncreview-policyreminder) |
+| `harness-opportunity-review` | [Rule](#syncharness-opportunity-review) | — |
 | `logic-and-intention-review` | [Rule](#synclogic-and-intention-review) | [Reminder](#synclogic-and-intention-reviewreminder) |
 | `behavioral-delta-matrix` | [Rule](#syncbehavioral-delta-matrix) | — |
 | `bug-detection` | [Rule](#syncbug-detection) | [Reminder](#syncbug-detectionreminder) |
@@ -784,6 +785,14 @@ Apply `UI-1.1`–`UI-9.4` only to applicable user-interface work. Resolve platfo
 ## SYNC:review-policy:reminder
 
 **MUST ATTENTION** Triage all targets, plan and create review/validation/fix/fresh re-review tasks first. Review-only reports without edits; fix-loop freshly reviews every repair under one fixing owner. Default cap five rounds: disclose deferred LOWs, ask and wait before a bounded extension for MEDIUM+ or failed required checks. Preserve scope, coverage and actual operation authority.
+
+---
+
+## SYNC:harness-opportunity-review
+
+> **Prevent the next regression.** Given what changed, was added or fixed, and any documented follow-up, ask what could drift or break when the feature evolves, its logic changes, or a similar feature is built. Trace an invariant or repeatable mistake to a real caller, sibling implementation or planned change and check the protection already in place.
+>
+> Recommend the smallest durable improvement at its owner. Prefer prevention by design, then extend an existing sensor or check, add a focused test or route an approved check through a hook. For gaps in human judgment or implementation guidance, propose a canonical doc update, a maintained example or a reusable lesson. Name the future failure, evidence, owner and how the improvement would be verified. Record no opportunity when existing protection is sufficient or the risk is speculative.
 
 ---
 

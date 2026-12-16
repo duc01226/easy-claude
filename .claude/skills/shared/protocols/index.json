@@ -655,6 +655,20 @@
       ]
     },
     {
+      "tag": "harness-opportunity-review",
+      "group": "review",
+      "summary": "Find evidence-backed ways to prevent drift as changed or planned features evolve",
+      "when": "assessing harness opportunities for a change or a documented plan",
+      "chars": 849,
+      "file": ".claude/skills/shared/protocols/harness-opportunity-review.md",
+      "parts": [
+        {
+          "file": ".claude/skills/shared/protocols/harness-opportunity-review.md",
+          "chars": 849
+        }
+      ]
+    },
+    {
       "tag": "harness-setup",
       "group": "design",
       "summary": "Local quality harness for correctness, security and performance",

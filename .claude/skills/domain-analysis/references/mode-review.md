@@ -315,7 +315,7 @@ Return the health score, findings grouped by severity with `file:line` and fix, 
 
 1. Read own finalized report from `tmp/reports/domain-entities-review-{date}-{slug}.md`
 2. Invoke `/why-review` skill with arg: `validate findings in tmp/reports/domain-entities-review-{date}-{slug}.md — verify each finding has file:line proof, steel-man each rejected interpretation, and stress-test severity classifications`
-3. Read the validation verdict path returned by why-review, expected as `tmp/reports/why-review-validate-{date}.md`
+3. Open the exact verdict path returned by why-review for this review.
 4. **If why-review demotes/removes any finding:** UPDATE own finalized report with revised severities, remove false positives, and add a `## Why-Review Validation Notes` section citing what changed and why
 5. **If why-review confirms all findings:** Append `## Why-Review Validation` line to own report stating "All N findings re-validated against actual code; no severity changes."
 
