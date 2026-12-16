@@ -49,6 +49,8 @@ Status meanings: `proven` = it ran and passed, or failed only on baselined entri
 
 ## Local quality checks
 
+Link each newly added or materially changed deterministic check to its tracked [guidance](check-guidance.md) in the owner cell. Point to the existing canonical rule when it already covers the trigger, expected behavior and correction. This link helps locate the rule before a run. The observed result column owns execution evidence.
+
 Use this section for the applicable correctness, security and performance checks, including deep static analysis that the Summary's Linter row does not describe. Use one row per distinct check and scope. A tool may cover several risks in one row when its selected rules and file coverage support them. Record unrepresented warranted checks as gaps, including legacy inventories that omit this section. The Summary row names and task-start readiness statuses stay unchanged.
 
 | Quality area and check | Applicability and covered files/paths | Local command, pinned tool/rules and prerequisites | Stage and budget | Observed revision, result and evidence | Enforcement and evidence | Owner, baseline or next step |

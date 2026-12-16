@@ -8,7 +8,8 @@
 
 Read supplied findings/report (path from `$ARGUMENTS`). For EACH finding, weakness, missing item, adversarial argument, assumption, verify ALL of these checks:
 
-- **Correct** — re-trace cited plan text / `file:line`; finding actually holds (not a misread or stale reference), and names a reachable trigger path — a caller, input or state that reaches the defect in a supported configuration. An unreachable concern is dropped as an observation; unsettled reachability becomes `NOT VERIFIABLE` when the concern would be MEDIUM or higher, an observation otherwise (`SYNC:severity-rubric`).
+- **Correct (ordinary findings)** — re-trace cited plan text / `file:line`; finding actually holds (not a misread or stale reference), and names a reachable trigger path — a caller, input or state that reaches the defect in a supported configuration. An unreachable concern is dropped as an observation; unsettled reachability becomes `NOT VERIFIABLE` when the concern would be MEDIUM or higher, an observation otherwise (`SYNC:severity-rubric`).
+- **Prevention opportunities** — for an advisory guard, verify the protection gap on the pinned target. Verify the failure trigger from the observed behavior at the pinned base, a concrete reintroduction scenario, or an evidenced caller, input or state in the pinned plan. A speculative scenario without a traceable trigger stays unverified. Apply the ordinary reachable-defect check to claims about present defects. All evidence, confidence and value checks below still apply.
 - **Proof-backed** — concrete `file:line` or quoted plan/report section present; reject "probably / should be / I think".
 - **Reasonable** — severity/weight proportionate, not inflated; steel-man of opposing view does not dissolve it.
 - **Best-practice** — recommendation reflects project conventions and Easy-to-Change metric (lowers future change cost), not preference or speculative generality.
@@ -19,9 +20,9 @@ Read supplied findings/report (path from `$ARGUMENTS`). For EACH finding, weakne
 
 Then **sweep for misses** — apply the adversarial techniques once more (steel-man the opposing view, why-NOT, assumption stress test, pre-mortem, pros/cons symmetry, contrarian pass): unexamined alternative, hidden assumption, enhancement opportunity?
 
-**Emit a verdict** to `tmp/reports/why-review-validate-{date}.md`:
+**Emit a verdict** in a fresh, invocation-specific directory under `tmp/reports/`. Write `why-review-validation.md` there and record the input findings report and exact reviewed target in it. Give repeated or concurrent validations separate output directories.
 
 - **CLEAN** — every finding passes every check above AND nothing new surfaced.
 - **HAS ISSUES** — list each finding to drop/demote/fix (reason + `file:line`) and each newly surfaced finding/enhancement (`file:line`).
 
-Return verdict path + status. **Caller owns reconciliation and bounded re-do; routine does NOT modify caller report and does NOT loop.**
+Return this invocation's exact verdict path and status. **Caller owns reconciliation and bounded re-do; routine does NOT modify caller report and does NOT loop.**

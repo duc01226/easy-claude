@@ -32,6 +32,7 @@
 | `scan-and-update-reference-doc` | [Rule](#syncscan-and-update-reference-doc) | [Reminder](#syncscan-and-update-reference-docreminder) |
 | `red-flag-stop-conditions` | [Rule](#syncred-flag-stop-conditions) | [Reminder](#syncred-flag-stop-conditionsreminder) |
 | `review-policy` | [Rule](#syncreview-policy) | [Reminder](#syncreview-policyreminder) |
+| `harness-opportunity-review` | [Rule](#syncharness-opportunity-review) | — |
 | `logic-and-intention-review` | [Rule](#synclogic-and-intention-review) | [Reminder](#synclogic-and-intention-reviewreminder) |
 | `behavioral-delta-matrix` | [Rule](#syncbehavioral-delta-matrix) | — |
 | `bug-detection` | [Rule](#syncbug-detection) | [Reminder](#syncbug-detectionreminder) |
@@ -76,6 +77,7 @@
 | `test-data-isolation` | [Rule](#synctest-data-isolation) | — |
 | `real-world-fidelity-testing` | [Rule](#syncreal-world-fidelity-testing) | — |
 | `experience-acceptance-contract` | [Rule](#syncexperience-acceptance-contract) | [Reminder](#syncexperience-acceptance-contractreminder) |
+| `accessible-navigation` | [Rule](#syncaccessible-navigation) | — |
 | `e2e-visual-design-contract` | [Rule](#synce2e-visual-design-contract) | [Reminder](#synce2e-visual-design-contractreminder) |
 | `test-architecture-execution-contract` | [Rule](#synctest-architecture-execution-contract) | [Reminder](#synctest-architecture-execution-contractreminder) |
 | `fix-layer-accountability` | [Rule](#syncfix-layer-accountability) | [Reminder](#syncfix-layer-accountabilityreminder) |
@@ -784,6 +786,16 @@ Apply `UI-1.1`–`UI-9.4` only to applicable user-interface work. Resolve platfo
 ## SYNC:review-policy:reminder
 
 **MUST ATTENTION** Triage all targets, plan and create review/validation/fix/fresh re-review tasks first. Review-only reports without edits; fix-loop freshly reviews every repair under one fixing owner. Default cap five rounds: disclose deferred LOWs, ask and wait before a bounded extension for MEDIUM+ or failed required checks. Preserve scope, coverage and actual operation authority.
+
+---
+
+## SYNC:harness-opportunity-review
+
+> **Prevent the next regression.** Given what changed, was added or fixed, and any documented follow-up, ask what could drift or break when the feature evolves, its logic changes, or a similar feature is built. Trace an invariant or repeatable mistake to a real caller, sibling implementation or planned change and check the protection already in place.
+>
+> Recommend the smallest durable improvement at its owner. Prefer prevention by design, then extend an existing sensor or check, add a focused test or route an approved check through a hook. For gaps in human judgment or implementation guidance, propose a canonical doc update, a maintained example or a reusable lesson. Name the future failure, evidence, owner and how the improvement would be verified. Record no opportunity when existing protection is sufficient or the risk is speculative.
+>
+> For a deterministic guard, pair its enforcement with the short rule agents need before they write or review affected code. Read `.claude/skills/harness-setup/references/check-guidance.md` to assess the proposed rule and discovery route or review the existing check and its guidance together.
 
 ---
 
@@ -1865,6 +1877,18 @@ Every finding MUST have file:line evidence. Speculation is forbidden.
 > 9. **Runtime signals and visual evidence are exercise channels:** capture the configured runtime log stream from BEFORE the first interaction until teardown — browser console messages, uncaught exceptions, unhandled promise rejections, and failed network requests for a web surface; process stdout/stderr and other configured log sources otherwise. Capture visual states and viewports for UI-changing work under clause 10, or when the project evidence contract or an explicitly requested visual review requires them; otherwise use evidence appropriate to the observable contract. Read all required captures: an unread artifact is a file, not an observation, and an empty runtime capture proves nothing unless you show the listener was attached. A runtime ERROR, uncaught exception, unhandled rejection, or journey-critical failed request is a DEFECT even when the output looked correct; a WARNING is advisory and never blocks acceptance on its own. Never silence, filter, level-raise, or swallow a log to clear it, and never invent a measurement the capture cannot give — that is fixing the evidence, not the defect.
 > 10. **UI changes require three proof lenses.** Classify actual rendered-surface effects from scope, configuration and callers, including styling, copy, accessibility and server-rendered output; extensions or changed test files alone do not decide. Every UI-changing task or pull request plans and performs `/ui-design --mode=review` for house design-system/UX/accessibility conventions, the changed journeys through the real E2E/native interface, and `/experience-review --rounds=0` to inspect real final-candidate screenshots and runtime logs. A UI change makes visual review required: an optional screenshot flag never silently waives it. Reuse one final exercise for E2E and runtime inspection; source review runs first, and `--tests=defer` names the later verifier instead of exercising early. Reconcile the affected state/viewport/input matrix and open each required capture; a mock-up, passing command or screenshot's existence is not proof. Keep runtime records tied to `candidateTree`; use `node .claude/scripts/lib/experience-verification.cjs ui-evidence` with `{ candidateTree, uiChange: true, surfaceIds, records }` for structural completeness, never as authentication of browsing, design approval or human acceptance.
 > 11. **Honest UI handoff.** Report source-design review, E2E journey result, screenshot/log inspection, checked scope and remaining gaps separately. An unavailable app, runner, fixture or image-inspection capability permits a clearly marked `UNVERIFIED` handoff with the attempted check, missing proof, reason and next owner/action; no extra bypass question is required for that unavailable check. Missing/stale/unread evidence never becomes PASS or N/A. Actual failed checks/known blocking defects and stricter governing project gates still block their own verdicts. No UI effect → evidence-backed N/A. Say “no blocking issues observed in the checked scope” only after the applicable checks pass, never “no UI issues” without scope. Media upload still needs its existing consent; do not promote baselines automatically.
+>
+> 12. **Accessible navigation.** For new or changed web or native interactions, including semantic changes without a visual delta, read `.claude/skills/shared/protocols/accessible-navigation.md` and include the applicable checks in the same candidate exercise.
+
+---
+
+## SYNC:accessible-navigation
+
+> **Accessible navigation for people and agents.** Apply to new or changed web or native journeys whose structure, controls, accessible names, input, focus, or state feedback can change, including when the pixels stay the same. Inspect actual consumers before skipping. Use [WCAG 2.2 AA](https://www.w3.org/TR/WCAG22/) as the web baseline plus any stricter governing requirements. For native apps, use the documented platform accessibility requirements and APIs. [WCAG2ICT](https://www.w3.org/TR/wcag2ict-22/) provides informative guidance for interpreting WCAG in non-web software.
+>
+> - **Design, build, and review the semantics.** Reuse native semantic controls where they fit. Expose navigation structure and programmatic names, roles, values and states. Keep visible labels in accessible names, disambiguate repeated actions in context, and keep the names meaningful across supported states and locales. For custom widgets, implement the platform's interaction and focus behavior ([WAI-ARIA APG](https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/) for web). Check supported keyboard and assistive-technology operation, logical visible focus and dialog focus return. Expose progress, errors, recovery and completion through the same public interface. Preserve existing permissions and confirmations for consequential actions.
+> - **Verify the running journey.** Inspect computed semantics in the browser or native accessibility inspector, then exercise the changed path through user-facing role/name locators or native accessibility actions. Assert discovery, operation, and the outcome, including relevant error, recovery or denied states. Use project-supported tools such as [Playwright role locators](https://playwright.dev/docs/locators#locate-by-role) or [Android accessibility testing](https://developer.android.com/guide/topics/ui/accessibility/testing). Screenshot-only checks and tests that reach controls solely through coordinates, CSS selectors or test IDs give no evidence of semantic discoverability. Pair available automated accessibility checks with manual keyboard and applicable assistive-technology checks ([WAI evaluation tools](https://www.w3.org/WAI/test-evaluate/tools/)). Reuse the candidate exercise in the shared experience acceptance contract and redact captured trees and logs.
+> - **Report what each check proves.** Record evaluated accessibility criteria and platforms, semantic journey outcomes, and any declared AI client separately. A semantic test proves that the checked operations can be found and exercised through the tested interface. Accessibility conformance and actual AI client task completion each require their own evidence. When the product declares an AI client for this journey, exercise that client with the approved fixture and permissions, or report the missing proof as `UNVERIFIED`. Keep ordinary regression runs deterministic and model-free. Use the handoff in that contract for missing required evidence.
 
 ---
 

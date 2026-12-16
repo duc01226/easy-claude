@@ -73,6 +73,7 @@ Before any test command:
 2. Resolve the caller's explicit scope. If none is supplied, use the whole configured E2E scope; do not shrink it to changed tests or a convenient project.
 3. Create `tmp/reports/e2e-test-verify-{YYMMDD-HHmm}-{slug}.md` and record Run ID, Task ID, Attempt ID, scope, target fingerprint, and visual applicability.
 4. Require evidence of an actual framework configuration and runnable command before labeling the surface `APPLICABLE`. No executable surface is `NOT-APPLICABLE`; a changed executable surface with missing runner/auth/data/browser/evidence capability is `ENVIRONMENT-BLOCKED`.
+5. For changed accessible navigation or interaction, read `.claude/skills/shared/protocols/accessible-navigation.md`. Add its applicable semantic journey and accessibility checks to the attempt's evidence scope, including the separate outcome for any declared AI client.
 
 ## Step 1 — Build the scenario and contract record
 
@@ -103,7 +104,7 @@ For actual UI changes, or another UI surface where visual review is requested or
 
 Before the command, check environment readiness — what this project, its stack and the OS need for the suite and its browsers: free disk on the workspace and temp volumes, available memory, required services, browsers, toolchain and config (`integration-test/references/mode-verify.md` → Step 2 gives the per-OS disk and memory commands). On a gap report `ENVIRONMENT-BLOCKED` with what is missing and its remedy; this report-only pass frees nothing, and never runs into it and reads the failures as defects.
 
-When `APPLICABLE`, run the configured full command for the fixed scope. Use a focused command only as additional evidence, never as a replacement for the declared full scope. Record the exact command, start/end, exit status, Passed/Failed/Skipped counts, names, run identity, data mode, and artifact paths. Tear down only what this attempt started, after evidence capture.
+When `APPLICABLE`, run the configured full command for the fixed scope. Use a focused command only as additional evidence, never as a replacement for the declared full scope. Record the exact command, start/end, exit status, Passed/Failed/Skipped counts, names, run identity, data mode, and artifact paths. For the accessible-navigation checks scoped in Step 0, collect computed semantics and journey outcomes in this attempt before teardown. Tear down only what this attempt started, after evidence capture.
 
 Check the runner and CI selectors for new or moved cases. Confirm selected cases were collected and executed in the intended lane; explicit zero matches fail. Include affected journeys that depend on changed shared fixtures or runtime configuration. Separate executed assertions from collection and coverage. Retain first-failure evidence for timeouts and retries and report blocked and retry-rescued cases separately from clean passes.
 
@@ -112,6 +113,8 @@ Do not repair failures in this default pass. Classify each failure as `SOURCE-WR
 ## Step 4 — Report and hand off
 
 `PASS` requires all applicable shared-gate rows, exact runner success, fixed scope, and readable redacted evidence. Report `NOT-APPLICABLE`, `ENVIRONMENT-BLOCKED`, or `UNVERIFIED` with the evidence and next decision instead of converting an incomplete attempt into a pass. The opt-in `--fix-loop` mode owns repeats and fixes; this default pass returns its report and does not invoke a repair loop.
+
+Include accessible-navigation evidence or an explicit `UNVERIFIED` handoff naming each missing check, reason and next owner. Give the inspected candidate evidence to the caller's `experience-review` for judgment in the same attempt.
 
 ## Required output
 
@@ -259,7 +262,7 @@ Each round is a fresh full verification over the exact recorded scope:
 
 1. Snapshot scope, test/scenario IDs, executed/passed/failed/skipped counts, and the working tree.
 2. Run the default pass (Steps 0–4) INLINE, WITHOUT `--fix-loop`, over the fixed scope against the system brought up in Step FL-3, supplying the recorded scope and the resolved visual mode as its visual applicability. It runs the configured full command for the fixed scope; a focused command is only in addition to, never instead of, the declared full scope. Record command, exit status, counts, failing names, run identity, data mode, and evidence paths from its report.
-3. Invoke `$experience-review --rounds=0` report-only for configured observable surfaces. It may classify evidence and runtime/UI findings but must not fix, update baselines, or change expectations inside this mode.
+3. Invoke `$experience-review --rounds=0` report-only for configured observable surfaces and supply the current attempt's evidence from Steps 3–4. It may classify evidence and runtime/UI findings but must not fix, update baselines, or change expectations inside this mode.
    This is the attempt's only E2E visual review pass; do not invoke a second review after fixes in the same attempt.
 4. For actual UI changes, or when visual review is requested or required by the project contract for another applicable visual surface, make the experience-review result a required visual gate. Every required capture — matrix state and any configured transition — must be opened, read, and recorded individually before synthesis; reconcile the per-case records against the manifest and report `reviewed/total`, because a manifest row with no record is `UNVERIFIED`, never a clean result. Add validated `BLOCKING` findings — `UIX-BROKEN`, `UIX-UNSTYLED`, `UIX-OVERFLOW`, `UIX-OVERLAP`, `UIX-STATE` (the action produced no change where `expected_delta` required one), blocking `UIX-LAYOUT`/`UIX-CONVENTION`/`UIX-FLOW`, accessibility-floor violations, and `P0`–`P2` `CL-*` findings — to the round's failure set. Cluster a defect repeating across captures into ONE finding owned by the affected UI component or the project's declared locator/action/helper owner; fix it once at that owner instead of once per capture or page. Record `UIX-POLISH`/`DD-*` identity, polish, or non-contract spacing preferences without reopening the loop unless the governing design/acceptance contract makes the issue objectively required.
 4a. Carry the synthesis into the round record: capture coverage (`reviewed/total`, uncaptured state-changing actions — or the single `N/A — uiStateCapture off: {reason}` record when `uiStateCapture.mode` is `off` — caps or sampling hit), sequence-level findings visible only across captures (no feedback between an action and its result, layout shift between steps, the same component rendered inconsistently across surfaces, convention drift accumulating through the flow), and the owning layer for each cluster.

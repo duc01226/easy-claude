@@ -76,6 +76,8 @@ Detect the mode from the invocation arguments before any other work; do not load
 
 ## Evidence and Discovery
 
+Read the project rules for applicable deterministic checks on affected paths before deciding the implementation. When planning a new or materially changed check, read `.claude/skills/harness-setup/references/check-guidance.md` and identify the short rule and its discovery route before designing the check.
+
 1. Resolve and read the active Goal Contract per `SYNC:goal-contract-satisfaction-loop`; the plan must map its outcome and final proof to the saved required criteria.
 2. Resolve the configured plans root, spec profile, project references, commands, and mirror/generated surfaces from `docs/project-config.json` when present. Read `.claude/skills/shared/product-roadmap-contract.md` to select the applicable Plan Gate branch; it owns branch artifacts, scenario requiredness and approval semantics.
 3. Read the task-relevant reference docs and governing spec/decision artifacts. Search the knowledge base for the task's subject; read any matching digest and record `pack · clause` or `no match` in the plan's evidence. For code-bearing work, inspect the target plus three comparable local patterns when available; record scarcity instead of inventing examples.

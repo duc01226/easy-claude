@@ -101,6 +101,7 @@ As a pull-request reviewer, I want the description to show what a runtime review
 - **AC-PCI-15:** Given captures that were inspected and redacted, when the pull request is described, then they are attached only after the developer says yes for that pull request; otherwise they stay local and the description says so. **BR-PCI-08**.
 
 - **AC-PCI-21:** Given work that changes a user-facing visual surface, when verification is planned or reported, then source design review, a real journey walkthrough and inspected screen/log evidence are assigned and reported separately for the same reviewed version. **BR-PCI-11**.
+  Accessibility-only effects on that surface also qualify. For changed interactive semantics, the runtime report identifies the relevant accessibility checks and semantic task outcomes. A declared AI client's task outcome has its own evidence.
 - **AC-PCI-22:** Given unavailable visual verification capability, when work is handed off, then the handoff is explicitly unverified with the attempted check, missing proof, reason and next owner; known failures remain blocking. **BR-PCI-11**.
 
 ### US-PCI-05: Keep project documents in step with a pull request
@@ -1074,7 +1075,7 @@ Then only valid applicable reconciled reviews with no blocking or incomplete jud
 **Expected Result:** Complete proof covers every required surface in the reviewed version without implying human acceptance.
 **Acceptance Criteria:** The stated outcome holds for every supplied required surface; a contrary outcome fails.
 **Test Data:** Current and old versions; multiple surfaces; read and redaction flags.
-**Edge Cases:** Missing, invalid, conflicting, partial or unread proof remains unverified; old failures do not condemn a newer valid review.
+**Edge Cases:** Missing, invalid, conflicting, partial or unread proof remains unverified; old failures do not condemn a newer valid review. A semantic-only interaction change still routes to source and runtime review. A documentation change with no actual UI effect skips UI review with evidence. Screenshots cannot establish semantic navigation, and a passing semantic walkthrough cannot establish accessibility conformance or a declared AI client's success.
 **Evidence:** `[Source: rule/framework.contextdelivery/UiVerificationCompleteness]`
 **Related Behaviors:** `rule/framework.contextdelivery/RuntimeEvidenceForReviewers`
 **CoveredBy:** `.claude/scripts/tests/experience-verification.test.cjs::TC-PCI-093`, `.claude/scripts/codex/tests/experience-routing.test.mjs::TC-PCI-093: UI source applicability follows rendered effects in every review mode`, `.claude/scripts/codex/tests/experience-routing.test.mjs::TC-PCI-093: standalone planning, review and PR carriers reach one shared UI acceptance owner`

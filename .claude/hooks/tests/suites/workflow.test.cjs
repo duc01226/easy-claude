@@ -1145,7 +1145,7 @@ const annotatedRegistryTests = [
                     assertTrue(!gate.satisfiedBy.includes(assessment.skill), 'a proposal cannot satisfy an existing quality outcome');
                 }
             }
-            const skill = name => fs.readFileSync(path.join(PROJECT_ROOT, '.claude', 'skills', name, 'SKILL.md'), 'utf8');
+            const skill = (name, file = 'SKILL.md') => fs.readFileSync(path.join(PROJECT_ROOT, '.claude', 'skills', name, file), 'utf8');
             assertTrue(skill('changes-review').includes('../harness-opportunities/SKILL.md'), 'standalone review uses the same assessor');
             const pr = skill('pull-request');
             assertTrue(pr.includes('final `Harness opportunities:` result'), 'PR evidence consumes the review result');
@@ -1162,7 +1162,122 @@ const annotatedRegistryTests = [
             assertTrue(ready.includes('Step 7.1 on the rebased head'), 'verify the new revision after a rebase');
             assertTrue(ready.includes('Step 7.1 on the merge head'), 'verify the new revision after a merge');
             assertTrue(ready.includes(`${check} run \`gh pr ready\``), 'verify the head before marking Ready');
-            assertTrue(skill('harness-opportunities').includes('requires explicit approval for the exact guard'), 'a draft never authorizes activation');
+            const assessor = skill('harness-opportunities');
+            const guide = 'harness-setup/references/check-guidance.md';
+            const validation = assessor.split('## Validate opportunities')[1]?.split('## Return evidence and hand off')[0] || '';
+            assertTrue(
+                /preventive instruction[^\n]+tracked owner[^\n]+before a check runs/.test(validation) &&
+                    /missing or conflicting guide coverage to correctness review/.test(validation),
+                'verify the planned guidance before recommendation and review missing guidance in current changes'
+            );
+            const guidance = skill('harness-setup', 'references/check-guidance.md');
+            assertTrue(
+                /before planning or editing and during static review/.test(guidance) &&
+                    /without requiring the check to fail first/.test(guidance) &&
+                    /actual matcher, fixtures and diagnostics/.test(guidance),
+                'guidance reaches the author early and reflects actual enforcement'
+            );
+            for (const [name, file, stage] of [
+                ['plan', 'SKILL.md', 'before deciding the implementation'],
+                ['plan', 'references/plan-quality-checklist.md', 'before selecting the implementation'],
+                ['plan', 'references/mode-execute.md', 'Before applying a saved phase'],
+                ['fix', 'references/mode-prevent.md', 'Before writing a deterministic guard'],
+                ['feature-implement', 'SKILL.md', 'before changing governed code'],
+                ['changes-review', 'SKILL.md', 'during static review'],
+                ['code-quality-review', 'SKILL.md', 'before file-by-file review'],
+                ['linter-setup', 'SKILL.md', 'when enabling or materially changing a deterministic rule'],
+                ['learn', 'SKILL.md', 'When choosing or repairing a deterministic guard']
+            ]) {
+                assertTrue(
+                    skill(name, file)
+                        .split('\n')
+                        .some(line => line.includes(stage) && line.includes(guide)),
+                    `${name} reaches the guidance while its decision can still affect the work`
+                );
+            }
+            assertTrue(
+                assessor.includes('Harness opportunities: no candidate') && assessor.includes('inspected paths and a brief reason'),
+                'a small change can complete the assessment with evidence'
+            );
+            assertTrue(
+                assessor.includes('a governing rule, verification coverage, or a documented follow-up') &&
+                    assessor.includes('If none raises a concrete prevention question') &&
+                    assessor.includes('A small diff or a non-code file can still change a rule or weaken a check'),
+                'a small or editorial change still needs assessment when it raises a concrete prevention question'
+            );
+            assertTrue(assessor.includes('If asked to assess a plan alone, pin its revision'), 'a plan-only assessment pins its evidence');
+            const reviewWorkflow = skill('workflow-review-changes');
+            assertTrue(
+                reviewWorkflow.includes('no candidate` result completes the required assessment'),
+                'the workflow records a completed assessment even when no enhancement is warranted'
+            );
+            assertTrue(
+                reviewWorkflow.includes('Pass triage evidence and any related documented follow-up to the assessor') &&
+                    reviewWorkflow.includes('assessor’s own candidate validation verdict'),
+                'the workflow passes documented follow-up and carries the assessor’s matching verdict forward'
+            );
+            assertTrue(
+                validation.includes('When you identify any candidate') &&
+                    validation.includes('/why-review --validate-findings') &&
+                    validation.includes('before recommending or handing off any candidate') &&
+                    validation.includes('worth its trade-offs'),
+                'every candidate must pass the terminal why-review route for correctness and value before recommendation'
+            );
+            assertTrue(
+                validation.includes('stated confidence') &&
+                    validation.includes('current coverage, the best existing or simpler alternative') &&
+                    validation.includes('spec-drift verdict and test-feedback action'),
+                'the provisional report supplies the inputs the validator needs to judge the candidate'
+            );
+            const terminal = skill('why-review', 'references/validate-findings.md');
+            assertTrue(
+                terminal.includes('fresh, invocation-specific directory') && terminal.includes('input findings report and exact reviewed target'),
+                'each verdict has its own path and identifies the exact report and target it validated'
+            );
+            assertTrue(
+                validation.includes('current input report and pinned target') &&
+                    validation.includes('unavailable validation, or mismatched verdicts unverified and ineligible for recommendation or drafting'),
+                'missing or mismatched validation cannot turn into a recommendation or draft'
+            );
+            assertTrue(
+                validation.includes('Revalidate candidates that are added or materially revised'),
+                'a new or materially revised candidate needs its own validation before recommendation'
+            );
+            assertTrue(
+                validation.includes('observed at the pinned base') &&
+                    validation.includes('can recur through a concrete change to the candidate') &&
+                    validation.includes('reachable under the documented follow-up'),
+                'the assessor distinguishes past, reintroduced, and planned triggers for an advisory opportunity'
+            );
+            assertTrue(
+                terminal.includes('observed behavior at the pinned base') &&
+                    terminal.includes('a concrete reintroduction scenario') &&
+                    terminal.includes('evidenced caller, input or state in the pinned plan') &&
+                    terminal.includes('speculative scenario without a traceable trigger stays unverified') &&
+                    terminal.includes('ordinary reachable-defect check to claims about present defects'),
+                'validation accepts evidenced prevention scenarios while preserving the current-defect gate'
+            );
+            assertTrue(
+                validation.includes('Drop unsupported or poor-value proposals') &&
+                    validation.includes('an evidenced no-candidate result needs no validation call'),
+                'unsupported proposals are dropped and a no-candidate assessment can end without validation'
+            );
+            const verdictConsumers = [
+                ['ai-engineering-review'],
+                ['architecture', 'references/mode-review.md'],
+                ['code-quality-review'],
+                ['domain-analysis', 'references/mode-review.md'],
+                ['performance-review'],
+                ['security-audit'],
+                ['ui-design', 'references/mode-review.md']
+            ];
+            for (const [name, file] of verdictConsumers) {
+                assertTrue(
+                    skill(name, file).includes('Open the exact verdict path returned by why-review for this review'),
+                    `${name} reads the verdict from its own validation invocation`
+                );
+            }
+            assertTrue(assessor.includes('requires explicit approval for the exact guard'), 'a draft never authorizes activation');
         }
     },
     {

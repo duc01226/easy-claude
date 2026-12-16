@@ -11,6 +11,20 @@
   ],
   "tags": [
     {
+      "tag": "accessible-navigation",
+      "group": "spec-test",
+      "summary": "Accessibility standards, semantic journey evidence and declared AI client proof",
+      "when": "a web or native change affects accessible navigation or interaction",
+      "chars": 2974,
+      "file": ".claude/skills/shared/protocols/accessible-navigation.md",
+      "parts": [
+        {
+          "file": ".claude/skills/shared/protocols/accessible-navigation.md",
+          "chars": 2974
+        }
+      ]
+    },
+    {
       "tag": "agent-bootstrap",
       "group": "workflow-task",
       "summary": "Plan tasks first, keep one in progress and keep a progress file for long work",
@@ -589,12 +603,12 @@
       "group": "spec-test",
       "summary": "Review and evidence contract for a user-facing or observable surface",
       "when": "a change creates or changes a user-facing or observable surface",
-      "chars": 8344,
+      "chars": 8607,
       "file": ".claude/skills/shared/protocols/experience-acceptance-contract.md",
       "parts": [
         {
           "file": ".claude/skills/shared/protocols/experience-acceptance-contract.md",
-          "chars": 8344
+          "chars": 8607
         }
       ]
     },
@@ -651,6 +665,20 @@
         {
           "file": ".claude/skills/shared/protocols/graph-impact-analysis.md",
           "chars": 711
+        }
+      ]
+    },
+    {
+      "tag": "harness-opportunity-review",
+      "group": "review",
+      "summary": "Find evidence-backed ways to prevent drift as changed or planned features evolve",
+      "when": "assessing harness opportunities for a change or a documented plan",
+      "chars": 1145,
+      "file": ".claude/skills/shared/protocols/harness-opportunity-review.md",
+      "parts": [
+        {
+          "file": ".claude/skills/shared/protocols/harness-opportunity-review.md",
+          "chars": 1145
         }
       ]
     },

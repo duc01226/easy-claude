@@ -4,6 +4,8 @@ Read when producing an accessibility-audit deliverable. Resolve the target platf
 
 This checklist is a starting inventory, not exhaustive conformance proof. Add every applicable criterion from the selected standard; record N/A with reasons and untested coverage as `NOT VERIFIABLE`. Do not mark PASS until required coverage is verified.
 
+For interactive web or native journeys, read `.claude/skills/shared/protocols/accessible-navigation.md`. Include the observed semantic journey and any declared AI client's result alongside the evaluated accessibility criteria. Record missing required runtime proof and its owner when the deliverable is design-only.
+
 ## Report Format
 
 For an accessibility-audit deliverable, produce this checklist report and save it as `{YYMMDD}-ux-audit-{feature-slug}.md`:

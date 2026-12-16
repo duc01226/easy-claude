@@ -177,6 +177,8 @@ Write a one-paragraph **Change Context** note (what changed · intent · origina
 
 **Phase 0.3: Detect High-Risk Change Types**
 
+Apply existing deterministic-check rules and examples to the affected paths before file-by-file review. For a new or materially changed check, read `.claude/skills/harness-setup/references/check-guidance.md` and verify that the author-facing rule is discoverable and matches its enforcement.
+
 Before file review, inspect the target diff or explicit file set for:
 
 - Bugfix, failed verification, stale/incorrect final output, regression, or behavior-changing fix — require `Debugger Trace: End -> Start`, all feeder paths, hypothesis matrix, owning fix layer, and forward convergence proof; missing trace evidence is a High/Critical review finding
@@ -407,7 +409,7 @@ Read [references/code-quality-review-conditional-checks.md](references/code-qual
 
 1. Read own finalized report from `tmp/reports/{skill}-{date}-{slug}.md`
 2. Invoke `/why-review` skill with arg: `validate findings in tmp/reports/{skill}-{date}-{slug}.md — verify each finding has file:line proof, steel-man each rejected interpretation, and stress-test severity classifications`
-3. Read the validation verdict path returned by why-review, expected as `tmp/reports/why-review-validate-{date}.md`
+3. Open the exact verdict path returned by why-review for this review.
 4. **If why-review demotes/removes any finding:** UPDATE own finalized report with revised severities, remove false positives, and add a `## Why-Review Validation Notes` section citing what changed and why
 5. **If why-review confirms all findings:** Append `## Why-Review Validation` line to own report stating "All N findings re-validated against actual code; no severity changes."
 

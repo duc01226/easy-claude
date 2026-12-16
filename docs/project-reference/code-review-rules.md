@@ -51,6 +51,10 @@
 6. **Entrypoints depend inward** — Hook files orchestrate lifecycle events and delegate reusable behavior to `hooks/lib` or focused hook-local subsystems (`.claude/hooks/session-end.cjs:15-48`; `.claude/hooks/doc-sync-gate.cjs:44-45,246-260`).
 7. **Evidence before claims** — Every rule, finding, and recommendation needs `file:line`, grep, graph, or command output; completion requires fresh verification.
 
+Read `.claude/skills/harness-setup/references/check-guidance.md` when authoring or reviewing a new or materially changed framework check. For workflow or skill routing changes, check the canonical registry, affected modes and the skill's own intake and handoff together before editing. When changing UI routing, a semantic-only change must reach both UI lenses. Preserve the conditional skip for changes with no actual UI effects. See the routing and handoff checks in `.claude/scripts/codex/tests/experience-routing.test.mjs` and run the existing local sync lane for Codex evidence.
+
+For deterministic guards, an existing tracked rule with a working pre-action route is sufficient. Keep the link discoverable in planning, implementation and static review when routes change. TC-GWF-100 in `.claude/hooks/tests/suites/workflow.test.cjs` checks that guidance reaches those routes before a failure. Run `node .claude/hooks/tests/run-all-tests.cjs --filter=workflow` for that check.
+
 ---
 
 ## Backend Rules

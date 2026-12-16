@@ -692,7 +692,7 @@ Not run under `--report-only` — that mode reviews sequentially in this context
 
 1. Read own finalized report from `tmp/reports/{skill}-{date}-{slug}.md`
 2. Invoke `$why-review` skill with arg: `validate findings in tmp/reports/{skill}-{date}-{slug}.md — verify each finding has file:line proof, steel-man each rejected interpretation, and stress-test severity classifications`
-3. Read validation verdict path returned by why-review, expected as `tmp/reports/why-review-validate-{date}.md`
+3. Open the exact verdict path returned by why-review for this review.
 4. **why-review demotes/removes any finding →** UPDATE own finalized report with revised severities, remove false positives, add `## Why-Review Validation Notes` section citing what changed + why.
 5. **why-review confirms all findings →** Append `## Why-Review Validation` line to own report stating "All N findings re-validated against actual code; no severity changes."
 

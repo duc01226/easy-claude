@@ -17,13 +17,13 @@
 
 **Summary:** Load project UI rules → resolve scope and affected surfaces → trace consumers → reconstruct composition/render evidence → walk task, forms and journeys → review six categories, nine UI dimensions, four DD passes and one action-density pass → report → validate findings → fix and fully re-review to the round bar. `--report-only` stops after validation with no fixes, fan-out or questions; absent UI is skipped.
 
-**Default scope:** All uncommitted UI changes (staged + unstaged) matching the project's configured UI/frontend paths and file-extension patterns. Override: specify files, directories, surfaces, or the full UI codebase.
+**Default scope:** User-facing effects of all uncommitted changes (staged + unstaged). Configured UI/frontend paths and extensions help find affected surfaces. Override: specify files, directories, surfaces, or the full UI codebase.
 
-> **CONDITIONAL — SKIP when no user-facing UI files are in scope.** In workflow context this skill is SKIPPED when the diff has no files matching the project's configured UI/frontend path and extension patterns. If invoked standalone with no UI changes → announce `"No UI changes detected — ui-design --mode=review skipped"` and report clean.
+> **CONDITIONAL — Skip only when the target has no actual UI effects.** Record `NOT-APPLICABLE` with the inspected paths and affected callers in standalone and workflow runs.
 
 > **ROUTING BOUNDARY (read before starting):**
 >
-> - **`ui-design --mode=review` (this mode)** — the project UI review gate. Purpose: find issues, assign severity, give project-specific fix guidance citing real reuse targets (sourced from project references). It complements `architecture --mode=review`. In `workflow-review-changes` it runs in TWO places by design (keep both): (a) INTERNALLY as `changes-review`'s UI dimension (step 1), AND (b) as a DEDICATED conditional parallel-batch member (step 9, `ui-ux-designer` sub-agent). Both fire only when UI files are in scope.
+> - **`ui-design --mode=review` (this mode)** — the UI source review. It finds issues, assigns severity and cites project-specific owners and reuse targets. Standalone `changes-review` calls it when applicable. In `workflow-review-changes`, the conditional `ui-design-review` occurrence owns this pass.
 > - **`web-design-guidelines`** — a web accessibility / UX checklist. Use it for web surfaces; for native UI, use the target platform's documented accessibility guidance instead.
 > - **`ui-ux-designer`** — specialized UI/UX, accessibility, responsive layout, and design-token review/authoring sub-agent when the local agent catalog provides it.
 
@@ -32,9 +32,9 @@
 **Workflow:**
 
 1. **Phase 0: Load UI Rules** — Resolve applicable project UI references and accepted ADRs; record N/A where a styling or design-system category does not apply; load the journey-first gate (`UX-*`) and record the journey source (spec / design-spec / task, or none)
-2. **Phase 1: Determine Scope** — Changed UI files (default) or user-specified scope, then expand to affected SURFACES (pages / views / dialogs that render them)
+2. **Phase 1: Determine Scope** — Trace the target to affected SURFACES through direct changes and their callers.
 3. **Phase 2: Blast Radius** — assess by grep/read; an optional graph trace can hint at upstream edges for the surface map
-4. **Phase 2B: Surface Composition** — Per surface: component tree, style-origin map (own · ancestor layout & stacking context · global/theme/reset · scoping mode), render + computed values + automated a11y scan when runnable, else `ENVIRONMENT-BLOCKED`
+4. **Phase 2B: Surface Composition** — Per surface: component tree, style-origin map, and rendered evidence or a named handoff under Phase 2B.
 5. **Phase 2C: Surface UX Pass** — Per surface: task effort trace, Field Necessity Matrix, container fit, complexity budget (checklist B12–B15, E9–E11, §R, K10), then the journey walkthrough + traceability check (`UX-8`)
 6. **Phases 3–3D: Focused Review Passes** — Check each file in its surface context against six categories, then nine UI/UX dimensions, four design-distinctiveness passes and one action-density pass
 7. **Phase 4: Finalize** — Generate the index report plus one report per surface / per shared component with findings, PASS/BLOCKED/WARN verdicts
@@ -143,11 +143,13 @@ git diff            # Staged + unstaged changes
 git diff --cached   # Staged only
 ```
 
-- Collect file list to review
-- Filter to files matching the project's configured UI/frontend path and extension patterns
-- If ZERO UI files match → announce `"No UI changes detected — ui-design --mode=review skipped"` and report clean (honor the CONDITIONAL skip)
+- Collect the exact target's changed files and use configured UI/frontend patterns as discovery hints.
+- Trace rendering and interactions through affected callers, including templates, assets, configuration and non-frontend paths. A change to accessibility semantics, keyboard/focus, navigation or state feedback counts even when the pixels stay the same.
+- Skip with `NOT-APPLICABLE` and cite the inspected files/callers only when the target has no actual UI effects.
 
-**Expand files → surfaces (MANDATORY when UI files match).** A file does not render; a surface does. For every in-scope file, find the pages / views / dialogs / panels that render it — through routing, parent composition, template usage, or the graph's upstream edges (Phase 2). Record `surface → changed files that render into it` at the top of the index report. Every affected surface is reviewed WHOLE — including its unchanged parts — because load accumulated over many small, individually reasonable diffs is invisible file by file.
+**Expand files → surfaces (MANDATORY when UI effects exist).** A file does not render; a surface does. For every in-scope file, find the pages / views / dialogs / panels that use it through routing, parent composition, template usage, or the graph's upstream edges (Phase 2). Record `surface → changed files/callers` at the top of the index report. Review affected surfaces in context, including unchanged parts that shape the journey.
+
+Read `.claude/skills/shared/protocols/accessible-navigation.md` when the change affects interactive semantics or navigation. Review the source contract and hand off the required runtime semantic checks to the final verifier when tests are deferred.
 
 - **Shared or global change** (global stylesheet, theme, token, reset, shared primitive): the surface set is every consumer. Review the project's declared representative surfaces (`uiReview.representativeSurfaces` in the project config, when present); otherwise the highest-fan-out consumers found. State the sample and why it is representative.
 - **Standalone component with no rendering surface yet** (library/primitive work): review it inside its documented usage examples or story/demo harness when the project has one; otherwise state `surface: none — component reviewed in isolation` and cap layout findings at `NOT VERIFIABLE`.
@@ -181,10 +183,10 @@ For each surface:
    - **ancestor layout context** — the parent layout model (flex/grid track sizing, minimum-size behavior), overflow/clipping, positioning, and any **stacking context** an ancestor creates (transform, opacity, filter, isolation, positioned + stacking value, or the platform's equivalent);
    - **global layers** — reset/normalize, base element styles, theme, tokens, utility classes — resolved through the configured styling and design-system references;
    - **scoping mode** the project uses (scoped/module styles, shadow roots, global escape hatches) and any rule that crosses it.
-3. **Render when the surface can run.** Use the project's run/preview path (`run` skill, `playwright-cli`, or the `experience-review` local-run contract) to capture the surface at each supported viewport and state; read computed values and boxes for every node a finding cites; run the project's automated accessibility scan when its toolchain provides one. Save captures under the run's report folder.
-4. **Cannot run?** Record `render: ENVIRONMENT-BLOCKED — {reason}`; keep the static reconstruction; mark every rendered-only claim (contrast, overlap, clipping, layout shift, target size, focus order) `NOT VERIFIABLE`. Never estimate a rendered value.
+3. **Inspect rendered evidence.** Under a caller's `--tests=defer`, inspect current evidence and give missing runtime checks to the named verifier. Record `render: UNVERIFIED — deferred to {verifier}` with the missing measurements or checks and continue the static review. Otherwise, when the surface can run, use the project's run/preview path (`run` skill, `playwright-cli`, or the `experience-review` local-run contract) to capture the surface at each supported viewport and state. Read computed values and boxes for every node a finding cites, and run the project's automated accessibility scan when supported. Save captures under the run's report folder.
+4. **Cannot run?** Record `render: ENVIRONMENT-BLOCKED — {reason}` when runtime capability is missing. For unavailable or deferred evidence, keep the static reconstruction and mark any unsupported rendered-only claim (contrast, overlap, clipping, layout shift, target size, focus order) `NOT VERIFIABLE`.
 
-**Blocked until:** every surface has a tree, a style-origin map for the nodes it cites, and either render evidence or an explicit `ENVIRONMENT-BLOCKED`.
+**Blocked until:** every surface has a tree, a style-origin map for the nodes it cites, and one of current render evidence, an explicit `UNVERIFIED` handoff to the named verifier under `--tests=defer`, or an evidenced `ENVIRONMENT-BLOCKED` result.
 
 ## Phase 2C: Surface UX Pass (MANDATORY per surface, BEFORE the code categories)
 
@@ -491,7 +493,7 @@ Update report with final sections:
 - Surfaces reviewed: {surface → changed files that render into it; sample rationale for shared/global changes}
 - Components / apps affected: {list}
 - Blast radius: {summary from Phase 2}
-- Render status: {per surface: captured viewports + scan | ENVIRONMENT-BLOCKED — reason}
+- Render status: {per surface: captured viewports + scan | UNVERIFIED — deferred to verifier and missing checks | ENVIRONMENT-BLOCKED — reason}
 - Per-surface reports: `tmp/reports/ui-review-{date}-{slug}/surfaces/*.md` · per-component: `.../components/*.md`
 
 ## Verdict: {PASS | WARN | BLOCKED}
@@ -531,7 +533,7 @@ Update report with final sections:
 - Surface load & forms (B12–B15, §R): {PASS/WARN/BLOCKED/N/A}
 - Container fit (E9–E11): {PASS/WARN/BLOCKED/N/A}
 - Actions & attention (C14–C20, B16): {PASS/WARN/BLOCKED/N/A}
-- Composition fidelity (tree + style origins + render): {COMPLETE / PARTIAL — ENVIRONMENT-BLOCKED reason}
+- Composition fidelity (tree + style origins + render): {COMPLETE / PARTIAL — render evidence gap and owner}
 
 ### UI/UX Gate Report (`UX-11`)
 
@@ -570,7 +572,7 @@ Update report with final sections:
 
 1. Read own finalized report from `tmp/reports/ui-review-{date}-{slug}.md` (the exact path written in Phase 3 — NOT `{skill}-…`)
 2. Invoke `$why-review --validate-findings tmp/reports/ui-review-{date}-{slug}.md`
-3. Read the validation verdict path returned by why-review, expected as `tmp/reports/why-review-validate-{date}.md`
+3. Open the exact verdict path returned by why-review for this review.
 4. **If why-review demotes/removes any finding:** UPDATE own finalized report with revised severities, remove false positives, and add a `## Why-Review Validation Notes` section citing what changed and why
 5. **If why-review confirms all findings:** Append `## Why-Review Validation` line to own report stating "All N findings re-validated against actual code; no severity changes."
 6. **If the report changed after validation:** re-run this validation gate, maximum 5 validation passes, until the report's remaining findings are validated or zero findings remain.
@@ -1276,12 +1278,12 @@ Every finding MUST have file:line evidence. Speculation is forbidden.
 
 **IMPORTANT MUST ATTENTION Goal:** Validate in-scope user interfaces for content fit, supported-size behavior, platform-appropriate layout/layering and styling, accessibility, and async feedback; use the project's own UI patterns and skip absent surfaces.
 
-**IMPORTANT MUST ATTENTION Workflow:** Phase 0 load project UI rules → Phase 1 determine and filter scope (skip with evidence when no frontend files), then expand files → affected surfaces → Phase 2 grep/read blast radius (graph optional) → Phase 2B reconstruct each surface's composition (component tree, style origins incl. ancestor/stacking/global layers, render or `ENVIRONMENT-BLOCKED`) → Phase 2C surface UX pass (task trace, Field Necessity Matrix, container fit, complexity budget, `UX-8` journey walkthrough + traceability) → Phase 3 review Categories 1–6 in surface context → Phase 3B run nine UI/UX dimensions → Phase 3C run four DD passes → Phase 4 write the compliance verdict → Phase 5 validate findings with `$why-review` → Phase 6 fix only validated findings that block the current round and restart the full UI review (Round 1: all severities; Round 2: CRITICAL/HIGH/MEDIUM; LOW-only deferred; binary gates always block); batch large scopes and use the UI/UX specialist only as the protocol requires.
+**IMPORTANT MUST ATTENTION Workflow:** Phase 0 load project UI rules → Phase 1 trace actual UI effects and affected surfaces (skip with evidence when no UI effects) → Phase 2 grep/read blast radius (graph optional) → Phase 2B reconstruct each surface's composition (component tree, style origins incl. ancestor/stacking/global layers, render evidence or named handoff) → Phase 2C surface UX pass (task trace, Field Necessity Matrix, container fit, complexity budget, `UX-8` journey walkthrough + traceability) → Phase 3 review Categories 1–6 in surface context → Phase 3B run nine UI/UX dimensions → Phase 3C run four DD passes → Phase 4 write the compliance verdict → Phase 5 validate findings with `$why-review` → Phase 6 fix only validated findings that block the current round and restart the full UI review (Round 1: all severities; Round 2: CRITICAL/HIGH/MEDIUM; LOW-only deferred; binary gates always block); batch large scopes and use the UI/UX specialist only as the protocol requires.
 
 **MUST ATTENTION** break work into small tasks using todo tracking BEFORE starting; expand child phases and link their parent when nested
 **MUST ATTENTION** when delegation applies, tag tasks PAR/SEQ, dispatch disjoint-write PAR waves together, and wait for all returns before advancing
 **MUST ATTENTION** resolve and read project UI/styling docs BEFORE reviewing — rules come from docs, not general knowledge
-**MUST ATTENTION** SKIP this skill when no files match the project frontend path/extension patterns
+**MUST ATTENTION** Skip only when the target has no actual UI effects. Cite inspected paths and affected callers.
 **MUST ATTENTION** every violation requires `file:line` proof — NEVER speculate
 **MUST ATTENTION** grep 3+ counterexamples before flagging any pattern violation
 **MUST ATTENTION** treat BEM, CSS override, and stacking rules as blockers only when the project documents them or source evidence shows a user-visible defect

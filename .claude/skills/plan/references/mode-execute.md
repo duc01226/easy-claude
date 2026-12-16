@@ -180,6 +180,8 @@ Read plan file completely. Map dependencies. List ambiguities. Read the plan's `
 
 ## Step 2: Implementation
 
+Before applying a saved phase, read the applicable deterministic-check rules for the affected paths and carry them into any implementation brief. A phase that adds or materially changes a check reads `.claude/skills/harness-setup/references/check-guidance.md` and pairs the check with its tracked rule and read-when route, including for older plans.
+
 Implement selected plan phase step-by-step following extracted tasks. Mark tasks complete as done. Write each phase's tests in the same pass as its code (`SYNC:verify-last-order` step 1) — the test files belong to the phase's write set. UI work → call `ui-ux-designer` subagent. UI phases build or confirm the shared components listed on the prototype's design-system page before the pages that use them (`PD-5`). Run type check + compile only: NEVER a test suite, a mutation run or a review per phase. A plan's ONE final gate phase (`/plan`) holds docs/mirror tasks plus the static review and the single verify: Step 2 performs only its docs/mirror tasks; its review and verify tasks ARE Steps 3-4 (standalone) or are satisfied by the parent workflow's steps (nested), never a second run inside Step 2.
 
 ### Linked work during implementation and handoff

@@ -123,6 +123,8 @@ Present created/updated guides via `ask user question tool`: "Feedforward guides
 
 ## Phase C — Computational Feedback Sensors
 
+Read [check guidance](references/check-guidance.md) when adding or materially changing a deterministic check. Connect each such check to its concise rule, compliant example and existing pre-action discovery route as part of setup.
+
 Read `.claude/docs/security-harness-catalog.md` when selecting security controls. Inventory Secret scan, Dependency scan and Security analysis, plus applicable CI/IaC/container/AI checks; reuse existing tools. Record scope/cadence/owner/budget and actual evidence, including failed/unverified results. Task-start security rows are informational; the owning setup/review gate decides enforcement. Security exceptions follow SH-7, never silent blanket baselines.
 
 Resolve the [Local quality checks inventory](references/harness-inventory.md#local-quality-checks) from the design or repository. Confirm each warranted local command, scope, provisioning and enforcement evidence, or record its gap. Route missing mechanical and static controls to `$linter-setup` within the setup authority. Use F5 to select the warranted workload and budget. Reuse an existing bounded-work check for the small-profile floor when it fits. If a warranted performance runner is missing and setup is authorized, route its setup to `$performance-test --mode=init`. Record deferred proof with the final verifier and keep its status unverified until it runs. Preserve the performance skill's execution authority.

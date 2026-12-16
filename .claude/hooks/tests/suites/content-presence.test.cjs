@@ -2247,7 +2247,7 @@ module.exports = {
                         'skills/ui-design/references/mode-review.md',
                         readFile(path.join(SKILLS_DIR, 'ui-design', 'references', 'mode-review.md')),
                         [
-                            '**Expand files → surfaces (MANDATORY when UI files match).**',
+                            '**Expand files → surfaces (MANDATORY when UI effects exist).**',
                             '## Phase 2B: Surface Composition',
                             '**Style-origin map.**',
                             '## Phase 2C: Surface UX Pass',

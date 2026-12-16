@@ -50,6 +50,8 @@ Create a matrix before execution:
 
 `surface id/kind | applicability | purpose/states | entry point/runner | localRun/log channels | fixture/identity | platform/device/viewport/locale/network | evidence root | accepted expectation`
 
+When a changed UI journey affects accessible navigation or interaction, read `.claude/skills/shared/protocols/accessible-navigation.md`. Include computed semantics, semantic journey outcomes, applicable keyboard/assistive-technology checks, and evidence for any declared AI client in the matrix and final report. Collect them during the same candidate exercise or hand off the missing proof under `--tests=defer`.
+
 Classify from project, repository and tool evidence:
 
 - `APPLICABLE`: the surface and required runner, data, services and inspection capability are available.
@@ -71,6 +73,8 @@ When the invocation carries `--tests=defer`, stop after this step: plan the matr
 
 ### 3. Start, instrument and exercise
 
+When the caller supplies an already completed E2E exercise for this candidate, inspect its scope, actions and evidence for the planned matrix. Reuse the current observations and record missing required evidence as `UNVERIFIED` for that attempt. Continue to Step 4 without starting another exercise for the same attempt.
+
 Bring up the whole system: backing services → supported migration/seed path → surface. Poll the declared readiness check within its timeout; process-started, an open port and a fixed sleep are insufficient. Record recipe, versions/profile, readiness and diagnostics. Never disable auth or stub a failing dependency to make review possible.
 
 Attach runtime capture before the first interaction, include startup evidence, and keep it through teardown. For web surfaces capture console levels, page errors/unhandled rejections, failed requests and applicable server logs; otherwise capture stdout/stderr and configured log channels. An empty capture requires proof that the listener was attached.
@@ -79,11 +83,11 @@ Drive the journey through the real user interface, chaining outputs from earlier
 
 Use the runner's bounded native waits or an evidenced helper for actionability and observable postconditions. Apply action delays/visibility only as the project contract requires; delays never prove readiness. Record relevant preconditions, actions, expected/actual results, settle signals, conditions, timestamps and evidence references. Cover matrix states: relevant failure, empty, loading, offline, permission, recovery and boundary cases.
 
-Read the captured logs and actual responses, transcripts, persisted outcomes or generated artifacts; redact secrets. For visual reviews, **read [references/visual-captures.md](references/visual-captures.md) before the first image** and follow the configured capture contract. Unavailable interaction/inspection is blocked; saved but unread evidence is unverified.
-
 ### 4. Inspect and judge
 
-Persist observations before judgments, linked to evidence. Judge against intent as `PASS`, `FAIL`, `PARTIAL` or `NOT-VERIFIABLE`; confidence is metadata, never approval. Do not infer interaction, accessibility, timing or data correctness from an image alone. For a user-facing UI with actions or dense text, measure the `AD-5` counts on the live DOM (filled buttons, group widths, row actions, meta lines, icon-only names and focus tooltips) — accessible names and focus tooltips cannot be judged from a screenshot; classify through the checklist §0.3 map (the check's P-level first, then BLOCKING or ADVISORY; a finding resting only on an undeclared default caps at P3).
+Apply the same evidence inspection to a caller-supplied exercise and a newly run exercise. Read the captured logs and actual responses, transcripts, persisted outcomes or generated artifacts. Redact secrets. For visual reviews, **read [references/visual-captures.md](references/visual-captures.md) before the first image** and follow the configured capture contract. Unavailable interaction or inspection is blocked. Saved but unread evidence is unverified.
+
+Persist observations before judgments, linked to evidence. Judge against intent as `PASS`, `FAIL`, `PARTIAL` or `NOT-VERIFIABLE`; confidence is metadata, never approval. Do not infer interaction, accessibility, timing or data correctness from an image alone. For a user-facing UI with actions or dense text, use the current exercise’s measured `AD-5` evidence or measure the counts on the live DOM when running the exercise (filled buttons, group widths, row actions, meta lines, icon-only names and focus tooltips) — accessible names and focus tooltips cannot be judged from a screenshot; classify through the checklist §0.3 map (the check's P-level first, then BLOCKING or ADVISORY; a finding resting only on an undeclared default caps at P3).
 
 Classify findings:
 

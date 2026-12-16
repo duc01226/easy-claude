@@ -135,6 +135,10 @@
           "when": "starting a review of a diff that touches more than one tier",
           "trigger": "stack-boundary"
         },
+        "harness-opportunity-review": {
+          "summary": "Find evidence-backed ways to prevent drift as changed or planned features evolve",
+          "when": "assessing harness opportunities for a change or a documented plan"
+        },
         "logic-and-intention-review": {
           "summary": "Check that what the code does matches why it changed, with happy and error path traces",
           "when": "reviewing a code change against its stated intent"
@@ -360,6 +364,11 @@
         "experience-acceptance-contract": {
           "summary": "Review and evidence contract for a user-facing or observable surface",
           "when": "a change creates or changes a user-facing or observable surface"
+        },
+        "accessible-navigation": {
+          "summary": "Accessibility standards, semantic journey evidence and declared AI client proof",
+          "when": "a web or native change affects accessible navigation or interaction",
+          "trigger": "ui"
         },
         "integration-test-execution-discipline": {
           "summary": "How integration tests are written, reviewed, run, diagnosed and cleared",
