@@ -251,6 +251,7 @@ Every workflow states the goal it must reach and the quality results a finished 
 
 - **AC-GWF-46** — **Given** a focused review, a workflow review in either mode, or an explicit historical review **When** the target is reviewed **Then** one read-only assessment classifies its intent, examines the change and relevant follow-up for reusable prevention, and returns evidence before any repair. A small or editorial change may conclude with a brief, evidenced no-candidate result. The workflow can run it alongside correctness review. The PR summary carries its result.
 - **AC-GWF-47** — **Given** a candidate guard or lesson **When** review completes **Then** each candidate is validated for correctness and value before it can be recommended or drafted. A read-only review can report validated candidates and an authorized fixing owner can draft them. Only the project owner can approve enforcement after evidence of useful detection, acceptable exclusions and baseline impact. Candidates never satisfy proof of a completed repair.
+  A proposed deterministic guard identifies the short preventive instruction, its tracked owner and its route before editing and during review. A new or materially changed check in the reviewed change is checked against that instruction.
 - **AC-GWF-48** — **Given** an approved project check **When** the developer verifies a PR or asks for a full scan **Then** the same check accepts both scopes, reports which scope was checked, reports when no files apply, and widens when shared inputs make the affected scope insufficient. Failed checks or unavailable required proof stay visible.
 
 ---
@@ -3902,7 +3903,7 @@ And neither the assessment nor a draft activates a guard or records repair proof
 
 **Expected Result:** Both workflow modes join the independently owned assessment with correctness before mutation. In the fixing mode, eligible source changes also get a read-only simplification review in that group. The coordinator waits for every applicable report before validation and applies only validated fixes. Focused review uses the same assessment owner and PR review presents its result.
 
-**Acceptance Criteria:** One required assessment, evidence-backed validation for candidate correctness and value before recommendation, an all-return barrier, separate repair proof and explicit activation authority. Validation can use an observed prior failure or a traceable scenario in a documented follow-up. Each validation keeps its own result tied to the assessed findings. A missing or mismatched result leaves the candidate unverified.
+**Acceptance Criteria:** One required assessment, evidence-backed validation for candidate correctness and value before recommendation, an all-return barrier, separate repair proof and explicit activation authority. Validation can use an observed prior failure or a traceable scenario in a documented follow-up. Each validation keeps its own result tied to the assessed findings. A missing or mismatched result leaves the candidate unverified. A deterministic proposal supplies the governing instruction and discovery route before verification. A new or materially changed check with missing, late or contradictory guidance reaches correctness review.
 
 **Test Data:**
 

@@ -70,6 +70,8 @@
 
 ### Standards
 
+When adding or materially changing a deterministic check, read `.claude/skills/harness-setup/references/check-guidance.md`. Name what the check protects, how to comply and where agents find the rule before they edit or review the governed files.
+
 - **Zero tolerance for broken builds** — code must compile with no syntax errors
 - Follow codebase structure and code standards in `./docs`
 - Prioritize functionality and readability over strict style enforcement

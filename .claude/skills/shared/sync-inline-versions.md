@@ -794,6 +794,8 @@ Apply `UI-1.1`–`UI-9.4` only to applicable user-interface work. Resolve platfo
 > **Prevent the next regression.** Given what changed, was added or fixed, and any documented follow-up, ask what could drift or break when the feature evolves, its logic changes, or a similar feature is built. Trace an invariant or repeatable mistake to a real caller, sibling implementation or planned change and check the protection already in place.
 >
 > Recommend the smallest durable improvement at its owner. Prefer prevention by design, then extend an existing sensor or check, add a focused test or route an approved check through a hook. For gaps in human judgment or implementation guidance, propose a canonical doc update, a maintained example or a reusable lesson. Name the future failure, evidence, owner and how the improvement would be verified. Record no opportunity when existing protection is sufficient or the risk is speculative.
+>
+> For a deterministic guard, pair its enforcement with the short rule agents need before they write or review affected code. Read `.claude/skills/harness-setup/references/check-guidance.md` to assess the proposed rule and discovery route or review the existing check and its guidance together.
 
 ---
 

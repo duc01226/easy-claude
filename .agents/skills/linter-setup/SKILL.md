@@ -159,6 +159,8 @@ One question per category; never fold several categories into one bundled choice
 
 ## Installation & Configuration Protocol
 
+Read `.claude/skills/harness-setup/references/check-guidance.md` when enabling or materially changing a deterministic rule. Route its applicable guidance to the author and reviewer alongside the native linter configuration.
+
 After user selects tools:
 
 1. Generate install command for detected package manager

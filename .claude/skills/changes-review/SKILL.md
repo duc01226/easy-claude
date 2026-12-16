@@ -32,6 +32,8 @@ Start from metadata and the stated task/plan/goal. Record intent, all target pat
 
 ## Review concerns
 
+For touched paths governed by a deterministic check, read and apply the linked project rule during static review. When the diff adds or materially changes a check, use `.claude/skills/harness-setup/references/check-guidance.md` to verify the short guidance and its route against the actual check before judging the candidate.
+
 **Harness and lesson opportunities:** Invoke [harness-opportunities](../harness-opportunities/SKILL.md) on the same pinned target as a separate read-only task. Start it alongside correctness review when the host supports independent work and the scope warrants delegation. For a small review or a host without delegation, run the same task inline. Join all readers before any edits, carry the `Harness opportunities:` result into the report, and refresh affected conclusions after repairs. Only a named workflow caller with its own occurrence may take this duty via `--defer=harness-opportunities`. The standalone fixing owner may prepare drafts and routes approved enforcement through the owners named by that skill.
 
 For every applicable changed behavior, inspect correctness against intent, supported success/error paths, null/empty/boundary states, resource cleanup and async/concurrency concerns. Trace callers and contracts across affected boundaries. Judge responsibility, reuse, naming and maintainability against the project's conventions and actual architecture; absence of a textbook pattern is not a defect.

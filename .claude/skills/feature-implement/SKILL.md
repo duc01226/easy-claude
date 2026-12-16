@@ -128,6 +128,8 @@ For changed web or native interactions, read `.claude/skills/shared/protocols/ac
 
 ### 1. Deep Research Phase
 
+Read the applicable deterministic-check guidance from the project's reference docs or per-file lookup before changing governed code. When implementing a new or materially changed check, read `.claude/skills/harness-setup/references/check-guidance.md` and keep its guidance with the check in the same change.
+
 - Launch 2-3 `researcher` subagents in parallel covering:
     - Technical approach validation
     - Edge cases, failure modes

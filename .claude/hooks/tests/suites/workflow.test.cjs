@@ -1163,6 +1163,38 @@ const annotatedRegistryTests = [
             assertTrue(ready.includes('Step 7.1 on the merge head'), 'verify the new revision after a merge');
             assertTrue(ready.includes(`${check} run \`gh pr ready\``), 'verify the head before marking Ready');
             const assessor = skill('harness-opportunities');
+            const guide = 'harness-setup/references/check-guidance.md';
+            const validation = assessor.split('## Validate opportunities')[1]?.split('## Return evidence and hand off')[0] || '';
+            assertTrue(
+                /preventive instruction[^\n]+tracked owner[^\n]+before a check runs/.test(validation) &&
+                    /missing or conflicting guide coverage to correctness review/.test(validation),
+                'verify the planned guidance before recommendation and review missing guidance in current changes'
+            );
+            const guidance = skill('harness-setup', 'references/check-guidance.md');
+            assertTrue(
+                /before planning or editing and during static review/.test(guidance) &&
+                    /without requiring the check to fail first/.test(guidance) &&
+                    /actual matcher, fixtures and diagnostics/.test(guidance),
+                'guidance reaches the author early and reflects actual enforcement'
+            );
+            for (const [name, file, stage] of [
+                ['plan', 'SKILL.md', 'before deciding the implementation'],
+                ['plan', 'references/plan-quality-checklist.md', 'before selecting the implementation'],
+                ['plan', 'references/mode-execute.md', 'Before applying a saved phase'],
+                ['fix', 'references/mode-prevent.md', 'Before writing a deterministic guard'],
+                ['feature-implement', 'SKILL.md', 'before changing governed code'],
+                ['changes-review', 'SKILL.md', 'during static review'],
+                ['code-quality-review', 'SKILL.md', 'before file-by-file review'],
+                ['linter-setup', 'SKILL.md', 'when enabling or materially changing a deterministic rule'],
+                ['learn', 'SKILL.md', 'When choosing or repairing a deterministic guard']
+            ]) {
+                assertTrue(
+                    skill(name, file)
+                        .split('\n')
+                        .some(line => line.includes(stage) && line.includes(guide)),
+                    `${name} reaches the guidance while its decision can still affect the work`
+                );
+            }
             assertTrue(
                 assessor.includes('Harness opportunities: no candidate') && assessor.includes('inspected paths and a brief reason'),
                 'a small change can complete the assessment with evidence'
@@ -1184,7 +1216,6 @@ const annotatedRegistryTests = [
                     reviewWorkflow.includes('assessor’s own candidate validation verdict'),
                 'the workflow passes documented follow-up and carries the assessor’s matching verdict forward'
             );
-            const validation = assessor.split('## Validate opportunities')[1]?.split('## Return evidence and hand off')[0] || '';
             assertTrue(
                 validation.includes('When you identify any candidate') &&
                     validation.includes('/why-review --validate-findings') &&

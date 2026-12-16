@@ -177,6 +177,8 @@ Write a one-paragraph **Change Context** note (what changed · intent · origina
 
 **Phase 0.3: Detect High-Risk Change Types**
 
+Apply existing deterministic-check rules and examples to the affected paths before file-by-file review. For a new or materially changed check, read `.claude/skills/harness-setup/references/check-guidance.md` and verify that the author-facing rule is discoverable and matches its enforcement.
+
 Before file review, inspect the target diff or explicit file set for:
 
 - Bugfix, failed verification, stale/incorrect final output, regression, or behavior-changing fix — require `Debugger Trace: End -> Start`, all feeder paths, hypothesis matrix, owning fix layer, and forward convergence proof; missing trace evidence is a High/Critical review finding
