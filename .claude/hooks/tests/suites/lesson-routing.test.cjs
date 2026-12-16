@@ -88,10 +88,11 @@ const tests = [
             const text = read('.claude', 'skills', 'learn', 'SKILL.md');
             const depth = between(text, '### Prevention Depth Assessment (MANDATORY before saving)', '### Static Protocol Lesson Promotion', 'learn');
 
-            // Then the tiers run from impossible-by-design down to prose, and structure replaces prose
+            // Then the tiers run from impossible-by-design down to prose.
             assertOrdered(depth, ['**1. Impossible by design**', '**2. Automatic check**', '**3. Test**', '**4. Hook**', '**5. Prose — last**'], 'tier table');
             assert.match(depth, /\*\*structure-first\*\*/);
-            assert.match(depth, /A structural tier \*\*replaces\*\* the prose lesson/);
+            assert.match(depth, /A structural tier replaces a standalone prose lesson/);
+            assert.match(depth, /The short guidance that accompanies a deterministic guard belongs with that guard/);
             assert.match(
                 depth,
                 /lint rule or architecture test in the project's own toolchain/,
