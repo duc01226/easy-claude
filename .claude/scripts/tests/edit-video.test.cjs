@@ -18,7 +18,15 @@ test('edit-video repairs protect source, execution, timeline and model-result co
             ([key]) => !/^(?:CK_|CLAUDE_|CODEX_|OPENROUTER_|EDIT_VIDEO_|HYPERFRAMES_|PYTHON)|(?:KEY|TOKEN|SECRET|PASSWORD)$/i.test(key)
         )
     );
-    Object.assign(env, { HOME: scratch, USERPROFILE: scratch, TMPDIR: scratch, TEMP: scratch, TMP: scratch, PYTHONDONTWRITEBYTECODE: '1' });
+    Object.assign(env, {
+        HOME: scratch,
+        USERPROFILE: scratch,
+        TMPDIR: scratch,
+        TEMP: scratch,
+        TMP: scratch,
+        PYTHONDONTWRITEBYTECODE: '1',
+        PYTHONIOENCODING: 'utf-8'
+    });
     const python = resolvePythonCommand({ env, cwd: scratch });
     assert.ok(python, 'Python 3 is required for the offline video contracts');
     const result = spawnSync(python.command, [...python.baseArgs, path.join(root, '.claude/skills/edit-video/tests/test_regressions.py')], {
