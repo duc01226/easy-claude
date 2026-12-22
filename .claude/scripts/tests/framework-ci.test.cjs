@@ -593,9 +593,9 @@ test('full CI stays manual and early PR checks use an unprivileged pull request 
     }
     const preflight = fs.readFileSync(PREFLIGHT_WORKFLOW, 'utf8');
     assert.deepEqual(workflowEvents(preflight), ['pull_request']);
-    assert.match(preflight, /^  pull_request:\r?\n    branches: \[main\]\r?\n    types: \[opened, reopened, synchronize\]\r?$/m);
-    assert.match(preflight, /^permissions:\r?\n  contents: read\r?\n\r?$/m);
-    assert.match(preflight, /^  group: pr-preflight-\$\{\{ github\.event\.pull_request\.number \}\}\r?\n  cancel-in-progress: true\r?$/m);
+    assert.match(preflight, /^ {2}pull_request:\r?\n {4}branches: \[main\]\r?\n {4}types: \[opened, reopened, synchronize\]\r?$/m);
+    assert.match(preflight, /^permissions:\r?\n {2}contents: read\r?\n\r?$/m);
+    assert.match(preflight, /^ {2}group: pr-preflight-\$\{\{ github\.event\.pull_request\.number \}\}\r?\n {2}cancel-in-progress: true\r?$/m);
     assert.doesNotMatch(preflight, /^\s+(?:paths(?:-ignore)?|if|continue-on-error):/m, 'draft and unchanged-lock candidates still run');
     assert.doesNotMatch(preflight, /^ +(?:permissions|secrets):/m, 'jobs inherit the read-only permission ceiling without caller secrets');
 });
@@ -607,12 +607,12 @@ test('early and final dependency checks use the same locked audit on their exact
     const preflightAudit = jobBlock(preflight, 'dependency-audit');
     const fullAudit = jobBlock(full, 'dependency-audit');
     for (const caller of [preflightAudit, fullAudit]) assert.match(caller, /uses: \.\/\.github\/workflows\/dependency-audit\.yml/);
-    assert.match(preflightAudit, /with:\r?\n      ref: \$\{\{ github\.sha \}\}/);
-    assert.match(fullAudit, /with:\r?\n      ref: \$\{\{ needs\.gate\.outputs\.sha \}\}/);
+    assert.match(preflightAudit, /with:\r?\n {6}ref: \$\{\{ github\.sha \}\}/);
+    assert.match(fullAudit, /with:\r?\n {6}ref: \$\{\{ needs\.gate\.outputs\.sha \}\}/);
     assert.match(fullAudit, /if: \$\{\{ needs\.gate\.outputs\.run_sync == 'true' \}\}/);
     assert.deepEqual(workflowEvents(audit), ['workflow_call']);
-    assert.match(audit, /^permissions:\r?\n  contents: read\r?\n\r?$/m);
-    assert.match(jobBlock(audit, 'audit'), /ref: \$\{\{ inputs\.ref \}\}\r?\n          persist-credentials: false/);
+    assert.match(audit, /^permissions:\r?\n {2}contents: read\r?\n\r?$/m);
+    assert.match(jobBlock(audit, 'audit'), /ref: \$\{\{ inputs\.ref \}\}\r?\n {10}persist-credentials: false/);
     assert.deepEqual(
         [...audit.matchAll(/^\s+run: (.+)$/gm)].map(match => match[1]),
         ['npm audit --include=dev --audit-level=high']
@@ -622,9 +622,9 @@ test('early and final dependency checks use the same locked audit on their exact
 
 test('draft PRs run native Windows tooling and startup suites from the PR candidate without stored credentials', { skip: UPSTREAM_SKIP }, () => {
     const windows = jobBlock(fs.readFileSync(PREFLIGHT_WORKFLOW, 'utf8'), 'windows-tooling');
-    assert.match(windows, /^    runs-on: windows-latest\r?$/m);
-    assert.match(windows, /ref: \$\{\{ github\.sha \}\}\r?\n          persist-credentials: false/);
-    assert.match(windows, /^      - run: npm ci --ignore-scripts\r?$/m);
+    assert.match(windows, /^ {4}runs-on: windows-latest\r?$/m);
+    assert.match(windows, /ref: \$\{\{ github\.sha \}\}\r?\n {10}persist-credentials: false/);
+    assert.match(windows, /^ {6}- run: npm ci --ignore-scripts\r?$/m);
     assert.match(windows, /run: node \.claude\/skills\/sync-codex\/scripts\/run-codex-sync\.mjs --verify-only --only=tests,scripts-tests\r?$/m);
     assert.match(windows, /run: node \.claude\/skills\/sync-opencode\/scripts\/run-opencode-sync\.mjs --verify-only --only=tests\r?$/m);
     assert.match(windows, /run: node \.claude\/hooks\/tests\/run-all-tests\.cjs --filter=startup-install --verbose\r?$/m);
