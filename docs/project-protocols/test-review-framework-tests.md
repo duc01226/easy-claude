@@ -26,7 +26,7 @@ Every `test-review` run in this repository, standalone or called by `changes-rev
 
 ## Rationale
 
-This repository's "code" is mostly skill, protocol and registry text plus the hooks and scripts that deliver it. Its tests are structural pins and behavior suites run by one aggregate runner and a manual-only CI, so a test that cannot fail, that only passes here, or that breaks on another OS ships as silently as missing coverage.
+This repository's "code" is mostly skill, protocol and registry text plus the hooks and scripts that deliver it. The aggregate runner and full CI exercise both structural pins and behavior suites. PR preflight runs native Windows tooling earlier. Prove that changed checks fail for the intended reason and work on the supported platforms.
 
 ## Out of scope
 

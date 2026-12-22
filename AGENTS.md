@@ -56,7 +56,9 @@ Read `.claude/skills/task-track/references/integration-guide.md` when capturing 
 
 ### CI and merging
 
-GitHub CI (`.github/workflows/ci.yml`) runs only when someone dispatches it: merging to `main` or opening or updating a pull request starts no runner. Read the header of `.claude/scripts/framework-ci.cjs` when running, planning or changing CI; it owns the lane commands and the change-to-test selection, locally and on GitHub.
+Full GitHub CI (`.github/workflows/ci.yml`) runs only on manual dispatch. Read the header of `.claude/scripts/framework-ci.cjs` when running, planning or changing CI. It owns the lane commands and change-to-test selection.
+
+Draft and ready PRs to `main` automatically run the dependency audit and native Windows tooling in [PR preflight](.github/workflows/pr-preflight.yml). Open the draft early so advisories and platform failures surface before final verification. The preflight and full CI use the same [dependency audit](.github/workflows/dependency-audit.yml) and keep the same blocking threshold.
 
 - **Local CI:** `node .claude/scripts/framework-ci.cjs --scope=changed` runs only the lanes and hook suites the changes against `origin/main` affect, working tree included (advisory). `--scope=full` runs every lane and the unfiltered hook aggregate with its count guard (merge evidence). `--plan` previews the selection without running it; one commit is `--base=<sha>~1 --head=<sha>`.
 - **GitHub CI, only when the user asks:** `gh workflow run ci.yml -f scope=changed -f ref=<branch|sha|refs/pull/<n>/merge>` (add `-f base=<sha>~1` for one commit), or `-f scope=full`. The pinned startup-install job runs on all three OSes in every run.

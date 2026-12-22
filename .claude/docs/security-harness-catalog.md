@@ -45,6 +45,8 @@ For application requirements choose the relevant ASVS controls, then map each im
 | Periodic full | Full supported source and dependency inventory against current rules/advisories, with a named response owner. A weekly proposal is a starting point, adjusted to exposure and budget. | New advisories affect unchanged components. Active exploitation or a compromised component needs prompt triage instead of waiting for the schedule. Propose scheduling; do not create external automation without authority. |
 | Release | Current applicable checks on the exact candidate; secure config, scoped secrets, artifact identity, rollback and warranted inventory/provenance. | Distributed executable artifacts may warrant SBOM/signature/provenance verification. A new public/sensitive boundary may warrant runtime or independent review. |
 
+Start dependency and portability checks as soon as a candidate is available. Advisories can affect an unchanged lockfile. Reuse the same resolved dependency check early and at the merge gate. On each supported platform where behavior differs, run the affected tooling and startup tests on native runners early enough to repair failures before final verification. Keep the final checks bound to the candidate being merged.
+
 Record version/config/rules, command and scope, database/rule freshness, cadence, owner, elapsed time and actual compute/hosting allowance. Establish a budget from a representative run; no universal latency promise or license entitlement applies. Prefer one maintained enforcing check to many advisory feeds.
 
 ## Public exposure release gate

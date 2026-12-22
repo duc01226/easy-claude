@@ -1,7 +1,7 @@
 'use strict';
 
 // framework-ci: which lanes and hook suites a change selects, how changed files are collected, and the
-// manual-only CI workflow contract (upstream framework repository only).
+// full CI and early PR workflow contracts (upstream framework repository only).
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -526,10 +526,12 @@ test('the CLI exits 2 on a usage error', () => {
     assert.match(result.stderr, /names no existing suite: no-such-suite/);
 });
 
-// ---- the upstream repository's manual-only CI workflow ----
+// ---- the upstream repository's CI workflows ----
 
 const WORKFLOWS_DIR = path.join(REPO_ROOT, '.github', 'workflows');
 const CI_WORKFLOW = path.join(WORKFLOWS_DIR, 'ci.yml');
+const PREFLIGHT_WORKFLOW = path.join(WORKFLOWS_DIR, 'pr-preflight.yml');
+const AUDIT_WORKFLOW = path.join(WORKFLOWS_DIR, 'dependency-audit.yml');
 // Same gate as the pinned CI test in startup-install.test.cjs: an adopting project's own workflows are its business.
 const UPSTREAM_SKIP = (() => {
     let name = null;
@@ -580,14 +582,52 @@ test('workflow event parsing reads the list, map and scalar forms', () => {
     assert.deepEqual(workflowEvents('on:\n  pull_request:\n  workflow_dispatch:\n    inputs:\n      scope:\njobs:\n'), ['pull_request', 'workflow_dispatch']);
 });
 
-test('workflows trigger only on manual dispatch', { skip: UPSTREAM_SKIP }, () => {
+test('full CI stays manual and early PR checks use an unprivileged pull request trigger', { skip: UPSTREAM_SKIP }, () => {
+    const allowedTriggers = new Map([
+        [PREFLIGHT_WORKFLOW, ['pull_request']],
+        [AUDIT_WORKFLOW, ['workflow_call']]
+    ]);
     for (const file of fs.readdirSync(WORKFLOWS_DIR).filter(name => /\.ya?ml$/.test(name))) {
-        assert.deepEqual(
-            workflowEvents(fs.readFileSync(path.join(WORKFLOWS_DIR, file), 'utf8')),
-            ['workflow_dispatch'],
-            `${file} must run only when dispatched by hand`
-        );
+        const workflow = path.join(WORKFLOWS_DIR, file);
+        assert.deepEqual(workflowEvents(fs.readFileSync(workflow, 'utf8')), allowedTriggers.get(workflow) ?? ['workflow_dispatch'], file);
     }
+    const preflight = fs.readFileSync(PREFLIGHT_WORKFLOW, 'utf8');
+    assert.deepEqual(workflowEvents(preflight), ['pull_request']);
+    assert.match(preflight, /^  pull_request:\r?\n    branches: \[main\]\r?\n    types: \[opened, reopened, synchronize\]\r?$/m);
+    assert.match(preflight, /^permissions:\r?\n  contents: read\r?\n\r?$/m);
+    assert.match(preflight, /^  group: pr-preflight-\$\{\{ github\.event\.pull_request\.number \}\}\r?\n  cancel-in-progress: true\r?$/m);
+    assert.doesNotMatch(preflight, /^\s+(?:paths(?:-ignore)?|if|continue-on-error):/m, 'draft and unchanged-lock candidates still run');
+    assert.doesNotMatch(preflight, /^ +(?:permissions|secrets):/m, 'jobs inherit the read-only permission ceiling without caller secrets');
+});
+
+test('early and final dependency checks use the same locked audit on their exact candidate', { skip: UPSTREAM_SKIP }, () => {
+    const preflight = fs.readFileSync(PREFLIGHT_WORKFLOW, 'utf8');
+    const full = fs.readFileSync(CI_WORKFLOW, 'utf8');
+    const audit = fs.readFileSync(AUDIT_WORKFLOW, 'utf8');
+    const preflightAudit = jobBlock(preflight, 'dependency-audit');
+    const fullAudit = jobBlock(full, 'dependency-audit');
+    for (const caller of [preflightAudit, fullAudit]) assert.match(caller, /uses: \.\/\.github\/workflows\/dependency-audit\.yml/);
+    assert.match(preflightAudit, /with:\r?\n      ref: \$\{\{ github\.sha \}\}/);
+    assert.match(fullAudit, /with:\r?\n      ref: \$\{\{ needs\.gate\.outputs\.sha \}\}/);
+    assert.match(fullAudit, /if: \$\{\{ needs\.gate\.outputs\.run_sync == 'true' \}\}/);
+    assert.deepEqual(workflowEvents(audit), ['workflow_call']);
+    assert.match(audit, /^permissions:\r?\n  contents: read\r?\n\r?$/m);
+    assert.match(jobBlock(audit, 'audit'), /ref: \$\{\{ inputs\.ref \}\}\r?\n          persist-credentials: false/);
+    assert.deepEqual(
+        [...audit.matchAll(/^\s+run: (.+)$/gm)].map(match => match[1]),
+        ['npm audit --include=dev --audit-level=high']
+    );
+    assert.doesNotMatch(audit, /^ +(?:continue-on-error|permissions|secrets):/m);
+});
+
+test('draft PRs run native Windows tooling and startup suites from the PR candidate without stored credentials', { skip: UPSTREAM_SKIP }, () => {
+    const windows = jobBlock(fs.readFileSync(PREFLIGHT_WORKFLOW, 'utf8'), 'windows-tooling');
+    assert.match(windows, /^    runs-on: windows-latest\r?$/m);
+    assert.match(windows, /ref: \$\{\{ github\.sha \}\}\r?\n          persist-credentials: false/);
+    assert.match(windows, /^      - run: npm ci --ignore-scripts\r?$/m);
+    assert.match(windows, /run: node \.claude\/skills\/sync-codex\/scripts\/run-codex-sync\.mjs --verify-only --only=tests,scripts-tests\r?$/m);
+    assert.match(windows, /run: node \.claude\/skills\/sync-opencode\/scripts\/run-opencode-sync\.mjs --verify-only --only=tests\r?$/m);
+    assert.match(windows, /run: node \.claude\/hooks\/tests\/run-all-tests\.cjs --filter=startup-install --verbose\r?$/m);
 });
 
 test('ci jobs run only commands the lane table owns', { skip: UPSTREAM_SKIP }, () => {
@@ -651,11 +691,15 @@ test('the summary jobs fail closed: selected lanes must succeed and unselected o
     assert.match(staticAndUnit, /expect repo-checks "\$\{\{ needs\.repo-checks\.result \}\}" "\$RUN_REPO_CHECKS"/);
     assert.match(staticAndUnit, /expect unit-tests "\$\{\{ needs\.unit-tests\.result \}\}" "\$RUN_HOOK_UNIT"/);
     const required = jobBlock(text, 'ci-required');
-    assert.match(required, /needs: \[gate, static-and-unit, integration-test-shards\]/);
+    assert.match(required, /needs: \[gate, static-and-unit, dependency-audit, integration-test-shards\]/);
     assert.match(required, /if: \$\{\{ always\(\) \}\}/);
     assert.match(required, /test "\$\{\{ needs\.gate\.result \}\}" = success/);
     assert.match(required, /test "\$\{\{ needs\.static-and-unit\.result \}\}" = success/);
-    assert.match(required, /if \[ "\$RUN_HOOK_SUITES" = true \]; then want=success; else want=skipped; fi/);
-    assert.match(required, /test "\$\{\{ needs\.integration-test-shards\.result \}\}" = "\$want"/);
+    assert.match(required, /RUN_DEPENDENCY_AUDIT: \$\{\{ needs\.gate\.outputs\.run_sync \}\}/);
+    assert.match(required, /RUN_HOOK_SUITES: \$\{\{ needs\.gate\.outputs\.run_hook_suites \}\}/);
+    assert.match(required, /expect\(\) \{ if \[ "\$3" = true \]; then want=success; else want=skipped; fi; test "\$2" = "\$want"/);
+    assert.ok(required.includes('test "$2" = "$want" || { echo "required: $1: $want (got $2)"; exit 1; }; }'), 'a mismatched result must exit nonzero');
+    assert.match(required, /expect dependency-audit "\$\{\{ needs\.dependency-audit\.result \}\}" "\$RUN_DEPENDENCY_AUDIT"/);
+    assert.match(required, /expect integration-test-shards "\$\{\{ needs\.integration-test-shards\.result \}\}" "\$RUN_HOOK_SUITES"/);
     assert.doesNotMatch(text, /^\s+continue-on-error\s*:/m, 'no job may tolerate a failure');
 });
