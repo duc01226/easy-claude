@@ -10,9 +10,9 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { buildHooksConfig, checkOpencodeHooks, extractHookPath, materializeOpencodeHooks, pruneLegacyNotification, renderPlugin } from '../sync-hooks.mjs';
 
 const require = createRequire(import.meta.url);
-const { fixtureGitEnvironment, withGitEnvironment, withFixtureEnvironment } = require('../../../hooks/tests/lib/git-fixture.cjs');
+const { cleanGitEnvironment, fixtureGitEnvironment, withGitEnvironment, withFixtureEnvironment } = require('../../../hooks/tests/lib/git-fixture.cjs');
 const receiptApi = require('../../../hooks/lib/review-receipt.cjs');
-const HAS_GIT = spawnSync('git', ['--version'], { env: fixtureGitEnvironment(), encoding: 'utf8', windowsHide: true }).status === 0;
+const HAS_GIT = spawnSync('git', ['--version'], { env: cleanGitEnvironment(), encoding: 'utf8', windowsHide: true }).status === 0;
 
 const HOOK_SCRIPTS = {
     'block.cjs': [
@@ -425,7 +425,7 @@ test(
                 const git = args =>
                     execFileSync('git', args, {
                         cwd: root,
-                        env: fixtureGitEnvironment(),
+                        env: fixtureGitEnvironment(root),
                         encoding: 'utf8',
                         stdio: ['ignore', 'pipe', 'pipe'],
                         windowsHide: true

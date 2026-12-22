@@ -156,7 +156,7 @@ function withReceiptFixture(fn) {
             const git = args =>
                 execFileSync('git', args, {
                     cwd: repository,
-                    env: fixtureGitEnvironment(),
+                    env: fixtureGitEnvironment(fixtureRoot),
                     encoding: 'utf8',
                     stdio: ['ignore', 'pipe', 'pipe'],
                     windowsHide: true

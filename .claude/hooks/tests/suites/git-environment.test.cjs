@@ -41,7 +41,8 @@ function fixture(fn) {
             const env = fixtureEnvironment(root);
             for (const name of Object.keys(process.env)) if (!(name in env)) delete process.env[name];
             Object.assign(process.env, env);
-            const git = args => cp.execFileSync('git', args, { cwd: root, env: fixtureGitEnvironment(), encoding: 'utf8', stdio: 'pipe', windowsHide: true });
+            const git = args =>
+                cp.execFileSync('git', args, { cwd: root, env: fixtureGitEnvironment(root), encoding: 'utf8', stdio: 'pipe', windowsHide: true });
             git(['init', '-q']);
             git(['config', 'user.name', 'Fixture']);
             git(['config', 'user.email', 'fixture@example.invalid']);
@@ -347,7 +348,7 @@ const tests = [
                 withGitEnvironment({ GIT_CEILING_DIRECTORIES: root }, () => {
                     const probe = cp.spawnSync('git', ['rev-parse', '--show-toplevel'], {
                         cwd: sub,
-                        env: { ...fixtureGitEnvironment(), GIT_CEILING_DIRECTORIES: root },
+                        env: { ...fixtureGitEnvironment(root), GIT_CEILING_DIRECTORIES: root },
                         encoding: 'utf8',
                         windowsHide: true
                     });
@@ -386,7 +387,7 @@ const tests = [
                 const withScratch = args =>
                     cp.execFileSync('git', args, {
                         cwd: root,
-                        env: { ...fixtureGitEnvironment(), GIT_INDEX_FILE: scratch },
+                        env: { ...fixtureGitEnvironment(root), GIT_INDEX_FILE: scratch },
                         encoding: 'utf8',
                         stdio: 'pipe',
                         windowsHide: true

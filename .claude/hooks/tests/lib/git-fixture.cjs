@@ -2,7 +2,6 @@
 
 // Test-only environment ownership. Never use this scrubber in a production host launcher:
 // receipt capture must classify the host's real Git context before creating its own children.
-const os = require('node:os');
 const path = require('node:path');
 const { childEnv } = require('./hook-runner.cjs');
 const { createEnvSaver } = require('./test-utils.cjs');
@@ -25,8 +24,11 @@ function fixtureEnvironment(root, overrides = {}) {
 
 // Raw fixture setup only. These controls intentionally do NOT appear in the clean process env:
 // receipt capture rejects config-file redirects even when the target happens to be a null device.
-function fixtureGitEnvironment(base = process.env) {
-    return childEnv({ GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: os.devNull, GIT_TERMINAL_PROMPT: '0' }, cleanGitEnvironment(base));
+function fixtureGitEnvironment(root, base = process.env) {
+    // Git for Windows cannot read Node's device path as a config file. Git
+    // treats a missing ordinary file as empty without falling back to HOME.
+    const globalConfig = path.join(root, '.git-fixture-config', 'global');
+    return childEnv({ GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: globalConfig, GIT_TERMINAL_PROMPT: '0' }, cleanGitEnvironment(base));
 }
 
 // The suites using this scope run sequentially. Save the complete environment so callback-added

@@ -83,7 +83,7 @@ function writeFile(root, rel, content) {
 }
 
 function git(cwd, args) {
-    return execFileSync('git', args, { cwd, env: fixtureGitEnvironment(), encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
+    return execFileSync('git', args, { cwd, env: fixtureGitEnvironment(cwd), encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
 }
 
 function initRepo(dir) {

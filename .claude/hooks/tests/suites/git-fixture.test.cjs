@@ -13,7 +13,7 @@ const gitKeys = env =>
     Object.keys(env)
         .filter(key => /^GIT_/i.test(key))
         .sort();
-const GIT = spawnSync('git', ['--version'], { env: fixtureGitEnvironment(), encoding: 'utf8', windowsHide: true }).status === 0;
+const GIT = spawnSync('git', ['--version'], { env: cleanGitEnvironment(), encoding: 'utf8', windowsHide: true }).status === 0;
 
 // Exact comparison stays private: AssertionError must never retain raw parent environment values.
 function assertEnvironmentEqual(actual, expected, message = 'Parent environment must be restored exactly; values withheld') {
@@ -59,10 +59,11 @@ const tests = [
         fn: () =>
             withGitEnvironment(poisonEnvironment(), () => {
                 const clean = cleanGitEnvironment();
-                const setup = fixtureGitEnvironment();
+                const root = os.tmpdir();
+                const setup = fixtureGitEnvironment(root);
                 assert.deepEqual(gitKeys(clean), []);
                 assert.deepEqual(gitKeys(setup), ['GIT_CONFIG_GLOBAL', 'GIT_CONFIG_NOSYSTEM', 'GIT_TERMINAL_PROMPT']);
-                assert.equal(setup.GIT_CONFIG_GLOBAL, os.devNull);
+                assert.equal(setup.GIT_CONFIG_GLOBAL, path.join(root, '.git-fixture-config', 'global'));
                 assert.equal(setup.GIT_CONFIG_NOSYSTEM, '1');
                 assert.equal(setup.GIT_TERMINAL_PROMPT, '0');
                 assert.equal(process.env.GIT_CONFIG_COUNT, '10', 'a child setup copy leaves the deliberate parent context intact');
@@ -201,12 +202,14 @@ const tests = [
                         const git = args =>
                             execFileSync('git', args, {
                                 cwd: root,
-                                env: fixtureGitEnvironment(),
+                                env: fixtureGitEnvironment(root),
                                 encoding: 'utf8',
                                 stdio: ['ignore', 'pipe', 'pipe'],
                                 windowsHide: true
                             });
+                        fs.writeFileSync(path.join(root, '.gitconfig'), '[fixture]\n  inherited = forbidden\n');
                         git(['init', '-q']);
+                        assert.doesNotMatch(git(['config', '--list']), /fixture\.inherited/);
                         git(['config', 'user.name', 'Fixture']);
                         git(['config', 'user.email', 'fixture@example.invalid']);
                         git(['config', 'commit.gpgsign', 'false']);
@@ -217,6 +220,7 @@ const tests = [
                         fs.writeFileSync(path.join(root, 'file.txt'), 'changed\n');
                         git(['add', '--', 'file.txt']);
                         const expectedTree = git(['write-tree']).trim();
+                        fs.rmSync(path.join(root, '.gitconfig'));
                         const receipts = require('../../lib/review-receipt.cjs');
                         const snapshot = receipts.captureReviewTarget({ repository: root, cwd: root, target: 'worktree' });
                         assert.equal(snapshot.status, 'CHANGED');
