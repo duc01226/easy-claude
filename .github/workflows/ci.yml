@@ -1,4 +1,5 @@
-# CI for the easy-claude framework repository. MANUAL ONLY: it never runs on push, merge or pull request.
+# Full CI for the easy-claude framework repository. MANUAL ONLY.
+# Draft and updated PRs get earlier dependency and Windows feedback from pr-preflight.yml.
 #
 # Start a run (GitHub UI "Run workflow", or gh):
 #   gh workflow run ci.yml -f scope=changed -f ref=<branch|sha|refs/pull/<n>/merge> [-f base=<ref>; one commit: <sha>~1]
@@ -16,8 +17,8 @@
 # aggregate are pinned by `.claude/hooks/tests/suites/startup-install.test.cjs`
 # ("CI native platform matrix is pinned and fail-closed in the required aggregate"); change them
 # only together with that test. No job uses continue-on-error: every leg must be green.
-# `ci-required` is the single summary check: it passes only when the pinned aggregate and every
-# selected hook-suite leg succeeded on every OS. `gate` tests the `ref` input (default: the dispatched branch).
+# `ci-required` passes only when the pinned aggregate and applicable dependency and hook-suite jobs
+# succeeded. `gate` tests the `ref` input (default: the dispatched branch).
 
 name: CI
 
@@ -124,21 +125,11 @@ jobs:
 
   # Network-bound, so it is not a framework-ci lane; it runs once and never hides lane results.
   dependency-audit:
-    name: dependency-audit
     needs: gate
     if: ${{ needs.gate.outputs.run_sync == 'true' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          ref: ${{ needs.gate.outputs.sha }}
-          persist-credentials: false
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
-        with:
-          node-version: "24"
-      - name: Dependency audit (HIGH and CRITICAL fail)
-        run: npm audit --audit-level=high
+    uses: ./.github/workflows/dependency-audit.yml
+    with:
+      ref: ${{ needs.gate.outputs.sha }}
 
   unit-tests:
     name: unit-tests (${{ matrix.os }})
@@ -257,7 +248,7 @@ jobs:
 
   ci-required:
     name: ci-required
-    needs: [gate, static-and-unit, integration-test-shards]
+    needs: [gate, static-and-unit, dependency-audit, integration-test-shards]
     # always(): a cancelled run, or a selected leg that was skipped, must turn the check red, never read as passing.
     if: ${{ always() }}
     runs-on: ubuntu-latest
@@ -265,12 +256,15 @@ jobs:
       - name: Every selected leg on every OS succeeded
         shell: bash
         env:
+          RUN_DEPENDENCY_AUDIT: ${{ needs.gate.outputs.run_sync }}
           RUN_HOOK_SUITES: ${{ needs.gate.outputs.run_hook_suites }}
         run: |
           echo "gate: ${{ needs.gate.result }}"
           echo "static-and-unit: ${{ needs.static-and-unit.result }}"
+          echo "dependency-audit: ${{ needs.dependency-audit.result }} (selected: $RUN_DEPENDENCY_AUDIT)"
           echo "integration-test-shards: ${{ needs.integration-test-shards.result }} (selected: $RUN_HOOK_SUITES)"
           test "${{ needs.gate.result }}" = success
           test "${{ needs.static-and-unit.result }}" = success
-          if [ "$RUN_HOOK_SUITES" = true ]; then want=success; else want=skipped; fi
-          test "${{ needs.integration-test-shards.result }}" = "$want" || { echo "required: integration-test-shards: $want"; exit 1; }
+          expect() { if [ "$3" = true ]; then want=success; else want=skipped; fi; test "$2" = "$want" || { echo "required: $1: $want (got $2)"; exit 1; }; }
+          expect dependency-audit "${{ needs.dependency-audit.result }}" "$RUN_DEPENDENCY_AUDIT"
+          expect integration-test-shards "${{ needs.integration-test-shards.result }}" "$RUN_HOOK_SUITES"
