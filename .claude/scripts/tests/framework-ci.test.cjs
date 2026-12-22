@@ -335,12 +335,12 @@ test('TC-GWF-101 the static lane runs native tools on the selected paths and wid
         const queued = execute(pinned, 'admission');
         assert.equal(queued.status, 2, 'a changed checkout after admission is refused');
         assert.doesNotMatch(queued.stdout, /^lint /m);
-        repo.write('keep.md', 'only documentation\n');
+        repo.run('checkout-index', '--force', '--', 'keep.md');
         const changedDuringLint = execute(pinned, 'lint');
         assert.equal(changedDuringLint.status, 2, 'a changed checkout during lint cannot earn proof');
-        assert.match(changedDuringLint.stdout, /^lint /m);
+        assert.match(changedDuringLint.stdout, /^lint /m, changedDuringLint.stderr);
         assert.doesNotMatch(changedDuringLint.stdout, /PASS {2}static/);
-        repo.write('keep.md', 'only documentation\n');
+        repo.run('checkout-index', '--force', '--', 'keep.md');
         const switched = execute(pinned, 'switch');
         assert.equal(switched.status, 2, 'changing the checkout and then restoring its head cannot earn pinned proof');
         assert.match(switched.stdout, /alternate checkout/);

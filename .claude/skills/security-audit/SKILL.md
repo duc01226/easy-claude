@@ -9,6 +9,8 @@ context-budget: high
 
 ## Quick Summary
 
+**[BLOCKING]** When reviewing the framework's own changes, start from an approved installation or revision before loading audit procedures or running framework helpers. Review the candidate copies as evidence.
+
 > **Review modes:** For review/audit work, standalone defaults to `--review-only` (`--report-only` alias); `--fix-loop` enables review → validate → authorized fix → fresh re-review, default cap 5. `--fix-loop --loop-owner=caller` returns a read-only pass to the caller that owns fixes/re-review. Create triage, review, validation and re-review todo tasks first; apply the carried `review-policy` contract for LOW deferral and user-approved bounded extensions. Non-review modes and terminal findings validation keep their own dispatch.
 
 **Goal:** Review application, secrets, supply-chain, configuration, pipeline and host risks against OWASP Top 10 (2025) and D1–D10, so credible security failures are exposed and resolved with evidence before handoff.
@@ -33,9 +35,9 @@ context-budget: high
 
 **Workflow:**
 
-1. **Scope** — Resolve scope mode (`changes`/`full`/`deps`/`vet`/`host`) and select security domains
+1. **Scope** — Resolve scope mode (`changes`/`full`/`deps`/`vet`/`host`), select security domains and record the expected evidence units and approved context
 2. **Audit** — Review every selected domain checklist (D1–D10) with file:line / command-output evidence
-3. **Report** — Document findings with severity, confidence, and remediation
+3. **Report** — Reconcile planned scope with current evidence and document findings with severity, confidence and remediation
 4. **Validate Findings** — Run `/why-review --validate-findings <report-path>` before any fix
 5. **Fix + Full Re-Review** — Fix only validated findings that block the current round, then restart full security review from Scope; Round 2 LOW-only findings end the loop without another cycle. Not run under `--report-only`.
 
@@ -56,6 +58,7 @@ context-budget: high
 - [Report-Only Mode (`--report-only`)](#report-only-mode---report-only)
 - [Analysis Mindset (NON-NEGOTIABLE)](#analysis-mindset-non-negotiable)
 - [Scope Modes](#scope-modes)
+- [Audit Context and Evidence](#audit-context-and-evidence)
 - [Security Domain Checklists](#security-domain-checklists)
 - [Severity & Reporting Model](#severity--reporting-model)
 - [Sub-Agent Type Override](#sub-agent-type-override)
@@ -72,7 +75,7 @@ context-budget: high
 
 > **Use when** a caller runs this skill as a read-only leaf — e.g. a workflow parallel review barrier over a plan or design, or a review batch — and another step owns every fix. `--report-only` in `$ARGUMENTS` is an execution flag, not a scope mode; review-only is the default; standalone `--fix-loop` alone runs repair/restart phases.
 >
-> **MANDATORY — when `--report-only` is passed, read `.claude/skills/workflow-review-changes/references/caller-mode.md` § `--report-only` in full FIRST.** It holds the rules every read-only leaf shares (no fix or restart, scope from the caller's brief, no nested fan-out, no user questions, write only the report, return contract); the rules below are this skill's own.
+> **MANDATORY — when `--report-only` is passed, read `.claude/skills/workflow-review-changes/references/caller-mode.md` § `--report-only` from the approved framework source in full FIRST.** It holds the rules every read-only leaf shares (no fix or restart, scope from the caller's brief, no nested fan-out, no user questions, write only the report, return contract); the rules below are this skill's own.
 >
 > 1. **Run steps 1–4 only.** Step 5, Phase 2, the Recursive Quality Loop restart, the fresh `security-auditor` spawn, the Next Steps question, and the fix-approval prompt do not run: return the validated report; the caller owns fixes and any re-review. — why: two writers of one artifact inside a barrier race each other.
 > 2. **Resolve the scope mode from the caller's brief — never ask.** Record the chosen mode and domains in the report. A plan or design target is audited at design altitude: each in-scope domain checks the designed controls and trust boundaries, cites the plan/design section as `file:line`, and labels an unprovable risk "potential risk, not confirmed". D2 still always runs. — why: a leaf cannot reach the user, so an "else ask" branch would stall the barrier.
@@ -108,112 +111,37 @@ Resolve mode from `<scope>` arguments. When ambiguous, default to `changes` if d
 
 ---
 
+## Audit Context and Evidence
+
+**[BLOCKING]** Pin the approved framework source before discovery. Load [Audit context, coverage and local export](references/audit-evidence.md) and the operational rules from that source. For a framework self-audit, start from a trusted installation or approved revision. Read the target's copies as proposed changes. Record the approved policy identity, exact target and selected units and pass the pinned policy source to any delegated auditor. Preserve each unresolved assumption and every unit with missing or unusable evidence in the report.
+
+For every in-scope public release, including changes to published content or routes alone, apply SH-3 using the [public exposure release gate](../../../.claude/docs/security-harness-catalog.md#public-exposure-release-gate). At Scope, plan a separate required evidence unit for each applicable proof. Record the independent artifact and served-exposure proofs, tied to the candidate and approved policy. Route audience rules to D7, serving configuration and behavior to D8, and promotion wiring to D9 where applicable. Missing applicable proof is UNVERIFIED. Preserve the audit's scope and execution authority.
+
+At report handoff, apply the evidence reconciliation procedure. Use the existing Markdown report as the human handoff. JSON and SARIF are local evidence outputs for callers that need them. Coverage can be complete with findings open. Incomplete required coverage blocks a clean audit verdict. A caller-owned leaf reports its assigned evidence and leaves aggregate reconciliation and the final decision to the caller.
+
 ## Security Domain Checklists
 
 ### D1 — Application Security: OWASP Top 10 (2025)
 
-Evaluate every category against in-scope code. Categories updated to OWASP Top 10:2025 release.
-
-**A01 Broken Access Control (now includes SSRF)** — #1 risk.
-
-- [ ] Every in-scope endpoint reaches the intended authentication/authorization enforcement owner; public access is deliberate, never anonymous-by-omission. Verify the actual guard/policy rather than require an attribute API.
-- [ ] Resource-level check: entity ownership / tenant (`TenantId`) verified, not just role (IDOR)
-- [ ] No client-supplied authority (`request.IsAdmin`, role IDs from body)
-- [ ] Privilege escalation paths traced (can a user reach admin handlers via bus events, background jobs, or internal endpoints?)
-- [ ] SSRF: user-controlled URLs (webhooks, fetch-by-url, file imports) validated against an allowlist of hosts + `https` scheme; no access to internal services/metadata endpoints
-
-**Example (the IDOR pattern applies to any stack — adapt syntax):**
-
-```csharp
-// ❌ VULNERABLE - role checked, resource ownership not
-[HttpGet("{id}")]
-[Authorize(Roles.Manager)]
-public async Task<Order> Get(string id) => await repo.GetByIdAsync(id);
-
-// ✅ SECURE - role + tenant/resource scope enforced
-[HttpGet("{id}")]
-[Authorize(Roles.Manager, Roles.Admin)]
-public async Task<Order> Get(string id)
-{
-    var order = await repo.GetByIdAsync(id);
-    if (order.CustomerId != RequestContext.CurrentTenantId())
-        throw new UnauthorizedAccessException();
-    return order;
-}
-```
-
-**A02 Security Misconfiguration**
-
-- [ ] No developer exception pages / stack traces in production
-- [ ] Swagger/debug/management endpoints not publicly exposed
-- [ ] CORS: no `*` origin with credentials; explicit origin allowlist
-- [ ] Security headers (HSTS, X-Content-Type-Options, frame-ancestors/CSP)
-- [ ] Default credentials changed in every non-dev environment (see D8)
-
-**A03 Software Supply Chain Failures** (NEW 2025 — highest exploit/impact scores) — run Domain **D3** checklist; for new third-party code run **D4**.
-
-**A04 Cryptographic Failures**
-
-- [ ] No plaintext storage of secrets/tokens/PII that needs encryption at rest
-- [ ] No weak/homemade crypto (MD5/SHA1 for auth purposes, ECB, hardcoded IVs/keys)
-- [ ] Password hashing uses adaptive algorithm (bcrypt/argon2/PBKDF2/Identity defaults) — never reversible encryption or fast hashes
-- [ ] TLS enforced for all transport; no `ServerCertificateCustomValidationCallback => true`
-
-**A05 Injection**
-
-- [ ] SQL/NoSQL: parameterized queries / LINQ only — no string-built queries (`$"... {input} ..."`)
-- [ ] Mongo: no `$where`/JS evaluation with user input
-- [ ] OS command: no shell concatenation with user input (`Process.Start("cmd", $"/c {input}")`)
-- [ ] LDAP/XPath/header/log injection (CRLF in logged user input)
-- [ ] XSS: output encoding by default; flag every `innerHTML`, `bypassSecurityTrust*`, `[innerHTML]` with traced sanitization proof
-
-**A06 Insecure Design**
-
-- [ ] Rate limiting on login/OTP/password-reset/expensive endpoints
-- [ ] No unlimited enumeration (user existence oracles, sequential IDs without authz)
-- [ ] Business-logic abuse: negative quantities, replayed requests, race-to-double-spend on non-idempotent handlers
-- [ ] Trust boundaries documented: which inputs are untrusted (HTTP, bus messages, file uploads, third-party APIs)
-
-**A07 Authentication Failures**
-
-- [ ] Strong password policy + account lockout/backoff after failed attempts
-- [ ] JWT: signature + issuer + audience + expiry validated; no `alg:none`; key not hardcoded
-- [ ] Session/refresh tokens rotated on privilege change; logout invalidates
-- [ ] MFA/secrets recovery flows can't be bypassed via alternate endpoints
-
-**A08 Software & Data Integrity Failures**
-
-- [ ] External/bus/third-party data validated before persistence (project validation API)
-- [ ] No insecure deserialization of untrusted payloads (`BinaryFormatter`, `TypeNameHandling.All`)
-- [ ] Update/plugin mechanisms verify signatures or checksums
-
-**A09 Security Logging & Alerting Failures** (renamed 2025 — alerting matters). Use `/logging-monitoring --mode=audit` for the logging/alerting control setup; this audit keeps the exploit lens.
-
-- [ ] Auth events, authz denials, and sensitive operations are logged with actor + target
-- [ ] NEVER log passwords, tokens, secrets, or full PII
-- [ ] Log volume anomalies / repeated failures actually alert someone (not write-only logs)
-
-**A10 Mishandling of Exceptional Conditions** (NEW 2025)
-
-- [ ] No fail-open: `catch { return true; }`, empty catch around authz/validation, fallback-to-allow on timeout
-- [ ] Error paths don't leak internals (stack traces, connection strings, internal hosts)
-- [ ] Partial-failure states can't leave security checks skipped (e.g., event handler fails after entity saved)
+**[BLOCKING]** Read [the shared application security checklist](references/application-security.md) from the approved framework source for D1. Use its category IDs and apply the relevant checks to the actual application. The delegated security-auditor uses the same reference.
 
 ### D2 — Secrets & Credential Hygiene (ALWAYS RUN)
 
-- [ ] Prefer the project's secret scanner in its documented redacting mode; redact values before output enters tool/model context. If unavailable, list candidate filenames only:
+- [ ] Prefer the project's secret scanner in its approved redacting mode; redact values before output enters tool/model context. Choose provider and credential-format rules from the approved project policy and configured scanner. If unavailable, list candidate filenames for generic credential fields and private-key headers only:
 
 ```bash
-rg --files-with-matches -i "(password|passwd|secret|apikey|api_key|token|connectionstring)\s*[:=]" {configured-source-and-config-roots}
-rg --files-with-matches "(sk_live_|ghp_|github_pat_|AKIA[0-9A-Z]{16}|xox[baprs]-|-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY)" {configured-source-and-config-roots}
+rg --files-with-matches -i '(password|passwd|credentials?|secret|(api|access|private|signing|secret[-_ ]?access)[-_ ]?key|client[-_ ]?secret|((access|refresh|session|auth)[-_ ]?)?token|connection[-_ ]?string)\b["\x27]?\s*[:=]' -- {configured-source-and-config-roots}
+rg --files-with-matches -e '-----BEGIN ([A-Z0-9]+ )*PRIVATE KEY-----' -- {configured-source-and-config-roots}
 ```
 
-- [ ] Never dump matching lines or read candidate secret values into agent context. Obtain rule/path/line identity from redacted scanner diagnostics; a filename hit is a triage candidate, and no grep hit is only limited coverage.
-- [ ] `.env`, `appsettings.*.json` with real credentials, `*.pfx/*.pem` keys: in `.gitignore` AND not already in git history (`git log --diff-filter=A -- .env "*.pem"`); leaked-in-history = rotate, not just delete
+- [ ] Never dump matching lines or read candidate secret values into agent context. Obtain rule/path/line identity from redacted scanner diagnostics. Guide any fallback by the approved project inventory and record unmatched credential formats and unchecked history as unreviewed. A filename hit is a triage candidate.
+- [ ] Include approved hidden or ignored environment files, application configuration and key stores in the credential path inventory. Pass approved hidden or ignored files explicitly to filename-only triage and keep directory ignore rules enabled. Record excluded hidden or ignored scope as unreviewed.
+- [ ] When Git applies, check tracked, staged and introduced paths against the credential path inventory using path metadata only. An ignore rule does not remove an already tracked path. Record unavailable Git path evidence as unreviewed.
+- [ ] Prevent credential-bearing environment files, application config, key stores and client credential files from entering source control. Use redacting checks on the working scope, staged files and introduced history as applicable. Revoke and rotate confirmed exposures.
 - [ ] CI logs / build output don't echo secrets; secrets injected via secret store, not committed config
-- [ ] `.npmrc` auth tokens, `~/.aws/credentials`, kube configs not committed
+- [ ] Keep package registry, cloud, infrastructure and deployment credentials out of committed files. Include scoped tokens, private keys and machine credentials in the redacting check.
 - [ ] Connection strings/API keys in client-side bundles or source maps (frontend leaks server secrets)
-- [ ] If a secret-scanning tool exists (gitleaks, trufflehog), run it; otherwise state grep coverage explicitly
+- [ ] Report the mode used, exact paths or revisions checked, and remaining gaps.
 
 ### D3 — Dependency & Supply-Chain Security (all package ecosystems)
 
@@ -231,20 +159,20 @@ rg --files-with-matches "(sk_live_|ghp_|github_pat_|AKIA[0-9A-Z]{16}|xox[baprs]-
 
 - [ ] XSS: every raw HTML insertion, framework trust-bypass API, or HTML binding traced to sanitized source
 - [ ] `postMessage` handlers validate `event.origin`; no `*` targetOrigin with sensitive data
-- [ ] Open redirects: user-controlled `returnUrl`/`redirect` params validated against allowlist
+- [ ] Validate user-directed redirect destinations against the permitted destination policy.
 - [ ] Token storage: prefer httpOnly cookies; if localStorage is used, flag XSS-to-token-theft chain explicitly
 - [ ] No server secrets/API keys in client bundles, env files shipped to browser, or source maps in prod
 - [ ] Third-party scripts/CDN: SRI hashes or self-hosted; no dynamic script injection from user data
-- [ ] Sensitive data not cached/logged client-side (console.log of PII, persisted store dumps)
+- [ ] Keep sensitive data out of client logs, caches and persistent client state unless explicitly required and protected.
 
 ### D7 — API & Cross-Service Boundaries
 
 - [ ] Every in-scope endpoint: intended authn/authz enforcement plus resource/tenant scoping where applicable, using the project’s actual boundary. Inspect relevant selected references; middleware/policy/explicit checks are valid mechanisms.
-- [ ] IDOR sweep: any `GetById`-style handler without ownership check
-- [ ] Mass assignment: DTOs don't bind privileged fields (`Role`, `TenantId`, `IsApproved`) from client input
+- [ ] Check that object lookups and mutations enforce the intended resource scope.
+- [ ] Restrict request binding to fields the caller is authorized to set.
 - [ ] Message-bus consumers validate producer payloads — a compromised service must not get free writes into yours
 - [ ] No direct cross-service DB access (architecture rule doubles as a security boundary)
-- [ ] Internal-only endpoints (health, admin, migration triggers) not reachable from public ingress
+- [ ] Internal-only endpoints (health, admin, migration triggers) not reachable from public ingress. For protected routes with allowed audiences, inspect denial and allowed access evidence at the actual ingress, including approved response fields.
 - [ ] Rate limiting / payload size limits on expensive or auth-related endpoints
 - [ ] File uploads: extension + content-type + size validated, stored with generated names in isolated storage, malware-scanned where available
 
@@ -287,7 +215,7 @@ Every finding: `[severity] [confidence %] [file:line OR command+output] [finding
 
 1. **Review pass:** Main agent runs the domain checklists above → draft findings report
 2. **Findings exist:** run `/why-review --validate-findings <security-report-path>` before any fix; do not spawn a fresh sub-agent only to re-review the same findings before validation/fix
-3. **After validated fixes:** restart the full security review from Scope over the full current security target. If the restarted review needs a fresh reviewer, spawn a NEW `security-auditor` sub-agent (`subagent_type: "security-auditor"`) — ZERO memory of prior rounds. Include in prompt: the domain checklist set (D1–D10) selected for the scope mode, OWASP Top 10 2025, auth flows, injection risks, dependency CVEs/supply-chain, microservices boundary security.
+3. **After validated fixes:** restart the full security review from Scope over the full current security target. If the restarted review needs a fresh reviewer, spawn a NEW `security-auditor` sub-agent (`subagent_type: "security-auditor"`) from the approved framework source with zero memory of prior rounds. Include the pinned framework source, approved project guidance, target identity and selected domain checks (D1–D10) in the brief.
 4. **Repeat:** if issues remain, validate the new findings before more fixes, then restart the full review after fixes with a brand-new task breakdown
 5. **Stop:** A clean review pass ENDS the review once the persisted `minRounds` is met. If the same blocker repeats across 2 full invocations with no progress, escalate via `ask user question tool`.
 

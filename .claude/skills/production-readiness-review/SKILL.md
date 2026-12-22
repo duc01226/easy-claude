@@ -1,7 +1,7 @@
 ---
 name: production-readiness-review
 version: 1.6.0
-description: '[Code Quality] Use when a workflow step or the user asks for service/API readiness: observability, reliability, data integrity and database performance.'
+description: '[Code Quality] Use when a workflow step or the user asks for service/API readiness or evidence that a public release is safe to promote.'
 ---
 
 <!-- PROMPT-ENHANCE:STEP-TASK-ANCHOR:START -->
@@ -17,19 +17,19 @@ description: '[Code Quality] Use when a workflow step or the user asks for servi
 
 > **Review modes:** For review/audit work, standalone defaults to `--review-only` (`--report-only` alias); `--fix-loop` enables review → validate → authorized fix → fresh re-review, default cap 5. `--fix-loop --loop-owner=caller` returns a read-only pass to the caller that owns fixes/re-review. Create triage, review, validation and re-review todo tasks first; apply the carried `review-policy` contract for LOW deferral and user-approved bounded extensions. Non-review modes and terminal findings validation keep their own dispatch.
 
-**Goal:** Ensure service/API changes are production-ready across observability, reliability, data integrity, and database performance: score each dimension with evidence and expose operational gaps.
+**Goal:** Assess service/API readiness and check required public-exposure evidence before promotion.
 
 **Summary:**
 
 - **Ordered route:** (1) Resolve scope → (2) Score 12 criteria → (3) Check 8 SRE gates → (4) Map score + gates to verdict → (5) Analyze structural impact → (6) Validate findings, fix current-round blockers, and fully re-review → (7) Emit the evidence-backed SRE report.
 - The `/24` rating is advisory: Observability/8, Reliability/8, Data Integrity/4, DB Performance/4; strong 19–24, needs work 13–18, low 0–12. Unproven criteria score `0`. Failed or unresolved binary gates block PASS regardless of score or owner risk acceptance.
-- Paging/index proof and findings validation are mandatory regardless of change size. After fixes, restart the full review with fresh zero-memory reviewers. Round 1 closes all validated findings; Round 2 closes CRITICAL/HIGH/MEDIUM and defers LOW. Stop at the current round's exit bar once persisted `minRounds` is met; never cycle for Round-2 LOW-only findings. Batched reviews (when grouped) re-score all criteria from combined evidence, never average batch scores.
+- Paging/index proof is mandatory for service/API scope. Validate findings in both scopes. After fixes, restart the full review with fresh zero-memory reviewers. Round 1 closes all validated findings; Round 2 closes CRITICAL/HIGH/MEDIUM and defers LOW. Stop at the current round's exit bar once persisted `minRounds` is met; never cycle for Round-2 LOW-only findings. Batched service/API reviews re-score all criteria from combined evidence, never average batch scores.
 - **`--report-only`:** run steps 1–5 and 7 plus findings validation; the caller owns fixes/re-review. No fixes, restart, nested agents, user questions or writes beyond the report. Return score, gate verdict and severity-grouped findings; read [Report-Only Mode](#report-only-mode---report-only).
 
 **Workflow:**
 
-1. Resolve scope from arguments or uncommitted changes; review only backend service/API files.
-2. Score all 12 criteria across the four dimensions, then run the 8-item Extended SRE Readiness gate.
+1. Resolve the service/API and public release scope using [Scope Resolution](#scope-resolution). For a public release alone, assess G6 and use the same verdict and findings gates for that scope.
+2. For service/API scope, score all 12 criteria across the four dimensions, then run the 8-item Extended SRE Readiness gate.
 3. Map score plus gate to a verdict; run Structural Impact Analysis (grep/read; optional graph hint).
 4. Validate every finding, fix only validated findings that block the current round, and restart a full fresh review after fixes until the exit bar is clear; Round 2 LOW-only findings are deferred without another cycle. Under `--report-only`, validate only — the caller owns fixes and re-review.
 5. Emit the SRE Review Results report with `file:line` evidence for every score and gate item.
@@ -38,11 +38,11 @@ description: '[Code Quality] Use when a workflow step or the user asks for servi
 
 - **MUST ATTENTION** give every score and gate item `file:line` evidence; an unprovable score is `0`.
 - **Subject knowledge:** for launch, privacy, payment or data-retention subjects, search the knowledge base, read the matching digest and cite `pack · clause`, or record "no match".
-- **NEVER** skip the DB Performance Protocol, validated-finding gate, or full re-review. Under `--report-only` the full re-review belongs to the caller that applies the fixes; the other three still run here.
+- Run the DB Performance Protocol for service/API scope. Retain findings validation and full re-review in both scopes. Under `--report-only` the caller owns re-review after fixes.
 - **MUST ATTENTION** re-score all 12 criteria holistically when batching; never average per-batch scores.
 - **NEVER** let advisory technique or scenario matrices change the `/24` score, gate result, or verdict.
 
-**When to use:** After implementing backend service or API changes, before committing. Frontend-only changes exempt.
+**When to use:** Review changes to backend services or APIs and changes to public publish output or effective serving behavior.
 
 **Why:** Working code that can't be debugged, monitored, or rolled back is technical debt in disguise.
 
@@ -84,11 +84,11 @@ $ARGUMENTS
 >
 > **MANDATORY — when `--report-only` is passed, read `.claude/skills/workflow-review-changes/references/caller-mode.md` § `--report-only` in full FIRST.** It holds the rules every read-only leaf shares (no fix or restart, scope from the caller's brief, no nested fan-out, no user questions, write only the report, return contract); the rules below are this skill's own.
 >
-> 1. **Run main steps 1–5 and 7 plus the Why-Review Findings Validation Gate.** Scope, the 12-criterion score, the Extended SRE Readiness gate, verdict mapping, the DB Performance Protocol, and the Structural Impact Analysis all run; `/why-review --validate-findings` still validates every finding. **Step 6 does not run:** no fix, no restart, no fresh re-review sub-agent. Return the validated report; the caller owns fixes and any re-review. — why: two writers of one artifact inside a barrier race each other.
-> 2. **Scope.** Apply Scope Resolution to the brief's files or diff. No backend service/API file in scope → return `N/A — no service/API files in scope` with the file list as evidence.
+> 1. **Run main steps 1–5 and 7 for the applicable scope plus the Why-Review Findings Validation Gate.** Service/API reviews run the full score, gates, DB Performance Protocol and Structural Impact Analysis. Public-only releases follow the G6 route in Scope Resolution. `/why-review --validate-findings` still validates every finding. The caller owns fixes and any re-review.
+> 2. **Scope.** Apply Scope Resolution to the brief's files or diff, including any affected public release surface named by the caller.
 > 3. **No nested fan-out.** Skip `SYNC:systematic-review-batching`; score the whole scope serially in this context (the holistic-scoring fallback above).
 > 4. **Map every gap to a severity by consequence** (`SYNC:severity-rubric`): a criterion scored `0` → CRITICAL or HIGH, `1` → MEDIUM, LOW only for a polish-only gap with evidence of no material impact; emit score, consequence, and tier together. A `fail` gate item is a failed binary gate carried as a CRITICAL blocker with its named consequence; a `partial` item is an open evidence blocker, never LOW.
-> 5. **Return** the advisory `/24` score, the `{n}/8` gate result and the verdict (PASS only when no failed or unresolved binary gate and no finding blocking the current round remains), in addition to the caller-mode return contract. The Next Steps prompt does not run.
+> 5. **Return** the verdict and scope evidence, with the `/24` score and `{n}/8` for service/API reviews or the scoped G6 result for public-only releases. The Next Steps prompt does not run.
 >
 > For this mode the declared step order ends at step 7 without step 6; stopping there is the mode's contract, not a skipped step.
 
@@ -98,10 +98,10 @@ Verify readiness from implementations with `file:line` proof and >80% confidence
 
 ## Scope Resolution
 
-1. Arguments specify files/directories → review those
-2. Else → review uncommitted changes (`git diff --name-only`)
-3. Focus: backend source files under service root (per the project's structure reference / `docs/project-config.json`), API controllers, service classes
-4. Skip: frontend files, test files, documentation, config-only changes
+1. Use the explicit files, diff or release scope supplied by the user or caller.
+2. Otherwise, use the [current working changes](../changes-review/SKILL.md#scope-and-plan), including staged, unstaged and relevant untracked paths. Keep any unresolved public release scope visible as unverified.
+3. **Public exposure:** Identify applicable changes to public publish output or effective serving behavior from the approved release scope. Include content-only and serving-config-only changes when they affect that boundary. Evaluate G6 even when no service/API files changed.
+4. **Service/API scoring:** Use backend source under the service root, API controllers and service classes to determine score applicability. For a public-only release, run G6 and the verdict/validation/repair gates for the selected release scope. Report `SRE score: N/A — no service/API scope` with evidence. Use the scoped G6 result instead of an eight-item total. Missing applicable proof is `partial` and blocks PASS. If neither scope applies, report N/A with the inspected paths and release evidence.
 
 ## Production Readiness Scoring
 
@@ -174,7 +174,7 @@ Implementation and review owner for logging setup, error reference IDs and query
 | G3 | **Alerting & Runbook** | New failure modes have an actionable alert (signal, not noise) and a runbook / escalation note. | pass/partial/fail | ... |
 | G4 | **SLO / Error-Budget** | Change respects an SLO or names the latency/availability target it affects; no silent new failure mode against the budget. | pass/partial/fail | ... |
 | G5 | **Capacity & Resource Limits** | Load ceilings, resource limits, autoscaling/back-pressure considered; no unbounded fan-out or unbounded in-memory growth. | pass/partial/fail | ... |
-| G6 | **Config & Secrets** | Required config present in all envs and fails fast if missing; no secrets committed in the diff. | pass/partial/fail | ... |
+| G6 | **Config & Secrets** | Required config present in all envs and fails fast if missing; no secrets committed in the diff. For public release surfaces, require applicable current proof from the [public exposure release gate](../../../.claude/docs/security-harness-catalog.md#public-exposure-release-gate). | pass/partial/fail | ... |
 | G7 | **Graceful Shutdown/Startup** | In-flight work drains on shutdown; startup waits for / degrades gracefully on unready dependencies. | pass/partial/fail | ... |
 | G8 | **Concurrency & Idempotency** | Operations are safe under retry / at-least-once delivery; no race on shared state; idempotency keys where needed. | pass/partial/fail | ... |
 
@@ -237,6 +237,8 @@ Read [references/fresh-re-review-sub-agent.md](references/fresh-re-review-sub-ag
 **Final verdict = every review pass that actually ran, combined.**
 
 ## Output Format
+
+For a public-only release, report the scoped G6 verdict, exact candidate, result and evidence for each applicable proof, unresolved items and release owner. Use the full report below for service/API scope, including G6 when applicable.
 
 ```markdown
 ## SRE Review Results
@@ -470,9 +472,9 @@ _Any failed or unresolved binary gate above blocks PASS regardless of score or o
 
 ## Closing Reminders
 
-**IMPORTANT MUST ATTENTION Goal:** Ensure service/API changes are production-ready across observability, reliability, data integrity, and database performance: score each dimension with evidence and expose operational gaps.
+**IMPORTANT MUST ATTENTION Goal:** Assess service/API readiness and verify public-exposure evidence where it applies.
 
-**IMPORTANT MUST ATTENTION Main steps:** (1) Resolve backend/API scope → (2) Score 12 criteria `/24` → (3) Check 8 binary SRE gates → (4) Map score + gates to verdict → (5) Trace structural impact → (6) Validate findings, fix current-round blockers and fully re-review → (7) Emit the SRE report. `--report-only` runs 1–5 and 7 plus validation; the caller owns step 6.
+**IMPORTANT MUST ATTENTION Main steps:** Resolve service/API and release scope → run the service/API score and gates or the scoped G6 check → trace applicable effects → validate findings and apply the owning review loop → report evidence and verdict. In `--report-only`, the caller owns fixes and re-review.
 
 - Create small tracked tasks before work, including child-skill phases; keep one `in_progress` and complete it after evidence. Persist complex reviews incrementally to `tmp/reports/`; sub-agents return a summary and report path.
 - Read applicable project docs first: `code-review-rules.md`, `backend-patterns-reference.md`, `domain-entities-reference.md`, and always `lessons.md`; cite `Reference docs read: ...`. Grep 3+ relevant patterns (base handlers/controllers, paging/index helpers) and verify their fit before scoring.

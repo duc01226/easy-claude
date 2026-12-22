@@ -1,7 +1,7 @@
 metadata:
   title: Skills Catalog
   description: Auto-generated catalog of all available skills in ClaudeKit Engineer
-  last_updated: '2026-12-15'
+  last_updated: '2026-12-22'
   total_skills: 114
   total_by_status:
     active: 114
@@ -647,7 +647,7 @@ skills:
     - name: production-readiness-review
       path: production-readiness-review/SKILL.md
       description: '[Code Quality] Use when a workflow step or the user asks for service/API
-        readiness: observability, reliability, data integrity and database performance.'
+        readiness or evidence that a public release is safe to promote.'
       category: other
       has_scripts: false
       has_references: true

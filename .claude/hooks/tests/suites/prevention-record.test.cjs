@@ -39,7 +39,7 @@ const GIT = (() => {
 })();
 
 function git(cwd, args) {
-    return execFileSync('git', args, { cwd, env: fixtureGitEnvironment(), encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
+    return execFileSync('git', args, { cwd, env: fixtureGitEnvironment(cwd), encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
 }
 
 /** A throwaway repository with `.gitignore` ignoring tmp/, a guard file and one base commit. */
