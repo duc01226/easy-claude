@@ -5,7 +5,7 @@
 **When a fresh sub-agent is part of the restarted review, spawn via canonical template in `SYNC:review-protocol-injection`:**
 
 1. `subagent_type`: `code-reviewer`
-2. Task: `"SRE production readiness review after validated fixes — score all 12 criteria (0-2) for {files reviewed in the current full scope}"`
+2. Task: Review the full settled readiness scope after validated fixes. Re-score the 12 criteria when service/API scope applies. Check G6 for applicable public release surfaces, including public-only scopes.
 3. Review mode: `"Fresh full re-review after validated fixes. Zero memory of prior rounds. Re-read ALL target files from scratch."`
 4. Reference Docs: `code-review-rules.md` from the reference-docs root (default `docs/project-reference`; a `docsRoots.projectReference.path` entry in `docs/project-config.json` overrides the path)
 5. Target Files: same files from Scope Resolution

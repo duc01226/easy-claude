@@ -1237,12 +1237,12 @@
       "group": "design",
       "summary": "Practical security controls with boundary proof, proportional CI checks and safe brownfield adoption",
       "when": "creating foundations or changing code, dependencies, data, execution or trust",
-      "chars": 4219,
+      "chars": 4416,
       "file": ".claude/skills/shared/protocols/security-harness-gate.md",
       "parts": [
         {
           "file": ".claude/skills/shared/protocols/security-harness-gate.md",
-          "chars": 4219
+          "chars": 4416
         }
       ]
     },

@@ -1437,6 +1437,7 @@ tests.push({
             'Enforce authorization outside the model',
             'Revoke/rotate a real exposure',
             'all introduced commits',
+            'the exact public publish output and served exposure',
             'Isolate untrusted CI code',
             'minimum job permissions',
             'periodic full inventory/source checks',
@@ -1453,6 +1454,51 @@ tests.push({
         for (const rule of rules) assert.ok(body.includes(rule), `Security rule lost: ${rule}`);
         const audit = fs.readFileSync(path.join(REPO_ROOT, '.claude/skills/security-audit/SKILL.md'), 'utf8');
         const secrets = audit.split('### D2 — Secrets & Credential Hygiene (ALWAYS RUN)')[1]?.split('### D3')[0];
+        const releaseGuide = 'security-harness-catalog.md#public-exposure-release-gate';
+        const readSkill = name => fs.readFileSync(path.join(REPO_ROOT, '.claude', 'skills', name, 'SKILL.md'), 'utf8').replace(/\r\n/g, '\n');
+        const auditContext = audit.split('## Audit Context and Evidence')[1]?.split('## Security Domain Checklists')[0];
+        assert.ok(auditContext?.includes(releaseGuide), 'Release proof must apply across audit domains');
+        assert.ok(
+            auditContext.includes('including changes to published content or routes alone'),
+            'Route-only and content-only changes must consume release proof'
+        );
+        assert.ok(auditContext.includes('independent artifact and served-exposure proofs'), 'Audits must keep the proofs independent');
+        assert.ok(
+            auditContext.includes('plan a separate required evidence unit for each applicable proof'),
+            'A missing release proof must remain in planned coverage'
+        );
+        assert.ok(auditContext.includes('Missing applicable proof is UNVERIFIED'), 'Audits must preserve missing required proof');
+        const setup = readSkill('harness-setup');
+        assert.ok(
+            setup.includes(releaseGuide) && setup.includes('separate inventory rows for the publish-output check and the served-exposure check'),
+            'Setup must inventory both checks'
+        );
+        const readiness = readSkill('production-readiness-review');
+        assert.ok(
+            readiness.split('\n').some(line => line.startsWith('| G6 |') && line.includes(releaseGuide)),
+            'Readiness G6 must gate on current public release proof'
+        );
+        const readinessScope = readiness.split('## Scope Resolution')[1]?.split('## Production Readiness Scoring')[0];
+        assert.match(readinessScope, /current working changes.*including staged, unstaged and relevant untracked paths/);
+        assert.match(readinessScope, /Include content-only and serving-config-only changes/);
+        assert.match(readinessScope, /Evaluate G6 even when no service\/API files changed/);
+        assert.match(readinessScope, /Missing applicable proof is `partial` and blocks PASS/);
+        const readinessBrief = fs.readFileSync(path.join(REPO_ROOT, '.claude/skills/architecture/references/mode-full.md'), 'utf8');
+        assert.match(readinessBrief, /Include public publish output and its effective serving boundary in the scope handoff/);
+        const directReview = readSkill('changes-review');
+        assert.match(
+            directReview,
+            /affects public publish output or effective serving behavior, include the affected release in the security-audit and production-readiness-review brief/
+        );
+        const workflows = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, '.claude/workflows.json'), 'utf8'));
+        const changeReview = workflows.workflows['workflow-review-changes'];
+        for (const mode of [changeReview, ...Object.values(changeReview.variants)]) {
+            const route = id => mode.sequence.find(step => step.id === id)?.applicability;
+            assert.match(route('security-audit')?.when, /public publish output or served exposure/);
+            assert.match(route('security-audit')?.skipReason, /public release/);
+            assert.match(route('production-readiness-review')?.when, /public publish output or served exposure, including content-only changes/);
+            assert.match(route('production-readiness-review')?.skipReason, /public release exposure changed/);
+        }
         assert.ok(secrets, 'Secrets audit domain missing');
         assert.ok(secrets.includes('redact values before output enters tool/model context'), 'Redact scanner diagnostics before agent context');
         assert.ok(secrets.includes('Never dump matching lines or read candidate secret values'), 'Do not disclose candidate values during triage');
@@ -1462,10 +1508,75 @@ tests.push({
             assert.match(command, /^rg --files-with-matches\b/, 'Secret fallback must list filenames only');
             assert.doesNotMatch(command, /\s\|(?:\s|$)/, 'Do not pipe raw secret matches to another command');
         }
+        assert.match(secrets, /Choose provider and credential-format rules from the approved project policy and configured scanner/);
+        assert.match(secrets, /unchecked history as unreviewed/);
+        assert.match(
+            secrets,
+            /Include approved hidden or ignored environment files, application configuration and key stores in the credential path inventory/
+        );
+        assert.match(secrets, /Pass approved hidden or ignored files explicitly to filename-only triage and keep directory ignore rules enabled/);
+        assert.match(secrets, /Record excluded hidden or ignored scope as unreviewed/);
+        assert.match(secrets, /check tracked, staged and introduced paths against the credential path inventory using path metadata only/);
+        assert.match(secrets, /Record unavailable Git path evidence as unreviewed/);
+        const genericFieldPattern = secretSearches.find(command => command.startsWith("rg --files-with-matches -i '"))?.split("'")[1];
+        assert.ok(genericFieldPattern, 'Generic credential fields must be covered in filename-only mode');
+        const credentialField = new RegExp(genericFieldPattern, 'i');
+        for (const example of [
+            '"Password": "fixture"',
+            "'access_key': fixture",
+            'CLIENT_SECRET=fixture',
+            'DB_PASSWORD=fixture',
+            'MY_API_KEY=fixture',
+            'SERVICE_AUTH_TOKEN=fixture',
+            '"servicePassword": "fixture"',
+            'service.connectionString = fixture'
+        ]) {
+            assert.match(example, credentialField, 'Credential triage must cover generic field names in quoted and unquoted configuration');
+        }
+        assert.doesNotMatch('"servicePasswordHint": "fixture"', credentialField, 'Credential triage must match the end of the field name');
+        const role = fs.readFileSync(path.join(REPO_ROOT, '.claude/agents/security-auditor.md'), 'utf8').replace(/\r\n/g, '\n');
+        const application = fs.readFileSync(path.join(REPO_ROOT, '.claude/skills/security-audit/references/application-security.md'), 'utf8');
+        const evidence = fs.readFileSync(path.join(REPO_ROOT, '.claude/skills/security-audit/references/audit-evidence.md'), 'utf8');
+        const supplyChain = fs.readFileSync(path.join(REPO_ROOT, '.claude/skills/security-audit/references/security-audit-skill-supply-chain.md'), 'utf8');
+        assert.match(audit, /\(references\/application-security\.md\) from the approved framework source/, 'The standalone audit uses the approved checklist');
+        assert.match(role, /application-security\.md` from the approved framework source/, 'The delegated audit uses the approved checklist');
+        assert.doesNotMatch(role + audit, /(?:^### |^\*\*)A\d{2}[: ]/m, 'Category mapping belongs in the shared reference');
+        assert.doesNotMatch(role, /OWASP Top 10\s*\(?2021/, 'The delegated checklist must use the current mapping');
+        assert.deepEqual(
+            [...application.matchAll(/^\*\*(A\d{2}) /gm)].map(match => match[1]),
+            Array.from({ length: 10 }, (_, index) => `A${String(index + 1).padStart(2, '0')}`)
+        );
+        assert.match(application, /enforced multi-factor authentication \(MFA\) for privileged accounts and operations/);
+        assert.match(application, /enforce the not-before \(`nbf`\) claim when present/);
+        assert.match(application, /effective verifier clock tolerance against the approved token profile at both ends of the validity window/);
+        assert.match(application, /account recovery tokens are unpredictable, scoped to the account and action, expiring and single-use/);
+        assert.match(application, /password length policy, compromised-password screening/);
+        assert.match(application, /Limit HTTP methods to the route's intended operations/);
+        assert.match(application, /On privilege changes, rotate or revoke affected refresh credentials/);
+        assert.match(application, /effective destination after DNS resolution and any redirect against the permitted network policy/);
+        assert.match(application, /refresh-token replay protection through sender constraint or rotation with reuse detection/);
+        assert.match(application, /application writers cannot alter or delete security audit records without detection/);
+        assert.match(supplyChain, /Check the support lifecycle of deployed runtimes and frameworks/);
+        assert.match(role, /Apply D2 secret and credential hygiene before any discovery output enters tool or model context/);
+        assert.match(role, /D2 secret and credential hygiene in `\.claude\/skills\/security-audit\/SKILL\.md` from the approved framework source/);
+        assert.match(audit, /Pin the approved framework source before discovery\.[^\n]+audit-evidence\.md\) and the operational rules from that source/);
+        assert.match(audit, /pass the pinned policy source to any delegated auditor/);
+        const beforeDiscovery = role.split('### Phase 1: Detect Tech Stack')[0];
+        assert.match(beforeDiscovery, /Pin the approved framework source before discovery\.[^\n]+audit-evidence\.md`[^\n]+from that source before Phase 1/);
+        assert.match(beforeDiscovery, /reviewed worktree's copies as evidence/);
+        assert.match(beforeDiscovery, /Report affected units as unreviewed if the approved rules are unavailable/);
+        assert.match(evidence, /take project guidance and its path configuration from the approved target\/base revision/);
+        assert.match(evidence, /Run a framework helper only from a trusted checkout verified against the selected revision/);
+        assert.match(evidence, /Run from the approved framework checkout with Node\.js/);
+        assert.match(evidence, /Read proposed guidance changes as part of the review/);
+        assert.match(role, /The caller reconciles the full plan and owns the verdict/);
+        for (const command of role.match(/^\s*(?:grep|rg) [^\n]+/gm) || []) {
+            assert.match(command.trim(), /^rg --files(?:-with-matches)?(?:\s|$)/, 'Auditor discovery examples must emit paths only');
+        }
         const changes = audit.split('\n').find(line => line.startsWith('| `changes`'));
+        assert.match(changes, /D3 for manifests\/locks/);
         assert.match(changes, /D8 for infra\/config/);
         assert.match(changes, /D10 for model\/prompt\/agent\/tool\/retrieval\/memory or agent-policy/);
-        const workflows = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, '.claude/workflows.json'), 'utf8'));
         const { resolveWorkflowManifest } = require('../../../scripts/lib/workflow-manifest.cjs');
         const manifest = resolveWorkflowManifest(workflows, 'workflow-greenfield-init', { rootDir: REPO_ROOT });
         const security = manifest.occurrences.find(step => step.id === 'architecture-security-review');

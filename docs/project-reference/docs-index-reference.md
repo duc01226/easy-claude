@@ -15,7 +15,7 @@ Read this index when locating the authoritative document for a project question 
 - Resolve configured roots; regenerate category globs into a normalized unique-path union.
 - Compare broad `docs/**/*.md` results with the category union and expose every remainder.
 - Verify relationships and lookup paths; keep every path real, unique, and traceable to the current tree.
-- Index <!-- COUNT:markdown:authored -->656<!-- /COUNT --> unique authored Markdown files across 14 categories; `docs/` contains <!-- COUNT:markdown:docs -->74<!-- /COUNT --> files with 0 uncategorized. Design System is a one-file Project Reference subset counted once.
+- Index <!-- COUNT:markdown:authored -->659<!-- /COUNT --> unique authored Markdown files across 14 categories; `docs/` contains <!-- COUNT:markdown:docs -->75<!-- /COUNT --> files with 0 uncategorized. Design System is a one-file Project Reference subset counted once.
 
 ## Contents
 
@@ -45,7 +45,7 @@ Read this index when locating the authoritative document for a project question 
 
 ## Documentation System
 
-<!-- COUNT:markdown:authored -->656<!-- /COUNT --> unique authored markdown files across 14 indexed categories. Last scanned: 2026-12-03. Benchmark inventory/navigation impact verified: 2026-10-27.
+<!-- COUNT:markdown:authored -->659<!-- /COUNT --> unique authored markdown files across 14 indexed categories. Last scanned: 2026-12-03. Benchmark inventory/navigation impact verified: 2026-10-27.
 
 **Relocatable roots.** Resolve these configurable roots before running their category globs:
 
@@ -59,7 +59,7 @@ The **Reproducible scope** column states each glob relative to its category's ro
 | Category               |                                          Verified count | Reproducible scope                                                                                            |
 | ---------------------- | ------------------------------------------------------: | ------------------------------------------------------------------------------------------------------------- |
 | Root-Level Docs        |                                                       3 | root-only `*.md`                                                                                              |
-| Project Reference      |                                                      20 | `**/*.md` under the project-reference docs root                                                               |
+| Project Reference      |                                                      21 | `**/*.md` under the project-reference docs root                                                               |
 | Operations             |                                                       0 | direct getting-started/deployment/operations/runbook/setup/install/configuration docs                         |
 | Design System          |                                                       1 | `design-system/**/*.md` under the project-reference docs root                                                 |
 | Feature Specs          |                                                      28 | `*/README.*.md` under the business spec root                                                                  |
@@ -71,7 +71,7 @@ The **Reproducible scope** column states each glob relative to its category's ro
 | Knowledge Packs        | <!-- COUNT:markdown:knowledge-packs -->4<!-- /COUNT --> | `*.md` in the packs directory named by `knowledge-base-reference.md` (default `docs/knowledge-base/`)         |
 | Project Protocols      |                                                       1 | `*.md` in the protocols directory named by `skill-protocols-reference.md` (default `docs/project-protocols/`) |
 | Framework Docs         |                                                      48 | `.claude/docs/**/*.md`                                                                                        |
-| Skill Markdown         |        <!-- COUNT:markdown:skills -->531<!-- /COUNT --> | `rg --files .claude/skills -g '*.md'`                                                                         |
+| Skill Markdown         |        <!-- COUNT:markdown:skills -->533<!-- /COUNT --> | `rg --files .claude/skills -g '*.md'`                                                                         |
 
 The unique total is the normalized union returned by `rg --files` for Root-Level Docs, all `docs/**/*.md`, Framework Docs, and Skill Markdown. Design System is nested inside Project Reference, so its count is informative rather than additive. For this inventory, the authored/tracked scope includes generated protocol projections deliberately published as reader-facing documentation; Codex/OpenCode mirrors are excluded. Ignored dependency artifacts such as skill-local `.venv/` files are excluded.
 
@@ -84,7 +84,7 @@ easy-claude/
 ├── AGENTS.md                                      # Codex/agent instructions
 ├── CLAUDE.md                                      # Claude project instructions
 ├── README.md                                      # Project overview and adoption entry point
-├── docs/                                          # <!-- COUNT:markdown:docs -->74<!-- /COUNT --> markdown files
+├── docs/                                          # <!-- COUNT:markdown:docs -->75<!-- /COUNT --> markdown files
 │   ├── adr/                                       # 8 architecture decisions
 │   │   ├── 0001-skill-lifecycle.md
 │   │   ├── 0002-canonical-count-metrics.md
@@ -96,7 +96,7 @@ easy-claude/
 │   │   └── 0008-self-update-from-upstream.md
 │   ├── project-protocols/                         # 1 project skill overlay, routed by skill-protocols-reference.md
 │   │   └── pr-local-ci-before-merge.md
-│   ├── project-reference/                         # 20 files
+│   ├── project-reference/                         # 21 files
 │   │   ├── backend-patterns-reference.md
 │   │   ├── code-review-rules.md
 │   │   ├── custom-prompts-reference.md
@@ -111,6 +111,7 @@ easy-claude/
 │   │   ├── lessons.md
 │   │   ├── project-structure-reference.md
 │   │   ├── scss-styling-guide.md
+│   │   ├── security-audit-context.md
 │   │   ├── seed-test-data-reference.md
 │   │   ├── skill-protocols-reference.md
 │   │   ├── spec-principles.md
@@ -172,7 +173,7 @@ easy-claude/
 │   ├── hooks/                                     # 3
 │   ├── skills/                                    # 2
 │   └── team-artifacts/templates/                  # 6
-└── .claude/skills/                                # <!-- COUNT:markdown:skills -->531<!-- /COUNT --> authored/tracked markdown assets
+└── .claude/skills/                                # <!-- COUNT:markdown:skills -->533<!-- /COUNT --> authored/tracked markdown assets
 ```
 
 Absent whitelist branches: Operations only.
@@ -250,6 +251,8 @@ Read `.claude/skills/task-track/references/manual-operations.md` when maintainin
 `README.md`, `CLAUDE.md` and `AGENTS.md` are entry points. The framework map and skill directories provide navigation to their owned guides and contracts. Root instructions, hook guidance, shared contracts and design catalogs have multiple incoming references; an individually unlinked asset remains discoverable through its indexed directory, without that directory establishing its topic authority. Selected project-reference guides are routed individually below.
 
 ## Doc Lookup Guide
+
+Read [security-audit-context.md](security-audit-context.md) when auditing easy-claude or reviewing changes to its execution, dependency, agent, reporting or CI trust boundaries (default `docs/project-reference/security-audit-context.md`; a `docsRoots.projectReference.path` entry in `docs/project-config.json` overrides the root).
 
 The rows use the current built-in filenames. Resolve selected `referenceDocs.filename` and optional `templatePath` from project config before changing an entry. Rows in the **Project Reference** and **Design System** categories resolve inside the project-reference docs root — default `docs/project-reference`; a `docsRoots.projectReference.path` entry in `docs/project-config.json` overrides the path. **Feature Specs** and **Spec Catalogs** resolve inside the business spec root — default `docs/specs`; a `specRoots.business.path` entry in `docs/project-config.json` overrides the path. **Architecture Decisions** resolve inside the ADR root — default `docs/adr`; a `docsRoots.adr.path` entry in `docs/project-config.json` overrides the path. **Templates** resolve inside the templates root — default `docs/templates`; a `docsRoots.templates.path` entry in `docs/project-config.json` overrides the path.
 
@@ -354,11 +357,11 @@ Read `docs/project-config.json` first for any project question or task — paths
 
 ### Resolved default paths (tooling index)
 
-With no `docsRoots.projectReference.path` entry in `docs/project-config.json`, the 20 project-reference docs above resolve to: `docs/project-reference/backend-patterns-reference.md`, `docs/project-reference/code-review-rules.md`, `docs/project-reference/custom-prompts-reference.md`, `docs/project-reference/design-system/README.md`, `docs/project-reference/docs-index-reference.md`, `docs/project-reference/domain-entities-reference.md`, `docs/project-reference/e2e-test-reference.md`, `docs/project-reference/feature-spec-reference.md`, `docs/project-reference/frontend-patterns-reference.md`, `docs/project-reference/integration-test-reference.md`, `docs/project-reference/knowledge-base-reference.md`, `docs/project-reference/performance-test-reference.md`, `docs/project-reference/lessons.md`, `docs/project-reference/project-structure-reference.md`, `docs/project-reference/scss-styling-guide.md`, `docs/project-reference/seed-test-data-reference.md`, `docs/project-reference/skill-protocols-reference.md`, `docs/project-reference/spec-principles.md`, `docs/project-reference/spec-system-reference.md`, `docs/project-reference/workflow-spec-test-code-cycle-reference.md`. An override moves every one of them; the filenames never change.
+With no `docsRoots.projectReference.path` entry in `docs/project-config.json`, the project-reference docs above resolve to: `docs/project-reference/backend-patterns-reference.md`, `docs/project-reference/code-review-rules.md`, `docs/project-reference/custom-prompts-reference.md`, `docs/project-reference/design-system/README.md`, `docs/project-reference/docs-index-reference.md`, `docs/project-reference/domain-entities-reference.md`, `docs/project-reference/e2e-test-reference.md`, `docs/project-reference/feature-spec-reference.md`, `docs/project-reference/frontend-patterns-reference.md`, `docs/project-reference/integration-test-reference.md`, `docs/project-reference/knowledge-base-reference.md`, `docs/project-reference/performance-test-reference.md`, `docs/project-reference/lessons.md`, `docs/project-reference/project-structure-reference.md`, `docs/project-reference/scss-styling-guide.md`, `docs/project-reference/security-audit-context.md`, `docs/project-reference/seed-test-data-reference.md`, `docs/project-reference/skill-protocols-reference.md`, `docs/project-reference/spec-principles.md`, `docs/project-reference/spec-system-reference.md`, `docs/project-reference/workflow-spec-test-code-cycle-reference.md`. An override moves every one of them; the filenames never change.
 
 ## Uncategorized Files
 
-None. A fresh broad `docs/**/*.md` scan returned 65 paths; the normalized union of Project Reference, Operations, Design System, Feature Specs, Spec Catalogs, Architecture Decisions, Templates, Release Notes, Knowledge Reports and Knowledge Packs covered all 65.
+None. The indexed categories cover the `docs/**/*.md` inventory.
 
 ### Source-adjacent guides outside the published total
 

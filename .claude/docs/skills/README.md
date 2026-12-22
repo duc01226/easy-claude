@@ -122,7 +122,7 @@ See `frontend-patterns-reference.md` in the project-reference docs root for proj
 | -------------------- | ------------------------------------- | ------------------------------------------------- |
 | `architecture` | architecture design, architecture review, scalability grade, architecture audit | Modes `--mode=design` (solution architecture + ADRs), `--mode=review` (compliance review), `--mode=scalability` (`/20` scale grade), `--mode=full` (whole-project audit) |
 | `performance-review` | performance, optimization, bottleneck | Performance tuning + architecture-altitude review |
-| `security-audit`    | security, vulnerabilities             | Security analysis                                 |
+| `security-audit`    | security, vulnerabilities             | Review security controls and reconcile coverage against current evidence |
 | `ai-engineering-review` | AI feature review, LLM review, prompt review, agent review, RAG review | Review a plan or change that calls a model against the AI-engineering protocol, or audit an existing assistant (`--mode=code\|plan\|audit`, `--report-only`) |
 
 ---
@@ -164,7 +164,7 @@ See `frontend-patterns-reference.md` in the project-reference docs root for proj
 | `pull-request`                | create PR, open PR, finish PR, ready to merge, mark ready | Take the branch to a ready-to-merge PR: branch at the latest `pullRequest.targetBranch` (default `main`) — new branch when already merged, rebase when unpushed and behind; a pushed branch is updated only when GitHub reports it conflicting or behind (by merge, or by a rebase with an explicit lease when `pullRequest.pushedBranchUpdate` is `rebase`), keep the project's work tracking in step with the PR as its root instructions say (never a gate), sync docs over the PR's changes with `/docs-manager --mode=update` and pass `docs-staleness-check.cjs` (bypassed only on the user's explicit request), decide local tests without asking and run `workflow-review-changes --fix-loop` over the whole branch (an explicit user instruction overrides the default), run the gates, commit content with the teaching message from `commit/references/message-guide.md`, push, create or ready the PR with a reader-first summary → detail body that records `PR comprehension: PASS`, automatically check routine CI repairs until green — in the main session; [work tracking step](../../skills/pull-request/SKILL.md#step-33--work-tracking) |
 | `code-quality-review`                 | review, feedback, PR review                             | Code review                                          |
 | `why-review`                  | why, design rationale, plan validation, alternatives    | Validate design rationale in plan files              |
-| `production-readiness-review` | sre, production, observability, reliability, ops review | Production readiness scoring for service/API changes |
+| `production-readiness-review` | sre, production, observability, reliability, ops review | Service/API readiness scoring and public release evidence checks |
 
 ---
 

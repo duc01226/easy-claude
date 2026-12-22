@@ -8,6 +8,7 @@ Read this catalog when creating or auditing a project foundation, choosing secur
 
 - [Select the minimum useful controls](#select-the-minimum-useful-controls)
 - [Place checks where they pay](#place-checks-where-they-pay)
+- [Public exposure release gate](#public-exposure-release-gate)
 - [Protect the pipeline itself](#protect-the-pipeline-itself)
 - [AI development and AI products](#ai-development-and-ai-products)
 - [Brownfield and exceptions](#brownfield-and-exceptions)
@@ -45,6 +46,50 @@ For application requirements choose the relevant ASVS controls, then map each im
 | Release | Current applicable checks on the exact candidate; secure config, scoped secrets, artifact identity, rollback and warranted inventory/provenance. | Distributed executable artifacts may warrant SBOM/signature/provenance verification. A new public/sensitive boundary may warrant runtime or independent review. |
 
 Record version/config/rules, command and scope, database/rule freshness, cadence, owner, elapsed time and actual compute/hosting allowance. Establish a budget from a representative run; no universal latency promise or license entitlement applies. Prefer one maintained enforcing check to many advisory feeds.
+
+## Public exposure release gate
+
+Apply SH-3 when releasing a surface that publishes or serves data to an external audience, including static sites, client bundles, public assets and APIs. Use the project's approved audience and publish policy. Include each affected public host or access boundary and owner. Treat unknown exposure scope as UNVERIFIED. Record justified N/A per absent surface with evidence.
+
+| Required proof | Enforce with existing project checks | Reject when |
+| --- | --- | --- |
+| Exact public publish output | Identify the artifact by immutable digest. Inspect what is actually published against an independently approved manifest or equivalent policy. Cover packaged and generated output, including copied configuration, backup/debug artifacts, source maps and internal metadata. Run applicable content/secret checks on the same output and report only redacted outcomes. | A file or payload outside policy is present, required output is missing, or inspection is incomplete. A source-only scan cannot provide this proof. |
+| Effective served exposure | Use an authorized, bounded release smoke test against declared assets and routes at the real serving boundary for the candidate. Confirm known public content, exercise each applicable unauthorized audience, and confirm allowed access for protected routes when applicable. Check status, content type and payload or schema together. Exercise applicable routing, default/fallback responses and shared-cache behavior through the deployed boundary. | The wrong audience receives content, permitted access is broken, a response leaks private data or internal fields, or the target/candidate cannot be proved. An expected status alone cannot provide this proof. |
+
+Validate both proofs before opening traffic or promoting the candidate. Use an equivalent pre-promotion environment only when serving configuration, routing and cache/auth policy equivalence are established. Recheck the affected boundary after cutover or a serving configuration change. Block promotion for failed, missing, expired, empty, skipped or stale required proof. If the boundary has already changed, follow the project's rollback and containment path. On a real exposure, stop collecting payloads, preserve minimal redacted evidence, contain the exposure and revoke or rotate affected credentials.
+
+### Deterministic enforcement
+
+Reuse the project's artifact checker and deployment test runner. Where both proofs are required, `node .claude/scripts/public-exposure-release-gate.cjs` can join their redacted summaries before promotion. It accepts JSON on standard input. A project with an evidenced absent boundary can enforce only its applicable proof through its native release policy. Run the verifier and the existing checks at their respective trusted project jobs; the verifier does not fetch targets or run a secret scanner.
+
+```json
+{
+  "candidate": {
+    "artifact": "sha256:example-artifact-digest",
+    "policy": "release-policy-v3",
+    "deployment": "immutable-candidate-rollout-and-routing-id",
+    "scope": "staging-public-interfaces-v1"
+  },
+  "artifact": {
+    "artifact": "sha256:example-artifact-digest",
+    "policy": "release-policy-v3",
+    "checks": {"inventory": "PASS", "sensitiveContent": "PASS"}
+  },
+  "deployment": {
+    "artifact": "sha256:example-artifact-digest",
+    "policy": "release-policy-v3",
+    "deployment": "immutable-candidate-rollout-and-routing-id",
+    "scope": "staging-public-interfaces-v1",
+    "checks": {"publicControl": "PASS", "audience": "PASS", "responseContent": "PASS"}
+  }
+}
+```
+
+Use a policy identity that changes with the approved check rules or scope and a deployment identity that changes with the rollout and effective serving configuration. The trusted release job must derive candidate identities independently, require both completed reports from its designated jobs, and check their provenance and freshness before invoking the verifier. Give each applicable check `PASS` only after successful, complete observation. Record `FAIL` for a confirmed violation and `UNVERIFIED` for skipped, incomplete, failed-to-execute or unavailable coverage. Include owner, command, time and redacted report references in the release record. Keep restricted bodies, raw scanner output, headers and credentials out of the summary.
+
+The verifier reports `PASS`, `FAIL` or `UNVERIFIED` per boundary. Exit 0 permits the workflow to proceed to its other required gates. Exit 1 blocks promotion and identifies the boundary to rerun or repair. Exit 2 means the input was unreadable, over 64 KiB, or invalid UTF-8 JSON. The release job owns producer authentication and route selection.
+
+Run the framework's synthetic example with `node --test .claude/scripts/tests/public-exposure-release-gate.test.cjs`. It uses a disposable publish directory and a loopback-only service. It demonstrates a passing candidate, a private artifact with safe serving behavior, and unsafe serving behavior with a clean artifact. The fixture is evidence for the framework contract only.
 
 ## Protect the pipeline itself
 
@@ -91,7 +136,7 @@ Read [Harness Engineering](../skills/shared/protocols/harness-setup.md) when sel
 
 ## Inventory and evidence
 
-Use the existing committed harness inventory; read `.claude/skills/harness-setup/references/harness-inventory.md` when writing its rows. Record Secret scan, Dependency scan and Security analysis, plus conditional CI/IaC/container/AI checks. For each: applicability, command/tool version and rules, scope/coverage, cadence, owner, last observed revision/date/result, measured budget and exact exception owner. A tool config or generic verify result is not proof every security class ran.
+Use the existing committed harness inventory; read `.claude/skills/harness-setup/references/harness-inventory.md` when writing its rows. Record Secret scan, Dependency scan and Security analysis, plus conditional CI/IaC/container/AI checks. For each: applicability, command/tool version and rules, scope/coverage, cadence, owner, last observed revision/date/result, measured budget and exact exception owner. A tool config or generic verify result is not proof every security class ran. For `security-audit` reports, read the [audit evidence contract](../skills/security-audit/references/audit-evidence.md). The local report processor reconciles expected units with usable evidence and preserves incomplete coverage. The skill and delegated auditor share the [application security checklist](../skills/security-audit/references/application-security.md).
 
 `harness-readiness.cjs` reports the three recorded security rows informationally. It reads no scanner output, runs no scanner or repository command and adds no setup offer merely for a security row. Its ordinary `ready` verdict concerns the original core checks, not security approval. A row without evidence, an unsupported status, inaccessible inventory or stale proof cannot establish current security assurance; record and investigate the gap through the owning setup/audit.
 
