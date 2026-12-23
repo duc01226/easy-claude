@@ -11,6 +11,7 @@ Read the linked capability when selecting workflow execution, completion proof, 
 | Dependency Remediation — Feature Spec | DPR | active | [README.DependencyRemediation.md](README.DependencyRemediation.md) |
 | Framework Benchmark | FBM | active | [README.FrameworkBenchmark.md](README.FrameworkBenchmark.md) |
 | Guided Workflow Execution — Feature Spec | 'GWF' | draft | [README.GuidedWorkflow.md](README.GuidedWorkflow.md) |
+| Portable Visual Direction — Feature Spec | PVD | draft | [README.PortableVisualDirection.md](README.PortableVisualDirection.md) |
 | Review Quality — Feature Spec | RVQ | active | [README.ReviewQuality.md](README.ReviewQuality.md) |
 | Test Review — Feature Spec | TRV | active | [README.TestReview.md](README.TestReview.md) |
 | Verify Receipt — Feature Spec | VRC | active | [README.VerifyReceipt.md](README.VerifyReceipt.md) |

@@ -148,7 +148,7 @@ See [integration-test-reference.md](docs/project-reference/integration-test-refe
 | Hooks       | <!-- COUNT:hooks -->39<!-- /COUNT -->       |
 | Agents      | <!-- COUNT:agents -->25<!-- /COUNT -->      |
 | Workflows   | <!-- COUNT:workflows -->17<!-- /COUNT -->   |
-| Shared      | <!-- COUNT:shared -->16<!-- /COUNT -->      |
+| Shared      | <!-- COUNT:shared -->17<!-- /COUNT -->      |
 | Lib modules | <!-- COUNT:lib-modules -->82<!-- /COUNT --> |
 
 ---
@@ -163,7 +163,7 @@ docs/project-protocols/  (2 files)
 docs/project-reference/  (21 files)
 docs/release/  (1 files)
 docs/release-notes/  (2 files)
-docs/specs/  (34 files)
+docs/specs/  (35 files)
 docs/templates/  (1 files)
 ```
 

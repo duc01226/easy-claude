@@ -38,3 +38,11 @@ Read this reference when deciding what readers should see first, what evidence t
 - **Where did it happen?** Use a map when location explains the pattern. Include labels and an equivalent table so readers can still compare values by place.
 
 Put the takeaway and source beside the visual. Keep important information available as text or a table as well, even if a reader never uses the controls.
+
+## Layout examples for the design brief
+
+Give ui-design the reader task and a proposed information structure. The design direction interprets the subject and authority into visual choices.
+
+- **Decision memo:** Lead with the recommendation and the trade-off that could change it. Use an aligned comparison directly below, then show the assumptions, limits and supporting evidence. Keep unrelated metrics out of the opening.
+- **Explainer:** Use a reading column and one annotated visual close to the text that explains it. Show the normal sequence first, then one concrete example and the relevant exception. Stack the text and visual in the same reading order on narrow screens.
+- **Data story:** Lead with the finding, the period and the primary chart. Keep similar comparisons on a common scale, use labels or shapes alongside color, and add a table or text equivalent with source and units. Use adjacent small charts when they make repeated comparisons easier to read.

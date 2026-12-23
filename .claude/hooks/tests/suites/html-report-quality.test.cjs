@@ -37,6 +37,8 @@ const WATZUP_TEMPLATE = () => read('skills', 'watzup', 'references', 'session-re
 const RELEASE_SKILL = () => read('skills', 'release-doc', 'SKILL.md');
 const RELEASE_PROCEDURE = () => read('skills', 'release-doc', 'references', 'html-release-report.md');
 const RICH_REPORT_SKILL = () => read('skills', 'rich-report', 'SKILL.md');
+const UI_DESIGN_SKILL = () => read('skills', 'ui-design', 'SKILL.md');
+const UI_DESIGN_DIRECTION = () => read('skills', 'ui-design', 'references', 'direction.md');
 
 /** Body of the `## {heading}` section, up to the next level-2 heading. */
 function section(text, heading) {
@@ -200,6 +202,93 @@ const tests = [
             assert.match(skill, /## Comprehension gate/i);
             assert.match(skill, /Comprehension: PASS \| FAIL/);
             assert.match(skill, /explain the answer, the why and the how back to someone else/);
+        }
+    },
+    {
+        name: '[html-report] TC-PVD-001 rich-report resolves one callable design direction before rendering on every route',
+        fn: () => {
+            const skill = RICH_REPORT_SKILL();
+            const position = title => skill.indexOf(`\n## ${title}\n`);
+            assert.ok(position('Choose the destination') >= 0);
+            assert.ok(position('Choose the destination') < position('Resolve visual direction'));
+            assert.ok(position('Resolve visual direction') < position('Build for readers'));
+            const handoff = section(skill, 'Resolve visual direction');
+            const owner = section(UI_DESIGN_SKILL(), 'Report direction handoff');
+            const dispatch = section(UI_DESIGN_SKILL(), 'Arguments & Mode Dispatch');
+            assert.match(handoff, /Before rendering on any destination[\s\S]+skill loader for `ui-design`/);
+            assert.match(handoff, /current author applies the returned Design Plan/);
+            assert.match(owner, /references\/direction\.md/);
+            assert.match(dispatch, /Report direction handoff[\s\S]+return before default dispatch[\s\S]+default to `--mode=fast`/);
+            const direction = UI_DESIGN_DIRECTION();
+            assert.match(direction, /The handoff does not create, render, publish or export the report/);
+            assert.match(section(skill, 'Build for readers'), /Place the priority visual beside or immediately after the answer/);
+            assert.match(section(skill, 'Verify and hand off'), /priority visual or its compact version are visible before scrolling/);
+            assert.match(section(skill, 'Verify and hand off'), /rendered first screen and one deeper section with the chosen direction/);
+        }
+    },
+    {
+        name: '[html-report] TC-PVD-002 a denied design handoff cannot enable another loader or authorize delivery',
+        fn: () => {
+            const skill = RICH_REPORT_SKILL();
+            const handoff = section(skill, 'Resolve visual direction');
+            const delivery = section(skill, 'Choose the destination');
+            assert.match(handoff, /denied, disabled or unavailable[\s\S]+only through an authorized report route/);
+            assert.match(
+                handoff,
+                /continue only through an authorized report route\. Use the style already selected above and the report-types guidance for content/
+            );
+            assert.match(handoff, /disclose that the design handoff was unavailable/i);
+            assert.match(handoff, /identify any unreadable design authority/);
+            assert.match(handoff, /Do not load a denied skill another way/);
+            assert.match(delivery, /Honor requested local-only, preview-only, or save-only delivery/);
+            assert.match(delivery, /Keep native output private by default/);
+        }
+    },
+    {
+        name: '[html-report] TC-PVD-003 UI authority and report style opt-in share one default reference',
+        fn: () => {
+            const skill = UI_DESIGN_SKILL();
+            const introduction = skill.slice(0, skill.indexOf('\n## Quick Summary'));
+            for (const reminder of [introduction, section(skill, 'Closing Reminders')]) {
+                assert.match(reminder, /Consumer project design system first/);
+                assert.match(reminder, /[Rr]ead the applicable design-system reference/);
+                assert.match(reminder, /Framework defaults fill only verified gaps for new needs/);
+            }
+            const firstStep = section(skill, 'Shared First Step');
+            assert.match(firstStep, /Doc Lookup or docs index[^\n]+read the applicable design-system reference[^\n]+when no canonical path is configured/);
+            assert.match(firstStep, /unreadable, record it as unavailable and retain the known project choices/);
+            assert.match(
+                firstStep,
+                /Before using a default[^\n]+verify that no existing token, component, documented pattern or composition of them serves it/
+            );
+            const modes = section(skill, 'Mode Branches');
+            for (const mode of ['fast', 'good']) {
+                const start = modes.indexOf(`\n### ` + '`--mode=' + mode + '`');
+                const end = modes.indexOf('\n### ', start + 5);
+                assert.ok(start >= 0 && end > start);
+                const body = modes.slice(start, end);
+                assert.match(body, /design-intelligence searches[^\n]+references\/direction\.md[^\n]+free axes before building/);
+                assert.match(body, /ui-ux-designer[^\n]+selected visual direction for its Design Plan/);
+            }
+            const direction = UI_DESIGN_DIRECTION();
+            assert.match(direction, /If every choice is covered, carry the existing system into the Design Plan without choosing a catalog style/);
+            assert.match(direction, /When the brief and project leave style open, keep the palette and typography from the shared/);
+            const reportStyle = section(RICH_REPORT_SKILL(), 'Resolve visual direction');
+            const uiStyleLink = direction.match(/\[Default visual style\]\(([^)]+)\)/)?.[1];
+            const reportStyleLink = reportStyle.match(/\[Default visual style\]\(([^)]+)\)/)?.[1];
+            assert.ok(uiStyleLink && reportStyleLink, 'Both skills must point to the shared default visual style');
+            const sharedStyle = path.join(CLAUDE_DIR, 'skills', 'shared', 'default-visual-style.md');
+            assert.equal(path.resolve(CLAUDE_DIR, 'skills', 'ui-design', 'references', uiStyleLink), sharedStyle);
+            assert.equal(path.resolve(CLAUDE_DIR, 'skills', 'rich-report', reportStyleLink), sharedStyle);
+            assert.match(read('skills', 'shared', 'default-visual-style.md'), /\| Role \| Default \| Use \|/);
+            assert.match(reportStyle, /If the user explicitly requests project-reference styling, locate and read/);
+            assert.match(reportStyle, /A project style applies to a report only at the user's explicit request/);
+            const reportDirection = section(direction, 'Report direction handoff');
+            assert.match(reportDirection, /Read additional project design sources only when the user requested project-reference styling/);
+            assert.match(reportDirection, /Keep the selected palette and typography as the layout adapts/);
+            assert.match(direction, /Pick one direction when the user delegates taste/);
+            assert.match(direction, /Never replace a pinned choice to fit a recipe/);
+            assert.match(direction, /Use the existing explore procedure if the user wants options/);
         }
     }
 ];

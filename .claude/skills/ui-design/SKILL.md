@@ -5,7 +5,9 @@ description: '[Design] Use when a workflow step or the user asks for UI creation
 disable-model-invocation: false
 ---
 
-> **[BLOCKING] Mode routing — detect FIRST.** An explicit mode wins; omitted `--mode` defaults to `fast`, except that a request to see or choose between design options routes to `explore`. `--mode=review` runs standalone or in a workflow: read `references/mode-review.md` in full and follow it instead of the design spine, search, lanes and design branches below.
+> **[BLOCKING] Consumer project design system first.** For interface work, read the applicable design-system reference in the consumer project and follow its links to the relevant tokens, components and examples before choosing a visual treatment. Reuse the project's style and patterns. Framework defaults fill only verified gaps for new needs and fit the existing visual language. For an explicitly requested redesign, use `explore` to resolve which choices the owner has opened. Report handoffs use the style selected by the report owner.
+
+> **[BLOCKING] Mode routing — detect FIRST.** An explicit mode wins. An owning report skill without a user-selected design mode uses the [Report direction handoff](#report-direction-handoff). For ordinary design, omitted `--mode` defaults to `fast`, except that a request to see or choose between design options routes to `explore`. `--mode=review` runs standalone or in a workflow: read `references/mode-review.md` in full and follow it instead of the design spine, search, lanes and design branches below.
 
 ## Quick Summary
 
@@ -15,7 +17,7 @@ disable-model-invocation: false
 
 **Summary:**
 
-- **Route:** parse `--mode={fast|good|explore|describe|screenshot|video|review}` and `--lane={product|marketing}`; default to `fast` × `product`, except that a request to see or choose between design options with no explicit mode routes to `explore`. `review` replaces the design spine with `references/mode-review.md` (`--lane` does not apply).
+- **Route:** first use the [Report direction handoff](#report-direction-handoff) for an explicit report-owner request without a user-selected mode. Otherwise parse `--mode={fast|good|explore|describe|screenshot|video|review}` and `--lane={product|marketing}`; default to `fast` × `product`, except that a request to see or choose between design options with no explicit mode routes to `explore`. `review` replaces the design spine with `references/mode-review.md` (`--lane` does not apply).
 - **Spine (BLOCKING order, every design mode — not `review`):** Journey Report (`UX-1`) → design authority read — principles, design system, existing UI (`UX-2`) → design-intelligence search (candidates only) → ingest visual evidence when applicable → low-fi structure walked against the journeys (`UX-7`) → design with `ui-ux-designer` (`DD-3` plan + `UI-*`/`DD-*`) → implement unless `describe` → validate by walking the journeys + traceability (`UX-8`) → report and seek approval.
 - **Quality floor:** apply project tokens/components plus `UI-*`/`AD-*`/`DD-*`/`CL-*`; design states, interaction feedback, declared scales, measured contrast, touch targets, responsive reflow, and subject-grounded copy before the happy path.
 - **Ownership:** the design modes author the visual direction and implementation contract; `--mode=review` owns source findings and review evidence; the local index supplies candidates only.
@@ -49,7 +51,7 @@ disable-model-invocation: false
 **Shared workflow (journey-first spine — BLOCKING order, every design mode; `review` runs its own reference instead):**
 
 1. **Journey Report (`UX-1`)** — Analyze and REPORT the main user journeys BEFORE any other output (template: `.claude/docs/ux-journey-process.md` §4, depth per §10). Confirm an inferred primary actor, main job or success outcome with the user before generating.
-2. **Design authority read (`UX-2`)** — Read the project's design principles/guidelines, the design system resolved from `docs/project-config.json` (`designSystem.canonicalDoc`, `tokenFiles`, `appMappings[]`) and the existing related UI (`SYNC:existing-ui-research`); record `Design authority read: <paths>` or `N/A — none configured (checked: <paths>)`.
+2. **Design authority read (`UX-2`)** — Read and record the applicable project design references, tokens, and existing UI using [Step 0b](#shared-first-step-all-design-modes).
 3. **Research** — Run this skill's design-intelligence search, framed by the Journey Report; results are candidates only, never project authority.
 4. **Ingest** — For visual modes (`describe`/`screenshot`/`video`), use `visual analysis tooling` to analyze the screenshot/video in super-detail.
 5. **Low-fi structure (`UX-7`)** — Sketch flow and views (ASCII is enough) from the journey steps (`UX-3`) and per-decision-point priority (`UX-4`); walk the main journeys on it before any styling.
@@ -73,6 +75,7 @@ disable-model-invocation: false
 - [Quick Summary](#quick-summary)
 - [Arguments & Mode Dispatch](#arguments--mode-dispatch)
 - [Required Skills (Priority Order)](#required-skills-priority-order)
+- [Report direction handoff](#report-direction-handoff)
 - [Shared First Step (ALL design modes)](#shared-first-step-all-design-modes)
 - [Design Intelligence Research Contract](#design-intelligence-research-contract)
 - [UX Journey Contract (all design modes)](#ux-journey-contract-all-design-modes)
@@ -87,6 +90,7 @@ disable-model-invocation: false
 
 `/ui-design --mode={fast|good|explore|describe|screenshot|video|review} --lane={product|marketing} <brief | screenshot | video | review scope>`
 
+- When an owning report skill explicitly requests the [Report direction handoff](#report-direction-handoff) and the user has not selected a design mode, run that handoff and return before default dispatch.
 - When `--mode` is omitted, default to `--mode=fast`.
 - A request to see or choose between design options, with no explicit mode, goes to `--mode=explore`.
 - An explicit `--mode` always wins; `--mode=review` is never inferred from the brief and is never the default.
@@ -108,11 +112,15 @@ Do NOT inline the lane bodies here — read the matching `lane-guide.md` when th
 3. **In-skill explore references** — `references/explore/workflow.md` (+ `option-discovery.md`, `briefs.md`, `gate-files.md`, `brand-asset-protocol.md`) own the `--mode=explore` flow; read them only when that mode is selected. The option board shortlists from `data/style-families.csv` and `data/layout-archetypes.csv` (read the whole small family catalog; `search.py --domain family|layout` ranks rows that match the brief), assembles with `scripts/build-board.cjs`, and checks typefaces with `scripts/check-font-subsets.cjs`.
 4. **In-skill review reference** — `references/mode-review.md` owns `--mode=review`; read it only when that mode is selected. `scripts/audit-actions.cjs` collects the action & attention evidence (`AD-5`) on a rendered local page: each count with the elements behind it and what was excluded and why, for the reviewer to confirm by eye; it never passes or fails a page. A tint is a low-emphasis near-neutral wash; saturated brand fills count as filled primaries.
 
+## Report direction handoff
+
+When another skill requests a visual direction for an already framed report, read [the direction reference](references/direction.md) and follow its Report direction handoff. This caller-only path returns one Design Plan to the report author and ends there. It introduces no public design mode. Explicit user mode requests continue to follow Mode Dispatch.
+
 ## Shared First Step (ALL design modes)
 
 > **[BLOCKING] Step 0 — Journey Report (`UX-1`).** Before any wireframe, mockup, design plan, token table, search result or code, analyze and PRESENT the main user journeys, per `SYNC:ux-journey-gate` and the template in `.claude/docs/ux-journey-process.md` §4: frame · actors + job statements · 3–5 ranked main journeys with step tables (intent · decision/action · information needed · business rule · system response · failure → recovery) · derived design requirements · assumptions and open questions, each claim tagged `SOURCED (location)` or `INFERRED`. Depth scales with scope (§10), never to zero for a new or reshaped view. **Confirm an inferred primary actor, main job or success outcome with the user before generating.**
 >
-> **[BLOCKING] Step 0b — Design authority read + existing UI (`UX-2`).** Resolve from `docs/project-config.json` and its reference docs, then read the project's design principles/guidelines, the design system (`designSystem.canonicalDoc`, `tokenFiles`, `appMappings[]`), accepted design ADRs, and the existing related UI — inventory the screens and components already serving this feature/domain and map every connected flow that links to / embeds / navigates to-or-from it (`SYNC:existing-ui-research`). Record `Design authority read: <paths>` or `N/A — none configured (checked: <paths>)`. Adopt house patterns; never invent tokens or components the project already defines.
+> **[BLOCKING] Step 0b — Design authority read + existing UI (`UX-2`).** Use the consumer project's `docs/project-config.json` (`designSystem`, including configured `canonicalDoc`, `docsPath`, `appMappings[]` and `tokenFiles`) and Doc Lookup or docs index to find and read the applicable design-system reference, including when no canonical path is configured. Follow its relevant links and read related UI, design guidelines and accepted design ADRs. Inventory the screens and components already serving this feature or domain and map its connected flows (`SYNC:existing-ui-research`). Record `Design authority read: <paths>` or `N/A — no applicable design system found (checked: <paths>)`. When a declared source is unreadable, record it as unavailable and retain the known project choices. Before using a default for a new need, verify that no existing token, component, documented pattern or composition of them serves it.
 >
 > Skip Steps 0 and 0b ONLY for work with no user-facing surface, stated explicitly.
 
@@ -132,7 +140,7 @@ The local index is a research aid owned by this skill. It supplies structured ca
 
 1. **Frame the query.** Derive the product type, audience and job-to-be-done from the Journey Report (`UX-1`: frame, actors, job statements, main journeys), then add industry, desired style, platform, implementation stack, and constraints before searching.
 2. **Search deliberately.** Query `product`, `style`, `typography`, and `color` first; add `landing`, `chart`, `ux`, `prompt`, and the relevant `--stack` query when the surface needs them. Use specific domain terms and more than one query when the brief has multiple concerns.
-3. **Resolve and record authority.** Read `docs/project-config.json` and resolve `designSystem.canonicalDoc`, `tokenFiles`, and `appMappings[]` when present. Reconcile candidates against the accepted brief, existing-UI inventory, shared `UI-*`/`DD-*`/`CL-*` contracts, and the selected lane. Record why important candidates were selected or rejected; never invent tokens, components, breakpoints, or stack defaults when the project has not declared them.
+3. **Check candidates against authority.** Use the project sources and verified gaps recorded in [Step 0b](#shared-first-step-all-design-modes), the accepted brief, shared `UI-*`/`DD-*`/`CL-*` contracts, and the selected lane. Record why important candidates were selected or rejected.
 4. **Keep implementation quality explicit.** Use the project's icon system or one consistent accessible SVG set; do not use emoji as UI icons; give each view ONE filled primary commit and render every other action by the `AD-1` table (icon-only named and tooltipped, icon + label, link, row target, overflow) in uniform groups; verify official brand marks. Define stable hover, focus, active, disabled, and loading feedback without layout shift, using the project's cursor and motion conventions.
 5. **Design state coverage before the happy path.** Specify `Default`, `Loading`, `Disabled`, `Error`, `Empty`, and `Success` where applicable. Errors need human-readable recovery, empty states need a meaningful next action, in-flight actions must prevent duplicate submission, and successful actions need acknowledgment.
 6. **Design for reachable reflow.** Use the project's content breakpoints. If none are declared, smoke-check 320, 768, 1024, and 1440 widths: rows reflow, grids collapse, non-reflow content has an intentional reachable scroll fallback, and nothing is clipped or unreachable. Surface any large refactor or new breakpoint as an explicit decision.
@@ -198,8 +206,8 @@ The prototype design-system page (`PD-1`–`PD-6`, `SYNC:prototype-design-system
 ### `--mode=fast` (default) — quick design
 
 1. **Journey Report (`UX-1`) + design authority (`UX-2`)** — Steps 0 and 0b above; present the report and confirm an inferred primary actor/job/outcome before continuing (no question tool → record it `INFERRED — unconfirmed` and continue).
-2. Run the shared design-intelligence searches above.
-3. Use `ui-ux-designer` subagent to start the design process — brief it with the Journey Report and the `Design authority read:` paths; low-fi structure walked against the journeys first (`UX-7`).
+2. Run the shared design-intelligence searches above. Then read [the direction reference](references/direction.md) and choose one starting direction for the free axes before building or briefing the designer.
+3. Use `ui-ux-designer` subagent to start the design process — brief it with the Journey Report, the `Design authority read:` paths, and the selected visual direction for its Design Plan; low-fi structure walked against the journeys first (`UX-7`).
 4. If the user doesn't specify, create the design in pure HTML/CSS/JS, with its design-system page (Design-System Page Contract).
 5. **Walk the main journeys (`UX-8`)** on the built design with the traceability matrix; fix every unserved step and orphan element.
 6. Report back with a brief summary of the changes, the walkthrough result and the UI/UX Gate Report (`UX-11`); ask the user to review and approve.
@@ -210,9 +218,9 @@ The prototype design-system page (`PD-1`–`PD-6`, `SYNC:prototype-design-system
 Same spine as `fast`, raised to a higher quality bar (iterate on details):
 
 1. **Journey Report (`UX-1`) + design authority (`UX-2`)** — Steps 0 and 0b above at full depth for the scope (catalog §10); present the report and confirm an inferred primary actor/job/outcome before continuing (no question tool → record it `INFERRED — unconfirmed` and continue).
-2. Run comprehensive design-intelligence searches across the applicable domains.
+2. Run comprehensive design-intelligence searches across the applicable domains. Then read [the direction reference](references/direction.md) and choose one starting direction for the free axes before building or briefing the designer.
 3. Use `researcher` subagent to research design style, trends, fonts, colors, borders, spacing, elements' positions, etc.
-4. Use `ui-ux-designer` subagent to implement the design step by step based on the Journey Report, the design authority and the research — low-fi structure walked against the journeys first (`UX-7`).
+4. Use `ui-ux-designer` subagent to implement the design step by step based on the Journey Report, the design authority, the research and the selected visual direction for its Design Plan — low-fi structure walked against the journeys first (`UX-7`).
 5. If the user doesn't specify, create the design in pure HTML/CSS/JS, with its design-system page (Design-System Page Contract).
 6. **Walk the main journeys (`UX-8`)** on the built design with the traceability matrix; fix every unserved step and orphan element.
 7. Report back with a summary, the walkthrough result and the UI/UX Gate Report (`UX-11`); ask the user to review and approve.
@@ -285,7 +293,7 @@ Treat `$ARGUMENTS` as the video to recreate exactly. Same as `--mode=screenshot`
 
 ## Notes (all design modes)
 
-- **Design system (canonical):** When implementing UI — HTML, CSS, or SCSS — read `docs/project-config.json` first, then resolve `designSystem.canonicalDoc`, `tokenFiles`, and `appMappings[]`. Read every configured authority before choosing tokens, component patterns, breakpoints, or BEM conventions. If the project has no configured authority, record `N/A` and follow the selected lane plus the shared UI/DD/CL contracts; never invent a canonical path or token vocabulary.
+- **Design system (canonical):** Use [Step 0b](#shared-first-step-all-design-modes) to resolve and read the project's authority before choosing tokens, component patterns, breakpoints, or BEM conventions. Use the selected lane and shared design guidance for verified gaps. When recording project authority, never invent a canonical path or token vocabulary.
 - Remember you have the capability to generate images, videos, edit images, etc. with `visual analysis tooling` skills. Use them to create the design and real assets.
 - Always review, analyze, and double-check generated assets with `visual analysis tooling` skills to verify quality.
 - Use media processing tooling (RMBG) to remove background from generated assets if needed (`good`/`screenshot`/`video`).
@@ -374,6 +382,8 @@ Apply `UI-1.1`–`UI-9.4` only to applicable user-interface work. Resolve platfo
 <!-- /SYNC:prototype-design-system:reminder -->
 
 ## Closing Reminders
+
+**[BLOCKING] Consumer project design system first.** For interface work, read the applicable design-system reference and reuse the project's tokens, components and patterns. Framework defaults fill only verified gaps for new needs and must fit the established visual language. Follow `explore` for style changes the owner explicitly opens. For a report handoff, preserve the style selected by the report owner.
 
 **IMPORTANT MUST ATTENTION Goal:** Create (or describe) a UI design using design-intelligence databases and subagents, dispatched by `--mode` (input carrier) × `--lane` (design lane); `--mode=review` reviews existing UI through `references/mode-review.md`.
 

@@ -4,30 +4,35 @@
 
 <!-- This file is referenced by Claude skills and agents for project-specific context. -->
 
-> Read this guide when reusing the Remotion scaffold palette/components or PDF print styling, or when deciding whether an application-owned design system exists.
+> Read this guide when changing the Task Track workspace or reusing an output's local visual style, or when deciding which design system governs a surface.
 
 ## Quick Summary
 
 **Goal:** Reuse verified skill-local visual assets while preserving their ownership and avoiding invented application-wide design authority.
 
-- The maintained sources here are the Remotion scaffold palette/components and the PDF converter's default print stylesheet.
+- The Task Track workspace has its own visual system. The report and media examples below have separate, output-local owners.
 - Read the owning skill and declaration before copying a component, changing a palette or replacing PDF styling.
 - Treat token values, usage examples and computed contrast as scoped records; they do not establish rendered accessibility compliance.
 - Resolve configured authority → inspect declarations and consumers → preserve ownership → record applicable conventions/gaps. Scan does not enforce UI defaults or change visual source.
 
 ## Design System Overview
 
-`docs/project-config.json` → `designSystem` points at this reference directory and has an empty `appMappings` list. No application token owner is configured. The evidenced visual sources are skill-local: `.claude/skills/remotion/refs/Shared.tsx:1–20` is a copyable scaffold template; `.claude/skills/pdf-convert/to-pdf/assets/default-style.css:1–7` is standalone print styling. Their source ownership is distinct from an installed application component library.
+`docs/project-config.json` → `designSystem` points at this reference directory and has an empty `appMappings` list. Resolve authority by surface. The Task Track workspace owns its browser styles in `.claude/skills/task-track/assets/style.css`, loaded by its `assets/index.html:9`. The workspace's styles and the output-local examples below have separate owners.
 
 ## App Documentation Map
 
 | Scope | Read when | Authoritative source and consumption |
 | --- | --- | --- |
 | Configured applications | Resolving application design ownership: read `docs/project-config.json` → `designSystem.appMappings` | Empty mapping; do not infer a canonical app design doc. |
+| Task Track workspace | Editing browser UI: read `.claude/skills/task-track/assets/style.css` and the relevant markup in `assets/index.html` or `assets/app.js`. | Use the semantic palette, type roles, spacing and controls declared by the stylesheet, including its dark and reduced-motion treatments. |
+| Task Track offline report | Editing local reports: read `.claude/skills/task-track/lib/report-view.cjs` when working on report composition or print behavior. | The standalone report declares and embeds its own styles. |
+| Watzup HTML report | Editing the session report: read `.claude/skills/watzup/references/session-report-template.html` when changing its layout or visual tokens. | The template owns the report palette, spacing and type. |
 | Remotion scaffold | Creating/updating video scenes: read `.claude/skills/remotion/SKILL.md` → scaffold and scene steps | Copy `refs/Shared.tsx` and `refs/animations.ts` into the generated project's component/utility paths; scene templates consume them (`SKILL.md:221–227,288–305`). |
 | PDF output | Replacing document print styling: read `.claude/skills/pdf-convert/SKILL.md` → PDF conversion | `to-pdf/assets/default-style.css` is selected by `to-pdf/scripts/lib/config-loader.cjs:68–76,87–103`; the converter passes it to `mdToPdf` (`converter.cjs:44–70` in that library directory). |
 
 ## Design Tokens
+
+The Task Track workspace declares visual roles in `.claude/skills/task-track/assets/style.css:9–59`, including `--work-paper`, `--record-sheet`, `--ownership-action`, and display, text and monospace families. Read its control rules when using buttons and form fields (`style.css:79–106`). Its standalone report has separate declarations in `.claude/skills/task-track/lib/report-view.cjs:373–377`.
 
 The Remotion `C` object declares `bg`, `surface`, `border`, `text`, `dim`, `blue`, `purple`, `green`, `amber`, `red`, `cyan` (`.claude/skills/remotion/refs/Shared.tsx:8–20`). `C.*` usages are consumers, not new declarations. The PDF stylesheet has literal local values and no named custom-property token chain. These observations apply to those sources, not every authored visual artifact in the repository.
 
@@ -35,7 +40,7 @@ To change a copied video palette, read `.claude/skills/remotion/SKILL.md:460–4
 
 ### UI/UX Convention Record
 
-This records project authority and applicable gaps; it does not flag deviations as defects. Read `.claude/skills/ui-design/SKILL.md` when reviewing an actual user-facing interface. Defaults apply where the relevant adopting surface has no project convention.
+These Remotion and PDF source checks record scoped conventions. Read `.claude/skills/ui-design/SKILL.md` when reviewing an actual user-facing interface. For the Task Track workspace and report examples, use the respective declarations in the ownership map. Defaults apply to gaps in the relevant adopting surface.
 
 | Clause | Source-backed local convention | Authority / gap |
 | --- | --- | --- |
@@ -79,9 +84,9 @@ The PDF stylesheet styles document elements and `.page-break`, not exported comp
 
 ## Scope & Usage Guidelines
 
-No icon library, Storybook adoption contract or app component barrel is declared by the two visual owners inspected here; this is not a claim that the repository ships no other media examples or visual assets. Read the owning skill's references when using additional scene/media templates.
+Use the source map to identify the components and styling that serve the specific surface. Read the owning skill's references when using additional scene or media templates.
 
-Preserve skill-local ownership until an adopting project supplies authoritative token/component/docs roots and application mappings. Then run `scan --target=design-system` for that project's actual system. Framework design-producing skills serve adopting projects; their protocols are guidance, not this repository's product tokens.
+Preserve each surface's ownership. In an adopting project, read its design-system reference and related source before choosing visual treatment. Run `scan --target=design-system` when mapping that project's declarations and components.
 
 ## Closing Reminders
 

@@ -2,7 +2,7 @@
 
 Read this guide when discovering, executing or authoring framework skills. **MUST** execute through the active host; **MUST** keep canonical source ownership separate from runtime paths; **MUST** preserve required gates and report an actual missing capability with evidence.
 
-> <!-- COUNT:skills -->114<!-- /COUNT --> runnable skills across 15+ domains + <!-- COUNT:shared -->16<!-- /COUNT --> shared reference/protocol entries for context-aware AI assistance (`_templates/template-skill` is a source template, not a runnable skill)
+> <!-- COUNT:skills -->114<!-- /COUNT --> runnable skills across 15+ domains + <!-- COUNT:shared -->17<!-- /COUNT --> shared reference/protocol entries for context-aware AI assistance (`_templates/template-skill` is a source template, not a runnable skill)
 
 Read [framework-benchmark](../../skills/framework-benchmark/SKILL.md) when comparing the complete framework with raw work on qualified fictional tasks, a committed consumer project or a reusable public-source template. Its corpus guide covers generic context preparation, archives and healthy/defective reviewer controls; its running guide covers native account execution and equally equipped independent assessment. Its `compare` command turns several saved runs into one task-level verdict, reporting insufficient evidence until enough tasks are decisive. Mechanical checks do not establish a framework quality gain.
 
@@ -95,7 +95,7 @@ Read `.claude/scripts/lib/workflow-skill-contract.cjs` when changing workflow re
 | [Document Processing](#document-processing)       | 5      | PDF, DOCX, Markdown conversions, HTML export, recorded-video editing, neural voiceover |
 | [Utility](#utility)                               | 2      | Skill creation, framework updates              |
 
-**Additional:** Shared reference/protocol entries (<!-- COUNT:shared -->16<!-- /COUNT -->: files plus the generated `protocols/` projection) -- see [Shared Protocols](#shared-protocols-sync-bodies-and-guides)
+**Additional:** Shared reference/protocol entries (<!-- COUNT:shared -->17<!-- /COUNT -->: files plus the generated `protocols/` projection) -- see [Shared Protocols](#shared-protocols-sync-bodies-and-guides)
 
 ---
 
@@ -151,7 +151,7 @@ See `frontend-patterns-reference.md` in the project-reference docs root for proj
 | `web-research`  | find docs, library docs                                  | Source discovery and triage (Context7 MCP optional accelerator)            |
 | `spec`          | business docs, module docs, feature docs, feature readme | Business/feature documentation (single canonical Feature Spec per feature) |
 | `release-doc` | release notes, git history                               | Release notes from git history at any scope, plus a default-on HTML presentation for a non-technical user and a junior developer: real story-step screens for UI changes, layered reading and six blocking gates |
-| `rich-report` | rich, visual, interactive, or standalone HTML report    | Reader-first report in summary-to-detail layers: one-sentence answer, priority visual, reading paths, sticky navigation and glossary, with a comprehension gate before handoff. Delivers through Codex Sites, Claude Artifacts, or local HTML. |
+| `rich-report` | rich, visual, interactive, or standalone HTML report    | Reader-first report using the same default style as `ui-design`, with other styles on explicit request. Adds layered reading paths, a priority visual and a comprehension gate. Delivers through Codex Sites, Claude Artifacts, or local HTML. |
 
 ---
 
@@ -358,7 +358,7 @@ Use `/skill-creator` to create a new skill:
 
 ---
 
-_Source: `.claude/skills/` | <!-- COUNT:skills -->114<!-- /COUNT --> runnable skills across 15+ domains + <!-- COUNT:shared -->16<!-- /COUNT --> shared reference/protocol entries (the `_templates/template-skill` source is excluded from runtime discovery)_
+_Source: `.claude/skills/` | <!-- COUNT:skills -->114<!-- /COUNT --> runnable skills across 15+ domains + <!-- COUNT:shared -->17<!-- /COUNT --> shared reference/protocol entries (the `_templates/template-skill` source is excluded from runtime discovery)_
 
 ## Closing Reminders
 
