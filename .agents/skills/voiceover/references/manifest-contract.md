@@ -119,4 +119,4 @@ Every path inside `manifest.json` uses forward slashes (`/`) relative to `<out>`
 - **`edit-video`:**
   - `edit-video` edits recorded footage (talking head / screen recordings). When replacing a full narration track on a rendered silent cut or preparing an audio-only narration before building visuals, generate `voiceover.wav` + `manifest.json` with `voiceover` first, then mux or drive the visual timeline from `manifest.cues`.
 - **`e2e-demo`:**
-  - Generate one cue per storyboard chapter in `cues.json`, align storyboard chapter holds to `manifest.cues` durations, and pass `--audio=tmp/voiceover/<run>/voiceover.wav` to `html-export`.
+  - Group cues by chapter in `cues.json` and split them at the steps shown in [the storyboard](../../e2e-demo/references/storyboard.md). Use the MP4 recipe above for each video, aligning each scene to its cue and passing the matching mastered WAV to `html-export`.

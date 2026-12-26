@@ -10,13 +10,23 @@ Write `demo-manifest.json` before composing the HTML and update it as chapters a
 | --- | --- |
 | Source | Request/scope, resolved revision or base/head pair, dirty-content fingerprint when applicable, inclusion reasons and execution target/build identity |
 | Evidence | Original run ID, result report and capture-manifest paths; original freshness/reuse status |
+| Use case | Source story or requirement, role, goal, expected outcome, linked cases and chapter timestamp. Keep a row for each main use case even when evidence is missing. |
 | Case | Canonical owner path, case/scenario ID and optional variant; actual test path/name and runner project/device when applicable |
 | Result | Run and attempt/retry identity, original pass/fail/skip/blocked status, actual assertion/result reference |
 | Captures | Ordered manifest references, verified image paths and hashes, relevant step/viewport, dedupe resolution, required-capture gaps |
 | Presentation | Chapter output and scene start/end in milliseconds, caption and capture reference for each scene; result cards explicitly marked nonvisual |
-| Summary | Selected/executed/shown/missing counts, uncovered identity list, independent test/visual/coverage/export/inspection verdicts |
+| Narration | For each MP4, voice manifest path, cue IDs linked to scenes and use cases, and actual playback findings for each walkthrough |
+| Summary | Selected/executed/shown/missing counts, uncovered identities, independent test/visual/coverage/export/inspection verdicts and any missing or unverified speech |
 
 Use owner + case + variant as the canonical key; distinguish required runner/device instances without minting new case IDs. Determine counts by identity sets, not image count. A case may have multiple scenes or share a capture with another case only when each case's assertion/result and scene attribution remain explicit. Missing UI captures remain missing even if a text card accounts for the case.
+
+## Walkthrough and voice
+
+Write the spoken steps and captions from the same redacted evidence. For each main use case, introduce the goal, show the prerequisites, guide the viewer through the actions and pause on the result. State the expected outcome before reporting the observation. If they differ, show the discrepancy. A viewer should know exactly how to reproduce the check without reading the test code.
+
+For example, if the evidence shows a rejected edit and a subsequent read, narrate the actual field and invalid value, point out the validation message, then show how to reopen the record and compare its saved value with the original. If the read is missing, state that persistence is unverified.
+
+For MP4, follow the [voiceover handoff](../../voiceover/references/manifest-contract.md) when preparing cues and timing. Use a separate track per output video. Match each scene to the mastered `cue.start` and `cue.end` in seconds and set `window.__duration = Math.ceil(manifest.duration * 1000)` in milliseconds. Keep the relevant control or result visible while it is explained. If a step needs more time, adjust the script or pauses and regenerate the timing before export.
 
 ## Recordable HTML
 
@@ -32,6 +42,6 @@ Read [the animation recording contract](../../html-export/references/animation-r
 
 ## Reconciliation
 
-Before export, check that every selected case has result evidence and scene attribution, required image paths resolve, intervals are ordered/nonoverlapping with no unintended blank gaps, and duration covers the complete timeline.
+Before export, check that every selected case has result evidence and scene attribution, required image paths resolve, intervals are ordered/nonoverlapping with no unintended blank gaps, and duration covers the complete timeline. For MP4, verify that every main use case has spoken setup, actions and checks, and that the final scene and voice track end together. The exporter trims to the shorter stream.
 
-After export, confirm each chapter's exit status and manifest output path. Cross-check ledger timestamps with rendered chapter boundaries and each case's outcome; encoding success alone does not prove that an image loaded. Report missing inspection capability explicitly. Return the complete case index alongside split videos, with any missing required captures and original failing/skipped/blocked results visible.
+After export, confirm each chapter's exit status and manifest output path. Cross-check ledger timestamps with rendered chapter boundaries and each case's outcome. Listen to each MP4 walkthrough and check that the speech is intelligible, matches the displayed step and reaches the final check without clipping. Record missing, silent, mistimed or unverified segments by use case and timestamp. Return the complete case index alongside split videos, with any missing required captures and original failing/skipped/blocked results visible.

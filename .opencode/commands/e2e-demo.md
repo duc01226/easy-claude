@@ -1,5 +1,5 @@
 ---
-description: "[Testing] Use when generating a demo video from E2E screenshots for current changes, a commit, pull request or named user journey, covering every relevant case."
+description: "[Testing] Use when generating a narrated E2E demo video or manual QC walkthrough from real screenshots for current changes, a commit, pull request or named journey."
 ---
 
 <!-- GENERATED OPENCODE COMMAND (sync-skills.mjs) for .claude/skills/e2e-demo/SKILL.md — do not hand-edit; re-run:
