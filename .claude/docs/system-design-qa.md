@@ -14,4 +14,10 @@ Use these question pairs when the work affects trust, state, dependency, or reso
 | Heavy or untrusted work | What impact may malformed, stalled, or resource-intensive work have on shared state and other operations? | Use a representative worst-case input or task. Do unaffected operations stay usable, and is the affected outcome visible? | Resource isolation, resource limits |
 | Status and recovery | How can users and operators distinguish accepted, in progress, completed, and failed work? | Given a stuck operation, can an operator trace what took effect and recover safely without repeating an effect? | Observability, correlation IDs, reconciliation |
 
+Read deeper guidance only for the concerns present in the change.
+
+- When a remote call or message can repeat an effect, read `.claude/knowledge-base/distributed-systems.md` §KB-DIST-3 and §KB-DIST-6 for the applicable retry or workflow checks. Define unknown outcomes, duplicate handling and recovery. Use an idempotency key when the operation needs one.
+- When a public API or event contract changes, read `.claude/docs/architecture-knowledge.md` §10. Identify supported consumers, compatibility during rollout and retirement criteria.
+- When a hosting, topology or material data-movement decision changes operating cost, read `.claude/docs/architecture-knowledge.md` §15. Read the `## Digest` of `.claude/knowledge-base/microservices-cost.md` when considering a service split. Compare relevant unit costs and label estimates.
+
 Read [the scenario stress catalog](scenario-stress-catalog.md#scenario-families) when failure or load needs deeper analysis. Record the evidence in the active scenario, plan, test, or review. At design time, name the proof to obtain. At implementation and review time, distinguish that planned proof from evidence already observed.

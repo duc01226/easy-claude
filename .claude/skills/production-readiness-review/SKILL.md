@@ -151,7 +151,7 @@ Implementation and review owner for logging setup, error reference IDs and query
 > **Database Performance Protocol (MANDATORY):**
 >
 > 1. **Paging Required** — ALL list/collection queries use pagination. NEVER load all records into memory. Verify: no unbounded `GetAll()`, `ToList()`, or `Find()` without `Skip/Take` or cursor-based paging.
-> 2. **Index Required** — ALL query filter fields, foreign keys, and sort columns have database indexes configured. Verify: entity expressions match index field order, database collections have index management methods, migrations include indexes for WHERE/JOIN/ORDER BY columns.
+> 2. **Index by query evidence** — For relevant filter, join and sort paths, inspect representative query plans and data volume. Check index order and write/storage cost; preserve indexes required for constraints. Record unavailable plan evidence as unverified.
 
 | #   | Criterion            | What to Check                                                                                                          |
 | --- | -------------------- | ---------------------------------------------------------------------------------------------------------------------- |
@@ -172,7 +172,7 @@ Implementation and review owner for logging setup, error reference IDs and query
 | G1 | **Rollout & Rollback** | Deploy is staged/canary-able; a documented, fast rollback path exists (feature flag, versioned + reversible migration). No irreversible one-way change without a stated recovery plan. | pass/partial/fail | `file:line` or `N/A — reason` |
 | G2 | **Health Checks** | Readiness + liveness endpoints/probes exist and reflect real dependency health (not an always-200 stub). | pass/partial/fail | ... |
 | G3 | **Alerting & Runbook** | New failure modes have an actionable alert (signal, not noise) and a runbook / escalation note. | pass/partial/fail | ... |
-| G4 | **SLO / Error-Budget** | Change respects an SLO or names the latency/availability target it affects; no silent new failure mode against the budget. | pass/partial/fail | ... |
+| G4 | **SLO / Error-Budget** | For affected journeys with reliability targets, identify the indicator, target and window. Assess the change against the applicable failure budget and name the breach decision owner. If no target exists where one is warranted, record the gap and measurement owner. Otherwise use N/A with a reason. | pass/partial/fail | ... |
 | G5 | **Capacity & Resource Limits** | Load ceilings, resource limits, autoscaling/back-pressure considered; no unbounded fan-out or unbounded in-memory growth. | pass/partial/fail | ... |
 | G6 | **Config & Secrets** | Required config present in all envs and fails fast if missing; no secrets committed in the diff. For public release surfaces, require applicable current proof from the [public exposure release gate](../../../.claude/docs/security-harness-catalog.md#public-exposure-release-gate). | pass/partial/fail | ... |
 | G7 | **Graceful Shutdown/Startup** | In-flight work drains on shutdown; startup waits for / degrades gracefully on unready dependencies. | pass/partial/fail | ... |

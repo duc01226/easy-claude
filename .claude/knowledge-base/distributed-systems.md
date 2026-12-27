@@ -1,7 +1,7 @@
 ---
 id: distributed-systems
 title: Distributed systems — failure modes and quality gate
-description: Use when designing, building or reviewing anything that calls another service, retries, queues messages, replicates data or spans a workflow across services
+description: Use when remote calls, queued messages, replication or multi-service workflows risk timeouts, duplicates, ordering errors or stale data
 kind: practice
 review: unreviewed
 reviewed: 2026-10-22
