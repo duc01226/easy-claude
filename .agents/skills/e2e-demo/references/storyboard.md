@@ -1,6 +1,6 @@
-# Screenshot storyboard handoff
+# Live walkthrough storyboard handoff
 
-Read when composing an E2E demo. Preserve canonical case identities and capture references; this is a derived presentation ledger, not a new case registry.
+Read when composing an E2E demo. Each interactive path needs a continuous recording of the live app, with narration for MP4. For release and report stills, use the capture records below. Preserve canonical case identities and evidence references in this derived ledger.
 
 ## Case ledger
 
@@ -14,34 +14,34 @@ Write `demo-manifest.json` before composing the HTML and update it as chapters a
 | Case | Canonical owner path, case/scenario ID and optional variant; actual test path/name and runner project/device when applicable |
 | Result | Run and attempt/retry identity, original pass/fail/skip/blocked status, actual assertion/result reference |
 | Captures | Ordered manifest references, verified image paths and hashes, relevant step/viewport, dedupe resolution, required-capture gaps |
-| Presentation | Chapter output and scene start/end in milliseconds, caption and capture reference for each scene; result cards explicitly marked nonvisual |
+| Recording | Local clip path, hash, duration, viewport, build, case and variant, original run/attempt or separate walkthrough session, observed outcome and redaction check |
+| Presentation | Chapter output, scene kind (live, slide or nonvisual result), start/end in milliseconds, caption and evidence reference. For live scenes record source clip and in/out times for each action and check. |
 | Narration | For each MP4, voice manifest path, cue IDs linked to scenes and use cases, and actual playback findings for each walkthrough |
-| Summary | Selected/executed/shown/missing counts, uncovered identities, independent test/visual/coverage/export/inspection verdicts and any missing or unverified speech |
+| Summary | Selected/executed/shown/missing counts, uncovered identities, independent test/visual/coverage/export/inspection verdicts and any missing or unverified motion or speech |
 
-Use owner + case + variant as the canonical key; distinguish required runner/device instances without minting new case IDs. Determine counts by identity sets, not image count. A case may have multiple scenes or share a capture with another case only when each case's assertion/result and scene attribution remain explicit. Missing UI captures remain missing even if a text card accounts for the case.
+Use owner + case + variant as the canonical key. Distinguish required runner/device instances without minting new IDs. Count identities, not scenes. Share a clip only when it actually demonstrates each mapped case and each assertion, result and time range is attributable. Count an interactive case as shown only when playback confirms the complete path. Slides and result cards earn no interactive coverage. Keep missing required screenshots as separate gaps.
 
 ## Walkthrough and voice
 
 Write the spoken steps and captions from the same redacted evidence. For each main use case, introduce the goal, show the prerequisites, guide the viewer through the actions and pause on the result. State the expected outcome before reporting the observation. If they differ, show the discrepancy. A viewer should know exactly how to reproduce the check without reading the test code.
 
-For example, if the evidence shows a rejected edit and a subsequent read, narrate the actual field and invalid value, point out the validation message, then show how to reopen the record and compare its saved value with the original. If the read is missing, state that persistence is unverified.
+For a rejected edit, show the tester typing the invalid value and submitting it. Name the field and explain the expected warning. Point out the actual message, then follow the tester reopening the record and comparing the saved value with the original. If the read is missing, state that persistence is unverified.
 
-For MP4, follow the [voiceover handoff](../../voiceover/references/manifest-contract.md) when preparing cues and timing. Use a separate track per output video. Match each scene to the mastered `cue.start` and `cue.end` in seconds and set `window.__duration = Math.ceil(manifest.duration * 1000)` in milliseconds. Keep the relevant control or result visible while it is explained. If a step needs more time, adjust the script or pauses and regenerate the timing before export.
+For MP4, follow the [voiceover handoff](../../voiceover/references/manifest-contract.md) when preparing cues and timing. Use one track per video. Match spoken steps to the actual action times within the mastered `cue.start` and `cue.end` intervals in seconds. Keep each control or result visible while it is explained. Adjust the script, pauses or recording pace and regenerate timing if needed. Include any slide time in the track. Set `window.__duration = Math.ceil(manifest.duration * 1000)` in milliseconds.
 
 ## Recordable HTML
 
 Read [the animation recording contract](../../html-export/references/animation-recording.md) before writing the HTML. It owns `window.__ready`, `window.__seek(ms)`, `window.__duration` and the controlled-clock semantics.
 
-- Build trusted local HTML from verified image files and escaped captions. Treat filenames and case labels as data; do not interpolate them into executable JavaScript or raw markup without appropriate escaping.
-- Fit screenshots without stretching or clipping the demonstrated outcome. For tall full-page captures, use explicit crop/pan scenes that retain required states; caption the actual source viewport. Choose timing for legibility, not to simulate runtime latency.
-- Define scene intervals from the ledger. Set `window.__duration` in milliseconds to the complete timeline, including the final outcome/coverage scene.
-- Drive scene selection and any transitions solely from `window.__seek(ms)`. Do not wait for timers or animation frames inside `__seek`; the recorder pauses them during that call.
-- Load/decode images before their scene is captured. Publish `window.__ready = false` during initial loading and `true` only after required initial assets are decoded; reject missing/undecodable images as page errors. For large scopes, use chapter-local asset sets rather than loading the entire suite into one page.
+- Build trusted local HTML from verified clips, optional slide images and escaped captions. Treat filenames and case labels as data. Fit the recorded viewport without stretching or clipping controls, inputs or results.
+- Use a paused, muted `<video>` for each live clip. Set `window.__ready = false` during loading and `true` only after initial assets decode. Wait for each clip's metadata and first frame before use. Reject missing or undecodable media as page errors. Use chapter-local assets for large scopes.
+- Drive scenes from `window.__seek(ms)`. For a live scene, add elapsed scene time to its source in-point and convert milliseconds to seconds. When the target changes, register a `seeked` listener before setting `video.currentTime` and await it before returning. Skip unchanged seeks. Never depend on autoplay, timers or animation frames for progress.
+- Preserve the entire action and response at a readable speed. Trim idle time or hold an actual result for explanation. Keep slide transitions outside the walkthrough. For GIF use the same live timeline with captions and no audio.
 - Keep setup UI, play controls and download buttons outside the recording or mark them `data-export-hide`. Make the final chapter scene persist through the recorder's last sampled frame.
 - Keep script data separate from prose and use safe JSON serialization/escaping when embedding it. Preserve the existing export trust policy; offline mode does not sandbox local file access.
 
 ## Reconciliation
 
-Before export, check that every selected case has result evidence and scene attribution, required image paths resolve, intervals are ordered/nonoverlapping with no unintended blank gaps, and duration covers the complete timeline. For MP4, verify that every main use case has spoken setup, actions and checks, and that the final scene and voice track end together. The exporter trims to the shorter stream.
+Before export, check results, required captures and clip attribution for every selected case. Check that source ranges fit the recordings and output intervals are ordered, nonoverlapping and gap-free. Require at least one complete live path in each video. For MP4, require spoken setup, actions and checks for every main use case. Match the final scene and voice track end times because the exporter trims to the shorter stream.
 
-After export, confirm each chapter's exit status and manifest output path. Cross-check ledger timestamps with rendered chapter boundaries and each case's outcome. Listen to each MP4 walkthrough and check that the speech is intelligible, matches the displayed step and reaches the final check without clipping. Record missing, silent, mistimed or unverified segments by use case and timestamp. Return the complete case index alongside split videos, with any missing required captures and original failing/skipped/blocked results visible.
+After export, confirm each chapter's exit status and manifest output path. Watch each path against the source and ledger. Check that the action leads visibly to the recorded response, including recovery or refusal. Listen to each MP4 for intelligible speech that matches the displayed step through the final check. Record missing, frozen, silent, mistimed or unverified segments by use case and timestamp. Return the full case index with gaps and original failing/skipped/blocked results.

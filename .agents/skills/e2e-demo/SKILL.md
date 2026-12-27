@@ -1,6 +1,6 @@
 ---
 name: e2e-demo
-description: '[Testing] Use when generating a narrated E2E demo video or manual QC walkthrough from real screenshots for current changes, a commit, pull request or named journey.'
+description: '[Testing] Use when generating an E2E demo video or manual QC walkthrough. Record and narrate every main use case in the live app for current changes, a commit, pull request or named journey.'
 disable-model-invocation: false
 ---
 
@@ -20,24 +20,24 @@ disable-model-invocation: false
 
 ## Quick Summary
 
-**Goal:** Produce a narrated video that teaches viewers how to perform and manually verify every main use case in scope using real E2E screenshots.
+**Goal:** Produce a **narrated walkthrough of the live app** for every main use case in scope. Let viewers follow a QC tester performing the task and checking the result.
 
-**Summary:** Identify user goals and cases → verify captures and results → show and narrate each walkthrough → export MP4 or a requested GIF preview → check playback against the case ledger. A viewer should be able to repeat the steps and recognize a wrong result.
+**Summary:** Record the running app from setup through the final check. Explain what to do, what to expect and what actually happens as each action plays. A viewer should be able to repeat the steps and recognize a wrong result.
 
-**Workflow:** Scope → evidence → storyboard and voiceover → export → coverage check.
+**Workflow:** Scope → verify tests and record live actions → align narration → export → watch, listen and reconcile coverage.
 
 **Key Rules:**
 
-- Identify every main use case before selecting screenshots. Keep all relevant cases and variants, including negative and permission paths.
-- Show and explain each setup, action and check. Bind screenshots and results to the requested revision and one run/attempt per case.
-- Verify the voice and visuals together in the final MP4. Report gaps separately from E2E results.
+- Default to live footage throughout. Optional slides may introduce, connect or recap chapters. **Never produce a slide-only or screenshot-only demo**, even with narration.
+- Identify every main use case before selecting footage. Keep all relevant variants, including negative, recovery and permission paths.
+- Verify the visible actions and audible checks together in the final MP4. Report gaps separately from E2E results.
 
 ## Contents
 
 - [Quick Summary](#quick-summary)
 - [Invocation and ownership](#invocation-and-ownership)
 - [1. Resolve scope](#1-resolve-scope)
-- [2. Obtain evidence](#2-obtain-evidence)
+- [2. Verify evidence and record the live app](#2-verify-evidence-and-record-the-live-app)
 - [3. Compose the storyboard](#3-compose-the-storyboard)
 - [4. Export and inspect](#4-export-and-inspect)
 - [5. Completion](#5-completion)
@@ -52,9 +52,9 @@ $e2e-demo pull request <url>
 $e2e-demo "checkout validation" --evidence tmp/e2e/run-123 --to=mp4
 ```
 
-These are skill arguments, not flags accepted by the E2E runner or HTML exporter. Default output is a narrated MP4 under a fresh project-root `tmp/e2e-demo/<run-id>/`. An explicit `--to=gif` requests a silent preview with captions. Keep an explicit output directory under project-root `tmp/` or `temp/`. Use `$demo-guide` only when a presenter runbook is also requested.
+These are skill arguments, not runner or exporter flags. Default output is a narrated MP4 under a fresh project-root `tmp/e2e-demo/<run-id>/`. An explicit `--to=gif` requests a silent, captioned preview of live footage only. Keep an explicit output directory under project-root `tmp/` or `temp/`. Use `$demo-guide` only when a presenter runbook is also requested.
 
-Use this skill for screenshot-based videos. Use `$e2e-test` for test authoring/verification and `$html-export` for an existing HTML animation. Native test recordings require their runner's recording/composition path; do not describe screenshot transitions as captured live actions.
+Use this skill for live app demos. Use `$e2e-test` for test authoring/verification and `$html-export` for an existing HTML animation. For release or report screenshots alone, reuse the verified capture records without requiring a video.
 
 ## 1. Resolve scope
 
@@ -66,23 +66,30 @@ List the main use cases from the scoped stories, acceptance criteria and actual 
 
 Trace each use case to canonical cases and executing tests. Record inclusion reasons and freeze the full relevant case/variant set, including affected regressions. Use the whole suite only when requested. Missing tests or unresolved links remain gaps; do not invent IDs. Require the execution target to match the recorded revision/content; a PR diff alone does not establish the running app's build.
 
-## 2. Obtain evidence
+## 2. Verify evidence and record the live app
 
-Read [the E2E skill](../e2e-test/SKILL.md) when obtaining or validating runner evidence. Reuse an existing run only when its scope, source fingerprint, configured test identity, attempt, results and screenshot files can be verified. Label reused evidence with its original run; do not claim it ran this session.
+Read [the E2E skill](../e2e-test/SKILL.md) when obtaining or validating runner evidence. Reuse an existing run only when its scope, source fingerprint, configured test identity, attempt, results and required artifacts can be verified. Label reused evidence with its original run.
 
 If matching evidence is absent, invoke `$e2e-test --mode=verify` over the fixed case set using the project's runner and capture policy. Use `$workflow-e2e` only when the request also includes writing, updating or fixing tests. Preserve their quality/visual gates. Required capture capability or a matching execution target unavailable → report `ENVIRONMENT-BLOCKED`; do not switch the user's checkout, alter assertions or silently narrow scope to make a demo.
 
-Use the E2E owner's capture manifest and configured state/viewport or opted-in transition capture. Failure-only screenshots do not cover successful cases. Match each image to its case, step, viewport, run/attempt and result. Resolve deduped rows to their real image; retain capped, missing, unread or unsupported captures as gaps. Preserve configured redaction without masking the protected outcome. Review captures through the existing visual-review owner when required.
+Use the E2E owner's capture manifest and configured state/viewport or opted-in transition capture. Failure-only screenshots do not cover successful cases. Match each image to its case, step, viewport, run/attempt and result. Resolve deduped rows to their real image and retain capped, missing, unread or unsupported captures as gaps. Review captures through the existing visual-review owner when required.
+
+**Require continuous screen recording for each interactive path.** Reuse a verified recording only when it shows the full journey at a readable pace. Otherwise record the running app using the project's permitted runner or screen recorder. For a supported Playwright CLI session, read [video recording](../playwright-cli/references/video-recording.md) before starting. Use the actual project tools and check their recording support first.
+
+- Start before the first action. Show the role, starting state and safe sample data. Keep the relevant controls in view as the tester navigates, clicks, types, selects or submits. Follow the app's response through the final check, including any reload, retry or confirmation. Stop and save only after the result is readable.
+- Use the project's native readiness and outcome checks. If automation moves too fast, record a deliberate walkthrough with visible focus or pointer feedback and readable typing. Keep presentation pacing separate from test waits and assertions.
+- Apply capture permissions and redaction throughout, including intermediate frames, audio and logs. Use isolated data and keep credentials out of view. If the runner only captures stills, use a separate live walkthrough **only where permitted**. Match the verified build, case, role and setup, record its own session and observed outcome, and keep it distinct from the test attempt. Never splice attempts or present a replay as the original run.
+- If recording is prohibited, unavailable, incomplete or unsafe, report the affected paths and reason. Keep verified evidence and the script. Return only genuinely recorded chapters as partial work. Never replace missing footage with slides, animated screenshots, mock-ups or invented actions.
 
 ## 3. Compose the storyboard
 
-Read [the storyboard contract](references/storyboard.md) when building the case ledger, narration and recordable HTML. Group cases by user goal and give each main use case a named walkthrough with a timestamp.
+Read [the storyboard contract](references/storyboard.md) when mapping recordings to cases, timing narration and composing the export. Group cases by user goal and give each main use case a named walkthrough with a timestamp.
 
-**Teach the task and demonstrate the manual QC check in the same sequence.** Show the starting screen, role and sample data. Walk through each action in order, naming the control, input and decision. Explain what should happen, where to look and what actually happened. Show the evidence that distinguishes success from failure, including what must stay unchanged after a refusal. Give viewers time to read the result and repeat the check.
+**Talk through the test as it happens.** Name the control, input and decision as they appear. Say what should happen, where to look and what actually happened. Show the evidence that distinguishes success from failure, including what must stay unchanged after a refusal. Give viewers time to read the result and repeat the check.
 
-Keep every case/variant attributable to a chapter and timestamp. An expected rejection is a passing negative case when its assertions pass. Retain failing/skipped/blocked cases in the coverage ledger and label any rendered evidence honestly. Nonvisual cases may use an attributed result card; state that no UI demonstration exists for them.
+Keep every case/variant attributable to a chapter and timestamp. An expected rejection is a passing negative case when its assertions pass. Retain failing/skipped/blocked cases in the coverage ledger and label any rendered evidence honestly. Within a live walkthrough, a nonvisual check may use an attributed result card. If the scope has no interactive paths, return the results and explain why there is no live demo.
 
-Keep product screenshots as the visual authority. Captions, holds and transitions explain observed states; do not invent clicks, cursor coordinates, intermediate UI or unseen outcomes. Put presentation pacing in the storyboard rather than readiness sleeps in tests. Split large scopes into chapter videos with an index; do not sample cases to meet a duration or capture cap.
+Keep the live app visible throughout each action and check. Use captions or highlights to direct attention without covering the result. Split large scopes into chapter videos with an index. Never sample cases to meet a duration or capture cap.
 
 For MP4, read [the voiceover skill](../voiceover/SKILL.md) and [its cue and timing contract](../voiceover/references/manifest-contract.md) before generating speech. Narrate every main use case in the requested language or the user's language by default. Use the owner's local setup, audition, synthesis and mastering steps. If voice is unavailable, report the blocker and retain the storyboard and script as partial work.
 
@@ -94,15 +101,15 @@ Read [the HTML export skill](../html-export/SKILL.md) for setup, trust, supporte
 node .claude/skills/html-export/scripts/export.cjs --to=mp4 tmp/e2e-demo/<run-id>/storyboard.html --audio=tmp/voiceover/<run-id>/voiceover.wav --out=tmp/e2e-demo/<run-id>/video
 ```
 
-Use the matching WAV for each video. For an explicit GIF preview use `--to=gif` and omit `--audio`. Follow the owner's trust policy for untrusted inputs; produce HTML with local verified images and escaped captions. Read exit status and `frames.json` before accepting output; preserve separate test, visual-review, demo-coverage and export verdicts.
+Use the matching WAV for each video. For an explicit GIF preview use `--to=gif` and omit `--audio`. Follow the owner's trust policy. Use verified local clips and escaped captions. Read exit status and `frames.json` before accepting output. Preserve separate test, visual-review, demo-coverage and export verdicts.
 
-Watch and listen to the exported MP4 using available media tools. Check every main use case from setup through outcome against the ledger. Retained frames can verify visuals only. Repair storyboard, narration or export issues within three attempts; E2E failures remain with their owner. If inspection cannot run, label the affected checks `NOT VERIFIABLE` and retain the available artifact.
+Watch and listen to the exported MP4 using available media tools. Check every main use case from setup through outcome against the ledger. Confirm the viewer sees each action and response in motion while hearing the matching explanation. Retained frames alone cannot verify motion or speech. Repair recording, storyboard, narration or export issues within three attempts. E2E failures remain with their owner. If inspection cannot run, label the affected checks `NOT VERIFIABLE` and retain the available artifact.
 
 ## 5. Completion
 
-Reconcile the original use cases and selected identities against executed results, scenes and audible cues. Every case requires an observed result and attributable presentation evidence. Mark the demo partial for zero cases, missing required screenshots, stale or mixed attempts, or omitted cases. A complete MP4 also requires verified narration of every main use case from setup through the manual check. Return partial videos with explicit gaps and original failure/skip statuses.
+Reconcile the original use cases and selected identities against executed results, recorded actions and audible cues. Every case requires an observed result and attributable presentation evidence. Mark the demo partial for zero cases, missing required captures, stale or mixed attempts, omitted cases, missing live actions or unverified narration. A complete MP4 requires a verified narrated live walkthrough of every main use case. Return partial videos with explicit gaps and original failure/skip statuses.
 
-Return video link(s), a timestamped use-case index, `demo-manifest.json`, selected/executed/shown/missing case counts, source/run identity and any coverage or inspection gaps. Label GIF output as a silent preview. Intended hosts: Claude Code and Codex with configured project runners; model/runtime behavioral compatibility is unverified until an actual demo run is inspected.
+Return video link(s), a timestamped use-case index, `demo-manifest.json`, selected/executed/shown/missing case counts, source/run identity and any coverage or inspection gaps. Label GIF output as a silent preview. Intended hosts are Claude Code, Codex and OpenCode with configured project runners. Verify behavior on each host through an inspected demo run.
 
 <!-- SYNC:output-quality-principles:reminder -->
 
@@ -112,14 +119,14 @@ Return video link(s), a timestamped use-case index, `demo-manifest.json`, select
 
 ## Closing Reminders
 
-**IMPORTANT MUST ATTENTION Goal:** Produce a narrated video that teaches viewers how to perform and manually verify every main use case in scope using real E2E screenshots.
+**IMPORTANT MUST ATTENTION Goal:** Produce a **narrated walkthrough of the live app** for every main use case in scope. Let viewers follow a QC tester performing the task and checking the result.
 
-- Resolve scope → verify evidence → storyboard and narrate → export MP4 or GIF preview → inspect playback and reconcile coverage.
-- Preserve all relevant cases and variants. Bind each result and capture to its source and run/attempt.
-- Show and explain each setup, action and check. Verify voice and visuals together and report gaps separately from test results.
+- Record every main path and variant from setup through the check. Slides are optional context only.
+- Bind each clip and result to its source and run or walkthrough session. Report missing footage as a gap.
+- Verify voice and live actions together in the final MP4. Report gaps separately from test results.
 
 | Evasion | Required action |
 | --- | --- |
 | "The video exists, so the demo is complete" | Reconcile every case and inspect the rendered output. |
 | "The intro has voice, so the walkthrough is narrated" | Listen to each main use case and verify the spoken steps and checks against the screens. |
-| "These screenshots look related" | Verify source, case identity and run/attempt before reuse. |
+| "The slides show the start and finish" | Record the intervening actions and the app's response or mark the path missing. |

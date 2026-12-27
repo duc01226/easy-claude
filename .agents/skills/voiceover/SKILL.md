@@ -149,7 +149,7 @@ Every video skill consumes the same `manifest.json` and `voiceover.wav`:
 - **`remotion`** — read cue durations from `manifest.json` in `calculateMetadata` and play per-cue or master audio with `<Audio src={staticFile(...)} />`.
 - **`html-export`** — pass `--audio=tmp/voiceover/<run>/voiceover.wav` to `export.cjs --to=mp4` and drive chapter animations from `manifest.json` timestamps.
 - **`edit-video`** — use `edit-video` for recorded talking-head/screen footage; use `voiceover` when generating narration from a script or replacing a full voiceover track.
-- **`e2e-demo`** — narrate storyboard chapters by passing `voiceover.wav` to the `html-export --to=mp4 --audio=...` step.
+- **`e2e-demo`** — align narration to each recorded live app action and check using the [walkthrough storyboard](../e2e-demo/references/storyboard.md). Pass the matching `voiceover.wav` to `html-export --to=mp4 --audio=...`.
 
 Exact consumer recipes: [references/manifest-contract.md](references/manifest-contract.md).
 
