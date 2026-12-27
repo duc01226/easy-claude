@@ -87,6 +87,44 @@ function canonical(tag) {
 
 const tests = [
     {
+        name: 'TC-RVQ-015 readiness indexes follow query evidence and reliability follows the affected journey',
+        skip: SKIP,
+        fn: () => {
+            const readiness = read(SKILLS, 'production-readiness-review', 'SKILL.md');
+            assert.match(readiness, /Index by query evidence[^\n]*query plans[^\n]*write\/storage cost/);
+            assert.doesNotMatch(readiness, /ALL query filter fields, foreign keys, and sort columns/);
+            assert.match(readiness, /G4[^\n]*affected journeys with reliability targets[^\n]*indicator, target and window[^\n]*decision owner/);
+            assert.match(readiness, /G4[^\n]*no target exists where one is warranted[^\n]*measurement owner[^\n]*N\/A/);
+        }
+    },
+    {
+        name: 'TC-RVQ-016 boundary and cost guidance names conditional reading and preserves compatibility choices',
+        skip: SKIP,
+        fn: () => {
+            const qa = read(REPO_ROOT, '.claude', 'docs', 'system-design-qa.md');
+            const architecture = read(REPO_ROOT, '.claude', 'docs', 'architecture-knowledge.md');
+            assert.match(qa, /When a remote call or message can repeat an effect[^\n]*distributed-systems\.md[^\n]*KB-DIST-3[^\n]*KB-DIST-6/);
+            assert.match(qa, /When a public API or event contract changes[^\n]*architecture-knowledge\.md[^\n]*§10/);
+            assert.match(
+                qa,
+                /When a hosting, topology or material data-movement decision changes operating cost[^\n]*architecture-knowledge\.md[^\n]*§15[^\n]*## Digest[^\n]*microservices-cost\.md[^\n]*when considering a service split/
+            );
+            assert.match(architecture, /plan contract evolution[^\n]*versioning strategy when compatibility requires one/);
+            assert.match(architecture, /publish deprecation and retirement criteria[^\n]*version-usage telemetry where versions coexist/);
+            assert.doesNotMatch(architecture, /version from day one/);
+            assert.match(architecture, /idempotency protection for retryable mutations/);
+            assert.doesNotMatch(architecture, /idempotency keys on all unsafe mutations/);
+            assert.match(
+                read(REPO_ROOT, '.claude', 'knowledge-base', 'distributed-systems.md'),
+                /description: Use when[^\n]*replication[^\n]*timeouts, duplicates, ordering errors or stale data/
+            );
+            assert.match(
+                read(REPO_ROOT, '.claude', 'docs', 'scale-technique-catalog.md'),
+                /Chaos Engineering[^\n]*Controlled failure tests[^\n]*business criticality/
+            );
+        }
+    },
+    {
         name: 'TC-RVQ-001 one list owns the review dimensions and both reviews point to it',
         skip: SKIP,
         fn: () => {

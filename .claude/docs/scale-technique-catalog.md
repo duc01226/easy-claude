@@ -203,7 +203,7 @@ Owning depth: **production-readiness-review**, **`architecture --mode=scalabilit
 | Disaster Recovery        | RPO/RTO targets, business-critical     | T3       | Full DR runbooks for a T0/T1 PoC are premature           |
 | Multi-Region Deployments | Global users, region-failure tolerance | T3       | Multi-region below T3 multiplies cost + consistency bugs |
 | Failover (infra)         | HA availability targets                | T2       | —                                                        |
-| Chaos Engineering        | Mature resilient distributed system    | T3       | Chaos testing an immature/small system just breaks it    |
+| Chaos Engineering        | Mature resilient distributed system    | T3       | Bound production experiments and name abort/recovery owners. Controlled failure tests can be warranted at any scale by business criticality. |
 | Cost Optimization        | Non-trivial cloud spend                | T1       | Premature cost-tuning before product-fit wastes effort   |
 
 ---
