@@ -1,6 +1,6 @@
 # Choose a visual direction
 
-For interface work, use after resolving the audience, job, and design authority. Adopt applicable project tokens, components and composition first. First try composing what already exists. When the brief and project leave style open, keep the palette and typography from the shared [Default visual style](../../shared/default-visual-style.md). For a new need within an existing system, draw only on defaults that fill a verified gap and fit that system. If every choice is covered, carry the existing system into the Design Plan without choosing a catalog style. Respect accessibility requirements and explicit user choices. Surface genuine conflicts.
+For interface work, use after resolving the audience, job, and design authority. Adopt applicable project tokens, components and composition first. First try composing what already exists. Style is open only when the project has neither a design system nor existing UI for this product; an unread design system does not leave it open. A brief pin, or an owner's rebrand, still outranks both. When the brief and project leave style open, keep the palette and typography from the shared [Default visual style](../../shared/default-visual-style.md). For a new need within an existing system, draw only on defaults that fill a verified gap and fit that system. If every choice is covered, carry the existing system into the Design Plan without choosing a catalog style. Respect accessibility requirements and explicit user choices. Surface genuine conflicts.
 
 ## Choose for the job
 

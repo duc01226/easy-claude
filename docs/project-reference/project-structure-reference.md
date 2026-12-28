@@ -103,7 +103,7 @@ Read `docs/project-config.json` → `modules` when selecting a component; module
 | Skills                  | <!-- COUNT:skills -->114<!-- /COUNT -->                                                       | `.claude/skills/*/SKILL.md` | Markdown + YAML frontmatter                                                                         |
 | Agents                  | <!-- COUNT:agents -->25<!-- /COUNT -->                                                        | `.claude/agents/*.md`       | Markdown definitions                                                                                |
 | Workflows               | <!-- COUNT:workflows -->17<!-- /COUNT -->                                                     | `.claude/workflows.json`    | JSON workflow definitions                                                                           |
-| Hook Tests              | 147 suites + 9 `test-*` files                                                                 | `.claude/hooks/tests/`      | CJS/JS test files; `run-all-tests.cjs` discovers suites; inventory checked against filesystem truth |
+| Hook Tests              | 148 suites + 9 `test-*` files                                                                 | `.claude/hooks/tests/`      | CJS/JS test files; `run-all-tests.cjs` discovers suites; inventory checked against filesystem truth |
 | Codex Source Projection | <!-- COUNT:skills -->114<!-- /COUNT --> skills, <!-- COUNT:agents -->25<!-- /COUNT --> agents | `.agents/`, `.codex/`       | Source counts supplied to generated host projections; verify the projections through their owner    |
 
 ## Module Codes
@@ -119,7 +119,7 @@ Read `docs/project-config.json` → `modules` when selecting a component; module
 | CX   | Codex Tooling           | `.claude/scripts/codex/`       | ESM sync, migration, notification and verification tools                                                                  |
 | CM   | Codex Source Projection | `.agents/`, `.codex/`          | Generated Codex-compatible skills, agents, hooks                                                                          |
 | NT   | Notifications           | `.claude/hooks/notifications/` | `notify.cjs` dispatcher + 4 channel providers in `providers/` (desktop, telegram, discord, slack)                         |
-| HT   | Hook Tests              | `.claude/hooks/tests/`         | 147 suite files + 9 top-level `test-*` files; `run-all-tests.cjs` discovers suites                                        |
+| HT   | Hook Tests              | `.claude/hooks/tests/`         | 148 suite files + 9 top-level `test-*` files; `run-all-tests.cjs` discovers suites                                        |
 
 ## Advisory Selection and Workflow Discovery
 
