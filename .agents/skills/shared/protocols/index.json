@@ -407,12 +407,12 @@
       "group": "design",
       "summary": "Design identity gate DD-1 to DD-8: subject, design plan, generic test, restraint",
       "when": "designing, implementing or reviewing a visual surface",
-      "chars": 7459,
+      "chars": 7566,
       "file": ".claude/skills/shared/protocols/design-distinctiveness-gate.md",
       "parts": [
         {
           "file": ".claude/skills/shared/protocols/design-distinctiveness-gate.md",
-          "chars": 7459
+          "chars": 7566
         }
       ]
     },
@@ -1093,26 +1093,26 @@
       "group": "review",
       "summary": "Choose supported review decisions and ask before extending the round budget",
       "when": "running any review or audit skill or mode",
-      "chars": 2913,
+      "chars": 2912,
       "file": ".claude/skills/shared/protocols/review-decision-autonomy.md",
       "parts": [
         {
           "file": ".claude/skills/shared/protocols/review-decision-autonomy.md",
-          "chars": 2913
+          "chars": 2912
         }
       ]
     },
     {
       "tag": "review-policy",
       "group": "review",
-      "summary": "Review-only or a five-round fix loop with explicit extension and fresh post-fix evidence",
+      "summary": "Review-only or a ten-round fix loop with explicit extension and fresh post-fix evidence",
       "when": "deciding round eligibility, blocking findings or review state",
-      "chars": 4750,
+      "chars": 4749,
       "file": ".claude/skills/shared/protocols/review-policy.md",
       "parts": [
         {
           "file": ".claude/skills/shared/protocols/review-policy.md",
-          "chars": 4750
+          "chars": 4749
         }
       ]
     },
@@ -1279,12 +1279,12 @@
       "group": "review",
       "summary": "One consequence-based Critical, High, Medium, Low scale for every finding and gate",
       "when": "classifying a finding or deciding whether a review round passes",
-      "chars": 4303,
+      "chars": 4302,
       "file": ".claude/skills/shared/protocols/severity-rubric.md",
       "parts": [
         {
           "file": ".claude/skills/shared/protocols/severity-rubric.md",
-          "chars": 4303
+          "chars": 4302
         }
       ]
     },
@@ -1685,12 +1685,12 @@
       "group": "design",
       "summary": "Journey-first UX gate UX-1 to UX-11: report journeys, read the design authority, generate, then check every UI/UX gate",
       "when": "generating, specifying, planning, mocking up or reviewing a user-facing surface",
-      "chars": 6005,
+      "chars": 6850,
       "file": ".claude/skills/shared/protocols/ux-journey-gate.md",
       "parts": [
         {
           "file": ".claude/skills/shared/protocols/ux-journey-gate.md",
-          "chars": 6005
+          "chars": 6850
         }
       ]
     },

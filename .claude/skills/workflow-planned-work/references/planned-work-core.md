@@ -35,6 +35,7 @@ Order: `design-spec` → `work-item --mode=review --type=design` → `work-item 
 
 - `design-spec` writes the Journey Report (`UX-1`) and the design-authority record (`UX-2`). The design review converges before any visual direction is drawn, so the drafts inherit reviewed journeys and information priority.
 - `--explore` owns the Step 0 scope gate (3, 2 or 1 drafts, or skip), the direction drafts, the user's recorded pick, the full mock app and the walkthrough (`UX-8`). It reuses the reviewed Journey Report and re-confirms only what changed (`.claude/skills/work-item/references/mode-mockup.md` → Step 2a).
+- **Project style first.** `design-spec` §0 and the mock-up take colour and type from the project in `UX-2` source order (design system, else existing UI). Framework default styles apply only to a product with neither, and a design system that was not read is not absent.
 - **The scope gate and the pick are the user's, in the main session** — never inside a sub-agent and never batched across tasks. A scope answer recorded in the run report is reused, never asked twice; `Mockup: SKIPPED by user` is a valid recorded outcome.
 - **Spec-hub coupling.** `design-spec` records `design_spec:` and the mockup step, which runs after it, records `mockup:` in the governing spec's frontmatter, or the profile's native link — frontmatter only; visual fidelity stays out of the spec (`SYNC:ui-intent-layer`). A native spec with no link carrier keeps the separate design spec and flags the missing relationship; never invent a section.
 - Backend-only work records its stated skip reason for the whole block.
@@ -45,7 +46,7 @@ Every answer a step obtains from the user — the initiative Discovery Interview
 
 ## Findings and loop bounds
 
-Validate findings before fixing; fix in the owning artifact (`refine` for the task, `story` for stories, `spec` for the spec and its cases) and re-run the reviewer that raised the finding. Round 1 exits on zero open findings (LOW deferral); round 2 exits on zero CRITICAL/HIGH/MEDIUM with LOWs recorded as deferred; cap 5 review rounds, and on no progress escalate via `ask user question tool`.
+Validate findings before fixing; fix in the owning artifact (`refine` for the task, `story` for stories, `spec` for the spec and its cases) and re-run the reviewer that raised the finding. Round 1 exits on zero open findings (LOW deferral); round 2 exits on zero CRITICAL/HIGH/MEDIUM with LOWs recorded as deferred; cap 10 review rounds, and on no progress escalate via `ask user question tool`.
 
 ## Close tail
 

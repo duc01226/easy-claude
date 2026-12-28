@@ -1,7 +1,7 @@
 metadata:
   title: Skills Catalog
   description: Auto-generated catalog of all available skills in ClaudeKit Engineer
-  last_updated: '2026-12-27'
+  last_updated: '2026-12-28'
   total_skills: 114
   total_by_status:
     active: 114
@@ -600,7 +600,7 @@ skills:
       path: pr-review/SKILL.md
       description: '[Code Quality] Use when asked for a final or full review of a
         pull request or branch, or to check a branch before marking its PR Ready.
-        Reviews the whole branch against its target, fixes findings in at most five
+        Reviews the whole branch against its target, fixes findings in at most ten
         rounds, then lists the Ready checklist. One commit: commit-review.'
       category: other
       has_scripts: false

@@ -142,7 +142,7 @@ Read `references/mode-review.md` first. Review is diff-scoped; audit is project-
 - `observability-gate` — Logging and monitoring quality: one structured facade, request context, error reference IDs, expected vs unexpected errors, query slow and spam monitoring, metrics and alerts; setting up, auditing or reviewing logging, monitoring, observability or error diagnostics → .claude/skills/shared/protocols/observability-gate.md
 - `evidence-based-reasoning` — Ground every material claim in file:line, config or source evidence, with stated confidence; making any claim, finding or recommendation → .claude/skills/shared/protocols/evidence-based-reasoning.md
 - `review-decision-autonomy` — Choose supported review decisions and ask before extending the round budget; running any review or audit skill or mode → .claude/skills/shared/protocols/review-decision-autonomy.md
-- `review-policy` — Review-only or a five-round fix loop with explicit extension and fresh post-fix evidence; deciding round eligibility, blocking findings or review state → .claude/skills/shared/protocols/review-policy.md
+- `review-policy` — Review-only or a ten-round fix loop with explicit extension and fresh post-fix evidence; deciding round eligibility, blocking findings or review state → .claude/skills/shared/protocols/review-policy.md
 - `severity-rubric` — One consequence-based Critical, High, Medium, Low scale for every finding and gate; classifying a finding or deciding whether a review round passes → .claude/skills/shared/protocols/severity-rubric.md
 
 <!-- PROTOCOL-GUIDES:END -->

@@ -2,7 +2,7 @@
 
 Read on first initialization or when changing runner, orchestration, shared helpers or evidence collection. Reuse a fitting existing harness; migrate only with measured benefit and a retained extension path.
 
-**Authoring boundary:** write/init research, install/pin dependencies and author the owners/cases below, then perform the skill's static review (default five rounds maximum). Do not start the system, seed data or execute tests. The lifecycle and foundation acceptance below describe what the authored command must do **when the user explicitly requests verification**. Mark all runtime evidence NOT RUN until then.
+**Authoring boundary:** write/init research, install/pin dependencies and author the owners/cases below, then perform the skill's static review (default ten rounds maximum). Do not start the system, seed data or execute tests. The lifecycle and foundation acceptance below describe what the authored command must do **when the user explicitly requests verification**. Mark all runtime evidence NOT RUN until then.
 
 Read [Harness Engineering](../../shared/protocols/harness-setup.md) when this harness supplies required project verification. Use a locally runnable workload, evaluator and evidence path with no vendor credentials or usage fees. Match the reference hardware and data envelope to the intended gate. Keep any separately approved external capacity exercise supplemental.
 

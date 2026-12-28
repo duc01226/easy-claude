@@ -1,6 +1,6 @@
 # Default visual style
 
-Use this reference for the shared visual treatment of `ui-design` and `rich-report`. Keep the same palette roles and type family as the layout changes to serve the task. Follow each skill's instructions for when a user or project style governs.
+Use this reference for the shared visual treatment of `ui-design` and `rich-report`. Keep the same palette roles and type family as the layout changes to serve the task. Follow each skill's instructions for when a user or project style governs. For interface work (a UI, mock-up or prototype) this is a fallback: use it only when the project has neither a design system nor existing UI to follow (`UX-2` source order), or for a verified gap inside the project's visual language. A design system you have not read is not a missing one.
 
 | Role | Default | Use |
 | --- | --- | --- |

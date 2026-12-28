@@ -86,13 +86,13 @@ test('TC-HARNESS-006: explicit minimum rounds is honored within the bounded maxi
     assert.equal(clean.minimumMet, false);
     assert.equal(clean.canComplete, false);
     assert.equal(evaluateRound({ round: 2, minRounds: 2 }).canComplete, true);
-    assert.equal(evaluateRound({ round: 5, minRounds: 5 }).canComplete, true);
-    assert.throws(() => evaluateRound({ round: 1, minRounds: 6 }), /minRounds/);
+    assert.equal(evaluateRound({ round: 10, minRounds: 10 }).canComplete, true);
+    assert.throws(() => evaluateRound({ round: 1, minRounds: 11 }), /minRounds/);
 });
 
 test('TC-HARNESS-006: bounded property domain keeps predicate symmetric for all severities', () => {
     // Exhaustive finite domain: each severity × round × gate state is checked.
-    for (const round of [1, 2, 3, 4, 5]) {
+    for (const round of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]) {
         for (const severity of ['CRITICAL', 'HIGH', 'MEDIUM', 'LOW']) {
             const result = blockingFindings(round, [{ id: severity, severity }]);
             assert.equal(result.length > 0, round < 2 || severity !== 'LOW', `${round}/${severity}`);
@@ -103,7 +103,7 @@ test('TC-HARNESS-006: bounded property domain keeps predicate symmetric for all 
     assert.throws(() => evaluateRound({ round: 0 }), /round/);
     assert.throws(() => evaluateRound({ round: 1.5 }), /round/);
     assert.equal(
-        evaluateRound({ round: 6, findings: [{ id: 'h', severity: 'HIGH' }] }).status,
+        evaluateRound({ round: 11, findings: [{ id: 'h', severity: 'HIGH' }] }).status,
         'ESCALATE',
         'a review blocker past the hard cap still escalates'
     );
@@ -118,24 +118,24 @@ test('TC-HARNESS-006: unresolved evidence is a blocking state, never a LOW escap
     assert.equal(evaluateRound({ round: 2, findings: [unresolved] }).canComplete, false);
 });
 
-test('TC-HARNESS-ROUND-CAP-001: every blocker gets a fixed five-round ceiling', () => {
+test('TC-HARNESS-ROUND-CAP-001: every blocker gets a fixed ten-round ceiling', () => {
     for (const severity of ['CRITICAL', 'HIGH', 'MEDIUM', 'NOT VERIFIABLE']) {
-        for (const round of [1, 2, 3, 4, 5]) {
+        for (const round of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]) {
             const result = evaluateRound({ round, findings: [{ id: 'finding', severity }] });
-            assert.equal(result.roundBudget, 5);
+            assert.equal(result.roundBudget, 10);
             assert.equal(result.extensionGranted, false);
             assert.deepEqual(result.extensionFindings, []);
-            assert.equal(result.status, round < 5 ? 'CONTINUE' : 'ESCALATE');
+            assert.equal(result.status, round < 10 ? 'CONTINUE' : 'ESCALATE');
         }
     }
-    for (const round of [1, 2, 3, 4, 5, 6]) assert.equal(grantsExtension(round, [{ id: 'c', severity: 'CRITICAL' }]), false);
+    for (const round of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]) assert.equal(grantsExtension(round, [{ id: 'c', severity: 'CRITICAL' }]), false);
     assert.equal(evaluateRound({ round: 2, hardGates: [{ id: 'security', status: 'FAIL' }] }).status, 'CONTINUE');
-    assert.equal(evaluateRound({ round: 5, hardGates: [{ id: 'security', status: 'FAIL' }] }).status, 'ESCALATE');
-    assert.equal(evaluateRound({ round: 5, findings: [{ id: 'low', severity: 'LOW' }] }).status, 'PASS');
-    assert.equal(evaluateRound({ round: 1, minRounds: 5 }).status, 'CONTINUE');
-    assert.equal(evaluateRound({ round: 5, minRounds: 5 }).status, 'PASS');
-    assert.throws(() => evaluateRound({ round: 1, minRounds: 6 }), /minRounds/);
-    const red = evaluateRound({ round: 6, hardGates: [{ id: 'unit', kind: 'test', status: 'FAIL' }] });
+    assert.equal(evaluateRound({ round: 10, hardGates: [{ id: 'security', status: 'FAIL' }] }).status, 'ESCALATE');
+    assert.equal(evaluateRound({ round: 10, findings: [{ id: 'low', severity: 'LOW' }] }).status, 'PASS');
+    assert.equal(evaluateRound({ round: 1, minRounds: 10 }).status, 'CONTINUE');
+    assert.equal(evaluateRound({ round: 10, minRounds: 10 }).status, 'PASS');
+    assert.throws(() => evaluateRound({ round: 1, minRounds: 11 }), /minRounds/);
+    const red = evaluateRound({ round: 11, hardGates: [{ id: 'unit', kind: 'test', status: 'FAIL' }] });
     assert.equal(red.status, 'ESCALATE');
     assert.equal(red.testLoopContinues, false);
     assert.throws(() => evaluateRound({ round: 2, hardGates: [{ id: 'x', kind: 'flaky', status: 'FAIL' }] }), /kind/);
@@ -244,29 +244,29 @@ test('TC-HARNESS-006: durable transitions are idempotent and preserve interrupti
     assert.equal(getRun(f).acceptedRound, 2);
 });
 
-test('TC-HARNESS-ROUND-CAP-002: durable MEDIUM/evidence runs retain history through round 5 and reject round 6', t => {
+test('TC-HARNESS-ROUND-CAP-002: durable MEDIUM/evidence runs retain history through round 10 and reject round 11', t => {
     for (const severity of ['MEDIUM', 'NOT VERIFIABLE', 'HIGH']) {
         const f = fixture(t);
         startRun({ ...f, now: 5000 });
         recordRound({ ...f, round: 1, findings: [{ id: 'open', severity }], now: 5010 });
         const second = recordRound({ ...f, round: 2, findings: [{ id: 'open', severity }], now: 5020 });
-        assert.equal(second.maxRounds, 5);
+        assert.equal(second.maxRounds, 10);
         assert.equal(second.extension, null);
         assert.equal(second.rounds[1].evaluation.status, 'CONTINUE');
         const changed = invalidateRun({ ...f, targetFingerprint: 'target-b', now: 5030 });
-        assert.equal(changed.maxRounds, 5);
+        assert.equal(changed.maxRounds, 10);
         assert.equal(changed.roundsCompleted, 2);
-        for (const round of [3, 4, 5]) {
+        for (const round of [3, 4, 5, 6, 7, 8, 9, 10]) {
             const state = recordRound({ ...f, targetFingerprint: 'target-b', round, findings: [{ id: 'open', severity }], now: 5040 + round });
-            assert.equal(state.rounds.at(-1).evaluation.status, round < 5 ? 'CONTINUE' : 'ESCALATE');
+            assert.equal(state.rounds.at(-1).evaluation.status, round < 10 ? 'CONTINUE' : 'ESCALATE');
             assert.throws(() => acceptRun({ ...f, targetFingerprint: 'target-b', round }), /not eligible/);
         }
-        assert.throws(() => recordRound({ ...f, targetFingerprint: 'target-b', round: 6, now: 5060 }), /budget exhausted/);
+        assert.throws(() => recordRound({ ...f, targetFingerprint: 'target-b', round: 11, now: 5060 }), /budget exhausted/);
     }
 });
 
-test('TC-HARNESS-ROUND-CAP-003: a repaired target completes on the fifth round and earlier clean targets finish immediately', t => {
-    for (const finalRound of [1, 4, 5]) {
+test('TC-HARNESS-ROUND-CAP-003: a repaired target completes on the tenth round and earlier clean targets finish immediately', t => {
+    for (const finalRound of [1, 9, 10]) {
         const f = fixture(t);
         startRun(f);
         for (let round = 1; round < finalRound; round++) {
@@ -279,8 +279,8 @@ test('TC-HARNESS-ROUND-CAP-003: a repaired target completes on the fifth round a
     startRun(legacy);
     const file = path.join(legacy.storeDir, `${legacy.runId}.json`);
     const state = JSON.parse(fs.readFileSync(file, 'utf8'));
-    state.policyVersion = 7;
-    state.maxRounds = 3;
+    state.policyVersion = 8;
+    state.maxRounds = 5;
     const original = JSON.stringify(state);
     fs.writeFileSync(file, original);
     assert.throws(() => resumeRun(legacy), /invalid review run/);
@@ -291,13 +291,13 @@ test('TC-HARNESS-ROUND-CAP-003: a repaired target completes on the fifth round a
 test('TC-HARNESS-TEST-LOOP-001: failed tests exhaust the same cap and cannot silently continue', t => {
     const f = fixture(t);
     startRun(f);
-    for (let round = 1; round <= 5; round++) {
+    for (let round = 1; round <= 10; round++) {
         const state = recordRound({ ...f, round, hardGates: [{ id: 'suite', kind: 'test', status: 'FAIL' }] });
-        assert.equal(state.rounds.at(-1).evaluation.status, round < 5 ? 'CONTINUE' : 'ESCALATE');
+        assert.equal(state.rounds.at(-1).evaluation.status, round < 10 ? 'CONTINUE' : 'ESCALATE');
         assert.throws(() => acceptRun(f), /not eligible/);
     }
-    assert.throws(() => recordRound({ ...f, round: 6 }), /budget exhausted/);
-    assert.equal(evaluateRound({ round: 6 }).status, 'ESCALATE', 'a clean result cannot fabricate a sixth round');
+    assert.throws(() => recordRound({ ...f, round: 11 }), /budget exhausted/);
+    assert.equal(evaluateRound({ round: 11 }).status, 'ESCALATE', 'a clean result cannot fabricate an eleventh round');
 });
 
 test('TC-HARNESS-006: changed target invalidates evidence without resetting bounded budget', t => {
@@ -402,6 +402,6 @@ test('TC-HARNESS-PORT-014: project root resolves from nested cwd and copied bund
     assert.match(invalid.error, /absolute path/);
 });
 
-assert.equal(MAX_ROUNDS, 5);
-assert.equal(HARD_MAX_ROUNDS, 5);
-assert.equal(POLICY_VERSION, 8);
+assert.equal(MAX_ROUNDS, 10);
+assert.equal(HARD_MAX_ROUNDS, 10);
+assert.equal(POLICY_VERSION, 9);

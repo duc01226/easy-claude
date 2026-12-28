@@ -51,7 +51,7 @@ Every option has a **style** (colour, type, imagery treatment, motif, motion) an
 | A design system or existing UI pins colour and type; the surface is a new page or a multi-view flow | Layout only: style is adopted, each option uses a different layout archetype built from the project's own components, and the current screen is the baseline |
 | Every axis pinned for this surface (the Step 1 exemption), or the owner opts out | Nothing: skip, record the reason in `option-board.md`, and continue as explore Step 1 directs |
 | The owner asks for a new look of an existing product (a rebrand) | Style and layout: explore Step 1 already recorded colour and type `FREE — rebrand` with the owner's words, so the design system's look is not kept; its components, content and journeys stay the baseline, and pins the owner states still hold |
-| A caller passes `--explore=styles` | Style and layout where nothing pins colour and type. Where a design system pins them, the flag alone frees nothing (`VO-1`): explore Step 1 asks the owner once whether this is a rebrand; their yes is the row above, otherwise (or with no question tool) only layout varies |
+| A caller passes `--explore=styles` | Style and layout where nothing pins colour and type. Where a design system or existing UI pins them, the flag alone frees nothing (`VO-1`): explore Step 1 asks the owner once whether this is a rebrand; their yes is the row above, otherwise (or with no question tool) only layout varies |
 | The owner asks to keep the look and change only the layout, or `--explore=layouts` | Layout only, keeping the current look even where nothing is formally pinned |
 
 Record what varies and why in `tmp/design/<run>/option-board.md` (template: `references/explore/gate-files.md`).

@@ -163,7 +163,7 @@ Written at step 10 of `references/explore/workflow.md`, or at step 1 when explor
 - Combination of the chosen draft: <style family + layout archetype (option-board.md) · or, without option discovery: style row · reference URL · persona traits>
 
 ## Exemption (fill when explore was skipped)
-- Reason: <brief pins all three axes | design system pins all three axes for this surface | user opted out>
+- Reason: <brief pins all three axes | design system or existing UI pins all three axes for this surface | user opted out>
 - Evidence (verbatim quote or doc path + section): "<…>"
 
 ## Design Plan tokens

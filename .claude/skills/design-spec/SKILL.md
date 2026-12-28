@@ -107,7 +107,7 @@ All three live under the reference-docs root (default `docs/project-reference`; 
 >
 > - **Evidence first:** when a governing Feature Spec exists, its profile-resolved interaction flows and view inventory (strict-default §6.5 and §6.2) are the primary evidence — read them here (Step 0b reuses the same read), then stories/acceptance criteria, business logic in code, and the existing UI (catalog §3). Tag every claim `SOURCED (<location>)` or `INFERRED (<reason>)`.
 > - **Workflow coverage:** reuse the governing stories and current workflow research, or fill evidence gaps using [Research the user's work](../../../.claude/docs/ux-journey-process.md#research-the-users-work). In §0a record which journey or branch serves each in-scope story, or name the existing flow and its handoff.
-> - **Companion mockup (reuse):** when a `/work-item --mode=mockup` run for the same feature already produced a reviewed Journey Report — `tmp/design/<run>/journey-report.md` (with its `direction-approved.md` and `Design authority read:` record), the Journey Report in its report, or a path the caller supplies — that report is the starting evidence: reuse it, re-confirm only what the source changed since, and surface (never silently re-derive) any journey that disagrees. An approved `direction-approved.md` seeds the §0 Design Plan (colour · type · layout recorded `ADOPTED`, still passing the `DD-3` generic test). With no companion mockup available (standalone run) derive the report and plan as above. When this run's recorded mock-up scope answer is the option board and no design system or brief pins colour and type, mark §0 colour and type `PROPOSED — the explore pick decides` (still a complete, measured direction); the pick then updates §0, §3 and §4 in place (`VO-1`). With no answer recorded yet, any other answer, or no mock-up in the run, write §0 as this spec's own decided direction: a later mock-up in the run treats it as a proposal (its seed or shortlist place) and its pick updates the spec the same way.
+> - **Companion mockup (reuse):** when a `/work-item --mode=mockup` run for the same feature already produced a reviewed Journey Report — `tmp/design/<run>/journey-report.md` (with its `direction-approved.md` and `Design authority read:` record), the Journey Report in its report, or a path the caller supplies — that report is the starting evidence: reuse it, re-confirm only what the source changed since, and surface (never silently re-derive) any journey that disagrees. An approved `direction-approved.md` seeds the §0 Design Plan (colour · type · layout recorded `ADOPTED`, still passing the `DD-3` generic test). With no companion mockup available (standalone run) derive the report and plan as above. When this run's recorded mock-up scope answer is the option board and no design system, existing UI or brief pins colour and type, mark §0 colour and type `PROPOSED — the explore pick decides` (still a complete, measured direction); the pick then updates §0, §3 and §4 in place (`VO-1`). With no answer recorded yet, any other answer, or no mock-up in the run, write §0 as this spec's own decided direction: a later mock-up in the run treats it as a proposal (its seed or shortlist place) and its pick updates the spec the same way.
 > - **Confirm before generating:** an INFERRED primary actor, main job or success outcome is confirmed with the user via `ask user question tool` before any spec section is authored; with no question tool, record it `INFERRED — unconfirmed (no question tool)` in §0a assumptions and continue — never block.
 > - **Depth by spec size (catalog §10):** Quick Spec → actors + 1–2 main journeys with step tables for the view(s) in scope; Full Spec → the full template, 3–5 main journeys; multi-page flow → full template plus the cross-view navigation path. Never zero for a new or reshaped view.
 >
@@ -123,7 +123,7 @@ All three live under the reference-docs root (default `docs/project-reference`; 
 >
 > **Skip ONLY** when no governing Feature Spec exists; author the interaction frame from the source task/story and state which case applies.
 
-> **[BLOCKING] Design-authority read (`UX-2`).** Step 0 + Step 0b, together with reading `design-system/` under the reference-docs root and the project's design principles/guidelines, styling conventions and accepted design ADRs (resolved from `docs/project-config.json` and its reference docs), form the design-authority read. Record it in the spec header as `Design authority read: <paths>` or `N/A — none configured (checked: <paths>)` BEFORE authoring any spec section; adopt house patterns and never invent a token or component the project already defines.
+> **[BLOCKING] Design-authority read (`UX-2`).** Step 0 + Step 0b, together with reading `design-system/` under the reference-docs root and the project's design principles/guidelines, styling conventions and accepted design ADRs (resolved from `docs/project-config.json` and its reference docs), form the design-authority read. Record it in the spec header as `Design authority read: <paths>` with the `UX-2` `role → value (file:line)` lines, or `N/A — none configured (checked: <paths>)`, BEFORE authoring any spec section; adopt house patterns and never invent a token or component the project already defines.
 
 1. **Read source input & route by type**
 
@@ -190,7 +190,7 @@ Read [references/wireframe.md](references/wireframe.md) in full when `--mode=wir
 **Source:** {task/story reference}
 **Date:** {YYMMDD}
 **Status:** Draft | Review | Approved
-**Design authority read (`UX-2`):** {design principles · design-system docs · styling conventions · design ADRs · existing screens read} | `N/A — none configured (checked: {paths})`
+**Design authority read (`UX-2`):** {design principles · design-system docs · styling conventions · design ADRs · existing screens read} · values: {role → value (file:line)} | `N/A — none configured (checked: {paths})`
 
 ## 0a. User Journeys (`UX-1`)
 
@@ -228,9 +228,9 @@ Read [references/wireframe.md](references/wireframe.md) in full when `--mode=wir
 | **Layout**     | {one-sentence concept + alignment: left/centered/justified} | {what the proportions are saying}        |
 | **Principles** | {the ONE memorable element; what stays quiet around it} | {why this is what the user will remember}    |
 
-**Generic test:** {what you REVISED because it read like the default for any comparable screen — or `axes pinned by {brief | design-system doc path}`}
+**Generic test:** {what you REVISED because it read like the default for any comparable screen — or `axes pinned by {brief | design-system doc or existing UI path}`}
 
-> **Adoption shortcut:** where the project has a design system / `interface-system.md` / token files, this section reads `ADOPTED — {doc path}` plus any axis re-decided WITH its reason. Re-deciding a settled axis silently is the incoherence this section prevents.
+> **Adoption shortcut:** where the project has a design system / `interface-system.md` / token files / existing UI code, this section reads `ADOPTED — {doc or UI path}` plus any axis re-decided WITH its reason. Re-deciding a settled axis silently is the incoherence this section prevents.
 
 ## 1. Overview
 

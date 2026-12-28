@@ -9,7 +9,7 @@
 **Summary:**
 
 - **Five steps, and the gates sit at both ends:** intent → domain exploration (4 required outputs) → propose direction (**the proposal IS the design plan — run the generic test on it BEFORE building**) → build → 5 mandate checks before showing anything.
-- **Adoption outranks invention.** Where the project already has a design system or `interface-system.md`, ADOPT it and record the adoption; re-decide an axis only with a stated reason.
+- **Adoption outranks invention.** Where the project already has a design system, `interface-system.md` or existing UI, ADOPT it and record the adoption; re-decide an axis only with a stated reason.
 - **This lane's characteristic failure is the SaaS-card kit (`DD-4` T4) and template chrome (T5)** — identical rounded cards, one radius for every hierarchy level, the same soft grey shadow under each, ALL-CAPS eyebrows, middle-dot meta strings. The tell audit is the 5th mandate check for exactly this reason.
 - **Every choice carries a WHY.** "It's common" is not a reason; a choice that survives swapping the domain was never a choice.
 
@@ -27,7 +27,7 @@
 - Produce 4 domain outputs before proposing any direction
 - **The proposal IS the design plan (`DD-3`)** — color (4–6 named hex values), type (families + roles + scale), layout (prose + ASCII wireframe + alignment), principles. **Run the generic test on it BEFORE building:** work through a similar prompt and see whether you arrive somewhere similar; revise anything that reads like the default for any comparable product and say what you changed
 - Run 5 mandate checks before showing output to user
-- **Where the project already has a design system or `interface-system.md`, ADOPT it and record the adoption** — re-decide an axis only with a stated reason; surface genuine conflicts to the user, never resolve silently
+- **Where the project already has a design system, `interface-system.md` or existing UI, ADOPT it and record the adoption** — re-decide an axis only with a stated reason; surface genuine conflicts to the user, never resolve silently
 - Save reusable patterns to `docs/design-system/interface-system.md` when 2+ uses
 Both live under the reference-docs root (default `docs/project-reference`; a `docsRoots.projectReference.path` entry in `docs/project-config.json` overrides the path):
 
@@ -461,7 +461,7 @@ For more detail on specific topics:
 
 **IMPORTANT MUST ATTENTION** the proposal IS the design plan (`DD-3`) — colour, type, layout, principles, each with a WHY. Run the generic test on it BEFORE building and state what you changed.
 
-**IMPORTANT MUST ATTENTION** ADOPT an existing project design system or `interface-system.md` and record the adoption; re-decide an axis only with a stated reason and surface genuine conflicts to the user — NEVER resolve them silently.
+**IMPORTANT MUST ATTENTION** ADOPT an existing project design system, `interface-system.md` or existing UI and record the adoption; re-decide an axis only with a stated reason and surface genuine conflicts to the user — NEVER resolve them silently.
 
 **IMPORTANT MUST ATTENTION** run the tell audit against `DD-4`, weighting T4 (SaaS-card kit) and T5 (template chrome) — this lane's two most likely defaults. Each match is a question about a free axis, NEVER a verdict.
 

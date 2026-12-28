@@ -384,7 +384,7 @@ Every design output closes with this table, in the response or the artifact. It 
 | Gate | Scope checked | Result | Evidence (location / measurement) |
 | --- | --- | --- | --- |
 | UX-1 Journey Report | {journeys} | PASS | {report section} |
-| UX-2 Design authority read | {paths} | PASS / N/A (none configured) | {paths checked} |
+| UX-2 Design authority read | {paths; role → value (file:line)} | PASS / N/A (none configured) | {paths checked} |
 | UX-3 Screens = journey steps | {views} | PASS / FAIL → fixed | {traceability rows} |
 | UX-4 Important information first | {views} | … | {primary tier per view, first-viewport check} |
 | UX-5 Rules → interaction | {rules} | … | … |

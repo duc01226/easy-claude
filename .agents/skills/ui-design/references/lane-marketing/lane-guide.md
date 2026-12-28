@@ -43,7 +43,7 @@ All three live under the reference-docs root (default `docs/project-reference`; 
 
 > **Styling rules:** Read the configured styling and design-system references first. Follow the project's selected naming method, tokens, variables, and nesting limits; use BEM or SCSS only when the project adopts them.
 
-**Where the project already has a design system, ADOPT it and record the adoption** rather than re-deciding an axis it already settled. A house style IS an intentional identity; re-deciding it per page is exactly the incoherence this lane exists to prevent. Re-decide an axis only with a stated reason, and surface a genuine conflict to the user with both sides — never resolve it silently.
+**Where the project already has a design system or existing UI, ADOPT it and record the adoption** rather than re-deciding an axis it already settled. A house style IS an intentional identity; re-deciding it per page is exactly the incoherence this lane exists to prevent. Re-decide an axis only with a stated reason, and surface a genuine conflict to the user with both sides — never resolve it silently.
 
 ## Contents
 

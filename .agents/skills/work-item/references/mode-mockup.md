@@ -31,7 +31,7 @@
 - **Journey-first, in BLOCKING order (`SYNC:ux-journey-gate`):** (1) analyze and REPORT the main user journeys (`UX-1`, Step 2a) → (2) read the design authority — design principles, design system, existing UI (`UX-2`, Steps 3 + 3b, recorded as `Design authority read:`) → (3) only then generate (Step 4) → walk every main journey + traceability matrix (`UX-8`, Steps 7 + 8). Views are journey steps, flows are main journeys.
 - **Main steps/pipeline (run in order):** locate source (1) → extract UI specs (2) → **[BLOCKING] Journey Report (2a)** → **[BLOCKING] plan the page/view, component, state inventories from the journeys (2b)** → **[BLOCKING] plan demo flows = main journeys into flow-specs + one todo each (2c)** → decomposition boundary (2d) → load design system (3) → **[BLOCKING] inventory existing UI + map connected flows (3b)** → load domain entities (3c) → `--explore` only: scope gate first (Step 0: option board → 3 drafts, 3 drafts, 1 draft or skip), then option research when chosen, N directions (each a different style and layout) and the user's pick or mix (3d) → generate the self-contained multi-view mock app HTML (4) → save (5) → report (6) → **[BLOCKING] fidelity validation (7)** → **[BLOCKING] releasable full-flow + demo-quality + journey-walkthrough gate (8)**. The BLOCKING gates (2a · 2b · 2c · 3b+7 · 8) must NEVER be skipped.
 - Plan first, generate second: report the journeys (Step 2a), derive views (2b) and flows (2c) from them, and create one todo per flow BEFORE generating; sign off with a final Demo-Quality review gate (Step 8) auditing the generated prototype.
-- **`--explore`:** after Steps 2a–3c and before Step 4 — with `Option board → 3 drafts`, first research the top style families and layout archetypes (`SYNC:visual-option-discovery`; layout only when the design system pins colour and type) and give each draft a different style with a different layout — fan out N `ui-ux-designer` direction drafts (N = the Step 0 count) of the primary journey's key views (same journeys and priority tiers, divergent visuals), render them with html-export, open them in the default browser, ask the user to pick with `ask user question tool` when 2–3 drafts exist (your evidence-backed recommendation first; user cannot be asked → AUTO-SELECT the recommended draft with its reason), record the answer or the `Selection:` line, then build the full app in the chosen direction (Step 3d, `references/mockup-explore-directions.md`). Without the flag: one direction.
+- **`--explore`:** after Steps 2a–3c and before Step 4 — with `Option board → 3 drafts`, first research the top style families and layout archetypes (`SYNC:visual-option-discovery`; layout only when the design system or existing UI pins colour and type) and give each draft a different style with a different layout — fan out N `ui-ux-designer` direction drafts (N = the Step 0 count) of the primary journey's key views (same journeys and priority tiers, divergent visuals), render them with html-export, open them in the default browser, ask the user to pick with `ask user question tool` when 2–3 drafts exist (your evidence-backed recommendation first; user cannot be asked → AUTO-SELECT the recommended draft with its reason), record the answer or the `Selection:` line, then build the full app in the chosen direction (Step 3d, `references/mockup-explore-directions.md`). Without the flag: one direction.
 - Output is ONE self-contained HTML mock-up per task plus its design-system page (Step 5b), and the mock-up MUST behave as a small mock app: include every page/view required by the releasable outcome, navigable transitions between them, all required components and states, and all stories as tabs/sections where useful. Inline CSS/JS, no external deps except Google Fonts, saved alongside the task artifact as `{task-filename}-mockup.html`.
 - The mock-up is a **scripted clickable prototype** — each main-story flow clicks through end-to-end ("click X → see Y → move to Z") with guided narration (▶ Play / ⏭ Next / ⏮ Prev / ↺ Reset / ⏏ Exit), an explanation panel, and a visible "⚠ Simulated" banner; interactivity is **scripted/simulated only** (canned transitions, illustrative data) — NEVER real auth, persistence, or backend.
 - Fidelity is the whole point — the mock-up must LOOK like the existing app: load the canonical + matched per-app design-system docs (NEW→canonical, REFACTOR→per-app), read real shared/module components for layout patterns, and populate with real domain entity fields and realistic sample data, never Lorem ipsum.
@@ -120,7 +120,7 @@ Generate visual HTML mockup reports from task and user story artifacts.
 | ----------------- | -------------------------------------------------------------------------------------------------------------- |
 | `--source=<path>` | Source artifact: task, story, feature spec or requirement report. Omitted → auto-detect the most recent task (Step 1)                 |
 | `--explore`       | Before the full build, ask how to explore the design (option board → 3 drafts / 3 drafts / 1 draft / skip — asked at Step 0, FIRST, before any reading; no question tool → one, auto-selected); with option discovery, research the top styles and layouts first and give each draft a different style with a different layout; then generate them of the primary journey's key views, render them, open them in the default browser, and ask the user to pick or mix with a recommended option (Step 3d). Omitted → single direction |
-| `--explore=styles\|layouts` | Forces option discovery and sets what varies: `styles` (each option a different style family and layout archetype) or `layouts` (layout only, built from the project's own components). `styles` frees no pinned colour or type on its own: with a design system, the owner is asked once whether this is a rebrand. Bare `--explore` is auto: what varies follows the design authority (`option-discovery.md` D0) |
+| `--explore=styles\|layouts` | Forces option discovery and sets what varies: `styles` (each option a different style family and layout archetype) or `layouts` (layout only, built from the project's own components). `styles` frees no pinned colour or type on its own: with a design system or existing UI, the owner is asked once whether this is a rebrand. Bare `--explore` is auto: what varies follows the design authority (`option-discovery.md` D0) |
 
 ### Output
 
@@ -234,7 +234,8 @@ Evaluate the shared `isLargeIdea` rule from the owning initiative, spec or task.
 2. Resolve design-system docs and token sources from project config and existing UI. Follow [UI System Context](../../shared/protocols/ui-system-context.md).
     - **Primary:** Read top-level `designSystem` in `docs/project-config.json`: use the configured `docsPath`, `canonicalDoc`, and `tokenFiles` when present, then match the task/app context against `appMappings[]` to select the per-app doc.
     - **Fallback:** glob `design-system/*.md` inside the reference-docs root (default `docs/project-reference`; a `docsRoots.projectReference.path` entry in `docs/project-config.json` overrides the path) → match module name against discovered file names (case-insensitive substring match)
-    - **Fallback authority:** Read the design-system index in that same reference-docs root when it exists and inspect the existing UI. If no design authority is configured or observed, record the paths checked and use the brief and applicable shared guidance.
+    - **Values:** the token files and the real stylesheet or theme own the values; the design doc owns how they apply. Route a large doc by `designSystem.modernUiNote` or the root context's routing table. Print the theme blocks of the route this surface uses into context (a script may extract them). A token the project limits to one tenant, product or shell applies only there.
+    - **Fallback authority:** Read the design-system index in that same reference-docs root when it exists and inspect the existing UI. A missing design doc is not a missing authority: the existing stylesheet, theme and sibling screens govern (`UX-2` source order). If no design authority is configured or observed, record the paths checked and use the brief and applicable shared guidance.
     - **Triage rule (NEW vs REFACTOR):** Use the configured canonical doc for new pages and components. For existing screens, also read the matched per-app doc when available.
 
 3. Extract from design system docs (read enough of the canonical and matched per-app docs to apply the rules):
@@ -271,7 +272,7 @@ The mockup should resemble the project's actual UI, not generic HTML. Discover e
 
 > **Key principle:** Mimic existing system UI. If the project has a table with specific column patterns, use that pattern. If it has card-based layouts, use cards. The mockup should feel like it belongs in the existing application.
 
-6. **Record the design-authority read (`UX-2`)** — before leaving Step 3b, write `Design authority read: <paths read in Steps 3 + 3b>` (or `N/A — none configured (checked: <paths>)`) in the response and carry it into the Step 6 report. A companion design-spec's `Design authority read:` record may seed this list; re-read any path it names that Steps 3 + 3b depend on. No record → Step 3d and Step 4 are BLOCKED.
+6. **Record the design-authority read (`UX-2`)** — before leaving Step 3b, write `Design authority read: <paths read in Steps 3 + 3b>` (or `N/A — none configured (checked: <paths>)`) in the response, followed by each colour and typeface an adopted axis gives the mock-up as `role → value (file:line)` (`UX-2`; a free axis is recorded after the pick, naming the brief or the pick as its source), and carry both into the Step 6 report. Paths alone do not open Step 3d or Step 4. A companion design-spec's `Design authority read:` record may seed this list; re-read any path it names that Steps 3 + 3b depend on. No record → Step 3d and Step 4 are BLOCKED.
 
 ### Step 3c: Load Domain Entity Context
 
@@ -318,7 +319,7 @@ Generate a **single self-contained HTML file** with the following structure:
         <!-- Fonts: the project's own type tokens, else the approved direction's families (Step 3d); never a default family -->
         <link href="https://fonts.googleapis.com/css2?family={Family}:wght@400;600;700&display=swap" rel="stylesheet" />
         <style>
-            /* Design system tokens as CSS variables */
+            /* Tokens copied from the Step 3b role → value table (a free axis takes the picked direction's values), as CSS variables */
             /* Component styles matching the project’s established conventions */
             /* Responsive breakpoints */
             /* Dark/light theme support */
@@ -462,7 +463,7 @@ Mockup generated: {path}
 - Task priority: {priority label} · Rank #{rank}  (or "not yet prioritized")
 - Stories covered: {count}
 - Main journeys (Journey Report, UX-1): {J1…Jn titles + primary actor}
-- Design authority read (UX-2): {paths | N/A — none configured (checked: …)}
+- Design authority read (UX-2): {paths | N/A — none configured (checked: …)} · values: {role → value (file:line | brief | pick)}
 - Direction (--explore): {approved a | b | c | mix — tmp/design/<run>/direction-approved.md | SKIPPED — <reason> | not requested}
 - Demo flows: {count} ({flow titles → J-IDs})
 - Releasable outcome: {actor + observable outcome}
@@ -473,6 +474,7 @@ Mockup generated: {path}
 - States included: {applicable states from Step 2b}
 - Full-flow coverage: PASS | FAIL
 - Fidelity vs existing UI: PASS | FAIL
+- Design source check: {command run} → {exit 0 | exit 4 — each untraced value and the gap it fills | exit 3 NOT VERIFIABLE — reason}
 - Render evidence (Step 7): {per-view PNGs named by report.json files[] | NOT VERIFIABLE — exit code + reason | optional, not run}
 - Spec linked (`mockup:`): {spec path | N/A — reason | not a workflow step}
 - Demo quality: PASS | FAIL
@@ -490,7 +492,10 @@ Open in browser to preview. Click highlighted hotspots or press ▶ Play to walk
 
 > **[BLOCKING] After the HTML is generated, validate it faithfully matches the existing UI inventoried in Step 3b before handing off.** Do NOT report the mockup as done until this validation records a result — a mockup that does not match the current system is not done.
 
-Validate the produced mockup against the inventoried existing UI and record an explicit pass/fail:
+Validate the produced mockup against the inventoried existing UI and record an explicit pass/fail.
+
+**Source check first (required).** Run `node .claude/skills/ui-design/scripts/check-design-tokens.cjs [--source=<existing stylesheet or theme>]... <mockup.html>`; it reads the configured `designSystem` sources and each `--source`. Exit 0: every colour and typeface the check read exists in a project source; it does not read values set from script or utility classes. Exit 4: replace each untraced value with the project's token, or record the verified gap it fills (no project token serves that role); an unexplained value is a FAIL. A value the brief pins, or that the requester's pick holds on an axis recorded FREE, is never replaced: record its source and pass that file as `--source`. On a product that already has a style, an ADOPTED axis, an exemption record or an `AUTO-SELECTED` draft vouches for nothing; an owner's worded rebrand is the exception: pass the selected direction file as `--source` for the axes recorded `FREE — rebrand` and report `AUTO-SELECTED`. Exit 3: `NOT VERIFIABLE`, acceptable only for a product with no design system and no existing UI. It traces values, not roles, so still compare each role and theme below.
+
 
 1. **Design tokens** — colors, typography, spacing match the project design system (Step 3).
 2. **Component patterns** — tables, forms, dialogs, status chips, and navigation reuse the existing component patterns (Step 3b), not generic HTML.
@@ -559,7 +564,7 @@ Before completing:
 - [ ] Navigation map is wired, including entry/back/next/exit/recovery paths
 - [ ] Components required by the flow are rendered with applicable states from the Step 2b inventory
 - [ ] Journey Report (Step 2a, `UX-1`) presented before any design output; inferred primary actor/job/outcome confirmed, or recorded `INFERRED — unconfirmed (no question tool)`
-- [ ] `Design authority read:` recorded (Steps 3 + 3b, `UX-2`) before Step 3d/Step 4 generation
+- [ ] `Design authority read:` recorded with its role → value list (Steps 3 + 3b, `UX-2`) before Step 3d/Step 4 generation
 - [ ] Every main journey's flow (Step 2c) is rendered as a scripted clickable prototype with guided narration
 - [ ] Every view renders its Step 2b information-priority tiers and applicable primary actions (`UX-4`, `UI-1.1`, `AD-1`); business rules shown as prevention, states and recovery (`UX-5`)
 - [ ] `UX-8` journey walkthrough + traceability matrix recorded (Step 8) — no unserved step, no orphan element
@@ -593,8 +598,8 @@ Before completing:
 | Very large task (10+ stories)      | Group stories into categories, use collapsible sections |
 | Spec source with no UI intent layer and no UI stories | Treat as backend-only: skip mockup, inform user; suggest `$spec` to add the UI intent layer when a UI is expected |
 | Primary actor, main job or success outcome only INFERRED | Confirm with the user at Step 2a before Step 2b; no question tool → record `INFERRED — unconfirmed (no question tool)` as an assumption and continue — never generate on a silently assumed journey |
-| `--explore` and the design system pins colour and type only | Options vary layout only: archetypes for the page type built from the project's tokens and components, the existing screen as the baseline; drafts reuse them only |
-| `--explore` but the design system pins colour, type AND layout | Record all three `ADOPTED`, write the exemption in `direction-approved.md`, log `Explore: SKIPPED — <reason>`, build single-direction |
+| `--explore` and the design system or existing UI pins colour and type only | Options vary layout only: archetypes for the page type built from the project's tokens and components, the existing screen as the baseline; drafts reuse them only |
+| `--explore` but the design system or existing UI pins colour, type AND layout | Record all three `ADOPTED`, write the exemption in `direction-approved.md`, log `Explore: SKIPPED — <reason>`, build single-direction |
 | `--explore` renders exit 3 / 1 / 2 | Present the drafts' HTML paths marked `NOT VERIFIABLE`; still open/ask for the pick; never install dependencies |
 
 ---
@@ -635,7 +640,7 @@ Before completing:
 
 > **[BLOCKING] Design distinctiveness gate (`DD-1`–`DD-8`) — binds on ANY task that designs, plans, mocks up, implements, or reviews a user-facing visual surface.** Deep catalog: `.claude/docs/design-knowledge.md`. Cite findings as `DD-<clause>` + `file:line`.
 >
-> **Precedence (resolve in this order, never silently):** the **brief's own stated visual direction WINS outright** — including when it asks for one of the `DD-4` tells. A stated direction is a pin (explicit tokens or hex values, named fonts, a stated "must use") or the owner's pick among the options (`VO-1`, `VO-7` of `SYNC:visual-option-discovery`); adjectives and moods alone are a target feel to explore, not a stated direction. Then the **project's design-system / SCSS / frontend-pattern docs and accepted ADRs** — a house style IS an intentional identity; re-deciding it per feature is incoherence. Then these clauses. A genuine conflict is SURFACED to the user with both sides, NEVER resolved silently.
+> **Precedence (resolve in this order, never silently):** the **brief's own stated visual direction WINS outright** — including when it asks for one of the `DD-4` tells. A stated direction is a pin (explicit tokens or hex values, named fonts, a stated "must use") or the owner's pick among the options (`VO-1`, `VO-7` of `SYNC:visual-option-discovery`); adjectives and moods alone are a target feel to explore, not a stated direction. Then the **project's design-system / SCSS / frontend-pattern docs and accepted ADRs**, together with the **product's existing UI** (`UX-2`: the live theme owns a value, the doc how it applies) — a house style IS an intentional identity; re-deciding it per feature is incoherence. Then these clauses. A genuine conflict is SURFACED to the user with both sides, NEVER resolved silently.
 >
 > **Relationship to `UI-1.1`–`UI-9.4`:** the 40 clauses ask _"is this usable, accessible, consistent?"_ (a measurable floor); this gate asks _"is this THIS product's interface, or the one any generator would emit for any brief?"_. BOTH bind; where they touch (type scale, colour, motion timing) the clause sets the floor and this gate picks the value.
 >
@@ -810,7 +815,7 @@ Before completing:
 >
 > - `UX-1` **Journey Report first.** Frame (problem · business goal · success signal · constraints) · actors (context, expertise, frequency) with job statements · 3–5 main journeys ranked by frequency × value × risk × first-use · per journey a step table (intent · decision · information needed · business rule · response · failure → recovery) · derived requirements · assumptions. Evidence from spec, stories, business logic, existing UI — each claim `SOURCED (location)` or `INFERRED`; CONFIRM an inferred primary actor, main job or success outcome with the user; no question tool → record it as `INFERRED — unconfirmed (no question tool)` in the assumptions and hand-off and continue — never block.
 >   For new or changed workflows, reuse or research the user's work (catalog §3) before ranking journeys. Record where each in-scope story is served, including secondary paths, exceptions and handoffs. Keep evidence gaps visible.
-> - `UX-2` **Design authority read before generating.** Project design principles, design system (tokens, components, patterns), styling conventions, design ADRs, existing related UI — record `Design authority read: <paths>` or `N/A — none configured (checked: <paths>)`. Adopt house patterns; never invent what the project defines.
+> - `UX-2` **Design authority read before generating.** Project design principles, design system (tokens, components, patterns), styling conventions, design ADRs, existing related UI. Source order: (1) the design system the project config or reference docs name; (2) the product's existing UI code (token files, global stylesheet or theme, shared components, sibling screens), which governs even with no design doc; (3) only when neither exists, the brief and framework default styles. A brief pin, or an owner's rebrand, outranks all three. **Read means the values reached this context:** a file held in a script variable, listed, searched for headings or shown as a filtered line is unread; route a large design doc by the project's own index. **Owner of a value:** the live token file or stylesheet owns each value and the design doc owns how it applies; report drift, unless a design doc or ADR declares a migration target. Record `Design authority read: <paths>` plus each colour and typeface the surface uses as `role → value (file:line)` for its route and theme, or `N/A — none configured (checked: <paths>)`. Adopt house patterns; never invent what the project defines.
 > - `UX-3` **Screens are journey steps.** Every view hosts ≥1 step and names its primary task; every main-journey step lands on a view; container fits the task (dialog only for short focused tasks).
 > - `UX-4` **Important information first.** Per view, rank items by need-at-the-decision × frequency × cost-of-missing → Primary (the first read and first viewport: one focal point, ONE primary action = the journey's next step) · Secondary (visible, subdued) · On demand (progressive disclosure, always reachable) · Not here (owning view named). Front-load labels and headings so a scan of the first words finds the answer; never hide a high-cost-of-missing item on demand. Hierarchy implements the rank.
 > - `UX-5` **Business rules become interaction.** Prevent before reporting: constraints, defaults, conditional visibility, permission-aware and state-driven actions, undo over confirm, confirm only the irreversible, async feedback; each step's failure and recovery path and each view's empty/loading/error states designed.
