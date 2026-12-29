@@ -92,7 +92,7 @@ function fixture(paths = ['screen/form'], provider = 'opaque') {
     });
     ctx.impact = sign(body('impact', 'impact', { reviewed: true, reason: 'all consumers traced' }));
     ctx.make = (gate, data = {}) => {
-        const cases = (manifest[gate] || []).map(id => ({
+        const cases = (ctx.manifest[gate] || []).map(id => ({
             id,
             status: 'PASS',
             assertions: 1,
@@ -817,4 +817,112 @@ tests.push({
             fs.rmSync(root, { recursive: true, force: true });
         }
     }
+});
+
+function twelve() {
+    const c = fixture();
+    c.policy.version = 2;
+    for (const id of ['docs', 'spec', 'context']) c.policy.issuers.push({ ...c.policy.issuers[0], id, roles: [id] });
+    for (const rule of c.policy.mappings) Object.assign(rule, { affected: ['caller'], local: ['build'] });
+    c.manifest = manifestFor(c.policy, c.candidate);
+    rescope(c, {}, { issuer: 'app' });
+    for (const gate of ['docs', 'spec', 'context', 'affected', 'local']) c.make(gate, { change: 'verified' });
+    return c;
+}
+test(28, 'twelve decisions cover all signed assessments and project lanes without silently changing v1', () => {
+    const c = twelve();
+    assert.equal(evaluate(fixture()).results.length, 6);
+    const report = evaluate(c);
+    assert.equal(report.decision, 'ALLOW');
+    assert.deepEqual(
+        report.results.map(r => r.gate),
+        ['review', 'security', 'performance', 'impact', 'docs', 'spec', 'context', 'business', 'ui', 'tests', 'affected', 'local']
+    );
+    for (const id of ['docs', 'context', 'spec', 'local', 'affected']) {
+        const saved = c.records[id];
+        delete c.records[id];
+        assert.equal(evaluate(c).decision, 'PENDING');
+        c.records[id] = saved;
+    }
+    c.make('spec', { change: 'verified', checked: ['behavior', 'tests'] });
+    assert.equal(row(c, 'spec').observed, 'UNVERIFIED');
+    c.make('docs', { change: 'unchanged' });
+    assert.equal(row(c, 'docs').observed, 'UNVERIFIED');
+    c.make('local', { cases: [], count: 0 });
+    assert.equal(row(c, 'local').observed, 'UNVERIFIED');
+    c.make('affected', { status: 'FAILED' });
+    assert.equal(evaluate(c).decision, 'BLOCK');
+    c.waive('affected');
+    assert.equal(evaluate(c).decision, 'BLOCK');
+    delete c.policy.mappings[1].affected;
+    assert.equal(manifestFor(c.policy, c.candidate).complete, false);
+});
+test(29, 'managed advisory dispatch respects project lane barriers and never publishes', () => {
+    const c = twelve();
+    c.policy.mode = 'observe';
+    const a = recording(c);
+    for (const gate of ['docs', 'spec', 'context']) c.make(gate, { change: 'verified' });
+    for (const gate of ['docs', 'business', 'affected', 'tests', 'local']) delete c.records[gate];
+    const run = () => coordinate('run', a).launched;
+    assert.deepEqual(run(), ['docs-manager']);
+    c.make('docs', { change: 'updated' });
+    assert.deepEqual(run(), ['integration-test']);
+    c.make('business');
+    assert.deepEqual(run(), ['test', 'test']);
+    c.make('tests');
+    c.make('affected', { status: 'RUNNING' });
+    assert.deepEqual(run(), []);
+    c.make('affected');
+    assert.deepEqual(run(), ['local']);
+    c.make('local');
+    assert.equal(coordinate('manage', a).advisory, true);
+    assert.equal(a.mutations, 0);
+});
+test(30, 'trusted service records eleven signed results plus independent impact and enforces native policy', root => {
+    const { service } = require('../../lib/pr-validation/service.cjs');
+    const c = twelve();
+    c.policy.exceptions.push('docs');
+    const a = recording(c);
+    Object.assign(a, { root, resolve: () => ({ ...c, epoch: 'v2' }), impact: () => c.impact });
+    const call = (operation, envelope) => service(a, { operation, action: c.action, envelope });
+    assert.equal(call('plan').gates.length, 11);
+    for (const id of ['docs', 'spec', 'context']) c.make(id, { change: 'verified' });
+    for (const record of Object.values(c.records)) {
+        const envelope = sign({ ...record.body, at: ['docs', 'local'].includes(record.body.gate) ? 90 : 100, generation: call('plan').generation });
+        if (record.inspection) envelope.inspection = sign({ ...record.inspection.body, at: 100, execution: digest(envelope.body) });
+        assert.equal(call('record', envelope).decision, 'RECORDED');
+    }
+    assert.equal(call('check').decision, 'ALLOW');
+    c.native = false;
+    assert.equal(call('manage').decision, 'BLOCK');
+    c.native = true;
+    c.now = 590;
+    c.impact = sign({ ...c.impact.body, at: 590 });
+    let prompts = 0;
+    a.approve = () => prompts++;
+    assert.equal(service(a, { operation: 'request-bypass', gate: 'docs', action: c.action }).decision, 'BLOCK');
+    assert.equal(prompts, 0);
+    const launches = [];
+    a.launch = job => launches.push([job.producer, job.gate]);
+    assert.equal(call('run').decision, 'PENDING');
+    assert.deepEqual(launches, [['refresh', 'docs']]);
+
+    const replaceRecord = (id, status) => {
+        const body = c.records[id].body;
+        const old = journal(root, c.candidate).read().records[id];
+        const updated = sign({ ...body, at: 590, generation: call('plan').generation, supersedes: digest(old), status });
+        assert.equal(call('record', updated).decision, 'RECORDED');
+    };
+    replaceRecord('affected', 'RUNNING');
+    replaceRecord('docs', 'PASS');
+    assert.deepEqual(call('run').launched, []);
+    replaceRecord('affected', 'PASS');
+    assert.deepEqual(call('run').launched, ['refresh']);
+    assert.deepEqual(launches, [
+        ['refresh', 'docs'],
+        ['refresh', 'local']
+    ]);
+    replaceRecord('local', 'PASS');
+    assert.equal(call('check').decision, 'ALLOW');
+    assert.equal(a.mutations, 0);
 });

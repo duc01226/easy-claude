@@ -253,7 +253,7 @@ Tests: `node .claude/hooks/tests/run-all-tests.cjs --filter=doc-impact-map`
 
 ## pr-validation.cjs
 
-Read [automatic validation](../skills/pull-request/references/automatic-validation.md) when coordinating a PR. Run `node .claude/scripts/pr-validation.cjs plan <base-ref>` from the repository root. The host invokes the returned checks. Use `next` and `check` with the same ref and the JSON result array on stdin. Node integrations can use `run(capture, dispatch)` with a synchronous candidate reader and an asynchronous agent dispatcher. Resolve a worker only after its work ends, including cleanup. The dispatcher owns resource locks and timeouts. No shell commands are loaded from reports.
+Read [automatic validation](../skills/pull-request/references/automatic-validation.md) when coordinating a PR. Run `node .claude/scripts/pr-validation.cjs plan <base-ref>` from the repository root. The host invokes the returned checks. Use `next` and `check` with the same ref and the JSON result array on stdin. Node integrations can use `run(capture, dispatch)` with a synchronous candidate reader and an asynchronous agent dispatcher. Resolve a worker only after its work ends, including cleanup. The dispatcher owns resource locks and timeouts. No shell commands are loaded from reports. The exported immutable `waves` define the twelve IDs. A map of handlers can replace the dispatcher. `check(snapshot, rows, bypass)` validates measured timings and the exact exception list. CLI publication also checks the committed scope. Read the automatic validation reference above for migration from untimed reports.
 
 ## docs-staleness-check.cjs
 

@@ -1,6 +1,6 @@
 <!-- Last scanned: 2026-12-03 -->
 
-Read [proposal validation](../../.claude/docs/configuration/pr-validation.md) for automatic PR checks, reuse guidance, parallel scheduling and optional provider enforcement.
+Read [proposal validation](../../.claude/docs/configuration/pr-validation.md) for automatic PR checks, reuse guidance, native runner adapters, measured parallelism, named exceptions and optional twelve-decision provider enforcement.
 
 # Documentation Index Reference
 

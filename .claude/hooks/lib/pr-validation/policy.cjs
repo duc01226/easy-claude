@@ -3,6 +3,14 @@
 const { createHash, verify } = require('node:crypto');
 const { MAX_ROUNDS } = require('../../../scripts/lib/review-policy.cjs');
 const gates = Object.freeze(['review', 'security', 'performance', 'tests', 'business', 'ui']);
+// V1 keeps its original scope and producer roster. Impact is always supplied independently.
+const waves = Object.freeze(
+    [['review', 'security', 'performance', 'impact', 'docs', 'spec', 'context'], ['business', 'ui'], ['tests', 'affected'], ['local']].map(group =>
+        Object.freeze(group)
+    )
+);
+const recordGates = Object.freeze(waves.flat().filter(id => id !== 'impact'));
+const recordsFor = policy => (policy.version === 2 ? recordGates : gates);
 const actions = ['create', 'ready', 'merge', 'propose', 'update'];
 const nonempty = x => typeof x === 'string' && x.trim().length > 0 && x.length <= 4096;
 function requireProof(ok) {
@@ -26,7 +34,9 @@ const digest = x => createHash('sha256').update(canonical(x)).digest('hex');
 const hashBytes = bytes => createHash('sha256').update(bytes).digest('hex');
 function scopeOf(policy, candidate, manifest) {
     requireProof(
-        policy.version === 1 &&
+        [1, 2].includes(policy.version) &&
+            (policy.version !== 2 ||
+                (manifest.version === 2 && ['affected', 'local'].every(id => Array.isArray(manifest[id]) && manifest[id].every(nonempty)))) &&
             ['enforce', 'observe'].includes(policy.mode) &&
             nonempty(policy.repository) &&
             policy.repository === candidate.repository &&
@@ -46,7 +56,7 @@ function scopeOf(policy, candidate, manifest) {
             (policy.limit ?? MAX_ROUNDS) > 0 &&
             (policy.limit ?? MAX_ROUNDS) <= MAX_ROUNDS &&
             Array.isArray(policy.exceptions) &&
-            policy.exceptions.every(g => gates.includes(g)) &&
+            policy.exceptions.every(g => recordsFor(policy).includes(g)) &&
             Array.isArray(policy.issuers) &&
             policy.issuers.length > 0 &&
             policy.issuers.every(k => nonempty(k.id) && nonempty(k.key) && Array.isArray(k.roles) && k.roles.length > 0 && k.roles.every(nonempty))
@@ -73,9 +83,10 @@ function authenticate(ctx, envelope, role) {
 function challenge(ctx, row) {
     return { scope: ctx.scope, gate: row.gate, outcome: row.observed, evidence: row.evidence, findings: row.findings };
 }
+const canRequestException = observed => ['MISSING', 'FAILED', 'UNVERIFIED'].includes(observed);
 function disposition(ctx, row, approval) {
     if (['PASS', 'NOT_APPLICABLE'].includes(row.observed)) return 'SATISFIED';
-    if (!approval || !['MISSING', 'FAILED', 'UNVERIFIED'].includes(row.observed)) return 'DUE';
+    if (!approval || !canRequestException(row.observed)) return 'DUE';
     const a = authenticate(ctx, approval, 'approver');
     requireProof(
         a.gate === row.gate &&
@@ -106,9 +117,13 @@ function evaluate(ctx) {
     const impact = authenticate(ctx, ctx.impact, 'impact');
     requireProof(impact.gate === 'impact' && impact.reviewed === true && nonempty(impact.reason));
     const { assess } = require('./evidence.cjs');
-    const results = gates.map(gate => {
+    const results = (policy.version === 2 ? waves.flat() : gates).map(gate => {
+        if (gate === 'impact') return { gate, observed: 'PASS', disposition: 'SATISFIED', evidence: digest(impact), findings: [], next: 'none' };
         const record = records[gate];
-        const observed = assess(ctx, gate, record);
+        // An expired journal entry is never proof, even for a now optional lane.
+        // Keep it due in the normal scheduler so refresh cannot jump barriers.
+        const stale = policy.version === 2 && record && ctx.now - record.body.at >= policy.maxAge;
+        const observed = stale ? 'STALE' : assess(ctx, gate, record);
         const row = {
             gate,
             observed,
@@ -121,6 +136,32 @@ function evaluate(ctx) {
     });
     const due = results.filter(r => r.disposition === 'DUE');
     const decision = ctx.native !== true || due.some(r => r.observed === 'FAILED') ? 'BLOCK' : due.length ? 'PENDING' : 'ALLOW';
-    return { version: 1, scope: ctx.scope, impact: digest(impact), generation: ctx.generation, action, decision, results, independent: ctx.native === true };
+    return {
+        version: policy.version,
+        scope: ctx.scope,
+        impact: digest(impact),
+        generation: ctx.generation,
+        action,
+        decision,
+        results,
+        independent: ctx.native === true
+    };
 }
-module.exports = { MAX_ROUNDS, gates, actions, nonempty, requireProof, canonical, digest, hashBytes, scopeOf, authenticate, challenge, evaluate };
+module.exports = {
+    MAX_ROUNDS,
+    gates,
+    waves,
+    recordGates,
+    recordsFor,
+    actions,
+    nonempty,
+    requireProof,
+    canonical,
+    digest,
+    hashBytes,
+    scopeOf,
+    authenticate,
+    challenge,
+    canRequestException,
+    evaluate
+};

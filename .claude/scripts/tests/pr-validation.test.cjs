@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
 const { execFileSync, spawnSync } = require('node:child_process');
-const { next, run } = require('../pr-validation.cjs');
+const { next, run, check, waves } = require('../pr-validation.cjs');
 const { fixtureEnvironment, fixtureGitEnvironment } = require('../../hooks/tests/lib/git-fixture.cjs');
 const snapshot = { scope: 's' };
 const parallel = ['review', 'security', 'performance', 'impact', 'docs', 'spec', 'context'];
@@ -156,8 +156,8 @@ test('TC-PRD-006 CLI needs no config, checks staged and committed trees and inva
     t.after(() => fs.rmSync(cwd, { force: true, recursive: true }));
     const env = fixtureEnvironment(cwd);
     const git = (...args) => execFileSync('git', args, { cwd, env: fixtureGitEnvironment(cwd, env), stdio: 'pipe' });
-    const cli = (action, input = []) =>
-        spawnSync(process.execPath, [require.resolve('../pr-validation.cjs'), action, 'base'], {
+    const cli = (action, input = [], ...flags) =>
+        spawnSync(process.execPath, [require.resolve('../pr-validation.cjs'), action, 'base', ...flags], {
             cwd,
             env,
             input: typeof input === 'string' ? input : JSON.stringify(input),
@@ -175,7 +175,7 @@ test('TC-PRD-006 CLI needs no config, checks staged and committed trees and inva
     assert.equal(plan.status, 0, plan.stderr);
     const { scope, dispatch } = JSON.parse(plan.stdout);
     assert.deepEqual(dispatch, parallel);
-    const evidence = rows().map(r => ({ ...r, scope }));
+    const evidence = timed().map(r => ({ ...r, scope }));
     assert.equal(cli('next', '{').status, 1);
     assert.equal(cli('next', ' '.repeat(262145) + '[]').status, 1);
     assert.deepEqual(JSON.parse(cli('next', evidence.slice(0, -3)).stdout).dispatch, ['tests', 'affected']);
@@ -183,6 +183,19 @@ test('TC-PRD-006 CLI needs no config, checks staged and committed trees and inva
     git('commit', '-m', 'feature');
     assert.equal(cli('check', evidence.slice(0, -1)).status, 2);
     assert.equal(cli('check', evidence).status, 0);
+    assert.equal(
+        cli(
+            'check',
+            rows().map(r => ({ ...r, scope }))
+        ).status,
+        1
+    );
+    const waived = evidence.map(row =>
+        row.id === 'local' ? { ...row, status: 'BYPASSED', authorization: 'user decision 2', reason: 'approved remote coverage' } : row
+    );
+    assert.equal(cli('check', waived).status, 1);
+    assert.equal(cli('check', waived, '--bypass=tests').status, 1);
+    assert.equal(cli('check', waived, '--bypass=local').status, 0);
     fs.writeFileSync(path.join(cwd, 'feature'), 'different');
     git('add', 'feature');
     assert.equal(cli('check', evidence).status, 1);
@@ -198,4 +211,44 @@ test('TC-PRD-006 CLI needs no config, checks staged and committed trees and inva
     const tip = git('commit-tree', 'base^{tree}', '-p', 'base', '-m', 'advance').toString().trim();
     git('update-ref', 'refs/heads/base', tip);
     assert.equal(cli('check', evidence).status, 1);
+});
+
+function timed() {
+    return waves.flatMap((wave, i) => wave.map(id => proof(id, { started: 100 + i * 10, finished: 105 + i * 10 })));
+}
+test('TC-PRD-007 publication distinguishes simultaneous, explained serial and out-of-order work', () => {
+    const data = timed();
+    assert.deepEqual(
+        check(snapshot, data).execution.map(w => w.peak),
+        [7, 2, 2, 1]
+    );
+    assert.deepEqual(next(snapshot, rows().slice(0, 9)).dispatch, ['tests', 'affected']);
+    const affected = data.find(r => r.id === 'affected');
+    affected.started = 126;
+    affected.finished = 128;
+    assert.throws(() => check(snapshot, data), /serialized/);
+    affected.serialReason = 'shared runner lock';
+    assert.deepEqual(check(snapshot, data).execution[2].serialized, ['affected']);
+    affected.finished = 131;
+    assert.throws(() => check(snapshot, data), /overlapping/);
+    assert.throws(() => check(snapshot, timed(), ['local']), /bypass/);
+    assert.throws(() => check(snapshot, rows()), /timing/);
+});
+test('TC-PRD-008 native handlers measure concurrency, respect runner admission and refuse missing work', async () => {
+    const handlers = Object.fromEntries(rows().map(row => [row.id, async () => row]));
+    const capture = () => snapshot;
+    const result = await run(capture, handlers, [], { testConcurrency: 1, serialReason: 'single database' });
+    assert.deepEqual(
+        result.execution.map(w => w.peak),
+        [7, 2, 1, 1]
+    );
+    assert.deepEqual(result.execution[2].serialized, ['affected']);
+    assert.equal(result.authority, 'local');
+    await assert.rejects(run(capture, handlers, [], { concurrency: 1 }), /runner limit/);
+    await assert.rejects(
+        run(capture, { ...handlers, review: async () => proof('review', { status: 'BYPASSED', authorization: 'message', reason: 'requested' }) }),
+        /Unacknowledged/
+    );
+    delete handlers.docs;
+    await assert.rejects(run(capture, handlers), /Missing validation handler/);
 });
