@@ -251,6 +251,10 @@ its own line only — never doc-wide — so later rot in the same file still fai
 Tests: `node .claude/hooks/tests/run-all-tests.cjs --filter=doc-impact-map`
 `node .claude/hooks/tests/run-all-tests.cjs --filter=reference-doc-freshness`
 
+## pr-validation.cjs
+
+Read [automatic validation](../skills/pull-request/references/automatic-validation.md) when coordinating a PR. Run `node .claude/scripts/pr-validation.cjs plan <base-ref>` from the repository root. The host invokes the returned checks. Use `next` and `check` with the same ref and the JSON result array on stdin. Node integrations can use `run(capture, dispatch)` with a synchronous candidate reader and an asynchronous agent dispatcher. Resolve a worker only after its work ends, including cleanup. The dispatcher owns resource locks and timeouts. No shell commands are loaded from reports.
+
 ## docs-staleness-check.cjs
 
 The pull-request docs gate built on `doc-impact-map.cjs`: it maps a pull request's changes (the branch since

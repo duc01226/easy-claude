@@ -20,6 +20,8 @@ The root package is private repository development tooling with Node `>=18.0.0`;
 
 Read `.claude/docs/framework-portability.md` when changing portable framework code or a host mirror; it defines the copy/verification boundary. Read `.claude/skills/sync-codex/SKILL.md` when canonical source edits require Codex regeneration; the standalone runner owns its stage roster (`.claude/skills/sync-codex/scripts/run-codex-sync.mjs:3–16`). OpenCode has its own owner at `.claude/skills/sync-opencode/SKILL.md`; on a full run the Codex runner delegates when `.opencode/` and its runner exist — the OpenCode writers (`--sync-only`) before its first verify stage, the OpenCode gates (`--verify-only`) after the roster passes (`run-codex-sync.mjs:427–548`).
 
+Read [.claude/skills/pull-request/references/automatic-validation.md](../../.claude/skills/pull-request/references/automatic-validation.md) when changing PR scheduling. Reuse `.claude/scripts/pr-validation.cjs` for local coordination and the branch snapshot in `.claude/hooks/lib/review-receipt.cjs` for candidate identity. The optional provider decision remains in `.claude/hooks/lib/pr-validation/policy.cjs`.
+
 ## Applications & Entry Points
 
 | Entry point                                                            | Read/use when                                                                                                                                                                         | Evidence                                                                                                                                                                                                                                                      |

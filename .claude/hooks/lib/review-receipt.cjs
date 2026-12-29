@@ -561,7 +561,7 @@ function captureReviewTarget(options = {}) {
             if (!/^[a-f0-9]{40,64}$/.test(mergeBase))
                 throw Object.assign(new Error(`No merge-base between HEAD and ${descriptor.base}`), { code: 'NO_MERGE_BASE' });
             baseTree = treeId(run(['rev-parse', `${mergeBase}^{tree}`]), 'branch baseTree');
-            descriptor = { ...descriptor, mergeBase };
+            descriptor = { ...descriptor, mergeBase, baseCommit };
         }
         if (descriptor?.amend) {
             // An amend replaces HEAD, so the commit it produces is reviewed against HEAD's parent —

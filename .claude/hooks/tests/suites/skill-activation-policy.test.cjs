@@ -211,6 +211,8 @@ module.exports = {
                                 /skip only when the affected tests already passed this session for unchanged content or the change is really small/
                             );
                             assert.match(context, /otherwise run scoped tests and fix failures until all pass/);
+                            assert.match(context, /parallel targeted and affected tests, then local validation alone/);
+                            assert.match(context, /Size alone never skips PR tests/);
                             assert.match(
                                 context,
                                 /Findings still open at that cap, a check that cannot go green or ambiguous intent stop the operation before the commit with a report/

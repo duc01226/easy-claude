@@ -39,3 +39,13 @@ It passes, keeps the reason in its local record and prints a line. Copy that lin
 ## 4. Record it in the PR body
 
 Add a `Docs sync` line: the docs docs-manager updated, the docs it recorded fresh, and the check result (`docs-staleness: PASS` with the base), or the bypass line above.
+
+## Parallel documentation review
+
+Check all three questions on every PR. Return separate verdicts even when no file needs editing. Use the configured roots and inspect actual consumers beyond the paths found by the staleness mapper.
+
+- **docs** — Do setup, commands, configuration, examples, operational guidance, migration notes and user help still describe the resulting behavior? Verify the actual entry points and links.
+- **spec** — For every feature or contract change trace business rule → acceptance criterion → case → test assertion → implementation and back. Check changed defaults, failures and removed behavior. Reconcile canonical specs, tests and code at their owners. If no spec system exists use the governing requirements and test evidence. Missing required coverage or ambiguous intent blocks completion.
+- **context** — Look for added, changed, moved or retired reusable mechanisms, tools, principles, shared components and building blocks. Search lessons, project references, architecture and design guidance, the docs index, agent context and generated projections. Could a future agent discover the owner before reimplementing it? Where needed document what to reuse, when, constraints and a working example or pointer, then link it from the appropriate discovery route. Remove obsolete advice. Use canonical owners and regenerate derived context. Respect required approval for new lessons or policy changes.
+
+An ordinary feature using an existing helper usually leaves its reference alone. Introducing a shared replacement changes its discovery instructions even if no existing page mentions the new path. A timestamp or a touched file proves neither freshness nor discoverability. Record checked sources and the reason for leaving guidance alone. Apply required updates through the coordinator after all readers return, then repeat the checks on the new tree.
