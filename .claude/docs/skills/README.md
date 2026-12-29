@@ -157,6 +157,8 @@ See `frontend-patterns-reference.md` in the project-reference docs root for proj
 
 ## Git/Workflow
 
+Read [managed proposal validation](../configuration/pr-validation.md) when the team enables validation. Enforced proposals require separate code and test review, security, performance, targeted test, business outcome and applicable UI results. The trusted adapter owns publication and polling.
+
 | Skill                         | Triggers                                                | Description                                          |
 | ----------------------------- | ------------------------------------------------------- | ---------------------------------------------------- |
 | `commit` | commit, stage, save changes | Five-line coordinator: requested scope, applicable checks, configured review, exact-candidate receipt and commit with a teaching message from its message guide; push only when requested. |
