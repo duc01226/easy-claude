@@ -1,5 +1,5 @@
 'use strict';
-const { requireProof, nonempty, digest, scopeOf, evaluate, challenge, gates } = require('./policy.cjs');
+const { requireProof, nonempty, digest, scopeOf, evaluate, challenge, canRequestException, recordsFor } = require('./policy.cjs');
 const { manifestFor, assess } = require('./evidence.cjs');
 const { journal, MAX_GENERATIONS } = require('./journal.cjs');
 const { coordinate } = require('./host.cjs');
@@ -51,18 +51,26 @@ function handle(owner, request) {
         };
         const c = load();
         if (operation === 'manage') requireProof(c.policy.mode === 'enforce' && ['create', 'ready', 'propose'].includes(action));
-        if (operation === 'plan') return { decision: 'PENDING', scope: c.scope, generation: c.generation, manifest: c.manifest };
+        if (operation === 'plan')
+            return {
+                decision: 'PENDING',
+                version: c.policy.version,
+                gates: recordsFor(c.policy),
+                scope: c.scope,
+                generation: c.generation,
+                manifest: c.manifest
+            };
         if (operation === 'record') {
             const { envelope } = request;
             const gate = envelope.body.gate;
-            requireProof(gates.includes(gate));
+            requireProof(recordsFor(c.policy).includes(gate));
             assess(c, gate, envelope);
             const state = c.store.append(envelope.body.generation, { scope: c.scope, type: 'record', envelope });
             return { decision: 'RECORDED', generation: state.generation };
         }
         if (operation === 'request-bypass') {
             const row = evaluate({ ...c, approvals: {} }).results.find(r => r.gate === request.gate);
-            requireProof(row?.disposition === 'DUE' && row.observed !== 'RUNNING' && c.policy.exceptions.includes(row.gate));
+            requireProof(row?.disposition === 'DUE' && canRequestException(row.observed) && c.policy.exceptions.includes(row.gate));
             const subject = challenge(c, row);
             const envelope = owner.approve({ subject, action, generation: c.generation });
             const approved = evaluate({ ...c, approvals: { [row.gate]: envelope } });
@@ -70,7 +78,7 @@ function handle(owner, request) {
             c.store.append(c.generation, { type: 'approve', scope: c.scope, envelope });
             return { decision: 'RECORDED' };
         }
-        if (operation === 'run' && c.impact) {
+        if (operation === 'run' && c.impact && c.policy.version === 1) {
             const stale = Object.entries(c.records).filter(([, r]) => c.now - r.body.at >= c.policy.maxAge);
             if (stale.length) {
                 for (const [gate, r] of stale) owner.launch({ producer: 'refresh', gate, scope: c.scope, key: digest(r) });

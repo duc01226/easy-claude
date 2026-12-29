@@ -1,12 +1,18 @@
-# Managed proposal validation v1
+# Pull request validation
 
-Every required outcome needs current evidence or an authorized disposition. Six component results feed one decision. No decision grants Git permissions. Keep all independently required checks, commit receipt gates and review status publishers.
+Every required outcome needs current evidence or an authorized disposition. The default workflow and verifier policy v2 share twelve decisions. Legacy policy v1 retains six components and the signed impact prerequisite until its operator upgrades. No decision grants Git permissions. Keep all independently required checks, commit receipt gates and review status publishers.
 
 ## Default pull request workflow
 
 Every pull-request skill invocation runs [automatic validation](../../skills/pull-request/references/automatic-validation.md) with the installed framework and the project's existing tools. No managed service is needed. The agent runs whole-branch code and test review, explicit security and performance reviews, business and UI impact assessment, and [documentation, spec and reuse checks](../../skills/pull-request/references/docs-sync.md) in parallel where independent. It joins readers before repairs, exercises business outcomes and applicable UI journeys together, runs targeted and affected tests together on the settled candidate and waits for both before local validation.
 
 A missing required runner is reported as blocked. A genuinely unaffected surface needs an evidenced exclusion. A new shared component may need a reference entry and a discovery link while a routine use of it may only need a feature spec and tests. Local reports are agent evidence. Only a separately configured verifier can authorize a protected action.
+
+## Choosing a mode
+
+- Default (provider off) runs the skill with local project tools. The [scheduler contract](../../skills/pull-request/references/automatic-validation.md) covers handlers, timings, serialization and named exceptions. Local evidence describes agent observations and carries no publication authority.
+- Managed verification (`observe`) adds independent signed assessments. With policy v2, use `run` to request missing work and `check` to read the advisory decision. Keep the native publisher and project gates in place.
+- Strict enforcement (`enforce`) requires explicit operator installation and protected writer coverage. One aggregate can represent all twelve dispositions. Keep existing native checks independently required.
 
 ## Optional provider installation
 
@@ -26,19 +32,25 @@ The verifier owns this separate policy. Replace placeholder identities and publi
 
 ```json
 {
-  "version": 1, "mode": "observe", "authority": "team", "repository": "project/repository",
+  "version": 2, "mode": "observe", "authority": "team", "repository": "project/repository",
   "target": "refs/heads/trunk", "provider": "azure", "issuer": "validator",
   "maxAge": 3600000, "limit": 5, "exceptions": ["ui"],
   "issuers": [{"id":"reviewer","roles":["review"],"key":"<Ed25519 public PEM>"}],
   "mappings": [
-    {"prefix":"guide/","docs":true,"reason":"isolated reference text"},
-    {"prefix":"billing/","tests":["round"],"business":["persist","reject"],"noUI":"isolated queue","reason":"invoice worker"},
-    {"prefix":"translations/","tests":["labels"],"business":["save"],"ui":["edit/phone/invalid","edit/phone/reload"],"reason":"form labels"}
+    {"prefix":"guide/","docs":true,"noAffected":"isolated prose","local":["links"],"reason":"isolated reference text"},
+    {"prefix":"billing/","affected":["callers"],"local":["build"],"tests":["round"],"business":["persist","reject"],"noUI":"isolated queue","reason":"invoice worker"},
+    {"prefix":"translations/","affected":["callers"],"local":["build"],"tests":["labels"],"business":["save"],"ui":["edit/phone/invalid","edit/phone/reload"],"reason":"form labels"}
   ]
 }
 ```
 
 Map every relevant input, generated file, changed test, deleted path and indirect consumer. All matching prefixes contribute. Use a reviewed exact-path manual assignment for gaps. Only isolated non-executable paths qualify for docs. Include regression case IDs, rejection and persistence when relevant. Encode surface, state, viewport, locale and interaction in distinct UI IDs. Require independent signed impact review. Unmapped inputs block. The optional assistant can add cases only. Give it minimized path and consumer facts as untrusted data once per candidate, never secrets or execution authority. Bound time and tokens at the adapter, record version, latency and disposition, discard malformed or timed-out suggestions and retain deterministic requirements.
+
+## Upgrading the verifier
+
+Keep launcher settings and signed body format at version 1. Upgrade the verifier policy separately. Register docs, spec and context issuers with corresponding roles. Require whole, closed assessments with `change` equal to updated, verified or unaffected. Cover accuracy and usage for docs, behavior, code and tests for spec, and lessons, references, reuse and discovery for context. Map affected and local case IDs in every rule or explain absent lanes with noAffected and noLocal. Use the runner role for both. Signed impact remains a mandatory prerequisite and appears as its own decision. The other eleven use the record endpoint.
+
+Check the new manifest in observe mode first. Changed policy invalidates old scope. Review the returned policy version, all decisions and existing project gates before activating enforcement. Retain prior protections during migration or rollback. The service schedules only the earliest outstanding group after signed impact. Launch callbacks enqueue independent jobs and return promptly. Preserve the actual runner schedule in producer evidence. Do not infer concurrency from signed success.
 
 ## Authority contract
 

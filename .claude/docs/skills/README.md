@@ -157,7 +157,7 @@ See `frontend-patterns-reference.md` in the project-reference docs root for proj
 
 ## Git/Workflow
 
-Read [managed proposal validation](../configuration/pr-validation.md) for automatic PR reviews, documentation checks and ordered execution. Provider enforcement is optional. Enforced proposals require separate code and test review, security, performance, targeted test, business outcome and applicable UI results. The trusted adapter owns publication and polling.
+Read [managed proposal validation](../configuration/pr-validation.md) for automatic PR reviews, documentation checks and ordered execution. Provider enforcement is optional. The skill records twelve timed decisions, including reasons for serial execution and named exceptions. Verifier policy v2 independently assesses the same twelve decisions. Existing v1 policies retain their original six components. The trusted adapter owns publication and polling.
 
 | Skill                         | Triggers                                                | Description                                          |
 | ----------------------------- | ------------------------------------------------------- | ---------------------------------------------------- |

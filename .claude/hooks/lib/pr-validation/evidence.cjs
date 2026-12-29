@@ -1,15 +1,20 @@
 'use strict';
-const { authenticate, requireProof, nonempty, digest, hashBytes } = require('./policy.cjs');
+const { authenticate, requireProof, nonempty, digest, hashBytes, waves } = require('./policy.cjs');
 const { MAX_GENERATIONS } = require('./journal.cjs');
 const coverage = Object.freeze({
+    docs: ['accuracy', 'usage'],
+    spec: ['behavior', 'code', 'tests'],
+    context: ['lessons', 'references', 'reuse', 'discovery'],
     review: ['code', 'tests', 'fixes'],
     security: ['data', 'permissions', 'inputs', 'dependencies', 'privileges'],
     performance: ['workload', 'growth', 'latency', 'resources', 'concurrency']
 });
-const runtime = ['tests', 'business', 'ui'];
+const projectLanes = ['affected', 'local'];
 // Only the authority supplies manual mappings. An assistant can add coverage, never subtract it.
 function manifestFor(policy, candidate, manual = {}, suggestions = []) {
-    const sets = { tests: new Set(), business: new Set(), ui: new Set() };
+    const runtime = ['tests', 'business', 'ui'];
+    if (policy.version === 2) runtime.push(...projectLanes);
+    const sets = Object.fromEntries(runtime.map(id => [id, new Set()]));
     const unknown = [],
         classification = [];
     const add = rule => {
@@ -28,6 +33,7 @@ function manifestFor(policy, candidate, manual = {}, suggestions = []) {
             rules.some(
                 r =>
                     !nonempty(r.reason) ||
+                    (policy.version === 2 && ((!r.affected?.length && !nonempty(r.noAffected)) || (!r.local?.length && !nonempty(r.noLocal)))) ||
                     (r.docs !== true && (!r.tests?.length || (!r.business?.length && !nonempty(r.noBusiness)) || (!r.ui?.length && !nonempty(r.noUI))))
             )
         ) {
@@ -38,7 +44,7 @@ function manifestFor(policy, candidate, manual = {}, suggestions = []) {
         classification.push({ path, reasons: rules.map(r => r.reason) });
     }
     for (const extra of suggestions) add(extra);
-    return { version: 1, complete: !unknown.length, unknown, classification, ...Object.fromEntries(runtime.map(g => [g, [...sets[g]].sort()])) };
+    return { version: policy.version, complete: !unknown.length, unknown, classification, ...Object.fromEntries(runtime.map(g => [g, [...sets[g]].sort()])) };
 }
 function inspect(ctx, record) {
     const { body, inspection } = record;
@@ -90,6 +96,7 @@ function assess(ctx, gate, record) {
     if (visual === 'FAILED') return visual;
     if (['RUNNING', 'UNVERIFIED'].includes(b.status)) return b.status;
     requireProof(b.status === 'PASS');
+    if (['docs', 'spec', 'context'].includes(gate) && !['updated', 'verified', 'unaffected'].includes(b.change)) return 'UNVERIFIED';
     if (coverage[gate])
         return b.whole === true && b.closed === true && Array.isArray(b.checked) && coverage[gate].every(k => b.checked.includes(k)) ? 'PASS' : 'UNVERIFIED';
     if (!Array.isArray(b.cases) || !b.cases.length || b.count !== b.cases.length) return 'UNVERIFIED';
@@ -106,6 +113,11 @@ function assess(ctx, gate, record) {
     return visual ?? 'PASS';
 }
 const producers = {
+    docs: 'docs-manager',
+    spec: 'spec',
+    context: 'ai-context-refresh',
+    affected: 'test',
+    local: 'local',
     review: 'workflow-review-changes',
     security: 'security-audit',
     performance: 'performance-review',
@@ -116,6 +128,7 @@ const producers = {
 function dispatch(ctx, report, adapters) {
     const due = report.results.filter(r => r.disposition === 'DUE');
     const repairs = due.filter(r => r.next === 'repair');
+    if (ctx.policy.version === 2 && repairs.length && due.some(r => r.next === 'wait')) return [];
     if (repairs.length) {
         const batch = digest({ scope: ctx.scope, failures: repairs.map(r => r.evidence) });
         const store = adapters.store;
@@ -130,10 +143,15 @@ function dispatch(ctx, report, adapters) {
         return ['repair'];
     }
     const first = due.filter(r => coverage[r.gate]);
-    const work = first.length ? first : due;
+    const wave = waves.find(group => due.some(r => group.includes(r.gate)));
+    const work = ctx.policy.version === 2 ? due.filter(r => wave?.includes(r.gate)) : first.length ? first : due;
     return work
         .filter(r => r.next === 'run')
         .map(r => {
+            if (r.observed === 'STALE') {
+                adapters.launch({ producer: 'refresh', gate: r.gate, scope: ctx.scope, key: r.evidence });
+                return 'refresh';
+            }
             const producer = producers[r.gate];
             adapters.launch({ producer, gate: r.gate, cases: ctx.manifest[r.gate] || [], scope: ctx.scope, key: digest([ctx.scope, r.gate, r.evidence]) });
             return producer;

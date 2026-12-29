@@ -3,11 +3,9 @@
 // Local host coordination only. Never sign results, execute commands from evidence or grant publication.
 const { posix } = require('node:path');
 const { captureReviewTarget } = require('../hooks/lib/review-receipt.cjs');
-const { gates, digest, nonempty } = require('../hooks/lib/pr-validation/policy.cjs');
+const { waves, digest, nonempty } = require('../hooks/lib/pr-validation/policy.cjs');
 
-const runtime = ['business', 'ui'];
-const reviews = [...gates.filter(id => id !== 'tests' && !runtime.includes(id)), 'impact', 'docs', 'spec', 'context'];
-const waves = [reviews, runtime, ['tests', 'affected'], ['local']];
+const [reviews] = waves;
 const optional = new Set(['business', 'ui', 'tests', 'affected', 'local']);
 
 function candidate(base, repository = process.cwd(), committed = false) {
@@ -82,18 +80,70 @@ function next(snapshot, rows) {
     return { ...snapshot, phase: 'complete', dispatch: [], exceptions };
 }
 
-// Host adapters may provide their own agent dispatcher. Join even rejected readers before allowing repairs.
-async function run(capture, dispatch, rows = []) {
+// Timing covers host calls, not time spent on a worker inside a remote queue.
+// A local report is diagnostic. Only the independent verifier can attest evidence.
+function execution(rows) {
+    let barrier = 0;
+    return waves.map(wave => {
+        const group = rows.filter(row => wave.includes(row.id));
+        const serialized = [];
+        let peak = 0;
+        for (const row of group) {
+            const { started, finished } = row;
+            if (
+                !Number.isFinite(started) ||
+                !Number.isFinite(finished) ||
+                started <= 0 ||
+                started < barrier ||
+                finished <= started ||
+                finished > Date.now() + 1
+            )
+                throw new Error('Missing timing or overlapping validation phases');
+            const active = group.filter(other => other.started <= started && other.finished > started).length;
+            peak = Math.max(peak, active);
+            if (group.some(other => other !== row && other.finished <= started && other.started < started)) {
+                if (!nonempty(row.serialReason)) throw new Error('Explain serialized validation: ' + row.id);
+                serialized.push(row.id);
+            }
+        }
+        barrier = Math.max(...group.map(row => row.finished));
+        return { ids: wave, peak, serialized };
+    });
+}
+
+// A separate, exact acknowledgement is required for each exception. Never infer permission from row text.
+function check(snapshot, rows, bypass = []) {
+    const step = next(snapshot, rows);
+    if (step.phase !== 'complete') return step;
+    if (!Array.isArray(bypass) || bypass.length !== step.exceptions.length || step.exceptions.some(id => !bypass.includes(id)))
+        throw new Error('Explicit bypass list must match exceptions');
+    return { ...step, execution: execution(rows), authority: 'local' };
+}
+
+const { performance } = require('node:perf_hooks');
+const now = () => performance.timeOrigin + performance.now();
+// One project may supply a handler per id or one host dispatcher. Do not load executable adapters from evidence.
+async function run(capture, dispatch, rows = [], options = {}) {
     const results = [...rows];
+    const { concurrency = waves[0].length, serialReason, bypass = [] } = options;
+    if (!Number.isSafeInteger(concurrency) || concurrency < 1) throw new Error('Invalid concurrency');
     for (;;) {
         const snapshot = capture();
         const step = next(snapshot, results);
-        if (!step.dispatch.length) return { ...step, results };
+        if (step.exceptions.some(id => !Array.isArray(bypass) || !bypass.includes(id))) throw new Error('Unacknowledged validation exception');
+        if (!step.dispatch.length) return { ...check(snapshot, results, bypass), results };
+        const limit = step.dispatch.includes('tests') || step.dispatch.includes('affected') ? (options.testConcurrency ?? concurrency) : concurrency;
+        if (!Number.isSafeInteger(limit) || limit < 1 || (limit < step.dispatch.length && !nonempty(serialReason)))
+            throw new Error('Explain the runner limit before dispatch');
         const batch = await Promise.allSettled(
-            step.dispatch.map(async id => {
-                const result = await dispatch(id, snapshot.scope);
+            step.dispatch.slice(0, limit).map(async id => {
+                const handler = typeof dispatch === 'function' ? dispatch : dispatch[id];
+                if (typeof handler !== 'function') throw new Error('Missing validation handler: ' + id);
+                const started = now();
+                const result = await handler(id, snapshot.scope);
+                const finished = now();
                 if (result?.id !== id) throw new Error('Unexpected validation result');
-                return result;
+                return { ...result, started, finished, serialReason: serialReason ?? result.serialReason };
             })
         );
         const failed = batch.find(item => item.status === 'rejected');
@@ -103,8 +153,9 @@ async function run(capture, dispatch, rows = []) {
 }
 
 async function main() {
-    const [operation, base, ...extra] = process.argv.slice(2);
-    if (!['plan', 'next', 'check'].includes(operation) || !base || extra.length) throw new Error('Expected plan|next|check <base-ref>');
+    const [operation, base, ...flags] = process.argv.slice(2);
+    if (!['plan', 'next', 'check'].includes(operation) || !base || flags.some(flag => operation !== 'check' || !/^--bypass=[a-z]+$/.test(flag)))
+        throw new Error('Expected plan|next|check <base-ref>');
     let input = '';
     if (operation !== 'plan') {
         process.stdin.setEncoding('utf8');
@@ -115,8 +166,16 @@ async function main() {
     }
     const snapshot = candidate(base);
     if (operation === 'check' && candidate(base, process.cwd(), true).scope !== snapshot.scope) throw new Error('Staged and committed candidates differ');
-    const step = next(snapshot, operation === 'plan' ? [] : JSON.parse(input));
-    console.log(JSON.stringify(step));
+    const rows = operation === 'plan' ? [] : JSON.parse(input);
+    const step =
+        operation === 'check'
+            ? check(
+                  snapshot,
+                  rows,
+                  flags.map(flag => flag.slice(9))
+              )
+            : next(snapshot, rows);
+    console.log(JSON.stringify({ ...step, observedAt: now() }));
     if (step.phase === 'blocked' || (operation === 'check' && step.phase !== 'complete')) process.exitCode = 2;
 }
 if (require.main === module)
@@ -124,4 +183,4 @@ if (require.main === module)
         console.error(error instanceof SyntaxError ? 'Invalid validation JSON' : error.message);
         process.exitCode = 1;
     });
-module.exports = { candidate, next, run };
+module.exports = { candidate, next, run, check, waves };

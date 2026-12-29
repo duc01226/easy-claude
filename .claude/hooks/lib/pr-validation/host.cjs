@@ -99,7 +99,11 @@ function coordinate(operation, adapters) {
         const c = adapters.snapshot();
         if (c.policy.mode === 'off') return { decision: 'LEGACY' };
         const report = evaluate(c);
-        if (c.policy.mode === 'observe') return { ...report, advisory: true };
+        if (c.policy.mode === 'observe') {
+            const launched =
+                operation === 'run' && c.policy.version === 2 && !report.results.some(r => r.next === 'repair') ? dispatch(c, report, adapters) : [];
+            return { ...report, advisory: true, launched };
+        }
         const { action, candidate } = c;
         if (action === 'create') requireProof(!candidate.request);
         if (action === 'ready' || action === 'merge') requireProof(nonempty(candidate.request));

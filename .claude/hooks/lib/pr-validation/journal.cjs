@@ -4,7 +4,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { randomUUID } = require('node:crypto');
-const { digest, requireProof, nonempty, MAX_ROUNDS, gates } = require('./policy.cjs');
+const { digest, requireProof, nonempty, MAX_ROUNDS, recordGates } = require('./policy.cjs');
 const MAX_GENERATIONS = 1024;
 function journal(root, candidate) {
     const { authority, repository, proposal } = candidate;
@@ -39,7 +39,7 @@ function journal(root, candidate) {
                 state.request = event.request;
             } else {
                 const { body } = event.envelope;
-                requireProof(gates.includes(body.gate) && body.scope === state.scope && body.generation === expected);
+                requireProof(recordGates.includes(body.gate) && body.scope === state.scope && body.generation === expected);
                 if (event.type === 'record') {
                     const previous = state.records[body.gate];
                     requireProof(body.supersedes === (previous ? digest(previous) : null));

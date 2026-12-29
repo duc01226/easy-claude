@@ -294,9 +294,11 @@ Independent assessments run together. All readers return before repairs begin. I
 | TC-PRD-003 | Missing, stale, duplicate, early or empty evidence | Refuse completion and stop later work after failure. |
 | TC-PRD-004 | Feature change or isolated documentation | Require accurate business outcomes, journey inspection where applicable and separate documentation decisions. Executable work requires test evidence. |
 | TC-PRD-005 | Repairs share write ownership | Wait for readers and separate conflicting or unknown writes. |
+| TC-PRD-007 | Timed publication | Show actual overlap, explain serial work, reject phase overlap and require an exact acknowledgment of each authorized exception. |
+| TC-PRD-008 | Native CI handlers | Join bounded runners, measure each call, reject missing handlers and preserve the nine-decision handoff to project tests. |
 | TC-PRD-006 | Project without configuration | Accept matching proof across commit and reject it after changing the candidate or advancing the target. |
 
-<!-- CoveredBy: .claude/scripts/tests/pr-validation.test.cjs TC-PRD-001 through TC-PRD-006 -->
+<!-- CoveredBy: .claude/scripts/tests/pr-validation.test.cjs TC-PRD-001 through TC-PRD-008 -->
 
 ### Publication acceptance boundaries
 
@@ -326,9 +328,12 @@ For every managed proposal or readiness transition under enforcement, require cu
 | TC-PRV-020 | GitHub review or merge queue | Reject skipped, neutral or wrong-source aggregate. Require a fresh decision for the actual group revision. Do not reuse a waiver for a changed candidate. |
 | TC-PRV-021 | GitLab, Bitbucket or custom hosted change | Detect advisory settings, wrong project, stale response and timeout. Demonstrate an actual blocked merge for every advertised route. Reject enforce activation where the host merely warns. |
 | TC-PRV-022 | Repository without PRs | No fabricated PR ID or Ready action. Submit a multi-ref update including a protected deletion and an unapproved revision. Reject the whole push. Any alternate unguarded writer prevents certification. Verify prior protections before rollback. |
+| TC-PRV-028 | Upgrade the managed policy | Require all twelve decisions including documentation and project checks. Keep existing six-component policies compatible. |
+| TC-PRV-029 | Advisory project runs | Schedule only the earliest pending group, wait for running tests and never publish. |
+| TC-PRV-030 | Strict verification | Require signed results, independent impact and native approval. Refresh expired decisions in group order, waiting for earlier runners. |
 | TC-PRV-023 | Any change including documentation has no explicit performance judgment | Withhold admission until performance is reviewed or explicitly waived under policy. |
 
-<!-- CoveredBy: .claude/hooks/tests/suites/pr-validation.test.cjs TC-PRV-001 through TC-PRV-023 -->
+<!-- CoveredBy: .claude/hooks/tests/suites/pr-validation.test.cjs TC-PRV-001 through TC-PRV-023, TC-PRV-028 through TC-PRV-030 -->
 
 ### Ownership and Routing Tests
 
