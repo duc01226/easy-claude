@@ -168,6 +168,8 @@ IF a planned command is missing, invalid, unrunnable or timed out
 
 ### BR-VRC-08: Enforce refuses; a skip needs a reason [HARD]
 
+An exception for a proposed change never authorizes a commit. Even after risk acceptance, every new commit remains subject to its own verification.
+
 **Statement:** Under `enforce`, a commit with no `PASS` or `SKIPPED` receipt for its exact content is refused, including when no command is declared. A skip is recorded only with a reason of ten to five hundred characters, and covers only the content it was recorded for. It is refused when a run on that content found new failures, unless the user explicitly asked to bypass verification: such a skip is marked as the user's, records the verdict it overrode, and is never added by the assistant on its own judgment. A fault in the verify check itself refuses the commit under `enforce`.
 
 ### BR-VRC-09: Off turns the check off [HARD]

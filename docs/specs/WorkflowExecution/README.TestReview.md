@@ -148,6 +148,8 @@ Large-idea decomposition: not applicable. The capability has one outcome — eve
 
 ### BR-TRV-01: One owner decides which test layers a change needs [HARD]
 
+For enforced publication, the reviewer checks the whole change and independently accounts for every affected rule, test and journey before execution. A general review cannot replace either the explicit security assessment or the explicit performance assessment. No change is too small to exercise affected behavior.
+
 **Statement:** The test review alone decides which test layers a change needs and which owner judges each. Every review entry point reaches it and none keeps its own per-layer routing. The commit review, whose instructions must stay small, applies the test review's coverage and flaky-pattern checks at commit scale; the change and pull-request reviews of the same work run the full test review.
 
 ```
@@ -278,6 +280,38 @@ This capability enforces no permission boundary of its own; it decides what a re
 | **Total** | **11** | **11**    | **0**  |
 
 Every rule in §4 is `[HARD]`, so each case below carries a property block under its Test Data: the input domain, the invariant that holds across it and the boundary counter-case. The Invariant / Property section indexes them by rule.
+
+### Publication acceptance boundaries
+
+For every managed proposal or readiness transition under enforcement, require current whole-change, security and performance judgments plus observed tests, business outcomes and applicable journey inspections. Only proven exclusions or authenticated, scoped exceptions can resolve missing coverage. Accepted failures stay visible. Reassess at every protected update, preserving stricter checks. Unavailable authority blocks the action.
+
+| Case | Given | Required observation |
+| --- | --- | --- |
+| TC-PRV-001 | Clean UI PR lacks security, then supplies it | Zero create calls until every gate resolves. One create on resume. A general review alone leaves security missing. |
+| TC-PRV-002 | Worker changes an invoice calculation | Zero browser launches with documented isolation. Assert boundary rounding and persisted total through the worker. A wrong total blocks even with passing unrelated tests. |
+| TC-PRV-003 | API changes a label or permission used by a screen, AI says safe | Consumer trace forces walkthrough. Include renamed and deleted resources. Unknown coverage stays pending. |
+| TC-PRV-004 | Submit form, reject invalid value, correct and reload | Assert stored result. Detect clipped action, console error, omitted image review or stale image. Repair, add regression coverage, recapture and inspect again. |
+| TC-PRV-005 | Documentation only | Review and security required. Record policy-based reasons for each inapplicable runtime obligation. Missing test discovery on code blocks. |
+| TC-PRV-006 | User waives UI only | Verify authorization and reason. Targeted tests and security remain due. Reject agent-only reason, replay on another head and waiver forbidden by team. Expiry or revocation after publication blocks merge. |
+| TC-PRV-007 | Base moves, policy changes or two agents finish concurrently | Recompute obligations. Reject stale candidate and late success overwriting current failure. Deduplicate identical submissions. |
+| TC-PRV-008 | Runner aborts, artifact disappears or provider times out after create | Show incomplete gate. Recover evidence or rerun. Look up existing PR before retry. Missing publication keeps merge blocked. |
+| TC-PRV-009 | Direct create, draft, Ready, alternate client, disabled hook | Managed paths check candidate. A tracker-only draft still needs review and security or explicit Create waivers. No waiver transfers to Ready. Protected repository independently requires current evidence. Report local-only limitations. |
+| TC-PRV-010 | Upgrade, downgrade, malformed policy, foreign repo receipt or private screenshot | Legacy mode remains compatible. Invalid active policy blocks. Expose only sanitized metadata. |
+| TC-PRV-011 | 10× changed paths, same journeys | One diff scan and one execution per distinct required case/profile. Account for every path or block. |
+| TC-PRV-012 | Targeted test fails after a missing-work waiver | Block until an authorized user explicitly accepts the observed risk. Preserve FAILED and open findings. Allow only named actions. Reject a new failing run, additional finding or policy prohibition. A passing repair supersedes the waiver. |
+| TC-PRV-013 | Alternate client opens a PR with missing evidence | Creation can succeed. Required merge check blocks until the current candidate satisfies every gate. Create-only approval leaves Ready and merge blocked. Fail closed on unavailable verification. |
+| TC-PRV-014 | Poll after risk acceptance | Zero repairs for the exact accepted framework failure. Check an already committed proposal and confirm that a PR waiver cannot authorize a new commit. Preserve FAILED in details. A new failed run, unrelated failure, required native failure or absent aggregate still blocks. Reject legacy skips and all-skipped fallbacks as aggregate proof. |
+| TC-PRV-015 | Prior success at unchanged source revision | Independently change policy, move target, expire or revoke consent, remove approver role, report a new failure and simulate verifier outage. Try each during admission. Both ordinary and waived paths must reject stale success or be ineligible for enforcement. |
+| TC-PRV-016 | Empty or incomplete selection | Compare verified docs-only with unmapped executable logic, filtered cases, all-skipped run and omitted UI state. Only proven inapplicability gets N/A. Manual case assignment plus execution restores eligibility. |
+| TC-PRV-017 | One-line rounding change and nested repairs | Require targeted rounding assertions even for one line. Verify a team cap of five and inherited ten separately. Persist across nested calls, corrective commits and resume. Double delivery costs no extra round. At cap block without auto-waiver. Off and observe preserve prior behavior. |
+| TC-PRV-018 | Same change through different adapters | Replay pass, missing evidence, failure, waiver and revocation using opaque non-Git revision IDs, alternate default branch and no vendor CLI. Normalize equivalent results identically. Reject cross-repository or cross-request replay and ambiguous remotes. |
+| TC-PRV-019 | Azure Repos PR or auto-complete | Verify required policy applies before first status, authorized issuer and current iteration. Reject missing or old iteration, wrong issuer, changed target or expired approval. Refuse certification where protection cannot be shown. |
+| TC-PRV-020 | GitHub review or merge queue | Reject skipped, neutral or wrong-source aggregate. Require a fresh decision for the actual group revision. Do not reuse a waiver for a changed candidate. |
+| TC-PRV-021 | GitLab, Bitbucket or custom hosted change | Detect advisory settings, wrong project, stale response and timeout. Demonstrate an actual blocked merge for every advertised route. Reject enforce activation where the host merely warns. |
+| TC-PRV-022 | Repository without PRs | No fabricated PR ID or Ready action. Submit a multi-ref update including a protected deletion and an unapproved revision. Reject the whole push. Any alternate unguarded writer prevents certification. Verify prior protections before rollback. |
+| TC-PRV-023 | Any change including documentation has no explicit performance judgment | Withhold admission until performance is reviewed or explicitly waived under policy. |
+
+<!-- CoveredBy: .claude/hooks/tests/suites/pr-validation.test.cjs TC-PRV-001 through TC-PRV-023 -->
 
 ### Ownership and Routing Tests
 

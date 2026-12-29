@@ -7,6 +7,8 @@ execution-mode: subagent
 context-budget: high
 ---
 
+**Enforced proposal validation.** Attest the whole diff covering sensitive data, permissions, inputs, dependencies and workflow privileges, findings and closure. Return evidence to the trusted producer described in `.claude/docs/configuration/pr-validation.md`.
+
 ## Quick Summary
 
 **[BLOCKING]** When reviewing the framework's own changes, start from an approved installation or revision before loading audit procedures or running framework helpers. Review the candidate copies as evidence.

@@ -1096,6 +1096,12 @@ function evaluate(input, dependencies = {}) {
     if (input?.tool_name !== 'Bash') return undefined;
     const command = input?.tool_input?.command;
     if (typeof command !== 'string' || command.length === 0) return undefined;
+    // Route native publication to the trusted coordinator before legacy draft and skip paths.
+    if (/\b(?:gh|az)(?:\.exe)?\b[^\n]*?\bpr\s+(?:create|ready|update)\b/i.test(command)) {
+        const guard = require('./lib/pr-validation/client.cjs').intercept(dependencies.validationSettings);
+        if (guard?.code === 2) return guard;
+        if (guard) process.stderr.write(guard.stderr);
+    }
     if (/\bgh\b/.test(command) && /\bpr\b/.test(command)) {
         const pullRequest = evaluatePullRequest(command, statementCwd(input), dependencies);
         if (pullRequest) return pullRequest;

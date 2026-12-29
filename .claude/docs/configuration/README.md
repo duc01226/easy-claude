@@ -1,5 +1,7 @@
 # Configuration Reference
 
+Read [proposal validation](pr-validation.md) for opt-in managed Create, Ready and protected update checks.
+
 ## Overview
 
 Claude Code uses multiple configuration files to customize behavior, permissions, hooks, workflows, and integrations. This guide covers all configuration options and their effects.

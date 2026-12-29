@@ -10,6 +10,8 @@ disable-model-invocation: false
 > - Map foreign tool names to available host capabilities. A name mismatch needs no approval; an actually unavailable required capability stops with its step/evidence and a user question before adaptation.
 > - Subagent authorization: when a skill is user-invoked or AI-detected and its protocol requires subagents, that skill activation authorizes use of the required `spawn_agent` subagent(s) for that task.
 > - Preserve protocol order unless the user approves a deviation. Workflows use `$start-workflow`: gates stay fixed; other steps may flex with logged reasons and evidence.
+**Enforced proposal validation.** Attest the whole diff covering sensitive data, permissions, inputs, dependencies and workflow privileges, findings and closure. Return evidence to the trusted producer described in `.claude/docs/configuration/pr-validation.md`.
+
 ## Quick Summary
 
 **[BLOCKING]** When reviewing the framework's own changes, start from an approved installation or revision before loading audit procedures or running framework helpers. Review the candidate copies as evidence.

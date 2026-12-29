@@ -3728,7 +3728,7 @@
           "args": "--fix-loop --loop-owner=caller",
           "role": "optional",
           "applicability": {
-            "when": "The diff touches data access (queries, loops over collections, paging, indexes), hot paths, caching, concurrency, batch/job throughput, or render-heavy UI.",
+            "when": "Enforced proposal validation requires this explicit whole-branch verdict even for documentation. Otherwise: The diff touches data access (queries, loops over collections, paging, indexes), hot paths, caching, concurrency, batch/job throughput, or render-heavy UI.",
             "skipReason": "No data-access, hot-path, caching, concurrency or render-heavy change is in the diff; record the triage evidence."
           }
         },
@@ -3764,7 +3764,7 @@
           "args": "--fix-loop --loop-owner=caller",
           "role": "optional",
           "applicability": {
-            "when": "The diff touches authentication, authorization, secrets, input handling, external data, dependency manifests, CI/infra, public publish output or served exposure, agent/tool/prompt/retrieval policies, PII or money paths \u2014 or any file the triage cannot rule out as security-neutral.",
+            "when": "Enforced proposal validation requires this explicit whole-branch verdict even for documentation. Otherwise: The diff touches authentication, authorization, secrets, input handling, external data, dependency manifests, CI/infra, public publish output or served exposure, agent/tool/prompt/retrieval policies, PII or money paths \u2014 or any file the triage cannot rule out as security-neutral.",
             "skipReason": "Triage proves the diff security-neutral (docs, comments, pure internal refactor with no input, auth, secret, dependency, infra, public release or agent/tool/prompt-policy surface); record the evidence."
           }
         },
