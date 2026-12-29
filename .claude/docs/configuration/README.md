@@ -1,6 +1,6 @@
 # Configuration Reference
 
-Read [proposal validation](pr-validation.md) for opt-in managed Create, Ready and protected update checks.
+Read [proposal validation](pr-validation.md) for automatic PR checks and opt-in protected publication.
 
 ## Overview
 
@@ -992,7 +992,7 @@ Restricted mode distinguishes **selection** from **execution**:
 - An operation-specific hook/protocol may require a named skill for an operation already active.
   Once an authorized skill/workflow starts, its required dependencies remain eligible. Optional
   suggestions, generic discovery guidance and self-starting a preloaded agent do not qualify.
-- `commit` is a five-line coordinator; `pull-request` owns [its whole-branch policy](../../skills/pull-request/references/check-policy.md): they never ask whether to run tests or review. Tests are skipped only when the affected tests already passed in the session for unchanged content or the change is really small; otherwise scoped tests run and failures are fixed until all pass. Commits default to lightweight `commit-review` at every risk tier through `commit.reviewMode`. Configured `risk-based` commits skip at Low risk, run `why-review` at Medium, and `changes-review` at High. PR whole-branch scope invokes `workflow-review-changes --fix-loop` at every risk tier. Its `changes-review` child calls whole-target `why-review`, and the workflow runs `test-review` and applicable specialists. Reviews are fix loops of at most ten rounds. Findings still open at that cap stop the operation uncommitted with a report. Changed content needs fresh evidence, not an old Skip. An explicit instruction about tests or review overrides the automatic choice, and the selected review
+- `commit` is a five-line coordinator; `pull-request` owns [its whole-branch policy](../../skills/pull-request/references/check-policy.md): they never ask whether to run tests or review. Standalone commit tests are skipped only when the affected tests already passed in the session for unchanged content or the change is really small; otherwise scoped tests run and failures are fixed until all pass. PRs always run the automatic validation schedule regardless of size. Commits default to lightweight `commit-review` at every risk tier through `commit.reviewMode`. Configured `risk-based` commits skip at Low risk, run `why-review` at Medium, and `changes-review` at High. PR whole-branch scope invokes `workflow-review-changes --fix-loop` at every risk tier. Its `changes-review` child calls whole-target `why-review`, and the workflow runs `test-review` and applicable specialists. Reviews are fix loops of at most ten rounds. Findings still open at that cap stop the operation uncommitted with a report. Changed content needs fresh evidence, not an old Skip. An explicit instruction about tests or review overrides the automatic choice, and the selected review
   can run its required reviewers, findings validation and fix loop as written.
   The auto-trigger preference does not decide tests/review, approve Skip, or grant Git authority; the skill decision policy owns those decisions.
 - The competing automatic workflow catalog is suppressed. Existing workflow-route restrictions and

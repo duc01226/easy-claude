@@ -1,6 +1,6 @@
 # Pull-request test and review policy
 
-In enforce mode, every executable change requires targeted execution. Never use the small-change skip below. Require explicit performance and security results even for docs. Keep the same parent repair budget across CI, review and E2E.
+Every executable change requires targeted execution in every mode. Follow [automatic validation](automatic-validation.md) even without provider setup. Require explicit performance and security results even for docs. Keep the same parent repair budget across CI, review and E2E.
 
 Read when preparing a PR or gating a CI repair. Decide checks automatically; record evidence, never a fabricated user answer. Project phase rules and explicit user instructions remain authoritative.
 
@@ -22,8 +22,8 @@ Inspect the **actual candidate**: its file list, `--stat` and the diff itself â€
 
 | Situation | Action |
 | --- | --- |
-| The affected tests already ran and passed in this session, and nothing they cover changed since | Skip. Reuse that evidence and name its command and result. |
-| The change is really small, or no executable behavior changed | Skip. Record `Tests: skipped â€” really small change` or `Tests: not applicable`, with the reason. |
+| The affected tests already ran and passed in this session, and nothing they cover changed since | Reuse that evidence and name its command and result. |
+| No executable behavior changed and no applicable test exists | Record `Tests: not applicable` with discovery evidence. Size alone never suffices. |
 | Anything else | Run the tests scoped to the change and fix-loop every failure until all pass. |
 
 The verify runner is the exception to the skip rows. When `node .claude/hooks/lib/verify-receipt.cjs plan` lists a configured command and `reviewGate.verify` is not `off`, reuse only a current `PASS` receipt for the exact tree (`verify-receipt.cjs check`); otherwise run it. The "really small" skip predates a bounded runner: `verify`/`affected` and per-command time budgets keep the run proportionate, so size never skips it. A timeout or an uninstallable tool is `ENVIRONMENT-BLOCKED`; record it with `verify-receipt.cjs skip --reason=...`, never as passed.

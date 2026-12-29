@@ -34,6 +34,12 @@ const tests = [
         fn: () => {
             // Given the pull-request skill
             const text = read('pull-request/SKILL.md');
+            assert.match(text, /pr-validation\.cjs plan <base-ref>/);
+            assert.match(text, /references\/automatic-validation\.md/);
+            assert.match(text.slice(text.indexOf('### Step 7'), text.indexOf('### Step 8')), /pr-validation\.cjs check <base-ref>/);
+            const schedule = read('pull-request/references/automatic-validation.md');
+            for (const id of ['review', 'security', 'performance', 'impact', 'business', 'ui', 'docs', 'spec', 'context', 'tests', 'affected', 'local'])
+                assert.ok(schedule.includes('**' + id + '**'), id);
             const stage = text.slice(text.indexOf('### Step 3 —'), text.indexOf('### Step 3.3'));
             const review = text.slice(text.indexOf('### Step 4'), text.indexOf('### Step 5'));
             assert.match(review, /all branch commits plus pending staged changes/);

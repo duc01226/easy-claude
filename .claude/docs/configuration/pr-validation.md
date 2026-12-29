@@ -2,15 +2,21 @@
 
 Every required outcome needs current evidence or an authorized disposition. Six component results feed one decision. No decision grants Git permissions. Keep all independently required checks, commit receipt gates and review status publishers.
 
-## Installation
+## Default pull request workflow
 
-Existing projects have no setting and stay off. Use a trusted launcher to pin CK_PR_VALIDATION to an absolute, operator-owned JSON file outside the checkout. Protect the launcher, verifier code, environment, socket ACL and credential store separately from agent writes. Use a local Unix socket or Windows named pipe, one authenticated installation binding per checkout and proposal.
+Every pull-request skill invocation runs [automatic validation](../../skills/pull-request/references/automatic-validation.md) with the installed framework and the project's existing tools. No managed service is needed. The agent runs whole-branch code and test review, explicit security and performance reviews, business and UI impact assessment, and [documentation, spec and reuse checks](../../skills/pull-request/references/docs-sync.md) in parallel where independent. It joins readers before repairs, exercises business outcomes and applicable UI journeys together, runs targeted and affected tests together on the settled candidate and waits for both before local validation.
+
+A missing required runner is reported as blocked. A genuinely unaffected surface needs an evidenced exclusion. A new shared component may need a reference entry and a discovery link while a routine use of it may only need a feature spec and tests. Local reports are agent evidence. Only a separately configured verifier can authorize a protected action.
+
+## Optional provider installation
+
+Provider enforcement defaults to off. Automatic PR validation remains active in every mode. Use a trusted launcher to pin CK_PR_VALIDATION to an absolute, operator-owned JSON file outside the checkout. Protect the launcher, verifier code, environment, socket ACL and credential store separately from agent writes. Use a local Unix socket or Windows named pipe, one authenticated installation binding per checkout and proposal.
 
 ```json
 {"version":1,"mode":"observe","socket":"/run/team/validation.sock"}
 ```
 
-Observe requests the same assessment without changing legacy publication. Enforce blocks native managed GitHub and Azure CLI publication, including drafts. The hook is an early warning boundary for recognizable commands. Shell aliases, clients without hooks and direct API calls require protected host controls. Never rely on an environment variable for server enforcement. Install the independent verifier from a reviewed baseline. Do not give agents the publishing credential.
+Observe requests the same assessment without taking control of publication. Enforce blocks native managed GitHub and Azure CLI publication, including drafts. The hook is an early warning boundary for recognizable commands. Shell aliases, clients without hooks and direct API calls require protected host controls. Never rely on an environment variable for server enforcement. Install the independent verifier from a reviewed baseline. Do not give agents the publishing credential.
 
 Run `node .claude/hooks/lib/pr-validation/client.cjs plan create` to get the required case manifest, scope and generation. Replace plan with run to dispatch missing producers, record to submit a signed envelope on stdin, check to inspect results or manage to perform an explicitly authorized action. Resume manage after producer callbacks. Use ready for readiness, poll merge for the mandatory decision and request-bypass create ui to request a scoped approval. No choice defaults to consent. Pending plans and unresolved work exit 2. A recorded submission means stored only. Check again after every change. Use the same proposal ID across corrections.
 

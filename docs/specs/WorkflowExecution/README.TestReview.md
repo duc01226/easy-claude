@@ -148,7 +148,7 @@ Large-idea decomposition: not applicable. The capability has one outcome — eve
 
 ### BR-TRV-01: One owner decides which test layers a change needs [HARD]
 
-For enforced publication, the reviewer checks the whole change and independently accounts for every affected rule, test and journey before execution. A general review cannot replace either the explicit security assessment or the explicit performance assessment. No change is too small to exercise affected behavior.
+For every pull request, the reviewer checks the whole change and independently accounts for every affected rule, test and journey before execution. A general review cannot replace either the explicit security assessment or the explicit performance assessment. No change is too small to exercise affected behavior.
 
 **Statement:** The test review alone decides which test layers a change needs and which owner judges each. Every review entry point reaches it and none keeps its own per-layer routing. The commit review, whose instructions must stay small, applies the test review's coverage and flaky-pattern checks at commit scale; the change and pull-request reviews of the same work run the full test review.
 
@@ -280,6 +280,23 @@ This capability enforces no permission boundary of its own; it decides what a re
 | **Total** | **11** | **11**    | **0**  |
 
 Every rule in §4 is `[HARD]`, so each case below carries a property block under its Test Data: the input domain, the invariant that holds across it and the boundary counter-case. The Invariant / Property section indexes them by rule.
+
+### Default pull request validation
+
+Every pull request starts validation without provider setup. Reviewers examine the same whole change and return separate judgments for code and tests, security, performance, business outcomes, applicable user journeys, documentation accuracy, feature specification coverage and agent guidance. Check whether future contributors can discover shared tools and building blocks. Update only affected guidance. A feature change must agree with its requirements and executable assertions.
+
+Independent assessments run together. All readers return before repairs begin. Independent repairs may proceed together under one coordinator. On the settled change, targeted and affected tests run together where resources allow. Both finish before local validation starts. Missing required proof, stale results and failures prevent completion. Local evidence never authorizes a protected write.
+
+| Case | Given | Required observation |
+| --- | --- | --- |
+| TC-PRD-001 | Independent readers and test runners | Readers overlap, both test lanes overlap and local checks run last. |
+| TC-PRD-002 | One reviewer cannot finish | Join all readers and withhold test execution. |
+| TC-PRD-003 | Missing, stale, duplicate, early or empty evidence | Refuse completion and stop later work after failure. |
+| TC-PRD-004 | Feature change or isolated documentation | Require accurate business outcomes, journey inspection where applicable and separate documentation decisions. Executable work requires test evidence. |
+| TC-PRD-005 | Repairs share write ownership | Wait for readers and separate conflicting or unknown writes. |
+| TC-PRD-006 | Project without configuration | Accept matching proof across commit and reject it after changing the candidate or advancing the target. |
+
+<!-- CoveredBy: .claude/scripts/tests/pr-validation.test.cjs TC-PRD-001 through TC-PRD-006 -->
 
 ### Publication acceptance boundaries
 
