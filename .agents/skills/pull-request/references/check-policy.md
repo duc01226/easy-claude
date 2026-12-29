@@ -1,5 +1,7 @@
 # Pull-request test and review policy
 
+In enforce mode, every executable change requires targeted execution. Never use the small-change skip below. Require explicit performance and security results even for docs. Keep the same parent repair budget across CI, review and E2E.
+
 Read when preparing a PR or gating a CI repair. Decide checks automatically; record evidence, never a fabricated user answer. Project phase rules and explicit user instructions remain authoritative.
 
 ## Classify the whole branch

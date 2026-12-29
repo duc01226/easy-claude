@@ -4,6 +4,8 @@ version: 1.2.1
 description: '[Testing] Use when a workflow step or the user asks for runtime review of a UI, API, CLI or service against intended behavior. --rounds=0 reports only; --rounds=N bounds repairs.'
 ---
 
+**Enforced proposal validation.** Open every required image and runtime log. Bind each observation to its private artifact reference, digest and execution. Report clipping and runtime errors as findings. Return evidence to the trusted producer described in `.claude/docs/configuration/pr-validation.md`.
+
 ## Quick Summary
 
 > **Review modes:** For review/audit work, standalone defaults to `--review-only` (`--report-only` alias); `--fix-loop` enables review → validate → authorized fix → fresh re-review, default cap 10. `--fix-loop --loop-owner=caller` returns a read-only pass to the caller that owns fixes/re-review. Create triage, review, validation and re-review todo tasks first; apply the carried `review-policy` contract for LOW deferral and user-approved bounded extensions. Non-review modes and terminal findings validation keep their own dispatch.

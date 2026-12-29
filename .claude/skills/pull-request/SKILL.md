@@ -4,6 +4,8 @@ version: 2.3.0
 description: '[Git] Use when asked to create, open, finish, update or mark ready a pull request. Runs in the main session with mandatory changes review and automatic test and CI checks: branch, commit, open PR, CI to green.'
 ---
 
+**Managed publication takes precedence.** Read `.claude/docs/configuration/pr-validation.md` when CK_PR_VALIDATION is configured. Every required outcome needs current evidence or an authorized disposition. In enforce mode use the trusted adapter for discovery, target, retarget, lifecycle, polling and protected admission instead of the vendor-specific steps below. Run `node .claude/hooks/lib/pr-validation/client.cjs run create` and resume after each dispatched workflow. Use `manage create` including drafts or `manage ready` only with operation authority. Check `poll merge` at each CI iteration. No absent-CI, all-skipped or small-change fallback. Stop on timeout. Retain independent native checks and commit rules. For already committed work, repair only DUE failures. Report BYPASSED failures and open findings without reopening their repair loops. Observe reports checks while legacy behavior continues.
+
 ## Requested Git operations
 
 An explicit request to commit or push authorizes that operation once its required checks pass. Do not ask for a second commit/push confirmation, offer an unrequested commit/push, or end with an offer to perform the already requested operation. A commit request does not include push. Run required test and review decisions automatically; a failed gate reports the concrete blocker rather than asking to waive it. Scope ambiguities and destructive actions outside the request still need resolution. Native host permission prompts are separate from this skill.

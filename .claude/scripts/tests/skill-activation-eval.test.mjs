@@ -182,6 +182,7 @@ test('framework mode and kill switches reach the host; other CK_ names do not', 
         CK_QUIET_PROJECT_RULES: '1',
         CK_KNOWLEDGE_ROUTE: '0',
         CK_GIT_URL: 'https://user:token@example.invalid/r.git',
+        CK_PR_VALIDATION: path.resolve('trusted-settings.json'),
         CK_SESSION_ID: 's'
     };
     for (const host of ['claude', 'codex']) {
@@ -190,6 +191,7 @@ test('framework mode and kill switches reach the host; other CK_ names do not', 
         assert.equal(seen.CK_QUIET_PROJECT_RULES, '1');
         assert.equal(seen.CK_KNOWLEDGE_ROUTE, '0');
         assert.equal(seen.CK_GIT_URL, undefined, `${host}: credential-bearing CK_ name dropped`);
+        assert.equal(seen.CK_PR_VALIDATION, undefined, `${host}: trusted validation settings path stays private`);
         assert.equal(seen.CK_SESSION_ID, undefined);
     }
 });
@@ -204,6 +206,7 @@ const NOT_FRAMEWORK_SWITCHES = new Map([
     // store and directory paths: path values (they can name the home directory) and test seams
     ['CK_GIT_LEASE_STORE', 'store path'],
     ['CK_REVIEW_RECEIPT_STORE', 'store path'],
+    ['CK_PR_VALIDATION', 'trusted settings path'],
     ['CK_CONVENTIONS_DIR', 'store path'],
     ['CK_PROMPT_LEDGER_DIR', 'store path'],
     ['CK_TRANSCRIPT_MEASURE_DIR', 'store path'],

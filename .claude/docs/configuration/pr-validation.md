@@ -1,0 +1,52 @@
+# Managed proposal validation v1
+
+Every required outcome needs current evidence or an authorized disposition. Six component results feed one decision. No decision grants Git permissions. Keep all independently required checks, commit receipt gates and review status publishers.
+
+## Installation
+
+Existing projects have no setting and stay off. Use a trusted launcher to pin CK_PR_VALIDATION to an absolute, operator-owned JSON file outside the checkout. Protect the launcher, verifier code, environment, socket ACL and credential store separately from agent writes. Use a local Unix socket or Windows named pipe, one authenticated installation binding per checkout and proposal.
+
+```json
+{"version":1,"mode":"observe","socket":"/run/team/validation.sock"}
+```
+
+Observe requests the same assessment without changing legacy publication. Enforce blocks native managed GitHub and Azure CLI publication, including drafts. The hook is an early warning boundary for recognizable commands. Shell aliases, clients without hooks and direct API calls require protected host controls. Never rely on an environment variable for server enforcement. Install the independent verifier from a reviewed baseline. Do not give agents the publishing credential.
+
+Run `node .claude/hooks/lib/pr-validation/client.cjs plan create` to get the required case manifest, scope and generation. Replace plan with run to dispatch missing producers, record to submit a signed envelope on stdin, check to inspect results or manage to perform an explicitly authorized action. Resume manage after producer callbacks. Use ready for readiness, poll merge for the mandatory decision and request-bypass create ui to request a scoped approval. No choice defaults to consent. Pending plans and unresolved work exit 2. A recorded submission means stored only. Check again after every change. Use the same proposal ID across corrections.
+
+## Team policy example
+
+The verifier owns this separate policy. Replace placeholder identities and public keys. Register each producer separately. In this example, add the remaining keys before activation.
+
+```json
+{
+  "version": 1, "mode": "observe", "authority": "team", "repository": "project/repository",
+  "target": "refs/heads/trunk", "provider": "azure", "issuer": "validator",
+  "maxAge": 3600000, "limit": 5, "exceptions": ["ui"],
+  "issuers": [{"id":"reviewer","roles":["review"],"key":"<Ed25519 public PEM>"}],
+  "mappings": [
+    {"prefix":"guide/","docs":true,"reason":"isolated reference text"},
+    {"prefix":"billing/","tests":["round"],"business":["persist","reject"],"noUI":"isolated queue","reason":"invoice worker"},
+    {"prefix":"translations/","tests":["labels"],"business":["save"],"ui":["edit/phone/invalid","edit/phone/reload"],"reason":"form labels"}
+  ]
+}
+```
+
+Map every relevant input, generated file, changed test, deleted path and indirect consumer. All matching prefixes contribute. Use a reviewed exact-path manual assignment for gaps. Only isolated non-executable paths qualify for docs. Include regression case IDs, rejection and persistence when relevant. Encode surface, state, viewport, locale and interaction in distinct UI IDs. Require independent signed impact review. Unmapped inputs block. The optional assistant can add cases only. Give it minimized path and consumer facts as untrusted data once per candidate, never secrets or execution authority. Bound time and tokens at the adapter, record version, latency and disposition, discard malformed or timed-out suggestions and retain deterministic requirements.
+
+## Authority contract
+
+Host `service(owner, request)` from `.claude/hooks/lib/pr-validation/service.cjs` behind the protected endpoint. Send one newline-delimited JSON request and response per connection. Authenticate peers, cap input and isolate candidate execution. Accept only client operations on the agent socket. Use service for the client, including discover for sanitized binding details and retarget for an independently authorized newTarget resolved by the installation. Reassess after retarget. Reserve admission(owner, request) for publish and admit for the provider inside its own authorization boundary. No network listener or credentials are installed automatically.
+
+- Use synchronous plain-object functions, throw on outage, cap payloads and request time, reject partial discovery. resolve(action) returns policy, candidate, action, epoch, now (milliseconds), active(actor, role, run), native (all independent prerequisites met), artifact(ref) returning private bytes, optional reviewed manual mappings and optional additive suggestions. Epoch identifies the current authoritative assessment. Supply unique stable proposal IDs and bind request on first successful creation. Use gitCandidate with explicit remote, URL, source and target refs in a clean full mirror and verify both tips with the host. For other VCS return authority, repository, sourceRepository, source, target, head, base, baseline, content, provider, proposal, complete and paths. Bind request, iteration and integrated group identity whenever applicable.
+- Keep root in private durable storage with exclusive access and atomic hard links. Back up the immutable generations. Stop on storage errors. Never prune active history. At 1,024 generations freeze the proposal for operator archival and migration under the same proposal identity and spent budget. A repair dispatcher must deduplicate by batch and return true only on durable delivery. Serialize changes to policy, authority, journal and revisions against the final transaction. launch receives a producer, scope and deduplication key. Queue idempotently, collect independent attestations and resume after callbacks. repair receives one batch shared across nested calls. Use the framework review cap or a lower limit. Escalate exhaustion without automatic extensions.
+- Sign the sorted-key UTF-8 JSON body using Ed25519. Send body and base64 signature. Common fields are version 1, actor, run, scope, at, gate, generation and supersedes (digest of previous envelope or null). Refresh generation before submission. Only trusted signers attest execution. impact(scope, manifest) returns a signed impact statement with reviewed true and reason. Gate records include status, summary and findings (private IDs). Review, security and performance each require their own role, whole and closed true, and checked dimensions from evidence.cjs. A single completed review may supply separate statements. The legacy invocation receipt and a skipped verify receipt prove none of these outcomes.
+- Runner records contain count and cases with id, status and positive assertions. Business cases include expected and actual. Real UI cases include real true, errors and image and log artifacts with ref and SHA-256 hash. Attach a signed inspector envelope as inspection with gate ui, execution digest of the runner body, design true and observations with ref, hash, observation and clean for every artifact. Open the bytes. Structural metadata alone cannot establish visual quality. Preserve original results, keep artifacts private and publish only the sanitized report.
+- approve receives the exact challenge, action and generation. Show the user the underlying evidence, unresolved findings, risk and action. Return a signed approver event only after explicit authenticated consent. Include gate, reason, risk, expires, actions, subject digest and kind waive or accept-risk. Check issuer roles and revocation live. Failure acceptance preserves FAILED and suppresses repair only within scope.
+- capabilities must attest the current installation, issuer, route, edition, action and target with every predicate in host.cjs qualify demonstrated. exclusive(fn) runs fn under a real provider transaction or exclusive writer. authorized checks independent operation permission. lookup must reconcile by proposal and key before retry. mutate returns verified scope, request and action. publishAllowed separates publishers. publish returns true only on confirmed publication. read returns the unique current aggregate with verified repository, request and issuer. write performs the conditional protected transition. For direct updates use protectedUpdate with resolve(update, transactionDigest), all-writer coverage and atomic writeAll. No fabricated Ready operation.
+
+## Providers and recovery
+
+Use providers.cjs hosted with a pinned repository API prefix, authenticated synchronous HTTP, discovery, lookup, verified response normalization and idempotent publication. Azure needs a required first status, authorized issuer, current iteration and auto-complete protection. GitHub needs an app-bound check, GraphQL readiness and the actual queue group where applicable. Explicitly reject missing, duplicate, skipped or neutral aggregates. Poll under a bounded installation deadline, then stop. A normal status success alone never establishes atomic freshness.
+
+Run `node .claude/hooks/tests/run-all-tests.cjs --filter=pr-validation`. Replay the same contract with your transport. For GitLab, Bitbucket, custom hosts or self-hosted Git, map exact request, identity and decision at the protected writer. Probe every route before enabling enforce. Record actual refusals for absent, revoked, expired, retargeted, stale and unavailable evidence during admission, including direct pushes and alternate writers. Exercise ordinary and exception paths separately. Unsupported paths remain advisory. Disable merge exceptions if only ordinary protection qualifies. On outage retain the barrier. Restore and independently verify previous protections before withdrawing the aggregate or switching off. Retain the journal.

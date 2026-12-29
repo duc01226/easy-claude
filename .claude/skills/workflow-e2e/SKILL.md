@@ -5,6 +5,8 @@ description: "[Workflow] Use when E2E tests need to be written, updated or fixed
 disable-model-invocation: false
 ---
 
+**Enforced proposal validation.** Execute every required state and profile, capture images and runtime logs, and assert durable business outcomes. Preserve the parent repair batch. Return evidence to the trusted producer described in `.claude/docs/configuration/pr-validation.md`.
+
 <!-- WORKFLOW-CALLS:START -->
 ## Workflow Calls and Todo Bootstrap
 
