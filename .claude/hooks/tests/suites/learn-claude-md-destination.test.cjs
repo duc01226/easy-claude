@@ -198,6 +198,19 @@ const tests = [
                 /Missing initialization or discovery[^\n]*pending[^\n]*do not claim[^\n]*learned/,
                 'unresolved discovery cannot be reported as learned'
             );
+            // Keep learned examples and rescanned guidance on the same evidence contract.
+            const reuseLink = 'targets.md#reuse-evidence';
+            assert.match(handoff, /planning, coding and review[^\n]*definition and example/);
+            assert.ok(routing.includes('../scan/references/' + reuseLink), 'learn routes reusable examples to the scan evidence contract');
+            const scan = (...parts) => read('.claude', 'skills', 'scan', 'references', ...parts);
+            for (const target of ['backend-patterns', 'frontend-patterns', 'project-structure']) {
+                assert.ok(scan('targets', target + '.md').includes('../' + reuseLink), target + ' preserves reuse evidence on refresh');
+            }
+            const registry = scan('targets.md');
+            const reuse = registry.slice(registry.indexOf('### Reuse evidence'), registry.indexOf('\n## Selection and Applicability'));
+            assert.match(reuse, /Reusable implementation[^\n]*entry point[^\n]*definition[^\n]*caller or invocation[^\n]*extension limits/);
+            assert.match(reuse, /Template exemplar[^\n]*compare[^\n]*why it fits[^\n]*adapt[^\n]*verify/);
+            assert.match(reuse, /no safe match[^\n]*searched scope and gap/);
             const behavior = text.slice(text.indexOf('\n## Behavior'), text.indexOf('\n## Auto-Inferred Activation'));
             assert.match(
                 behavior,

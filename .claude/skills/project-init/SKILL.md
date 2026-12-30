@@ -27,7 +27,7 @@ disable-model-invocation: false
 3. **Bootstrap** - Require the configured config file with non-empty `project.name`; derive optional properties only from evidence.
 4. **Select Context Work** - Ensure always-on `lessons.md` and `docs-index-reference.md` independently of task-specific `referenceDocs`; run only applicable selected/evidenced scans.
 5. **Spec Work** - For selected spec work, preserve a valid native `specArtifacts` profile or use the strict TC/Section-8 default when absent. Select the spec workflow only when canonical specs exist or accepted capability scope is available.
-6. **Harness Inventory** - Detect the project's checks read-only, report them, and offer `/linter-setup --mode=brownfield` or `/harness-setup` for missing ones.
+6. **Harness Inventory** - Report the development workload, growth horizon and feedback budget or measurement owner under `.claude/docs/engineering-foundation-catalog.md` F6. Detect the project's checks read-only, report them, and offer `/linter-setup --mode=brownfield` or `/harness-setup` for missing ones.
 8. **Graph Refresh** - Run `/graph-code --mode=build` in a background sub-agent only when graph tooling is available and the project/task needs graph coverage; otherwise record an evidence-backed skip.
 9. **Report** - List completed actions, evidence-backed skips, blockers, and remaining manual steps.
 

@@ -38,6 +38,8 @@ For touched paths governed by a deterministic check, read and apply the linked p
 
 For every applicable changed behavior, inspect correctness against intent, supported success/error paths, null/empty/boundary states, resource cleanup and async/concurrency concerns. Trace callers and contracts across affected boundaries. Judge responsibility, reuse, naming and maintainability against the project's conventions and actual architecture; absence of a textbook pattern is not a defect.
 
+For code changes, verify or reconstruct the reuse map from “Search Existing Code First”. Compare the diff with actual usage and cite any bypass of a fitting shared owner and its consequence.
+
 Check spec/test/code consistency, meaningful test assertions and documentation drift. Treat secrets, authorization, privacy, public contracts, migrations, dependencies, operational behavior, hot paths, UI and AI features as risk signals for relevant deeper review. Skip inapplicable concerns with evidence; do not silently omit required gates.
 
 **Fix quality (finding):** flag a test fix with no root-cause verdict naming the wrong side, test or source, against the governing spec or stated intent, including a test edited merely to match the code, and any fix that works around its cause instead of repairing it at its owner, such as special-casing, retries or sleeps, skipped or loosened checks or suppressed errors that hide it.

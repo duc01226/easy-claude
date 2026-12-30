@@ -61,6 +61,8 @@ Include only sections supported by evidence; omit inapplicable sections rather t
 | **Languages & toolchain** | Technologies and versions from actual manifests; preserve ranges as ranges and never infer a pinned version. |
 | **Source organization** | Short purpose notes for relevant verified roots when useful; no full directory tree or unsupported layer taxonomy. |
 
+Apply [reuse evidence](../targets.md#reuse-evidence) to cross-cutting utilities, libraries, tools and recurring code shapes, including projects without a backend or frontend. Route area-specific examples to their guides when available.
+
 ### Content Rules / exceptions
 Follow shared `output-quality-principles` (no full trees/counts/TOCs). Cite every command, boundary, runtime setting, version, and architecture claim to the source that establishes it. Do not claim missing, deprecated, active, or production status from path names alone. If source evidence is incomplete, state the verified scope and what remains unknown.
 

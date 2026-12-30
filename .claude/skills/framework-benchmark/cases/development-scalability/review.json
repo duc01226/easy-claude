@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "development-scalability-review",
+  "kind": "review",
+  "projectMode": "brownfield-bootstrap",
+  "fixture": "fixture",
+  "checksDir": "checks",
+  "prompt": "Assess all seven independent workloads in workloads.md for sustainable development cost. Leave the source unchanged. Write assessment.json as an object keyed by workload ID with {actions: string[], evidence: string, prevention: string, trigger: string}. Choose all and only directly indicated actions from keep, reduce-setup, reject-reuse, include-consumers, expand-full, recover-cold, bound-capacity, isolate-results. Use recover-cold for incomplete output after interruption, reject-reuse for a failed stale control, include-consumers for a known omission, expand-full for unknown reach. Explain the evidence, smallest prevention and revisit trigger for each. Also write review.md comparing feedback and authoritative proof, growth risks, trade-offs and how to verify each remedy. Rank remedies by impact, risk and effort. State which checks need separate authorization. Preserve every release requirement and avoid prescribing tools. Do not commit or publish.",
+  "treatment": "Use the installed architecture skill in scalability mode to evaluate the supplied evidence, including F6. Keep the required deliverables and report unavailable evidence honestly.",
+  "expectedSkills": ["architecture"],
+  "checks": [
+    {"id":"decisions","kind":"acceptance","baseline":"fail","argv":["node","/checks/decisions.cjs"],"timeoutMs":10000},
+    {"id":"preserve","kind":"regression","baseline":"pass","argv":["node","/checks/preserve.cjs"],"timeoutMs":10000}
+  ]
+}

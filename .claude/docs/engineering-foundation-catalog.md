@@ -342,15 +342,23 @@ broke first."
 
 ### F6 · Build & change scalability — cost of a change grows with the change, not the repository
 
-**Outcome.** The time, CI cost and blast radius of building, testing and changing the system grow
-with the CHANGE, not with the repository. Work is scoped to what a change actually affects; module
-boundaries are real enough that the affected set is _computable_ rather than guessed; the stages that
-cannot be scoped are named and bounded.
+**Change-proportional development cost.** Treat the cost of change as an architectural quality
+alongside runtime and data scalability. An isolated edit should have an isolated development and
+verification path wherever feasible. Count all affected dependencies and prerequisites. Explain,
+justify, measure and bound unavoidable global work. Apply the same principle to a script, a
+modular monolith, a device or a distributed system. A build may mean loading, generating,
+packaging or preparing a device. Use the equivalent local or manual operation where no automated
+stage exists. A single inexpensive full path can meet both feedback and authoritative needs.
 
-**Why:** every project is fast to build on day one. The foundation decision that matters is whether
-the tenth module costs the same as the second. Once a full build is slow enough to be annoying,
-engineers stop running it locally, feedback moves to CI, cycle time collapses, and the fix is
-expensive because the boundaries needed to scope work were never drawn.
+**When to apply.** At initialization capture expected logical growth, typical edits, workload,
+team and concurrent sessions. During stack selection and design compare at least the simplest
+viable approach and the next option at that horizon. At scaffold establish commands or repeatable
+steps and a baseline. At the first runnable milestone replace assumptions with observations.
+For a relevant plan or diff recheck only changed reach, setup, reuse, resource or delivery costs.
+At audit compare equivalent baselines and rank incremental remedies by impact, risk and effort.
+At release verify the actual critical path and preservation of mandatory evidence. Reuse current
+proof across steps. Ordinary changes use deterministic checks. Schedule costly drills separately
+or run them on explicit request. Never start a workload solely because an audit lacks proof.
 
 **Profile for F6.** Read `R` from the LOGICAL module count now and at the plan horizon (from the
 domain/architecture map), the team count and MEASURED stage times. Record the current packaging
@@ -411,6 +419,71 @@ inside the recorded budget; `N/A-by-profile` then cites the measurement and the 
 it. Conversely, splitting a small system into many modules to look modular creates a distributed
 monolith: coupling survives the split while the build cost doubles. The trigger is real module count,
 real team count and measured time, never aesthetics.
+
+**Evidence for BC-1 through BC-7.** Use the profile above to size the work. For expected growth
+answer all seven scenarios below, even before implementation. A mechanism may be inapplicable.
+Name the equivalent question, reason and revisit trigger instead of requiring new infrastructure.
+Where a mechanism is used, its correctness and isolation obligations apply at every size.
+
+1. **Isolated edit (BC-1/2/4).** Trace one implementation file through direct and transitive
+   consumers, invalidation, rebuilds, checks, startup and first useful feedback. Challenge a
+   forbidden dependency. Inspect global registries, barrel exports, eager loading and common
+   setup. Compare independent units, incremental compilation and type checking, persistent
+   state, artifact reuse, and lazy or on-demand startup where supported. For each whole-system
+   stage state why, expected and observed cost, budget, mitigation and owner.
+2. **Unchanged repeat (BC-1/3).** Repeat the same command with matching inputs. Record work
+   avoided and repeated, hit and miss reasons and elapsed savings against a cold run. Inspect
+   dependency, compiler, task, artifact and test caches across local, remote and later sessions.
+   A configured cache or a hit alone proves neither useful savings nor correctness.
+3. **Shared change (BC-3/5/6).** Compare independent expected consumers with actual selection
+   and execution, including unit, integration, end-to-end, contract, database and performance
+   checks and the services, fixtures, data and builds each requires. Use a dependency graph,
+   declared ownership, rules or validated runtime evidence. Probe a shared contract, configuration,
+   lockfile and generated change. Unknown reach requires full verification. A computed empty
+   set is skipped, an explicit unmatched filter fails. Focused feedback cannot replace mandatory
+   merge, production, security or release proof. One run may serve both if it meets every obligation.
+4. **Tenfold growth (BC-1/2/7).** Grow logical modules, routes, tests, data or generated outputs
+   tenfold in a model or controlled fixture. Explain which boundary limits unrelated work,
+   the extra edit sites and what measured threshold triggers restructuring. Include repeated
+   setup, shard imbalance, runner capacity, queueing, failure and retry costs. Trace the longest
+   dependent delivery path to a trustworthy result. Compare building once and promoting verified
+   outputs with rebuilding. Count elapsed time separately from aggregate billed work.
+5. **Concurrent sessions (BC-1/4/7).** Compare sequential and concurrent work across worktrees,
+   developers and agents. Measure combined CPU, memory, storage, waiting and duplicated builds.
+   Bound admission by live shared capacity. Share only safe immutable inputs. Isolate mutable
+   outputs, temporary files, instances, ports, databases, fixtures, browsers and evidence. Match
+   each result to the exact candidate including local edits, session, environment and command.
+6. **Restart (BC-3/4).** Cancel a job or resume after shutdown. Check child termination, cold
+   recreation, abandoned state and concurrent publishers. Inventory size, owner, expiry and
+   safe reclamation for installations, caches, containers, servers, worktrees, databases, build
+   outputs and test artifacts. Bound total storage and idle time, expose consumption and eviction.
+   Verify active peers survive cleanup. Unknown ownership forbids deletion.
+7. **Incorrect optimization (BC-3/6).** In an isolated fixture first prove a valid control, then
+   substitute a stale result or omit a known consumer. Observe rejection or correct cold fallback
+   before crediting enforcement. Freeze expectations independently of the selector. For reusable
+   computation check source, transitive inputs, tools, platform, environment, configuration,
+   lockfiles, generated files, renames and deletions. Check integrity, authorized producers and
+   atomic publication under interruption, corruption and competing writers, even with content
+   addressing. For executable artifacts also verify provenance and exact identity before use.
+   Verification evidence separately needs current scope, actual outcomes and policy authority.
+   Bypass suspect entries and recompute safely or stop. Never accept a stale pass.
+
+**Assessment record.** Derive budgets from technology, projected growth, hardware, team,
+concurrency, business need and cost. Label each figure measured, estimated, assumed or target.
+Before code exists give a verification method, responsible owner and milestone. Once runnable,
+require actual evidence or mark the gap unverified. Compare equivalent inputs and conditions.
+Record cold, warm, unchanged and single-edit build times, first useful feedback, first successful
+validation and total elapsed time. Separate waits, setup, compilation, tests and cleanup. Record
+selected versus executed checks, avoidable builds, reuse reasons, peak memory, CPU time and
+utilization, queue time, disk, concurrent demand, critical path and delivery cost as applicable.
+
+For each concern report requirement | applicability | evidence | current capability | gap or risk |
+growth impact | prevention | effort | trade-offs | verification method | revisit trigger. Distinguish
+configured, observed, mechanically enforced (a demonstrated refusal), missing, unverified,
+not applicable and over-engineered. These describe evidence within existing verdicts and severity,
+never a new score. Record the smallest useful next step. Prefer native reports or witnessed repeatable
+checks. Read [the optional offline assessment](development-scalability.md) when comparing structured
+observations to project expectations or reproducing the controls.
 
 **Scope boundary.** `architecture --mode=scalability` already SCORES this: gate **G2 Build & CI
 Scalability** (BC-1..BC-7 present, or `N/A` citing a measured stage time within the recorded budget

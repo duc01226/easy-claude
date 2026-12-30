@@ -63,11 +63,11 @@ const KNOWLEDGE_INDEX_FILENAME = 'knowledge-base-reference.md';
  * trigger here and is routed by its purpose alone.
  */
 const REFERENCE_DOC_TRIGGERS = Object.freeze({
-    'project-structure-reference.md': 'Where code lives, modules, stack, setup — before planning or investigating',
+    'project-structure-reference.md': 'Where code lives, modules, shared building blocks, stack, setup — before planning or investigating',
     'domain-entities-reference.md': 'Domain concepts, entities, relationships, data ownership — before planning or design',
-    'code-review-rules.md': 'Before editing or reviewing code — rules, anti-patterns, checklists',
-    'backend-patterns-reference.md': 'Backend code — services, APIs, data access, validation, messaging',
-    'frontend-patterns-reference.md': 'Frontend code — components, state, API calls',
+    'code-review-rules.md': 'Before editing or reviewing code — conventions, anti-patterns, checklists',
+    'backend-patterns-reference.md': 'Backend patterns — shared services, APIs, data access, validation, messaging',
+    'frontend-patterns-reference.md': 'Frontend patterns — shared components, stores, state, API calls',
     'scss-styling-guide.md': 'Style files — styling conventions, theming, responsive rules',
     'design-system/README.md': 'UI design — tokens, components, app-to-doc map',
     'integration-test-reference.md': 'Writing, fixing, or reviewing integration tests',
@@ -911,10 +911,12 @@ function buildDocLookup(config, projectDir) {
     // Add framework docs; a pattern doc declared N/A is never routed (with a project directory the
     // closing note names it once instead).
     if (config.framework?.backendPatternsDoc && !isDeclaredNotApplicable(config, config.framework.backendPatternsDoc)) {
-        rows.push({ topic: 'Backend patterns, CQRS, validation', files: [config.framework.backendPatternsDoc] });
+        const topic = discovery ? REFERENCE_DOC_TRIGGERS['backend-patterns-reference.md'] : 'Backend patterns, CQRS, validation';
+        rows.push({ topic, files: [config.framework.backendPatternsDoc] });
     }
     if (config.framework?.frontendPatternsDoc && !isDeclaredNotApplicable(config, config.framework.frontendPatternsDoc)) {
-        rows.push({ topic: 'Frontend patterns, components, stores', files: [config.framework.frontendPatternsDoc] });
+        const topic = discovery ? REFERENCE_DOC_TRIGGERS['frontend-patterns-reference.md'] : 'Frontend patterns, components, stores';
+        rows.push({ topic, files: [config.framework.frontendPatternsDoc] });
     }
 
     if (!discovery) return `| If user prompt mentions... | Read first |\n|---|---|\n${rows.map(renderLookupRow).join('\n')}`;
@@ -946,8 +948,9 @@ function buildDocLookup(config, projectDir) {
     // Never render a header-only table: say what to do instead.
     if (allRows.length === 0) return `No project reference documents are configured or present.${skip}`;
     const intro =
-        'Match the question or task to a row and read that doc before answering, planning, or editing; ' +
-        'every row names a file or folder that exists in this repo.';
+        'Read the matching documents before answering or editing. Before planning, coding or reviewing a change, ' +
+        'use applicable project structure, conventions and pattern references to find shared building blocks. ' +
+        'Check their source and callers for fit.';
     return `${intro}\n\n| If user prompt mentions... | Read first |\n|---|---|\n${allRows.join('\n')}${skip}`;
 }
 

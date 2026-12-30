@@ -65,6 +65,8 @@ For an applicable migration-managed database, reference the [local migration run
 
 Audits read the inventory, manifests, commands, hooks, workflows and available prior results. Reconstruct rows from those sources when the inventory is absent. Identify installed but unwired checks, hosted-only checks, and missing or stale execution proof. Keep detection read-only. Record the smallest local follow-up with its owner.
 
+When recording build or test fitness, link the baseline, owner, budget, actual scope and negative control from `.claude/docs/engineering-foundation-catalog.md` F6 outside the readiness Summary. Detection alone proves no measurements.
+
 ## Format
 
 ```markdown

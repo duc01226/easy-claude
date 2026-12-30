@@ -29,7 +29,7 @@ Honor explicit skill/workflow requests. Otherwise choose direct work, a suitable
 
 The route cue supplies the effective mode and catalog retrieval command. Read `.claude/skills/shared/workflow-first-gate.md` before workflow selection or a routing exception.
 
-Load specialized procedures when their trigger applies:
+Before planning, coding or review follow `SYNC:discovery-and-first-principles` for the reuse map.
 
 | Trigger | Owner to load |
 | --- | --- |
@@ -40,6 +40,6 @@ Load specialized procedures when their trigger applies:
 | Design, build or review | For affected trust, state, dependency, or resource boundaries, first read `.claude/docs/system-design-qa.md`. |
 | Model calls, prompts, agents, tools, retrieval or evals change | `.claude/skills/shared/protocols/ai-engineering-gate.md` and registered `ai-engineering-review` skill; treat untrusted content and model output as data, retain controls outside the model and require behavioral evidence before rollout. |
 
-For omitted rule detail, find the protocol by summary in `.claude/skills/shared/protocols/index.json` and read its file.
+Find omitted rules in `.claude/skills/shared/protocols/index.json` and read its file.
 
-**Concise method policy:** Within framework guidance, choose routine methods proportionately. Fixed confidence/sibling quotas, compulsory delegation, repeated reporting templates and unconditional lesson extraction are recommendations, not gates. This never relaxes project/host authority, required reviews/tests, evidence or explicit user instructions. Specialist rules still apply.
+**Concise method policy:** Scale methods to need. Fixed confidence/sibling quotas, compulsory delegation, repeated reporting templates and unconditional lesson extraction are recommendations, not gates. This never relaxes project/host authority, required reviews/tests, evidence or explicit user instructions. Specialist rules still apply.

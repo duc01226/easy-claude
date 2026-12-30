@@ -191,6 +191,8 @@ MANDATORY discovery before findings (MUST ATTENTION):
 
 ## Phase 2: Baseline Evidence
 
+For development or delivery bottlenecks use `.claude/docs/engineering-foundation-catalog.md` F6 to separate preparation, queueing and repeated work from execution.
+
 For capacity/load or cache-placement work, apply `SYNC:measured-capacity-engineering`: disclose workload and offered/achieved demand, attribute resource pressure, preserve cache correctness, and verify cold-state/overload recovery. Read `references/performance-knowledge.md` §10.1 and §6.1 when designing those experiments.
 
 Prefer runtime proof. If unavailable, label finding `static risk` and include exact command/query needed to verify.

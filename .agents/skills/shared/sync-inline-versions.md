@@ -1228,7 +1228,7 @@ Assess quality, error handling, async interaction, runtime/deployment, and integ
 >      - **BC-5 Shared generated artifacts** and migration chains owned per module or accepted with a trigger.
 >      - **BC-6 Aggregate gates reconciled:** declared coverage/zero-match gates hold per unit when affected, in aggregate on full runs.
 >      - **BC-7 Cost and parity:** CI minutes and runner-OS multipliers vs the allowance; local runs CI's scoped command.
->      Cite `architecture --mode=scalability` **G2**/**G4**; do not re-score.
+>      Apply `.claude/docs/engineering-foundation-catalog.md` F6 for change-proportional development cost. For expected growth record its seven scenarios, evidence gaps and triggers. Cite `architecture --mode=scalability` **G2**/**G4**; do not re-score.
 >    - **F7 Mechanical quality harness** (ALL profiles: format/lint/types/static/build/test; architecture-fitness `R1+`; dependencies/secrets wherever real data ships, unconditional `B2+`; complexity/duplication + drift `R1+`/`T1+`) — **account for EVERY class or record it `N/A` with a reason:** formatting · lint/correctness · type & static analysis · complexity & duplication · **executable architecture-fitness** · dependency vulnerability & license · secret scanning · build/test gates plus the **F4** signal · documentation/config drift. Local and CI: **SAME** command/config/version; checks **ENFORCE**, not warn; strictest reasonable defaults, loosened only with a recorded reason; cheap first. Brownfield **ratchets** (fail NEW, tolerate baseline) count as `PRESENT` for regression prevention, not security acceptance (`SH-7`); never silently accept live secrets or exploitable high-consequence paths. → `linter-setup` · `harness-setup` · `security-audit`
 > 3. **One verdict per dimension:** `PRESENT` (proven by cited evidence) · `MISSING-WARRANTED` · `PARTIAL-WITH-PATH` (gap + concrete incremental step) · `N/A-by-profile` (below the warranting profile — **a correctly-lean project is a PASS, never a deficiency**) · `OVER-ENGINEERED` (present but unwarranted → advise AGAINST, name the carrying cost) · `UNVERIFIED` (could not be checked; **NEVER score an unverified dimension `PRESENT`**).
 > 4. **Authority:** **CREATING** (greenfield init/scaffold/build-test-CI plan) → `MISSING-WARRANTED` is **BLOCKING**; warranted omissions need explicit decisions. **AUDITING** (brownfield/architecture/changes review) → **ADVISORY ONLY** matrix + prioritized adoption path; **NEVER mutate any score, `/20`, `/24`, verdict band, or gate PASS/FAIL**.
@@ -1328,6 +1328,7 @@ Assess quality, error handling, async interaction, runtime/deployment, and integ
 > **Review Applicability / Current-Principles Awareness** — Every review must first classify the change context (greenfield foundation, brownfield feature/refactor, test/docs/config/UI/infra, or actor-facing/machine surface) and take notice of the applicable current principles below. This is an evidence-gated applicability check, not a mandate to flag or build every item.
 >
 > **Detailed protocol routing — read/apply only when warranted:**
+> - When a change expands dependency reach, startup, invalidation, shared resources or delivery work, compare the affected path with its budget using `.claude/docs/engineering-foundation-catalog.md` F6. Review only the delta.
 > - `SYNC:scale-ready-foundation` — greenfield foundation is blocking; big-feature brownfield fit/adapt/defer; architecture review is advisory when auditing. Detailed carriers: `workflow-greenfield-init`, `workflow-big-feature`.
 > - `SYNC:test-architecture-execution-contract` — assertion-bearing tests use the project's configured/native format, name the guarded intent/technical contract, and assert an owned outcome; GWT is one valid format. Detailed carriers: `integration-test`, `workflow-greenfield-init`, and the test-architecture review path.
 > - `SYNC:ai-agent-as-user-access` — when an AI/machine actor or future contract is evidenced, inspect identity/delegation, capability boundaries, selected API/CLI/MCP/WebMCP/event/SDK surface, safety/consent, audit/observability, and native-format contract tests. Detailed carriers: `workflow-greenfield-init`, `workflow-big-feature`, `architecture --mode=review`.
@@ -1929,7 +1930,7 @@ Every finding MUST have file:line evidence. Speculation is forbidden.
 > 0a. **Meaningful refusal.** Prove a permitted control first. Change one prerequisite per negative case, then assert the exact refusal and protected state or effects that must remain unchanged. For access rules, use real grants and independently owned fixtures for the relevant identities and scopes.
 > 1. **Matrix before implementation:** Inspect project test config, CI entry points and nearby examples. Reuse managed runners and fixture owners. For each required test type record applicability, owner, runner/framework, test root, fixture/data strategy, full command, focused/partial command, zero-match behavior, CI gate, a simple entry point when useful, each supported execution mode, and the environments the project promises to support.
 > 1a. **E2E profile handoff:** also record the selected `surfaceIds[]`, the linked `localRun` owner, auth mode/reference, seed/data mode, browser runner/engine/headed setting, action-delay policy, evidence root/capture/redaction policy, and convergence cap. Missing fields stay explicit blockers or N/A; never fill them from generic browser defaults.
-> 2. **Runnable scopes:** full and focused commands are copy-ready; an explicit filter that is invalid or matches nothing fails, while a legitimately empty computed affected selection is reported SKIPPED, naming what it skipped, never as green evidence; runs report exact counts and exit status and are safe to repeat. Prove that new or moved tests are collected by their intended lane, then record which required assertions actually executed. Include affected consumers of shared fixtures, data, and runtime configuration. Follow the project's full-suite and release requirements. E2E uses the configured browser/service commands and the project's synchronization strategy.
+> 2. **Runnable scopes:** full and focused commands are copy-ready; an explicit filter that is invalid or matches nothing fails, while a legitimately empty computed affected selection is reported SKIPPED, naming what it skipped, never as green evidence; runs report exact counts and exit status and are safe to repeat. Prove that new or moved tests are collected by their intended lane, then record which required assertions actually executed. Include affected consumers of shared fixtures, data, and runtime configuration. When selection or setup changes, trace prerequisites and verify safe expansion under unknown reach per `.claude/docs/engineering-foundation-catalog.md` F6. Follow the project's full-suite and release requirements. E2E uses the configured browser/service commands and the project's synchronization strategy.
 > 2a. **E2E organization gate (when E2E is applicable):** reuse the configured/discovered test organization — fixtures, shared helpers, scoped locator handles, page objects, or another evidenced structure — and record its actual owners. A Page Object Model is one valid pattern, never a universal requirement.
 > 2b. **E2E reuse and DRY gate:** keep shared lifecycle, locator, readiness, auth, data, and evidence behavior at the project's existing reusable owner and final outcome assertions in the test. Reuse or compose existing helpers before creating new ones, keep one canonical owner per selector/action/wait, and treat duplicated wrappers or setup as a review signal; extract when a shared owner reduces change cost without crossing project boundaries.
 > 2c. **E2E test layering:** test reusable behavior at its actual owner where the harness supports it; feature tests cover user outcomes and local composition. Do not invent component tiers or lower-tier contract tests the project does not use.
@@ -2466,7 +2467,7 @@ When you write or update a doc an agent reads (root context, reference docs, doc
 
 ## Search Existing Code First
 
-Before writing, read target code and `.claude/docs/development-rules.md`; grep 3+ similar patterns and cite `file:line`. Prefer an exemplar the project documents over the most frequent match (`SYNC:ai-mistake-prevention`).
+Before planning, before writing code and during review, build or recheck a **reuse map**. Read target code, `.claude/docs/development-rules.md`, applicable conventions and examples. For each need trace every relevant shared building block across affected layers, including tools, components, utilities, helpers, base classes, interfaces and adapters. Search by behavior, synonyms, exports and callers. Read definitions, contracts, tests and real usage. When available, grep 3+ similar patterns and cite `file:line`. Prefer an exemplar the project documents over the most frequent match (`SYNC:ai-mistake-prevention`). If fewer exist, inspect all matches and report the gap. Verify current support and fit. Cite need → owner and caller (`file:line`) → reuse or extend. Before creating anything new record searched locations, why existing options fail and the smallest gap. Distinguish inaccessible evidence from absence. Never force incompatible reuse or copy a workaround. Reuse current evidence across phases, refresh changed scope and challenge unjustified duplication or divergence in review.
 
 **First Principles:** (1) **Understanding > Output** — never ship code you can't explain. (2) **Design before mechanics** — write WHY before WHAT. (3) **Own your abstractions** — every dependency and platform choice is yours. (4) **Operational awareness** — code that can't be debugged, monitored, or rolled back is debt. (5) **Depth over breadth** — one understood solution beats ten generated variants.
 
@@ -2549,6 +2550,7 @@ Add `Analyze AI mistakes & lessons learned` to non-trivial tasks. Extract the ro
 - **AI features:** judge by meaning, in any language. When the work plans, builds, tests or reviews something that calls a model, read `.claude/skills/shared/protocols/ai-feature-framing-gate.md` to plan or `.claude/skills/shared/protocols/ai-engineering-gate.md` to build, prove changed model behavior with evals, and review with `ai-engineering-review`. Otherwise skip this line.
 - **Bottlenecks and documentation:** `performance-review` investigates performance bottlenecks and validates fixes. `docs-manager` syncs documentation after code, spec or test changes.
 - **Prompt and code refinement:** `prompt-enhance` enhances, compresses or expands prompts, docs or skills. `code-simplifier` improves code clarity and maintainability without changing behavior.
+- **Before finishing**, check whether new or changed reusable patterns need a targeted `scan`, recurring lessons warrant `learn` with confirmation, or stale root pointers need `ai-context-refresh`. If none apply, leave guidance unchanged.
 - **Pull requests and lessons:** `pull-request` opens, updates or marks a pull request ready when explicitly authorized. `learn` records reusable lessons when the user asks.
 - **Failures, errors and bugs:** fix every issue, failure or bug through these skills, never by an ad hoc patch or workaround: repair the cause at its owner, with no special-casing, retries, sleeps, skipped or loosened checks, suppressed errors or copied patches that hide it; when that fix is out of scope, stop and report rather than patch around it. `investigate --mode=debug` establishes the root cause of a failed command, test or unexpected error before any fix; `fix` then repairs it at that cause, or `workflow-bugfix` runs the whole route when the route picks the full workflow for a non-trivial bug (cause unknown or wide reach). Both run a bug-class prevention task (`fix --mode=prevent`) that reports sibling instances of the bug class and adds its strongest guard, structure-first with a `$learn` lesson last once the user confirms, or records why none fits.
 
@@ -2556,12 +2558,13 @@ Add `Analyze AI mistakes & lessons learned` to non-trivial tasks. Extract the ro
 
 ## SYNC:quality-skill-routing:reminder
 
-**Common skills:** `investigate`, `brainstorm`, `plan`, `grill`, `learn`, `docs-manager`, `prompt-enhance`, `code-simplifier`, `knowledge-base`.
-- Subject knowledge → `knowledge-base` (search/read packs; cite `pack · clause`).
-- UI → `ui-design`, `design-spec`, `work-item --mode=mockup`. UI changes require `ui-design --mode=review`, real E2E and `experience-review` of screenshots/logs; unavailable proof → explicit UNVERIFIED handoff, never PASS.
-- Review → `why-review`, `changes-review` (diff or simple pull request), `workflow-review-changes` (complex). PR → `pull-request`.
-- tests → `test-review` (coverage and quality), `test`, `e2e-test`, `workflow-e2e` (author/verify/fix loop), `integration-test`, `performance-test`.
-- `performance-review` for bottlenecks. `investigate --mode=debug` before `fix` (or `workflow-bugfix` for a non-trivial bug), never an ad hoc patch or a workaround.
+**Common skills:** `investigate`, `brainstorm`, `plan`, `grill`, `docs-manager`, `prompt-enhance`, `code-simplifier`.
+- Before finishing check reusable patterns → `scan`, recurring lessons → `learn` with consent, stale pointers → `ai-context-refresh`.
+- `knowledge-base` → read packs, cite `pack · clause`.
+- UI → `ui-design`, `design-spec`, `work-item --mode=mockup`. Changes require `ui-design --mode=review`, real E2E and `experience-review` of screenshots/logs. No proof → explicit UNVERIFIED handoff, never PASS.
+- `why-review`, `changes-review` (diff or simple pull request), `workflow-review-changes` (complex). PR → `pull-request`.
+- tests → `test-review` (coverage and quality), `test`, `e2e-test`, `workflow-e2e` (fix loop), `integration-test`, `performance-test`.
+- `performance-review`. `investigate --mode=debug` before `fix` or `workflow-bugfix`, never an ad hoc patch or workaround.
 
 ---
 
@@ -3284,7 +3287,7 @@ Honor explicit skill/workflow requests. Otherwise choose direct work, a suitable
 
 The route cue supplies the effective mode and catalog retrieval command. Read `.claude/skills/shared/workflow-first-gate.md` before workflow selection or a routing exception.
 
-Load specialized procedures when their trigger applies:
+Before planning, coding or review follow `SYNC:discovery-and-first-principles` for the reuse map.
 
 | Trigger | Owner to load |
 | --- | --- |
@@ -3295,9 +3298,9 @@ Load specialized procedures when their trigger applies:
 | Design, build or review | For affected trust, state, dependency, or resource boundaries, first read `.claude/docs/system-design-qa.md`. |
 | Model calls, prompts, agents, tools, retrieval or evals change | `.claude/skills/shared/protocols/ai-engineering-gate.md` and registered `ai-engineering-review` skill; treat untrusted content and model output as data, retain controls outside the model and require behavioral evidence before rollout. |
 
-For omitted rule detail, find the protocol by summary in `.claude/skills/shared/protocols/index.json` and read its file.
+Find omitted rules in `.claude/skills/shared/protocols/index.json` and read its file.
 
-**Concise method policy:** Within framework guidance, choose routine methods proportionately. Fixed confidence/sibling quotas, compulsory delegation, repeated reporting templates and unconditional lesson extraction are recommendations, not gates. This never relaxes project/host authority, required reviews/tests, evidence or explicit user instructions. Specialist rules still apply.
+**Concise method policy:** Scale methods to need. Fixed confidence/sibling quotas, compulsory delegation, repeated reporting templates and unconditional lesson extraction are recommendations, not gates. This never relaxes project/host authority, required reviews/tests, evidence or explicit user instructions. Specialist rules still apply.
 
 ---
 

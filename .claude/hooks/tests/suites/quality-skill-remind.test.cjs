@@ -53,6 +53,8 @@ const ROUTES = [
     'ui-design',
     'design-spec',
     'work-item --mode=mockup',
+    'scan',
+    'ai-context-refresh',
     'learn',
     'pull-request',
     'test-review',
@@ -405,6 +407,18 @@ const tests = [
                 const skill = fs.readFileSync(path.join(REPO_ROOT, '.claude', 'skills', route, 'SKILL.md'), 'utf8');
                 assert.ok(skill.split(/\r?\n/).includes(`name: ${route}`), `the digest names a registered skill: ${route}`);
             }
+            for (const text of [reminder, full]) {
+                assert.match(
+                    text,
+                    /Before finishing.*reusable patterns.*`scan`.*recurring lessons.*`learn` with (?:consent|confirmation).*pointers.*`ai-context-refresh`/
+                );
+            }
+            const close = fs.readFileSync(path.join(REPO_ROOT, '.claude', 'skills', 'workflow-end', 'SKILL.md'), 'utf8');
+            const completion = close.indexOf('0a. Before handoff');
+            assert.ok(
+                completion > close.indexOf('0. **Outcome-gate evidence check**') && completion < close.indexOf('4. **Verify workflow ownership baseline**')
+            );
+            assert.match(close.slice(completion).split('\n')[0], /quality-skill-routing\.md.*restart step 0/);
             // A pull request reaches the review workflow by the complexity of its changes; a simple one stays with changes-review.
             for (const [label, text] of [
                 ['digest', reminder],

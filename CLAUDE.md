@@ -41,7 +41,7 @@ The table above maps path classes to their project docs. Two framework paths hav
 
 <!-- SECTION:doc-lookup -->
 
-Match the question or task to a row and read that doc before answering, planning, or editing; every row names a file or folder that exists in this repo.
+Read the matching documents before answering or editing. Before planning, coding or reviewing a change, use applicable project structure, conventions and pattern references to find shared building blocks. Check their source and callers for fit.
 
 | If user prompt mentions... | Read first |
 |---|---|
@@ -52,11 +52,11 @@ Match the question or task to a row and read that doc before answering, planning
 | Spec paths, TC format, canonical vs derived spec artifacts | `docs/project-reference/spec-system-reference.md` |
 | Spec quality, AI-implementability, tech-agnostic prose | `docs/project-reference/spec-principles.md` |
 | Behavior or public contract changes, spec-test-code sync | `docs/project-reference/workflow-spec-test-code-cycle-reference.md` |
-| Where code lives, modules, stack, setup — before planning or investigating. Holds: Project directory structure and module overview | `docs/project-reference/project-structure-reference.md` |
+| Where code lives, modules, shared building blocks, stack, setup — before planning or investigating. Holds: Project directory structure and module overview | `docs/project-reference/project-structure-reference.md` |
 | Seeding or reviewing development/test data. Holds: Seed test data patterns: idempotent seeder architecture, DI scope safety, command dispatch, and config-driven counts | `docs/project-reference/seed-test-data-reference.md` |
 | Writing, fixing, or reviewing integration tests. Holds: Integration test patterns and conventions | `docs/project-reference/integration-test-reference.md` |
 | Planning, writing, running, fixing, or reviewing performance / load / capacity tests. Holds: Project preferences for performance-test setup, workloads, hardware budgets, reusable helpers, commands and evidence | `docs/project-reference/performance-test-reference.md` |
-| Before editing or reviewing code — rules, anti-patterns, checklists. Holds: Code review checklist and rules | `docs/project-reference/code-review-rules.md` |
+| Before editing or reviewing code — conventions, anti-patterns, checklists. Holds: Code review checklist and rules | `docs/project-reference/code-review-rules.md` |
 | Subject knowledge — a domain rule, regulation or chosen practice the task touches (`/knowledge-base`). Holds: Index of the knowledge base (project packs first, then framework packs) — written and managed via the /knowledge-base skill | `docs/project-reference/knowledge-base-reference.md` |
 | UI design — tokens, components, app-to-doc map. Holds: Design system index: app-to-doc mapping, design tokens overview, component inventory | `docs/project-reference/design-system/README.md` |
 | Writing, running, or reviewing E2E / user-flow tests. Holds: Optional task-track workspace browser tests: isolated public-core fixtures, native waits, portable runner modes and redacted journey evidence | `docs/project-reference/e2e-test-reference.md` |
@@ -163,7 +163,7 @@ docs/project-protocols/  (2 files)
 docs/project-reference/  (21 files)
 docs/release/  (1 files)
 docs/release-notes/  (2 files)
-docs/specs/  (35 files)
+docs/specs/  (36 files)
 docs/templates/  (1 files)
 ```
 

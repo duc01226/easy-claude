@@ -181,6 +181,16 @@ const tests = [
             ]) {
                 assert.ok(text.includes(gate), gate);
             }
+            // G6 checks the same reuse decisions from design through planning, implementation and review.
+            assert.match(text, /G6 Reuse Without Coupling[^\n]*reuse map[^\n]*owners and callers/);
+            assert.match(mode('design'), /Before assigning responsibilities[^\n]*reuse map/);
+            assert.match(mode('review'), /reuse map[^\n]*boundary that justifies separation/);
+            assert.match(read(SKILLS, 'plan', 'SKILL.md'), /Before planning code changes[^\n]*reuse map[^\n]*affected phases/);
+            assert.match(read(SKILLS, 'plan', 'references', 'plan-quality-checklist.md'), /reuse map against current implementations and callers/);
+            assert.match(read(SKILLS, 'plan', 'references', 'mode-execute.md'), /Before editing code in each phase[^\n]*reuse map[^\n]*building it if absent/);
+            assert.match(read(SKILLS, 'feature-implement', 'SKILL.md'), /In both modes[^\n]*reuse map[^\n]*usage examples before implementation/);
+            assert.match(read(SKILLS, 'changes-review', 'SKILL.md'), /reuse map[^\n]*bypass of a fitting shared owner/);
+            assert.match(read(SKILLS, 'code-quality-review', 'SKILL.md'), /reuse map[^\n]*unjustified reimplementation/);
             assert.match(text, /\| 17-20 \| STRONG \|/);
             assert.match(text, /\| 11-16 \| NEEDS WORK \|/);
             assert.match(text, /\| 0-10 \| HIGH RISK \|/);
@@ -462,6 +472,67 @@ const tests = [
             for (const intent of [/architecture design|solution architecture/, /compliance review/, /scalability grading|scale grade/, /whole-project audit/]) {
                 assert.match(description, intent, `description retains routing intent ${intent}`);
             }
+        }
+    },
+    {
+        name: 'TC-DSC-031 TC-DSC-076 development cost reaches design, audit and focused review without a universal assessment',
+        skip: SKIP,
+        fn: () => {
+            // Trace the live manifest and each handoff. This proves wiring, not assistant compliance.
+            const registry = JSON.parse(read(REPO_ROOT, '.claude', 'workflows.json'));
+            const steps = name => resolveWorkflowManifest(registry, name).sequence;
+            const init = steps('workflow-greenfield-init');
+            for (const step of ['tech-stack-research', 'architecture --mode=design', 'architecture --mode=scalability', 'scaffold'])
+                assert.ok(init.includes(step), step);
+            assert.ok(steps('workflow-architecture-audit').some(s => s.startsWith('architecture --mode=full')));
+            assert.match(mode('full'), /architecture --mode=scalability/);
+            for (const face of ['design', 'scalability', 'full']) assert.match(mode(face), /For expected growth record its seven scenarios/);
+            assert.match(mode('review'), /session leaks even when packaging stays fixed/);
+            assert.ok(steps('workflow-feature').includes('plan'));
+            assert.ok(steps('workflow-review-changes').some(s => s.startsWith('changes-review ')));
+            const routes = {
+                'engineering-foundation-gate': ['tech-stack-research', 'scaffold', 'harness-setup', 'production-readiness-review'],
+                'review-principle-awareness': ['code-quality-review', 'changes-review'],
+                'test-architecture-execution-contract': ['test', 'integration-test', 'e2e-test']
+            };
+            for (const [protocol, consumers] of Object.entries(routes)) {
+                for (const consumer of consumers) assert.ok(guideTags(read(SKILLS, consumer, 'SKILL.md')).includes(protocol), consumer);
+                assert.match(read(SKILLS, 'shared', 'protocols', protocol + '.md'), /engineering-foundation-catalog\.md` F6/);
+            }
+            for (const source of [
+                'project-init/SKILL.md',
+                'performance-review/SKILL.md',
+                'plan/references/plan-quality-checklist.md',
+                'harness-setup/references/harness-inventory.md'
+            ])
+                assert.match(read(SKILLS, source), /engineering-foundation-catalog\.md` F6/);
+            const catalog = read(REPO_ROOT, '.claude', 'docs', 'engineering-foundation-catalog.md');
+            const f6 = catalog.slice(catalog.indexOf('### F6'), catalog.indexOf('### F7')).replace(/\s+/g, ' ');
+            for (const rule of [
+                'rank incremental remedies by impact, risk and effort',
+                'Never start a workload solely because an audit lacks proof',
+                'recheck only changed reach',
+                'verification method, responsible owner and milestone',
+                'Isolated edit',
+                'Unchanged repeat',
+                'Shared change',
+                'Tenfold growth',
+                'Concurrent sessions',
+                'Restart',
+                'Incorrect optimization',
+                'manual operation',
+                'first runnable milestone',
+                'Unknown reach requires full',
+                'demonstrated refusal',
+                'deterministic checks',
+                'or stop'
+            ]) {
+                assert.ok(f6.toLowerCase().includes(rule.toLowerCase()), rule);
+            }
+            assert.doesNotMatch(
+                read(SKILLS, 'shared', 'protocols', 'core-engineering-principles.md'),
+                /development-scalability\.cjs|For expected growth record its seven scenarios/
+            );
         }
     },
     {
