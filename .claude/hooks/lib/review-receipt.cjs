@@ -270,6 +270,13 @@ function runGit(exec, cwd, args, env, extra = {}) {
     return Buffer.isBuffer(result) ? result.toString('utf8') : String(result ?? '');
 }
 
+function changedPaths(git, baseline, head) {
+    // No rename folding: old and new paths both need classification.
+    const paths = git(['diff', '--no-ext-diff', '--no-renames', '--name-only', '-z', baseline, head, '--']).split('\0').slice(0, -1);
+    if (paths.some(x => x.includes('\uFFFD'))) throw new Error('Cannot classify a non-UTF-8 path');
+    return paths;
+}
+
 function pathIsInside(root, candidate) {
     const relative = path.relative(root, candidate);
     return relative === '' || (!relative.startsWith(`..${path.sep}`) && relative !== '..' && !path.isAbsolute(relative));
@@ -623,6 +630,7 @@ function captureReviewTarget(options = {}) {
             indexPath: actualIndexPath,
             baseTree,
             candidateTree,
+            ...(options.includePaths ? { paths: changedPaths(candidateRun, baseTree, candidateTree) } : {}),
             fingerprint,
             target,
             descriptor,
@@ -1346,6 +1354,7 @@ module.exports = {
     gitEnvironmentIssue,
     gitEnvironmentWithoutContext,
     captureReviewTarget,
+    changedPaths,
     candidateFingerprint,
     computeChangeFingerprint,
     issueReceipt,

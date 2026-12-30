@@ -3,16 +3,28 @@
 // Local host coordination only. Never sign results, execute commands from evidence or grant publication.
 const { posix } = require('node:path');
 const { captureReviewTarget } = require('../hooks/lib/review-receipt.cjs');
+const { contextVerified } = require('../hooks/lib/pr-validation/context.cjs');
 const { waves, digest, nonempty } = require('../hooks/lib/pr-validation/policy.cjs');
 
 const [reviews] = waves;
 const optional = new Set(['business', 'ui', 'tests', 'affected', 'local']);
 
 function candidate(base, repository = process.cwd(), committed = false) {
-    const snap = captureReviewTarget({ repository, target: 'branch', descriptor: committed ? { base, committed: true } : { base, staged: true } });
+    const snap = captureReviewTarget({
+        repository,
+        target: 'branch',
+        includePaths: true,
+        descriptor: committed ? { base, committed: true } : { base, staged: true }
+    });
     if (snap.status !== 'CHANGED') throw new Error(snap.errorCode || 'No staged branch change');
     const tip = snap.descriptor.baseCommit;
-    return { scope: digest([base, tip, snap.fingerprint]), candidateTree: snap.candidateTree, mergeBase: snap.descriptor.mergeBase };
+    return {
+        scope: digest([base, tip, snap.fingerprint]),
+        candidateTree: snap.candidateTree,
+        mergeBase: snap.descriptor.mergeBase,
+        paths: snap.paths,
+        contextRevision: 1
+    };
 }
 
 function validate(row, scope, ids) {
@@ -49,6 +61,7 @@ function repairGroups(rows) {
 // The caller supplies one append-only list in wave order. No shared state for parallel workers to overwrite.
 function next(snapshot, rows) {
     if (!nonempty(snapshot.scope) || !Array.isArray(rows)) throw new Error('Expected scoped evidence');
+    if (snapshot.contextRevision !== undefined && snapshot.contextRevision !== 1) throw new Error('Unsupported context revision');
     let cursor = 0;
     const exceptions = [];
     for (const wave of waves) {
@@ -64,6 +77,13 @@ function next(snapshot, rows) {
         if (wave === reviews && !pending.length && !failures.length) {
             const spec = rows.find(row => row.id === 'spec');
             const impact = rows.find(row => row.id === 'impact');
+            const context = rows.find(row => row.id === 'context');
+            if (
+                snapshot.contextRevision === 1 &&
+                (impact.status !== 'PASS' || context.status !== 'PASS' || !contextVerified(snapshot.paths, snapshot.scope, impact, context))
+            ) {
+                throw new Error('Context requires current impact tasks, complete paths and verified guidance');
+            }
             if ((impact.status !== 'PASS' || impact.uiRequired) && rows.some(row => row?.id === 'ui' && row.status === 'N/A'))
                 throw new Error('UI evidence required');
             const executable = spec.status !== 'PASS' || spec.executable !== false;

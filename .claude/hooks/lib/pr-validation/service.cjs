@@ -55,6 +55,7 @@ function handle(owner, request) {
             return {
                 decision: 'PENDING',
                 version: c.policy.version,
+                ...(c.policy.contextRevision === 1 ? { contextRevision: 1, paths: c.candidate.paths } : {}),
                 gates: recordsFor(c.policy),
                 scope: c.scope,
                 generation: c.generation,
@@ -64,7 +65,8 @@ function handle(owner, request) {
             const { envelope } = request;
             const gate = envelope.body.gate;
             requireProof(recordsFor(c.policy).includes(gate));
-            assess(c, gate, envelope);
+            const observed = assess(c, gate, envelope);
+            if (c.policy.contextRevision === 1 && gate === 'context' && envelope.body.status === 'PASS') requireProof(observed === 'PASS');
             const state = c.store.append(envelope.body.generation, { scope: c.scope, type: 'record', envelope });
             return { decision: 'RECORDED', generation: state.generation };
         }
@@ -86,17 +88,61 @@ function handle(owner, request) {
             }
         }
         if (!c.impact || !c.manifest.complete) {
-            if (['run', 'manage'].includes(operation)) owner.launch({ producer: 'impact', scope: c.scope, manifest: c.manifest, key: c.scope });
+            if (['run', 'manage', 'assess'].includes(operation)) owner.launch({ producer: 'impact', scope: c.scope, manifest: c.manifest, key: c.scope });
             return { decision: 'PENDING', reason: 'Trace consumers and review manifest', scope: c.scope };
         }
         return coordinate(operation, {
             ...owner,
             store: c.store,
-            snapshot: ['run', 'check'].includes(operation) ? () => c : load,
+            snapshot: ['run', 'check', 'assess'].includes(operation) ? () => c : load,
             bind: (current, requestId) => current.store.append(current.generation, { type: 'bind', scope: current.scope, request: requestId })
         });
     } catch {
         return { decision: 'BLOCK', reason: 'Verify policy, current generation and signed evidence' };
     }
 }
-module.exports = { service, admission };
+// Provider-only entry point. Events are wake-up signals. The operator supplies a
+// complete authoritative inventory (one request for an event, all open for a sweep).
+// Never expose this operation on the agent socket or forward event data to a worker.
+function reconcile(installation, inventory) {
+    const { authority, repository, provider, target } = installation;
+    const requests = inventory?.requests;
+    if (
+        !nonempty(authority) ||
+        !nonempty(repository) ||
+        !nonempty(provider) ||
+        !nonempty(target) ||
+        inventory?.complete !== true ||
+        !Array.isArray(requests) ||
+        requests.length > 1024 ||
+        !requests.every(nonempty) ||
+        new Set(requests).size !== requests.length
+    ) {
+        return { complete: false, results: [] };
+    }
+    const results = requests.map(request => {
+        try {
+            const owner = installation.forRequest(request);
+            const resolve = action => {
+                const source = owner.resolve(action);
+                const c = source.candidate;
+                requireProof(
+                    c.request === request &&
+                        c.authority === authority &&
+                        c.repository === repository &&
+                        c.provider === provider &&
+                        c.target === target &&
+                        source.policy.contextRevision === 1
+                );
+                return source;
+            };
+            const result = handle({ ...owner, resolve }, { operation: 'assess', action: 'merge' });
+            return { request, decision: result.decision, scope: result.scope, advisory: result.advisory === true };
+        } catch {
+            return { request, decision: 'BLOCK' };
+        }
+    });
+    return { complete: results.every(row => nonempty(row.scope)), results };
+}
+
+module.exports = { service, admission, reconcile };

@@ -1,6 +1,7 @@
 'use strict';
 const { authenticate, requireProof, nonempty, digest, hashBytes, waves } = require('./policy.cjs');
 const { MAX_GENERATIONS } = require('./journal.cjs');
+const { contextVerified } = require('./context.cjs');
 const coverage = Object.freeze({
     docs: ['accuracy', 'usage'],
     spec: ['behavior', 'code', 'tests'],
@@ -97,6 +98,10 @@ function assess(ctx, gate, record) {
     if (['RUNNING', 'UNVERIFIED'].includes(b.status)) return b.status;
     requireProof(b.status === 'PASS');
     if (['docs', 'spec', 'context'].includes(gate) && !['updated', 'verified', 'unaffected'].includes(b.change)) return 'UNVERIFIED';
+    if (gate === 'context' && ctx.policy.contextRevision === 1) {
+        const impact = authenticate(ctx, ctx.impact, 'impact');
+        if (!contextVerified(ctx.candidate.paths, ctx.scope, impact, b)) return 'UNVERIFIED';
+    }
     if (coverage[gate])
         return b.whole === true && b.closed === true && Array.isArray(b.checked) && coverage[gate].every(k => b.checked.includes(k)) ? 'PASS' : 'UNVERIFIED';
     if (!Array.isArray(b.cases) || !b.cases.length || b.count !== b.cases.length) return 'UNVERIFIED';
@@ -125,11 +130,13 @@ const producers = {
     business: 'integration-test',
     ui: 'workflow-e2e'
 };
-function dispatch(ctx, report, adapters) {
+function dispatch(ctx, report, adapters, assessmentOnly = false) {
     const due = report.results.filter(r => r.disposition === 'DUE');
     const repairs = due.filter(r => r.next === 'repair');
+    const wave = waves.find(group => due.some(r => group.includes(r.gate)));
+    const waitingForReaders = ctx.policy.contextRevision === 1 && wave === waves[0] && due.some(r => wave.includes(r.gate) && r.next === 'run');
     if (ctx.policy.version === 2 && repairs.length && due.some(r => r.next === 'wait')) return [];
-    if (repairs.length) {
+    if (repairs.length && !assessmentOnly && !waitingForReaders) {
         const batch = digest({ scope: ctx.scope, failures: repairs.map(r => r.evidence) });
         const store = adapters.store;
         const before = store.read();
@@ -143,7 +150,6 @@ function dispatch(ctx, report, adapters) {
         return ['repair'];
     }
     const first = due.filter(r => coverage[r.gate]);
-    const wave = waves.find(group => due.some(r => group.includes(r.gate)));
     const work = ctx.policy.version === 2 ? due.filter(r => wave?.includes(r.gate)) : first.length ? first : due;
     return work
         .filter(r => r.next === 'run')
@@ -152,7 +158,7 @@ function dispatch(ctx, report, adapters) {
                 adapters.launch({ producer: 'refresh', gate: r.gate, scope: ctx.scope, key: r.evidence });
                 return 'refresh';
             }
-            const producer = producers[r.gate];
+            const producer = r.gate === 'context' && ctx.policy.contextRevision === 1 ? 'pr-context' : producers[r.gate];
             adapters.launch({ producer, gate: r.gate, cases: ctx.manifest[r.gate] || [], scope: ctx.scope, key: digest([ctx.scope, r.gate, r.evidence]) });
             return producer;
         });

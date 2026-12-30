@@ -3,6 +3,8 @@ const { execFileSync } = require('node:child_process');
 const { digest, evaluate, nonempty, requireProof } = require('./policy.cjs');
 const { dispatch } = require('./evidence.cjs');
 
+const { changedPaths } = require('../review-receipt.cjs');
+
 function gitCandidate(cwd, binding) {
     const git = (...args) => execFileSync('git', args, { cwd, encoding: 'utf8', timeout: 30000, maxBuffer: 16777216, stdio: ['ignore', 'pipe', 'pipe'] });
     const { remote, url, source, target } = binding;
@@ -14,9 +16,7 @@ function gitCandidate(cwd, binding) {
     const baseline = git('merge-base', '--all', head, base).trim();
     requireProof(nonempty(baseline) && !baseline.includes('\n') && git('rev-parse', '--is-shallow-repository').trim() === 'false');
     const content = git('rev-parse', head + '^{tree}').trim();
-    // No rename folding: old and new paths both need classification.
-    const paths = git('diff', '--no-ext-diff', '--no-renames', '--name-only', '-z', baseline, head, '--').split('\0').slice(0, -1);
-    requireProof(!paths.some(x => x.includes('\uFFFD')));
+    const paths = changedPaths(args => git(...args), baseline, head);
     const { authority, repository, provider, proposal, sourceRepository } = binding;
     return { authority, repository, provider, proposal, sourceRepository, source, target, base, head, content, baseline, paths, complete: true };
 }
@@ -31,6 +31,7 @@ function qualify(c, proof, exception = false) {
         proof.provider === p.provider &&
         proof.authority === p.authority &&
         proof.action === c.action &&
+        (p.contextRevision === undefined || proof.contextRevision === p.contextRevision) &&
         nonempty(proof.edition) &&
         nonempty(proof.route) &&
         ['required', 'exclusive', 'current', 'rejectMissing', 'failClosed', 'allWriters', 'ordinary'].every(k => proof[k] === true) &&
@@ -99,6 +100,10 @@ function coordinate(operation, adapters) {
         const c = adapters.snapshot();
         if (c.policy.mode === 'off') return { decision: 'LEGACY' };
         const report = evaluate(c);
+        if (operation === 'assess') {
+            requireProof(c.policy.contextRevision === 1);
+            return { ...report, advisory: c.policy.mode === 'observe', launched: dispatch(c, report, adapters, true) };
+        }
         if (c.policy.mode === 'observe') {
             const launched =
                 operation === 'run' && c.policy.version === 2 && !report.results.some(r => r.next === 'repair') ? dispatch(c, report, adapters) : [];
@@ -158,7 +163,7 @@ function coordinate(operation, adapters) {
     };
     try {
         if (['manage', 'admit', 'publish'].includes(operation)) return adapters.exclusive(run);
-        requireProof(['run', 'check', 'poll'].includes(operation));
+        requireProof(['run', 'check', 'poll', 'assess'].includes(operation));
         return run();
     } catch {
         return { decision: 'BLOCK', reason: 'Refresh validation authority, evidence and provider state' };

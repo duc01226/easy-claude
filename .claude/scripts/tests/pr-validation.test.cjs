@@ -173,9 +173,19 @@ test('TC-PRD-006 CLI needs no config, checks staged and committed trees and inva
     git('add', 'feature');
     const plan = cli('plan');
     assert.equal(plan.status, 0, plan.stderr);
-    const { scope, dispatch } = JSON.parse(plan.stdout);
+    const { scope, dispatch, paths, contextRevision } = JSON.parse(plan.stdout);
+    assert.deepEqual(paths, ['feature']);
+    assert.equal(contextRevision, 1);
     assert.deepEqual(dispatch, parallel);
     const evidence = timed().map(r => ({ ...r, scope }));
+    evidence.find(r => r.id === 'impact').contextTasks = [];
+    evidence.find(r => r.id === 'context').guidance = {
+        scope,
+        paths,
+        checked: ['reuse', 'references', 'discovery', 'lessons', 'root'],
+        reason: 'Isolated content, no reusable code or guidance changes',
+        decisions: []
+    };
     assert.equal(cli('next', '{').status, 1);
     assert.equal(cli('next', ' '.repeat(262145) + '[]').status, 1);
     assert.deepEqual(JSON.parse(cli('next', evidence.slice(0, -3)).stdout).dispatch, ['tests', 'affected']);
@@ -251,4 +261,105 @@ test('TC-PRD-008 native handlers measure concurrency, respect runner admission a
     );
     delete handlers.docs;
     await assert.rejects(run(capture, handlers), /Missing validation handler/);
+});
+
+function contextBatch(tasks, decisions) {
+    const current = { scope: 'current', contextRevision: 1, paths: ['old.cjs', 'new.cjs', 'guide.md'] };
+    const batch = parallel.map(id => proof(id, { scope: current.scope }));
+    batch.find(row => row.id === 'impact').contextTasks = tasks;
+    const result = batch.find(row => row.id === 'context');
+    result.change = decisions.some(d => d.outcome === 'updated') ? 'updated' : 'verified';
+    result.guidance = {
+        scope: current.scope,
+        paths: current.paths.slice(),
+        checked: ['reuse', 'references', 'discovery', 'lessons', 'root'],
+        reason: 'Traced changed exports, consumers and active guidance',
+        decisions
+    };
+    return { current, batch, result };
+}
+
+const selected = {
+    id: 'project-root',
+    action: 'scan',
+    outcome: 'updated',
+    reason: 'The old example selects a nested directory',
+    owner: 'new.cjs:1',
+    caller: 'loader.cjs:3',
+    example: 'guide.md:4',
+    limits: 'Only project root lookup',
+    lookup: { query: 'Find the project from a nested hook', source: 'guide.md:4', observation: 'Uses the supported helper', selected: 'resolveProjectRoot' }
+};
+
+test('TC-PRD-009 a refactor requires the exact task, current scope, complete paths and a working replacement', () => {
+    const tasks = [{ id: selected.id, kind: 'replacement', previous: 'process.cwd', expected: 'resolveProjectRoot' }];
+    const { current, batch, result } = contextBatch(tasks, [selected]);
+    const advance = () => next(current, batch);
+    assert.deepEqual(advance().dispatch, runtime);
+    const original = result.guidance;
+    for (const invalid of [
+        undefined,
+        { scope: 'old' },
+        { unresolved: ['missing guidance owner'] },
+        { paths: ['new.cjs', 'guide.md'] },
+        { paths: ['old.cjs', 'old.cjs', 'guide.md'] },
+        { checked: ['reuse', 'references', 'discovery', 'lessons'] },
+        { decisions: [] },
+        ...[
+            { id: 'another-task' },
+            { caller: '' },
+            { example: '' },
+            { limits: '' },
+            { owner: '' },
+            { lookup: { ...selected.lookup, selected: 'process.cwd' } },
+            { lookup: { ...selected.lookup, source: '' } }
+        ].map(change => ({ decisions: [{ ...selected, ...change }] }))
+    ]) {
+        result.guidance = invalid && { ...original, ...invalid };
+        assert.throws(advance, /verified guidance/);
+    }
+    result.guidance = original;
+    result.status = 'BYPASSED';
+    result.authorization = 'unrelated permission';
+    result.reason = 'missing evidence';
+    assert.throws(advance, /verified guidance/);
+});
+
+test('TC-PRD-010 routine use needs a reason, while a retired example must disappear from active discovery', () => {
+    const { current, batch, result } = contextBatch([], []);
+    result.change = 'unaffected';
+    assert.deepEqual(next(current, batch).dispatch, runtime);
+    result.guidance.reason = '';
+    assert.throws(() => next(current, batch), /verified guidance/);
+    const retired = { ...selected, lookup: { ...selected.lookup, selected: null, observation: 'No active recommendation remains' } };
+    const removed = contextBatch([{ id: selected.id, kind: 'retired', previous: 'process.cwd', expected: null }], [retired]);
+    assert.deepEqual(next(removed.current, removed.batch).dispatch, runtime);
+    retired.lookup.selected = 'process.cwd';
+    assert.throws(() => next(removed.current, removed.batch), /verified guidance/);
+});
+
+test('TC-PRD-011 a root refresh and a lesson have separate owners and a lesson requires approval', () => {
+    const tasks = [
+        { id: 'pointer', kind: 'root', expected: 'guide.md' },
+        { id: 'lesson', kind: 'lesson', expected: 'avoid nested cwd' }
+    ];
+    const root = { ...selected, id: 'pointer', action: 'ai-context-refresh', lookup: { ...selected.lookup, selected: 'guide.md' } };
+    const lesson = { ...selected, id: 'lesson', action: 'learn', lookup: { ...selected.lookup, selected: 'avoid nested cwd' } };
+    const { current, batch } = contextBatch(tasks, [root, lesson]);
+    assert.throws(() => next(current, batch), /verified guidance/);
+    lesson.approval = 'owner confirmed this exact lesson';
+    assert.deepEqual(next(current, batch).dispatch, runtime);
+    root.action = 'scan';
+    assert.throws(() => next(current, batch), /verified guidance/);
+    root.action = 'ai-context-refresh';
+    root.action = 'owner';
+    assert.throws(() => next(current, batch), /verified guidance/);
+    root.approval = 'approved project-owned root correction';
+    assert.deepEqual(next(current, batch).dispatch, runtime);
+    lesson.action = 'owner';
+    assert.throws(() => next(current, batch), /verified guidance/);
+    tasks[1].previous = 'superseded lesson';
+    assert.deepEqual(next(current, batch).dispatch, runtime);
+    root.lookup.selected = 'old-guide.md';
+    assert.throws(() => next(current, batch), /verified guidance/);
 });

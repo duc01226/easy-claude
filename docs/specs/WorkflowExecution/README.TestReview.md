@@ -297,8 +297,11 @@ Independent assessments run together. All readers return before repairs begin. I
 | TC-PRD-007 | Timed publication | Show actual overlap, explain serial work, reject phase overlap and require an exact acknowledgment of each authorized exception. |
 | TC-PRD-008 | Native CI handlers | Join bounded runners, measure each call, reject missing handlers and preserve the nine-decision handoff to project tests. |
 | TC-PRD-006 | Project without configuration | Accept matching proof across commit and reject it after changing the candidate or advancing the target. |
+| TC-PRD-009 | A shared helper replaces a still-working example | Require every path and independently identified task on the current tree. Refuse a substituted task or a lookup that still selects the old example. |
+| TC-PRD-010 | Routine reuse or retired guidance | Record a reason for no change. Verify retirement by absence from active recommendations. |
+| TC-PRD-011 | A lesson and a root pointer both change | Require the correct owner and approval for the lesson. Accept authorized manual corrections and reject the old pointer even if the root file exists. |
 
-<!-- CoveredBy: .claude/scripts/tests/pr-validation.test.cjs TC-PRD-001 through TC-PRD-008 -->
+<!-- CoveredBy: .claude/scripts/tests/pr-validation.test.cjs TC-PRD-001 through TC-PRD-011 -->
 
 ### Publication acceptance boundaries
 
@@ -332,8 +335,11 @@ For every managed proposal or readiness transition under enforcement, require cu
 | TC-PRV-029 | Advisory project runs | Schedule only the earliest pending group, wait for running tests and never publish. |
 | TC-PRV-030 | Strict verification | Require signed results, independent impact and native approval. Refresh expired decisions in group order, waiting for earlier runners. |
 | TC-PRV-023 | Any change including documentation has no explicit performance judgment | Withhold admission until performance is reviewed or explicitly waived under policy. |
+| TC-PRV-031 | Operator selects context revision 1 on policy v2 | Require current task and path coverage, verified guidance and matching capability. Reject legacy proof and context exceptions. Preserve previous policy behavior without the option. |
+| TC-PRV-032 | Provider observes manual and bot requests or reconciles missed events | Assess each authoritative request, deduplicate deliveries and recheck after target movement. Reject partial inventories and foreign bindings. Do not repair, publish or admit from intake. Wait for all first-group readers before a separate repair. |
+| TC-PRV-033 | Signed summary omits required guidance | Reject it before storage. Accept complete current evidence for the context role. |
 
-<!-- CoveredBy: .claude/hooks/tests/suites/pr-validation.test.cjs TC-PRV-001 through TC-PRV-023, TC-PRV-028 through TC-PRV-030 -->
+<!-- CoveredBy: .claude/hooks/tests/suites/pr-validation.test.cjs TC-PRV-001 through TC-PRV-023, TC-PRV-028 through TC-PRV-033 -->
 
 ### Ownership and Routing Tests
 
