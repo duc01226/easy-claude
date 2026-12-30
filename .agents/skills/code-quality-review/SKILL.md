@@ -449,7 +449,7 @@ Choose and report the best supported next step under `SYNC:review-decision-auton
 
 > **Evidence Gate:** MANDATORY — every claim, finding, recommendation requires `file:line` proof + confidence % (>80% act, <80% verify first).
 
-> **Ownership & reuse:** Inspect actual consumers, invariants and change reasons before recommending sharing. Similar names/lifecycles do not require a base class. Choose the project’s idiom only when it reduces change cost; retain applicable quality-tooling checks.
+> **Ownership & reuse:** Verify or reconstruct the reuse map from “Search Existing Code First” for the reviewed code. Check consistency with established usage and identify unjustified reimplementation. Inspect actual consumers, invariants and change reasons before recommending sharing. Similar names/lifecycles do not require a base class. Choose the project’s idiom only when it reduces change cost; retain applicable quality-tooling checks.
 
 <!-- PROTOCOL-GUIDES:START -->
 

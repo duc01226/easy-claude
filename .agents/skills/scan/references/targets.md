@@ -10,6 +10,15 @@
 
 Target Sections are evidence lenses, not a requirement to fill every heading or emit every discovery. Keep audit/coverage details in temporary reports unless they change correct action or a verified consumer requires them. Template defaults are scaffolds; trace local consumers before changing existing headings, anchors, frontmatter, registry headers or rows. Curated documents keep their declared owner and are not automatically rewritten.
 
+### Reuse evidence
+
+When a selected target documents coding patterns or shared capabilities, capture a short inventory by task in its existing sections. Include only choices that change what someone should use, extend or follow. Link to an existing owner instead of duplicating a component or tool catalog.
+
+- **Reusable implementation** — name the task, supported entry point (component, helper, interface, abstraction or tool), definition and a real caller or invocation at `file:line`. Explain how to use it, extension limits and when it does not fit.
+- **Template exemplar** — compare relevant siblings against current project rules, boundaries, tests and actual usage. Pick the best supported example per distinct situation. Cite `file:line`, explain why it fits, which structure to follow, what to adapt and how to verify the result. Prefer calling shared behavior over copying it. Frequency alone cannot establish a recommendation.
+
+For example, a retrying job may demonstrate how to register a handler. Reuse the existing registration helper and follow the handler's structure, but omit retries for actions unsafe to repeat. Replace this illustration with project evidence. If no safe match exists, record the searched scope and gap in the report. On refresh recheck callers, repair stale references and distinguish legacy variants from recommended ones.
+
 ## Selection and Applicability
 
 - `docs/project-config.json` (or its configured path) is OPTIONAL. With no config, scan on the portable defaults and repository evidence — do not refuse to scan. When present it must be schema-valid with a non-empty `project.name`; omitted capability properties use neutral defaults or skip that capability, while a DECLARED invalid section blocks scanning of that capability (its author made it authoritative, so a silent default would mis-scan).

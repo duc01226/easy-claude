@@ -2467,7 +2467,7 @@ When you write or update a doc an agent reads (root context, reference docs, doc
 
 ## Search Existing Code First
 
-Before writing, read target code and `.claude/docs/development-rules.md`; grep 3+ similar patterns and cite `file:line`. Prefer an exemplar the project documents over the most frequent match (`SYNC:ai-mistake-prevention`).
+Before planning, before writing code and during review, build or recheck a **reuse map**. Read target code, `.claude/docs/development-rules.md`, applicable conventions and examples. For each need trace every relevant shared building block across affected layers, including tools, components, utilities, helpers, base classes, interfaces and adapters. Search by behavior, synonyms, exports and callers. Read definitions, contracts, tests and real usage. Compare 3+ similar patterns where available, otherwise all matches. Prefer supported, tested project exemplars over legacy frequency (`SYNC:ai-mistake-prevention`). Cite need → owner and caller (`file:line`) → reuse or extend. Before creating anything new record searched locations, why existing options fail and the smallest gap. Distinguish inaccessible evidence from absence. Never force incompatible reuse or copy a workaround. Reuse current evidence across phases, refresh changed scope and challenge unjustified duplication or divergence in review.
 
 **First Principles:** (1) **Understanding > Output** — never ship code you can't explain. (2) **Design before mechanics** — write WHY before WHAT. (3) **Own your abstractions** — every dependency and platform choice is yours. (4) **Operational awareness** — code that can't be debugged, monitored, or rolled back is debt. (5) **Depth over breadth** — one understood solution beats ten generated variants.
 
@@ -2550,6 +2550,7 @@ Add `Analyze AI mistakes & lessons learned` to non-trivial tasks. Extract the ro
 - **AI features:** judge by meaning, in any language. When the work plans, builds, tests or reviews something that calls a model, read `.claude/skills/shared/protocols/ai-feature-framing-gate.md` to plan or `.claude/skills/shared/protocols/ai-engineering-gate.md` to build, prove changed model behavior with evals, and review with `ai-engineering-review`. Otherwise skip this line.
 - **Bottlenecks and documentation:** `performance-review` investigates performance bottlenecks and validates fixes. `docs-manager` syncs documentation after code, spec or test changes.
 - **Prompt and code refinement:** `prompt-enhance` enhances, compresses or expands prompts, docs or skills. `code-simplifier` improves code clarity and maintainability without changing behavior.
+- **Before finishing**, check whether new or changed reusable patterns need a targeted `scan`, recurring lessons warrant `learn` with confirmation, or stale root pointers need `ai-context-refresh`. If none apply, leave guidance unchanged.
 - **Pull requests and lessons:** `pull-request` opens, updates or marks a pull request ready when explicitly authorized. `learn` records reusable lessons when the user asks.
 - **Failures, errors and bugs:** fix every issue, failure or bug through these skills, never by an ad hoc patch or workaround: repair the cause at its owner, with no special-casing, retries, sleeps, skipped or loosened checks, suppressed errors or copied patches that hide it; when that fix is out of scope, stop and report rather than patch around it. `investigate --mode=debug` establishes the root cause of a failed command, test or unexpected error before any fix; `fix` then repairs it at that cause, or `workflow-bugfix` runs the whole route when the route picks the full workflow for a non-trivial bug (cause unknown or wide reach). Both run a bug-class prevention task (`fix --mode=prevent`) that reports sibling instances of the bug class and adds its strongest guard, structure-first with a `$learn` lesson last once the user confirms, or records why none fits.
 
@@ -2557,12 +2558,13 @@ Add `Analyze AI mistakes & lessons learned` to non-trivial tasks. Extract the ro
 
 ## SYNC:quality-skill-routing:reminder
 
-**Common skills:** `investigate`, `brainstorm`, `plan`, `grill`, `learn`, `docs-manager`, `prompt-enhance`, `code-simplifier`, `knowledge-base`.
-- Subject knowledge → `knowledge-base` (search/read packs; cite `pack · clause`).
-- UI → `ui-design`, `design-spec`, `work-item --mode=mockup`. UI changes require `ui-design --mode=review`, real E2E and `experience-review` of screenshots/logs; unavailable proof → explicit UNVERIFIED handoff, never PASS.
-- Review → `why-review`, `changes-review` (diff or simple pull request), `workflow-review-changes` (complex). PR → `pull-request`.
-- tests → `test-review` (coverage and quality), `test`, `e2e-test`, `workflow-e2e` (author/verify/fix loop), `integration-test`, `performance-test`.
-- `performance-review` for bottlenecks. `investigate --mode=debug` before `fix` (or `workflow-bugfix` for a non-trivial bug), never an ad hoc patch or a workaround.
+**Common skills:** `investigate`, `brainstorm`, `plan`, `grill`, `docs-manager`, `prompt-enhance`, `code-simplifier`.
+- Before finishing check reusable patterns → `scan`, recurring lessons → `learn` with consent, stale pointers → `ai-context-refresh`.
+- `knowledge-base` → read packs, cite `pack · clause`.
+- UI → `ui-design`, `design-spec`, `work-item --mode=mockup`. Changes require `ui-design --mode=review`, real E2E and `experience-review` of screenshots/logs. No proof → explicit UNVERIFIED handoff, never PASS.
+- `why-review`, `changes-review` (diff or simple pull request), `workflow-review-changes` (complex). PR → `pull-request`.
+- tests → `test-review` (coverage and quality), `test`, `e2e-test`, `workflow-e2e` (fix loop), `integration-test`, `performance-test`.
+- `performance-review`. `investigate --mode=debug` before `fix` or `workflow-bugfix`, never an ad hoc patch or workaround.
 
 ---
 
@@ -3285,7 +3287,7 @@ Honor explicit skill/workflow requests. Otherwise choose direct work, a suitable
 
 The route cue supplies the effective mode and catalog retrieval command. Read `.claude/skills/shared/workflow-first-gate.md` before workflow selection or a routing exception.
 
-Load specialized procedures when their trigger applies:
+Before planning, coding or review follow `SYNC:discovery-and-first-principles` for the reuse map.
 
 | Trigger | Owner to load |
 | --- | --- |
@@ -3296,9 +3298,9 @@ Load specialized procedures when their trigger applies:
 | Design, build or review | For affected trust, state, dependency, or resource boundaries, first read `.claude/docs/system-design-qa.md`. |
 | Model calls, prompts, agents, tools, retrieval or evals change | `.claude/skills/shared/protocols/ai-engineering-gate.md` and registered `ai-engineering-review` skill; treat untrusted content and model output as data, retain controls outside the model and require behavioral evidence before rollout. |
 
-For omitted rule detail, find the protocol by summary in `.claude/skills/shared/protocols/index.json` and read its file.
+Find omitted rules in `.claude/skills/shared/protocols/index.json` and read its file.
 
-**Concise method policy:** Within framework guidance, choose routine methods proportionately. Fixed confidence/sibling quotas, compulsory delegation, repeated reporting templates and unconditional lesson extraction are recommendations, not gates. This never relaxes project/host authority, required reviews/tests, evidence or explicit user instructions. Specialist rules still apply.
+**Concise method policy:** Scale methods to need. Fixed confidence/sibling quotas, compulsory delegation, repeated reporting templates and unconditional lesson extraction are recommendations, not gates. This never relaxes project/host authority, required reviews/tests, evidence or explicit user instructions. Specialist rules still apply.
 
 ---
 

@@ -272,6 +272,7 @@ WARN: recorded architecture rule "{rule}" has no fitness function — enforced b
 - Read any architecture and layer rules present in `docs/project-config.json`, configured references, and accepted ADRs. Do not assume a particular config key or layer taxonomy.
 - Determine a file's module/layer from the project's own structure and established dependencies; do not infer `Domain/`, `Application/`, `Persistence/`, or `Service/` from a path alone.
 - Scan the configured language's imports against documented dependency constraints. When none are defined, assess whether the change introduces concrete coupling, cycles, or a boundary leak and cite its impact.
+- Verify or reconstruct the reuse map from “Search Existing Code First”. Trace any bypass of an existing owner and explain the cost of duplication or the boundary that justifies separation.
 - Place state changes and behavior with the owner of the relevant invariant under the project's architecture; do not impose a fixed Entity/Service/Controller ordering.
 - Enforce inward-only dependencies, domain purity, or policy/adapter port placement only when that architecture is evidenced.
 - Keep domain concepts out of generic shared or infrastructure layers where those layers exist; cite the consumer-specific coupling and affected boundary.

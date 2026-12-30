@@ -72,6 +72,8 @@ context-budget: high
 
 ## Default Mode Policy
 
+In both modes, apply “Search Existing Code First” before planning code changes. Pass the reuse map to the planner and recheck all applicable definitions and usage examples before implementation.
+
 > **Default mode HARD (full rigor).** Every section below — deep research, mandatory `/plan`, full `code-reviewer` review, mandatory tests, mandatory `/docs-manager --mode=update` — applies by default.
 >
 > **Opt out to fast mode ONLY when ALL true** (task genuinely trivial):

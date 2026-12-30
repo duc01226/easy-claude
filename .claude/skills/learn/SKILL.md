@@ -196,6 +196,8 @@ Read `.claude/skills/shared/protocols/context-engineering-principles.md` when dr
 
 ### Routing Table
 
+For a reusable implementation or template exemplar, read [reuse evidence](../scan/references/targets.md#reuse-evidence) before proposing the entry. Prefer the selected area guide for local patterns, the design system guide for shared UI controls or the structure guide for shared tools and helpers where they own that guidance. Update the existing entry instead of duplicating it.
+
 Route to the **most relevant file** based on lesson content. Every bare `*.md` filename in the `Route to` column resolves inside the reference-docs root (default `docs/project-reference`; a `docsRoots.projectReference.path` entry in `docs/project-config.json` overrides the path):
 
 | If lesson is about...                                                                                                                    | Route to                                                | Section hint                                                    |
@@ -355,6 +357,7 @@ Run these 2 tasks when adding or updating a persistent lesson or protocol. `list
 **Reference-doc handoff (before marking learned):**
 
 - Resolve the selected reference or existing authoritative guide through project config, Doc Lookup and the docs index. Update an existing owner in place; creating the conventional filename is optional when the project already routes to another guide.
+- For reuse guidance, confirm planning, coding and review reach the definition and example through the appropriate task route.
 - For a new or unselected reference, explain the required discovery changes in the Carrier Choice proposal. Preserve explicit `referenceDocs` selections, including `[]`; route user-approved selection changes through `/project-config`, never silently append the catalog. Read `.claude/skills/docs-manager/SKILL.md` for reference initialization (`--mode=init`) or `.claude/skills/scan/SKILL.md` for the selected scan owner; a header-only file does not complete initialization.
 - Reconcile the docs index and any affected Doc Lookup through their owners (`/scan --target=docs-index`; `/ai-context-refresh` for generated root routing). Verify that the intended future task resolves the actual saved path. Missing initialization or discovery stays pending with its reason; do not claim the guidance is learned merely because a file was written.
 

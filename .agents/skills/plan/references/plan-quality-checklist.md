@@ -38,7 +38,7 @@ Candidate sweep (consider every one):
 - Observability and operability
 - Portability (Windows, macOS, Linux; no hardcoded paths or shell assumptions)
 - Standalone behavior of skills/tools (each mode/tool works called directly)
-- Maintainability: one owner per rule, next plausible change and its edit-site count
+- Maintainability: one owner per rule, next plausible change and its edit-site count. For code changes check the reuse map against current implementations and callers, including the reason for each new solution.
 - Project-specific gates named by `docs/project-config.json`, its reference docs and `lessons.md` for the touched paths
 - Deterministic checks on the touched paths. Read applicable rules and examples before selecting the implementation. When adding or materially changing a check, read `.claude/skills/harness-setup/references/check-guidance.md` and name the tracked rule owner, discovery route and proof in the same phase.
 

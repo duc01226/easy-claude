@@ -181,6 +181,16 @@ const tests = [
             ]) {
                 assert.ok(text.includes(gate), gate);
             }
+            // G6 checks the same reuse decisions from design through planning, implementation and review.
+            assert.match(text, /G6 Reuse Without Coupling[^\n]*reuse map[^\n]*owners and callers/);
+            assert.match(mode('design'), /Before assigning responsibilities[^\n]*reuse map/);
+            assert.match(mode('review'), /reuse map[^\n]*boundary that justifies separation/);
+            assert.match(read(SKILLS, 'plan', 'SKILL.md'), /Before planning code changes[^\n]*reuse map[^\n]*affected phases/);
+            assert.match(read(SKILLS, 'plan', 'references', 'plan-quality-checklist.md'), /reuse map against current implementations and callers/);
+            assert.match(read(SKILLS, 'plan', 'references', 'mode-execute.md'), /Before editing code in each phase[^\n]*reuse map[^\n]*building it if absent/);
+            assert.match(read(SKILLS, 'feature-implement', 'SKILL.md'), /In both modes[^\n]*reuse map[^\n]*usage examples before implementation/);
+            assert.match(read(SKILLS, 'changes-review', 'SKILL.md'), /reuse map[^\n]*bypass of a fitting shared owner/);
+            assert.match(read(SKILLS, 'code-quality-review', 'SKILL.md'), /reuse map[^\n]*unjustified reimplementation/);
             assert.match(text, /\| 17-20 \| STRONG \|/);
             assert.match(text, /\| 11-16 \| NEEDS WORK \|/);
             assert.match(text, /\| 0-10 \| HIGH RISK \|/);

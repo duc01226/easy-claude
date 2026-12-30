@@ -156,6 +156,21 @@ module.exports = {
                 // Given the discovery instruction delivered before the gate, Then it must agree
                 // with the optional-config and configured-owner contract rather than require defaults.
                 const discovery = canonicalWrapped('SYNC:discovery-and-first-principles');
+                for (const rule of [
+                    'Before planning, before writing code and during review',
+                    'every relevant shared building block',
+                    'Read definitions, contracts, tests and real usage',
+                    'owner and caller',
+                    'why existing options fail',
+                    'Distinguish inaccessible evidence from absence',
+                    'challenge unjustified duplication'
+                ])
+                    assertTrue(discovery.includes(rule), 'reuse map must require ' + rule);
+                const concise = canonicalWrapped('SYNC:concise-agent-core');
+                assertTrue(
+                    concise.includes('Before planning, coding or review follow `SYNC:discovery-and-first-principles`'),
+                    'concise agents must load the reuse rule'
+                );
                 assertTrue(discovery.includes('absent config is supported'), 'missing optional config must not stop discovery');
                 assertTrue(discovery.includes('Never require default paths when owners are relocated'), 'relocated owners must take precedence');
                 assertTrue(

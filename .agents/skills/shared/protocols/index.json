@@ -267,12 +267,12 @@
       "group": "design",
       "summary": "Consolidated essential working and discovery contract",
       "when": "concise universal delivery",
-      "chars": 8951,
+      "chars": 8914,
       "file": ".claude/skills/shared/protocols/concise-agent-core.md",
       "parts": [
         {
           "file": ".claude/skills/shared/protocols/concise-agent-core.md",
-          "chars": 8951
+          "chars": 8914
         }
       ]
     },
@@ -463,12 +463,12 @@
       "group": "universal",
       "summary": "Discovery order, search-first rule and first principles",
       "when": "delivered by the universal hook",
-      "chars": 1505,
+      "chars": 2290,
       "file": ".claude/skills/shared/protocols/discovery-and-first-principles.md",
       "parts": [
         {
           "file": ".claude/skills/shared/protocols/discovery-and-first-principles.md",
-          "chars": 1505
+          "chars": 2290
         }
       ]
     },
@@ -995,12 +995,12 @@
       "group": "universal",
       "summary": "Route common work to the project's registered skills first",
       "when": "delivered by the universal hook",
-      "chars": 4151,
+      "chars": 4390,
       "file": ".claude/skills/shared/protocols/quality-skill-routing.md",
       "parts": [
         {
           "file": ".claude/skills/shared/protocols/quality-skill-routing.md",
-          "chars": 4151
+          "chars": 4390
         }
       ]
     },

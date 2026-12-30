@@ -44,6 +44,8 @@ Phase 1 — resolve intended conventions from declared owners and enforcing evid
 
 Use the output sections declared by the selected reference-doc profile/template. If none are declared, organize the reference around the capabilities found: request flow; business-rule and data ownership; persistence/transactions; validation/errors/security; async/external boundaries; configuration/deployment; and actionable constraints. Omit areas with no evidence, and never create required headings for absent patterns.
 
+Trace a representative operation from entry point to its owning rule. Apply [reuse evidence](../targets.md#reuse-evidence) to the best local implementation for each relevant flow and the shared helpers, interfaces, adapters or tools it uses. Explain where validation, failure handling and resource ownership belong when applicable.
+
 ### Content Rules / exceptions
 - Cite actual source and config paths for every convention. Include short code excerpts only when they clarify a pattern and the local output contract allows them.
 - Compare observed patterns to project documentation, explicit invariants, and actual consumers. Do not grade architecture by assuming CQRS, repositories, ORM, OOP, DDD, microservices, or a specific layering model is always best.

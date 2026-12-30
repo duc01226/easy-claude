@@ -44,6 +44,8 @@ Read the selected output and configured template/sections. Init mode populates o
 
 Use headings and required sections from the selected project-reference profile/template. If none are declared, describe only evidenced UI capabilities, such as composition, state/data flow, forms, navigation, styling, accessibility behavior, and build/runtime boundaries. Omit absent capabilities. Capture the shared UI/UX clause guidance only where it applies to the project's surface; record project conventions and gaps with evidence rather than treating this scanner as a review gate.
 
+Trace a representative interaction through the view and its behavior. Apply [reuse evidence](../targets.md#reuse-evidence) to local composition examples, shared components and controls, state helpers and tools. Link the design system when present. Show which supported inputs, states and accessibility behavior a caller must preserve.
+
 ### Content Rules / exceptions
 Use shared `output-quality-principles`. Write findings incrementally, cite `file:line` for code conventions, and separate verified behavior from inference. Describe accessibility or platform standards from the project's documented owner or the applicable shared baseline; do not infer a standard from framework names.
 

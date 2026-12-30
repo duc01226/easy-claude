@@ -110,6 +110,8 @@ If an upstream artifact is missing, capture its minimum needed input and record 
 
 > **Mode (decide first):** **Greenfield** (new project, e.g. `workflow-greenfield-init`) → research every concern from scratch, 3+ options/concern. **Brownfield** (large feature in an existing codebase, e.g. `workflow-big-feature`) → FIRST read project-reference docs + accepted ADRs; constrain research to the existing stack/patterns; propose changes only where new requirements outgrow them. NEVER re-litigate a settled ADR without superseding-ADR rationale — why: re-deciding recorded choices churns code and breaks downstream conformance checks.
 
+Before assigning responsibilities, apply “Search Existing Code First”. Carry the reuse map into design decisions, distinguishing existing owners from proposed ones.
+
 Read prior-step artifacts (search the plans root, default `plans/`, and the team-artifacts root, default `team-artifacts/`; `docsRoots.plans.path` / `docsRoots.teamArtifacts.path` in `docs/project-config.json` override these paths):
 
 - Domain model / ERD (complexity, bounded contexts, aggregate count)

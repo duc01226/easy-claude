@@ -1194,6 +1194,39 @@ test('TC-DOCROOT-068 doc-lookup routes only existing docs, with start-here rows 
     assert.match(out, /Declared not applicable[^\n]*`backend-patterns-reference\.md`/, 'a declared N/A doc is named once so agents skip it');
 });
 
+test('TC-DOCROOT-068 doc-lookup routes reuse through selected references and configured pattern paths', async t => {
+    // Given a relocated reference root and a frontend guide outside it.
+    const root = await docsFixture(t, {
+        'guide/project-structure-reference.md': '# structure',
+        'guide/code-review-rules.md': '# conventions',
+        'guide/backend-patterns-reference.md': '# backend',
+        'guide/shared.md': '# library',
+        'ui/patterns.md': '# frontend'
+    });
+    const config = {
+        docsRoots: { projectReference: { path: 'guide' } },
+        referenceDocs: [
+            { filename: 'project-structure-reference.md', purpose: 'Package layout' },
+            { filename: 'code-review-rules.md', purpose: 'Local conventions' },
+            { filename: 'backend-patterns-reference.md', purpose: 'Worker services' },
+            { filename: 'shared.md', purpose: 'Shared utilities' }
+        ],
+        framework: { frontendPatternsDoc: 'ui/patterns.md' }
+    };
+
+    // When the project builds its lookup, both sources of pattern rows guide the same decision.
+    const out = freshBuilders().buildDocLookup(config, root);
+
+    // Then readers can trace applicable shared code before each stage without assuming a stack.
+    assert.match(out, /Before planning, coding or reviewing.*shared building blocks.*source and callers/);
+    assert.match(out, /shared building blocks.*`guide\/project-structure-reference\.md`/);
+    assert.match(out, /conventions.*`guide\/code-review-rules\.md`/);
+    assert.match(out, /Backend patterns.*shared services.*`guide\/backend-patterns-reference\.md`/);
+    assert.match(out, /Frontend patterns.*shared components.*`ui\/patterns\.md`/);
+    assert.match(out, /Shared utilities.*`guide\/shared\.md`/);
+    assert.doesNotMatch(out, /CQRS|frontend-patterns-reference|docs\/project-reference/);
+});
+
 test('TC-DOCROOT-069 doc-lookup discovery rows follow relocated reference and ADR roots', async t => {
     // Given reference docs and decisions that live only under relocated roots.
     const root = await docsFixture(t, {
