@@ -4,7 +4,7 @@
   "sourceHashes": {
     "universal-1": "e5037decd778b7f383d4d0c0674943476a6550d67b834aeec257eaf112849552",
     "universal-2": "da3e2365efaefb7e4a7ad4e3fe1e705fefc88a2b819f6d5c756375a0c15ede20",
-    "universal-3": "6fd33a31e56c1c7a0dc8c650c7df10463f27afce084925a9e1c7eaa2af8fcd4c",
+    "universal-3": "6f68567b8f8bb092c2fd443b6fe32b99ab6e5f2f40db11f46f890c7f9216b797",
     "universal-4": "47d4d11df575b246e3d659a8a0cc1c73b693fab5e0011cf47bb9e0cbe89da21c",
     "route": "8b1731dbaa95e1f46cd745d7e17e49a25e7db59b1506bad6dc21c23c049495fe",
     "catalog": "3248ada6d40ec99078c5b4f6648331c9cd9ab30b623d3d19506dabe476054337",
@@ -907,7 +907,7 @@
       "id": "universal-3:39",
       "source": "universal-3",
       "line": 39,
-      "sha256": "174a22058b5d0b0036e33b3447718d77b71f6aeef54d3dc105052af4eed0b247",
+      "sha256": "7cdc6ea5473d2c58fe1edc7daaf0b161d984c9ae9a75f295b26119b67a1f1ae1",
       "disposition": "merge-and-relax-method",
       "destination": ".claude/skills/shared/protocols/concise-agent-core.md",
       "fullSources": [
