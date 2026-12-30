@@ -19,7 +19,7 @@ A Node host can automate collection with `run(capture, handlers, [], options)` f
 - **review** — Run Step 4 on the entire branch with test review and deferred test execution. Join the following checks into its fix loop before it validates findings or writes. Reuse matching specialist work once. The coordinator finishes the review verdict after reconciliation.
 - **security** — Always run /security-audit in changes scope, report-only. Inspect sensitive data, authorization, untrusted inputs, dependencies and workflow permissions. Give an explicit verdict even for prose.
 - **performance** — Always run /performance-review in report-only mode. Assess work per request, growth, latency, resource use and concurrency. Explain no impact or provide measurements where required. A review alone cannot prove a throughput claim.
-- **impact** — Plan business assertions and trace UI consumers in parallel with code and documentation reviews. Return `uiRequired` as a boolean with the evidence. An unresolved consumer is BLOCKED.
+- **impact** — Plan business assertions and trace UI consumers in parallel with code and documentation reviews. Return `uiRequired` as a boolean and independently list context tasks with the evidence. An unresolved consumer is BLOCKED.
 - **docs**, **spec**, **context** — Perform the three distinct read-only assessments in [docs-sync.md](docs-sync.md) on the same candidate. Run the existing staleness check. Return proposed corrections to the coordinator.
 
 ## Parallel runtime verification after static review
@@ -42,11 +42,21 @@ On a failure stop later execution, investigate, fix and repeat the review before
 
 ## Result contract
 
-Append one object per result in batch order, with any order inside a parallel batch. Example for unchanged reference guidance, replacing the scope and evidence with real values:
+Append one object per result in batch order, with any order inside a parallel batch. Use the scope, paths and `contextRevision: 1` returned by plan. Native hosts should use the exported `candidate` reader. A legacy snapshot without a revision has only the original structural checks. Do not use it for the current PR contract.
+
+In revision 1 both impact and context must pass. The impact row includes `contextTasks` with one unique ID per task. Use `shared`, `example`, `replacement`, `retired`, `candidate`, `lesson` or `root` as the kind. Give the independently expected choice and the previous choice for replacement or retirement. Use null for retirement or a declined optional proposal. If the readers disagree, resolve the evidence before proceeding.
+
+The context row includes `guidance` with the current scope, all returned paths exactly once, the five checked areas, a reason and one decision per impact task. Use the actual owner, example, caller and limits for a reusable implementation or example. Record the fresh lookup query, source, observation and selected choice. For a removed recommendation verify its absence. For a lesson write include the approval reference. These fragments show a replacement after repair:
 
 ```json
-{"started":1800000000100,"finished":1800000001200,"id":"context","scope":"<returned scope>","status":"PASS","change":"verified","evidence":"The shared parser still uses the documented entry point and error contract."}
+{"contextTasks":[{"id":"root-lookup","kind":"replacement","previous":"process.cwd","expected":"resolveProjectRoot"}]}
 ```
+
+```json
+{"change":"updated","guidance":{"scope":"<returned scope>","paths":["lib/root.cjs","guide.md"],"checked":["reuse","references","discovery","lessons","root"],"reason":"Checked the old example and the migrated callers","decisions":[{"id":"root-lookup","action":"scan","outcome":"updated","owner":"lib/root.cjs:1","caller":"lib/loader.cjs:3","example":"guide.md:4","limits":"Use for project lookup","reason":"Nested hooks need the project root","lookup":{"query":"Find the project from a nested hook","source":"guide.md:4","observation":"The guide selects the shared resolver","selected":"resolveProjectRoot"}}]}}
+```
+
+Use actions `scan`, `learn`, `ai-context-refresh`, `owner` or `verify` and outcomes `updated`, `verified` or `declined`. Only optional candidates and lessons can be declined. Use `owner` for an authorized manual correction to curated guidance or a project-owned root. Record the approval reference and the previous choice when correcting an existing lesson. New lessons require learn. On an ordinary change use empty task and decision arrays, all paths and an evidenced reason. Never omit an affected task to get an empty result. The validator checks structural agreement. The readers remain responsible for inspecting the actual sources and validating the meaning of the guidance.
 
 - Every row requires a nonempty evidence summary. Include the reviewed scope, source or command, observations and remaining findings. Use PASS, FAIL or BLOCKED. Keep private paths and sensitive output out of shared reports.
 - PASS on docs, spec and context requires `change` of updated, verified or unaffected. Include boolean `executable` on spec for the entire change. Configuration, scripts and agent instructions may change execution.

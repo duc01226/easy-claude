@@ -926,3 +926,154 @@ test(30, 'trusted service records eleven signed results plus independent impact 
     assert.equal(call('check').decision, 'ALLOW');
     assert.equal(a.mutations, 0);
 });
+
+function strictContext() {
+    const c = twelve();
+    const tasks = [{ id: 'loader', kind: 'shared', expected: 'readConfig' }];
+    const guidance = {
+        paths: c.candidate.paths.slice(),
+        checked: ['reuse', 'references', 'discovery', 'lessons', 'root'],
+        reason: 'Traced the shared reader through both consumers',
+        decisions: [
+            {
+                id: 'loader',
+                owner: 'lib/reader.cjs:10',
+                caller: 'lib/config.cjs:20',
+                example: 'guide.md:4',
+                action: 'verify',
+                outcome: 'verified',
+                limits: 'Reads the current project only',
+                reason: 'Current example matches',
+                lookup: { query: 'Load the configuration', source: 'guide.md:4', observation: 'Uses the shared reader', selected: 'readConfig' }
+            }
+        ]
+    };
+    c.policy.contextRevision = 1;
+    c.impact = sign({ ...c.impact.body, contextTasks: tasks });
+    const a = recording(c);
+    a.proof.contextRevision = 1;
+    const complete = () => {
+        for (const id of ['docs', 'spec']) c.make(id, { change: 'verified' });
+        c.make('context', { change: 'verified', guidance: { ...guidance, scope: c.scope } });
+    };
+    complete();
+    return { c, a, complete };
+}
+
+test(31, 'strict context binds independent tasks and paths and refuses legacy evidence or bypass', () => {
+    const { c, a, complete } = strictContext();
+    assert.equal(evaluate(c).decision, 'ALLOW');
+    const { guidance } = c.records.context.body;
+    for (const invalid of [
+        undefined,
+        { ...guidance, scope: 'old' },
+        { ...guidance, paths: ['another'] },
+        { ...guidance, decisions: [] },
+        { ...guidance, decisions: [{ ...guidance.decisions[0], id: 'other' }] }
+    ]) {
+        c.make('context', { change: 'verified', ...(invalid ? { guidance: invalid } : {}) });
+        assert.equal(row(c, 'context').observed, 'UNVERIFIED');
+        assert.equal(coordinate('manage', a).decision, 'PENDING');
+        assert.equal(a.mutations, 0);
+    }
+    assert.equal(a.launched.at(-1), 'pr-context');
+    complete();
+    delete a.proof.contextRevision;
+    assert.equal(coordinate('manage', a).decision, 'BLOCK');
+    assert.equal(a.mutations, 0);
+    c.policy.exceptions.push('context');
+    assert.throws(() => scopeOf(c.policy, c.candidate, c.manifest));
+    c.policy.exceptions.pop();
+    c.policy.version = 1;
+    assert.throws(() => scopeOf(c.policy, c.candidate, c.manifest));
+});
+
+test(32, 'provider inventory covers manual and bot requests, rechecks changed revisions and never writes', root => {
+    const { service, reconcile } = require('../../lib/pr-validation/service.cjs');
+    const { c, a } = strictContext();
+    c.action = 'merge';
+    a.proof.action = 'merge';
+    const launches = new Set();
+    const installation = {
+        authority: c.candidate.authority,
+        repository: c.candidate.repository,
+        provider: c.candidate.provider,
+        target: c.candidate.target,
+        forRequest: request => ({
+            ...a,
+            root,
+            resolve: action => ({ ...c, action, candidate: { ...c.candidate, request, proposal: request }, epoch: 'current' }),
+            impact: scope => sign({ ...c.impact.body, scope }),
+            launch: job => launches.add(job.key)
+        })
+    };
+    const inventory = { complete: true, requests: ['manual', 'bot'] };
+    assert.equal(reconcile(installation, { ...inventory, complete: false }).complete, false);
+    assert.equal(reconcile(installation, { ...inventory, requests: ['bot', 'bot'] }).complete, false);
+    assert.equal(launches.size, 0);
+    const first = reconcile(installation, inventory);
+    assert.equal(first.complete, true);
+    assert.deepEqual(
+        first.results.map(r => r.decision),
+        ['PENDING', 'PENDING']
+    );
+    assert.notEqual(first.results[0].scope, first.results[1].scope);
+    const count = launches.size;
+    assert.ok(count > 0);
+    assert.deepEqual(reconcile(installation, inventory), first);
+    assert.equal(launches.size, count);
+    c.candidate.base = 'advanced';
+    const next = reconcile(installation, { complete: true, requests: ['bot'] });
+    assert.notEqual(next.results[0].scope, first.results[1].scope);
+    assert.ok(launches.size > count);
+    assert.equal(reconcile({ ...installation, repository: 'foreign' }, inventory).complete, false);
+    assert.equal(service(a, { operation: 'reconcile' }).decision, 'BLOCK');
+    assert.equal(service(a, { operation: 'assess' }).decision, 'BLOCK');
+    assert.equal(a.mutations, 0);
+    assert.equal(a.writes, 0);
+
+    // A failed context check can arrive before other readers. Neither a sweep
+    // nor normal dispatch may reserve a repair until those readers return.
+    const owner = installation.forRequest('bot');
+    let repairs = 0;
+    owner.repair = () => {
+        repairs++;
+        return true;
+    };
+    const call = (operation, envelope) => service(owner, { operation, action: 'merge', envelope });
+    const submit = (gate, fields) => {
+        const plan = call('plan');
+        const body = { ...c.records[gate].body, scope: plan.scope, generation: plan.generation, ...fields };
+        assert.equal(call('record', sign(body)).decision, 'RECORDED');
+    };
+    submit('context', { status: 'FAILED', findings: ['obsolete example'] });
+    const store = journal(root, owner.resolve('merge').candidate);
+    const sweep = () => reconcile({ ...installation, forRequest: () => owner }, { complete: true, requests: ['bot'] });
+    assert.equal(sweep().results[0].decision, 'BLOCK');
+    assert.ok(call('run').launched.includes('docs-manager'));
+    assert.equal(store.read().repairs.length, 0);
+    for (const gate of ['review', 'security', 'performance', 'docs', 'spec']) submit(gate, {});
+    assert.equal(sweep().results[0].decision, 'BLOCK');
+    assert.equal(repairs, 0);
+    assert.equal(store.read().repairs.length, 0);
+    assert.deepEqual(call('run').launched, ['repair']);
+    assert.equal(repairs, 1);
+    assert.equal(store.read().repairs.length, 1);
+});
+
+test(33, 'the managed service rejects a signed summary without guidance before recording it', root => {
+    const { service } = require('../../lib/pr-validation/service.cjs');
+    const { c, a } = strictContext();
+    Object.assign(a, { root, resolve: () => ({ ...c, epoch: 'current' }), impact: () => c.impact });
+    const call = (operation, envelope) => service(a, { operation, action: c.action, envelope });
+    const plan = call('plan');
+    assert.equal(plan.contextRevision, 1);
+    assert.deepEqual(plan.paths, c.candidate.paths);
+    const body = { ...c.records.context.body, generation: plan.generation };
+    const missing = { ...body };
+    delete missing.guidance;
+    assert.equal(call('record', sign(missing)).decision, 'BLOCK');
+    assert.equal(call('plan').generation, plan.generation);
+    assert.equal(call('record', sign(body)).decision, 'RECORDED');
+    assert.equal(journal(root, c.candidate).read().records.context.body.guidance.scope, plan.scope);
+});

@@ -35,6 +35,13 @@ const hashBytes = bytes => createHash('sha256').update(bytes).digest('hex');
 function scopeOf(policy, candidate, manifest) {
     requireProof(
         [1, 2].includes(policy.version) &&
+            (policy.contextRevision === undefined ||
+                (policy.version === 2 &&
+                    policy.contextRevision === 1 &&
+                    Array.isArray(policy.exceptions) &&
+                    !policy.exceptions.includes('context') &&
+                    Array.isArray(policy.issuers) &&
+                    policy.issuers.some(k => k.roles?.includes('context')))) &&
             (policy.version !== 2 ||
                 (manifest.version === 2 && ['affected', 'local'].every(id => Array.isArray(manifest[id]) && manifest[id].every(nonempty)))) &&
             ['enforce', 'observe'].includes(policy.mode) &&
@@ -116,6 +123,7 @@ function evaluate(ctx) {
     );
     const impact = authenticate(ctx, ctx.impact, 'impact');
     requireProof(impact.gate === 'impact' && impact.reviewed === true && nonempty(impact.reason));
+    if (policy.contextRevision === 1) requireProof(Array.isArray(impact.contextTasks));
     const { assess } = require('./evidence.cjs');
     const results = (policy.version === 2 ? waves.flat() : gates).map(gate => {
         if (gate === 'impact') return { gate, observed: 'PASS', disposition: 'SATISFIED', evidence: digest(impact), findings: [], next: 'none' };
