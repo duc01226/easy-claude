@@ -163,7 +163,7 @@ docs/project-protocols/  (2 files)
 docs/project-reference/  (21 files)
 docs/release/  (1 files)
 docs/release-notes/  (2 files)
-docs/specs/  (35 files)
+docs/specs/  (36 files)
 docs/templates/  (1 files)
 ```
 

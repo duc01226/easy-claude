@@ -519,12 +519,12 @@
       "group": "design",
       "summary": "Seven engineering-foundation dimensions judged by project profile",
       "when": "creating or reviewing how a project is built, run, tested or checked",
-      "chars": 8586,
+      "chars": 8762,
       "file": ".claude/skills/shared/protocols/engineering-foundation-gate.md",
       "parts": [
         {
           "file": ".claude/skills/shared/protocols/engineering-foundation-gate.md",
-          "chars": 8586
+          "chars": 8762
         }
       ]
     },
@@ -1121,12 +1121,12 @@
       "group": "review",
       "summary": "Classify the change context first, then apply the current principles that fit it",
       "when": "starting any review",
-      "chars": 2999,
+      "chars": 3225,
       "file": ".claude/skills/shared/protocols/review-principle-awareness.md",
       "parts": [
         {
           "file": ".claude/skills/shared/protocols/review-principle-awareness.md",
-          "chars": 2999
+          "chars": 3225
         }
       ]
     },
@@ -1447,12 +1447,12 @@
       "group": "spec-test",
       "summary": "Testability as an architecture condition: required test types and execution modes",
       "when": "setting up or reviewing a test architecture",
-      "chars": 7484,
+      "chars": 7640,
       "file": ".claude/skills/shared/protocols/test-architecture-execution-contract.md",
       "parts": [
         {
           "file": ".claude/skills/shared/protocols/test-architecture-execution-contract.md",
-          "chars": 7484
+          "chars": 7640
         }
       ]
     },

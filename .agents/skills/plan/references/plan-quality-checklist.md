@@ -28,7 +28,7 @@ Candidate sweep (consider every one):
 - Review: `changes-review` / `why-review` as the route requires
 - Spec/doc sync: specs, reference docs, catalogs, generated mirrors
 - Security, privacy, authorization
-- Performance and scale: bounded loops/queries/results, 10× growth
+- Performance and scale: bounded loops/queries/results, 10× growth. When reach, build, test setup, reuse or shared capacity changes, plan and validate the cost of one edit and the fallback under `.claude/docs/engineering-foundation-catalog.md` F6.
 - Data integrity, migration, rollback
 - Backward compatibility and public contracts
 - Cross-module and cross-service consumers (producers, consumers, shared contracts)
