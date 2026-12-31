@@ -11,6 +11,8 @@ description: '[Documentation] Use when asked for a rich report, an interactive o
 > - Preserve protocol order unless the user approves a deviation. Workflows use `$start-workflow`: gates stay fixed; other steps may flex with logged reasons and evidence.
 > **[BLOCKING] Use the shared default style.** Read [Default visual style](../shared/default-visual-style.md), which also serves `ui-design`. Adopt another style or a project reference's visual rules only when the user explicitly requests them. Adapt the layout and visuals to the report's purpose.
 
+> **[BLOCKING] Explain visually first.** Every key idea, from the opening through the deep dive, must be understandable without reading long paragraphs. Apply the [comprehension gate](#comprehension-gate) to every explanatory section before handoff.
+
 ## Quick Summary
 
 **Goal:** Deliver a report that gives the reader the answer quickly, makes the priority obvious, and lets them go from zero understanding to full detail without guessing where to look.
@@ -62,6 +64,8 @@ Read the invocation arguments and the user's request. Identify the audience, the
 
 Read [report types](references/report-types.md) when choosing the opening, evidence, and visuals. Pick the type that fits the reader's main task and borrow sections from a second type when it helps. When the request names a deck, canonical spec, session wrap-up, or other specialist deliverable, keep its existing owner and format.
 
+Before drafting prose, map each key question to the relationship the reader needs to see, the evidence that supports it and the simplest visual that shows it. Use [Match the visual to the question](references/report-types.md#match-the-visual-to-the-question). One visual can answer several related questions. Include this map in the design brief.
+
 ## Choose the destination
 
 Use the active host and the capabilities it actually exposes. A model name, a copied skill directory, or a familiar command alone does not establish the host or its tool access.
@@ -86,9 +90,11 @@ If the skill is denied, disabled or unavailable, honor that outcome and continue
 
 ## Build for readers
 
+**Build each explanation around the visual.** Lead with a takeaway, then show the comparison, sequence, structure or decision directly. Put labels, short annotations, sources and essential caveats beside the evidence. Use a worked path through the visual as the example. Move extended reasoning, calculations and raw detail to linked notes or an appendix. Keep readable text equivalents available. When a brief fact or definition is clearer in words, use a short statement and record why a visual would add no information or mislead. Never invent numbers or connections to fill a layout.
+
 1. **Start with the answer, then descend the layers.** Put the one-sentence answer, key findings or requested decision in the first section, followed by the at-a-glance big picture; the first screen must already contain a complete answer. Give the reader the context needed to interpret it, then proceed to explanation and examples, evidence, methods, details, and appendices. Every summary point links to the deeper section that explains it.
 2. **Keep the contents and reading paths within reach.** Make the table of contents sticky while scrolling, with a compact collapsible version on narrow screens. Add three labelled paths — **30-second summary**, **5-minute understanding**, **full deep dive** — each linking to its sections. Link each major section to a unique heading ID, including Terms and acronyms. Check keyboard and touch access and keep sticky controls clear of anchor destinations and reading content.
-3. **Place the priority visual beside or immediately after the answer.** Use one chart, matrix, diagram, timeline or comparison that shows what matters most and why. On small screens, show a compact version of the visual with legible labels in the opening and link to its details. Keep supporting prose, metadata and navigation from pushing the visual out of the first view. Give it a labelled takeaway and units and source where applicable. Use further visuals and interactions where they answer a reader question. Give each visual a readable equivalent, keep the core content available without scripts, and make controls work by keyboard and touch. Label time periods, assumptions and illustrative data where applicable.
+3. **Place the priority visual beside or immediately after the answer.** Use one chart, matrix, diagram, timeline or comparison that shows what matters most and why. On small screens, show a compact version of the visual with legible labels in the opening and link to its details. Keep supporting prose, metadata and navigation from pushing the visual out of the first view. Give it a labelled takeaway and units and source where applicable. Carry the same approach through each explanation and worked example. Give each visual a readable equivalent, keep the core content available without scripts, and make controls work by keyboard and touch. Label time periods, assumptions and illustrative data where applicable.
 4. **Use everyday language and teach from zero.** Write short sentences, descriptive headings and second person. Assume the reader does not know the project or domain: introduce the subject in a short primer, define each term, acronym and component before using it, and give one concrete example per key idea. Explain technical mechanisms in plain words before naming implementation. End with a Terms and acronyms appendix that expands and defines every specialized term, acronym, and named concept used. Explain their meaning in this report and link to definitions when that makes reading easier. If the report uses no specialized terms, say so briefly in the appendix.
 5. **Apply the visual direction.** Make the chosen composition, focal visual, typography, palette roles and page rhythm visible on the delivered surface. Use strong contrast and readable spacing. Follow any supplied visual identity. Give colors consistent meanings and reinforce them with text, shapes, or patterns. Compose for wide and narrow screens, keep focus visible, and respect reduced-motion preferences.
 6. **Make the evidence traceable.** Link claims to their sources near the relevant text or visual. Show data periods, definitions, and calculations when they affect interpretation. Distinguish observations, estimates, assumptions, and examples. State what the evidence cannot resolve.
@@ -98,13 +104,14 @@ If the skill is denied, disabled or unavailable, honor that outcome and continue
 
 - Read only the first screen at wide and narrow widths as the intended reader. Confirm the answer and the priority visual or its compact version are visible before scrolling. Check that the contents and reading paths cover every section.
 - Open the rendered result when the host permits. Check a wide and a narrow viewport, jump to headings, exercise the interactions with keyboard and pointer, and follow each reading path end to end. Check for clipped content, hidden focus, dead controls, and broken anchors. For local HTML, confirm it opens directly and the core content and controls work offline.
-- Compare the rendered first screen and one deeper section with the chosen direction. Check focal order, type and spacing, and that charts and diagrams explain the evidence with legible labels. Check the facts, glossary, chart labels, text equivalents, and intended access. Fix and recheck issues before handoff. State any verification you could only perform through source inspection.
+- Compare the rendered first screen and every deeper section with the chosen direction. Check focal order, type and spacing, and that charts and diagrams explain the evidence with legible labels. Check the facts, glossary, chart labels, text equivalents, and intended access. Fix and recheck issues before handoff. State any verification you could only perform through source inspection.
 - Return the working private URL, visible Artifact, or absolute local file path, plus a short explanation of what the reader can learn or explore at each depth.
 
 ### Comprehension gate
 
 Run this before handoff; a report that is accurate but cannot be understood still fails. Record the result as `Comprehension: PASS | FAIL` with the evidence you used.
 
+- [ ] **Visual explanation throughout:** At wide and narrow widths, set aside body paragraphs and follow every key idea using only headings, visuals, labels and short captions. Record each section, the visual and what the reader can infer, or the reason for a brief text exception. Mark `Comprehension: FAIL` if any key explanation depends on long prose. A single opening chart, decorative icons and paragraphs split into cards cannot satisfy this check. Rebuild the affected explanation and repeat the check.
 - [ ] **First-screen retell:** after reading only the first screen, a reader who knows nothing about the subject can state the answer, the priority and the next action.
 - [ ] **Summary-only path:** the 30-second and 5-minute paths are complete on their own; no summary point depends on a later section to make sense.
 - [ ] **Zero-knowledge language:** every project, business and technical term and acronym is defined on first use and appears in the glossary; no unexplained jargon remains.
@@ -126,4 +133,4 @@ Frame the question → choose the private native route or local HTML → resolve
 
 **MUST ATTENTION** write for a non-technical reader and a junior developer new to the project; define terms before use, give one example per idea, and keep the glossary complete.
 **MUST ATTENTION** every layer must be complete enough to stop at; a summary-only reader never needs the deep dive, and a deep-dive reader always has a linked path.
-**MUST ATTENTION** run the comprehension gate and record `Comprehension: PASS | FAIL`; source inspection alone cannot prove a reader understands the report.
+**MUST ATTENTION** check visual explanations throughout the report, including the deep dive. Run the comprehension gate and record `Comprehension: PASS | FAIL`; source inspection alone cannot prove a reader understands the report.

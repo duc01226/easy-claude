@@ -151,7 +151,7 @@ See `frontend-patterns-reference.md` in the project-reference docs root for proj
 | `web-research`  | find docs, library docs                                  | Source discovery and triage (Context7 MCP optional accelerator)            |
 | `spec`          | business docs, module docs, feature docs, feature readme | Business/feature documentation (single canonical Feature Spec per feature) |
 | `release-doc` | release notes, git history                               | Release notes from git history at any scope, plus a default-on HTML presentation for a non-technical user and a junior developer: real story-step screens for UI changes, layered reading and six blocking gates |
-| `rich-report` | rich, visual, interactive, or standalone HTML report    | Reader-first report using the same default style as `ui-design`, with other styles on explicit request. Adds layered reading paths, a priority visual and a comprehension gate. Delivers through Codex Sites, Claude Artifacts, or local HTML. |
+| `rich-report` | rich, visual, interactive, or standalone HTML report    | Reader-first report using the same default style as `ui-design`, with other styles on explicit request. Uses layered reading paths and checks visual explanations from the opening through the deep dive. Delivers through Codex Sites, Claude Artifacts, or local HTML. |
 
 ---
 

@@ -2324,6 +2324,10 @@ module.exports = {
                         [
                             'a finding that rests only on an undeclared default ranks no higher than P3',
                             'A documented house pattern is not a defect',
+                            'prefer an icon button with a tooltip for frequent secondary actions',
+                            'recognize in context without the tooltip',
+                            'visible labels for ambiguous or high-stakes decisions',
+                            'smallest supported width without hover',
                             'record a clause with no equivalent as N/A with the reason',
                             'Slide decks are out of scope',
                             'a dashboard of different widgets, a bento layout, or a feed, thread, chat or board whose items vary in height is not a collection grid'
