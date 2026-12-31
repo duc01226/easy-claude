@@ -305,9 +305,9 @@ test('[technical] direct and imported entrypoints load project settings and emit
     }));
 
 tests.push({
-    name: '[authoring] registrations, canonical reminder and plan guide preserve discovery obligations',
+    name: '[authoring] TC-PDL-115 registrations, canonical reminder and plan guide preserve discovery obligations',
     skip: isFrameworkRepo(ROOT) ? false : 'authoring-repository only',
-    fn: () => {
+    fn: async () => {
         const settings = JSON.parse(fs.readFileSync(path.join(ROOT, '.claude/settings.json'), 'utf8'));
         const owns = entry => entry.hooks.some(h => h.command.includes('ui-reuse-remind.cjs'));
         assert.equal(settings.hooks.UserPromptSubmit.filter(owns).length, 1);
@@ -323,6 +323,16 @@ tests.push({
         assert.ok(plan.includes(reminder));
         const full = require('../../../scripts/lib/canonical-protocol.cjs').readCanonicalProtocol(ROOT, 'ui-system-context');
         assert.ok(full.includes("find and read the current project's design system"));
+        await fixture(async fx => {
+            fs.copyFileSync(path.join(ROOT, '.claude/skills/shared/sync-inline-versions.md'), fx.file);
+            const delivered = await fx.fire(fx.event({ hook_event_name: 'PreToolUse', tool_name: 'Skill', tool_input: { skill: 'plan' } }));
+            for (const tag of ['ui-ux-design-principles', 'ui-action-density-gate']) {
+                const route = `.claude/skills/shared/protocols/${tag}.md`;
+                assert.ok(delivered.includes(route), `Plan hook must direct UI work to ${tag}`);
+                assert.ok(full.includes(route), `Hook-free UI discovery must reach ${tag}`);
+                assert.ok(fs.statSync(path.join(ROOT, route)).size > 0, route);
+            }
+        });
         const start = settings.hooks.SessionStart.filter(owns);
         assert.equal(start.length, 1);
         assert.equal(start[0].matcher, 'compact|clear');

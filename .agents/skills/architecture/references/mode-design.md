@@ -436,6 +436,8 @@ WebSearch top 3 frontend architecture styles. Candidates:
 
 > **Skip if:** Backend-only project, no frontend component.
 
+Before choosing UI primitives, follow [UI system context](../../shared/protocols/ui-system-context.md). For action controls, identify which shared button, icon, tooltip and menu components support `AD-1`–`AD-3` across input modes and where the system has gaps.
+
 Research and recommend design-system architecture; ask the user each decision via `ask user question tool`.
 
 ### 4B-1: Styling Approach

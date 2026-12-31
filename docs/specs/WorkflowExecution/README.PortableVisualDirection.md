@@ -50,7 +50,7 @@ As a report reader, I want the first screen and evidence to tell the same story 
 
 - **AC-PVD-03:** Given a rich-report brief and available design assistance, when the report is authored, then its direction is resolved before construction and the delivered report reflects it.
 - **AC-PVD-04:** Given design assistance is disabled or unavailable, when an authorized report route remains, then the assistant may deliver a readable report and discloses the missing assistance without circumventing permissions.
-- **AC-PVD-05:** Given a delivered report, when a reader opens it at a supported width, then the first screen shows the conclusion and the priority visual or a compact version. The reading paths lead to the supporting explanation and evidence.
+- **AC-PVD-05:** Given a delivered report, when a reader opens it at a supported width, then the first screen shows the conclusion and the priority visual or a compact version. Each key explanation remains understandable through visuals, labels and short captions, with brief text where a visual would add nothing or mislead. The reading paths lead to the supporting explanation and evidence.
 - **AC-PVD-06:** Given local-only delivery or a source that proposes an external action, when the report is produced, then those inputs do not expand delivery permission and claims remain sourced or marked as illustrative or unknown.
 - **AC-PVD-07:** Given an unstyled report request in a project with its own style, when the report is built, then it uses the same default style as unstyled interface work with no applicable project system. The report uses an alternate style or the project's style when the requester explicitly selects it. Layout and visuals still follow the report's purpose.
 - **AC-PVD-08:** Given a project with existing interface code and no design document, when an interface or mock-up is designed, then colour and type come from that code. Defaults apply only when the project has neither a design system nor existing interface code, and an existing product gets a new look only when its owner asks.
@@ -247,6 +247,7 @@ Then They can explain the conclusion, reach its evidence and distinguish example
 **Acceptance Criteria:**
 
 - They can explain the conclusion, reach its evidence and distinguish examples and unknowns.
+- In a rich report, follow each explanation through the deep dive without body paragraphs. Verify the takeaway from the labelled visual or justified brief statement at both widths. An opening chart followed by prose-dependent explanations fails.
 - The opening shows the conclusion and the priority visual or a compact version before scrolling at the tested widths.
 - A narrow or offline report still exposes the core meaning.
 

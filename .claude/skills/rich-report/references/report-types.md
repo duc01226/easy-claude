@@ -30,6 +30,8 @@ Read this reference when deciding what readers should see first, what evidence t
 
 ## Match the visual to the question
 
+Apply this choice to every key explanation. For example, a report on slow approvals might open with wait time by stage. In the deep dive, trace one request through a labelled flow, mark where it waited and show the exception branch. Put the timing method in a linked note. If the evidence only shows a delay, label the cause unknown.
+
 - **How did it change?** Use a line chart for a continuous trend and a timeline for discrete events. Show gaps as gaps and label meaningful changes in measurement.
 - **Which is bigger or different?** Use aligned bars, dots, or a table with units. Start length-encoded bars at zero. Show the base count when a rate or percentage needs context.
 - **How are values spread?** Use a distribution plot or summary with counts and variation. Annotate outliers when the evidence supports an explanation.
@@ -44,5 +46,5 @@ Put the takeaway and source beside the visual. Keep important information availa
 Give ui-design the reader task and a proposed information structure. The design direction interprets the subject and authority into visual choices.
 
 - **Decision memo:** Lead with the recommendation and the trade-off that could change it. Use an aligned comparison directly below, then show the assumptions, limits and supporting evidence. Keep unrelated metrics out of the opening.
-- **Explainer:** Use a reading column and one annotated visual close to the text that explains it. Show the normal sequence first, then one concrete example and the relevant exception. Stack the text and visual in the same reading order on narrow screens.
+- **Explainer:** Build each explanation around an annotated visual. Use short captions to guide the reader through it. Show the normal sequence first, then one concrete example and the relevant exception. Stack the text and visual in the same reading order on narrow screens.
 - **Data story:** Lead with the finding, the period and the primary chart. Keep similar comparisons on a common scale, use labels or shapes alongside color, and add a table or text equivalent with source and units. Use adjacent small charts when they make repeated comparisons easier to read.

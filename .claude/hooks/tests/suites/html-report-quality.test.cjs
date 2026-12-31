@@ -201,6 +201,11 @@ const tests = [
             assert.match(skill, /30-second summary/);
             assert.match(skill, /## Comprehension gate/i);
             assert.match(skill, /Comprehension: PASS \| FAIL/);
+            assert.match(section(skill, 'Frame the report'), /Before drafting prose, map each key question/);
+            const gate = section(skill, 'Verify and hand off').split('### Comprehension gate')[1];
+            assert.match(gate, /wide and narrow widths.+every key idea.+visuals, labels and short captions/);
+            assert.match(gate, /Record each section.+reason for a brief text exception/);
+            assert.match(gate, /Comprehension: FAIL.+depends on long prose/);
             assert.match(skill, /explain the answer, the why and the how back to someone else/);
         }
     },
@@ -223,7 +228,7 @@ const tests = [
             assert.match(direction, /The handoff does not create, render, publish or export the report/);
             assert.match(section(skill, 'Build for readers'), /Place the priority visual beside or immediately after the answer/);
             assert.match(section(skill, 'Verify and hand off'), /priority visual or its compact version are visible before scrolling/);
-            assert.match(section(skill, 'Verify and hand off'), /rendered first screen and one deeper section with the chosen direction/);
+            assert.match(section(skill, 'Verify and hand off'), /rendered first screen and every deeper section with the chosen direction/);
         }
     },
     {
