@@ -2510,6 +2510,29 @@ module.exports = {
                     ],
                     ['ui-design/SKILL.md', readSkill('ui-design'), ['## Design-System Page Contract (prototype-producing modes)']]
                 ];
+                // A catalog must explain composition. New UI requires all five roles, while a
+                // legacy gap warrants a scoped refactor even when local names differ.
+                const context = read(SKILLS_DIR, 'shared', 'protocols', 'ui-system-context.md');
+                expectations.push(
+                    [
+                        'UI composition',
+                        context,
+                        [
+                            ...['Atoms', 'Molecules', 'Organisms', 'Templates', 'Pages'].map(role => `| ${role} |`),
+                            'BLOCKED without a composition map',
+                            'representative content and a contrasting state',
+                            'strongly recommend refactoring gaps',
+                            'Equivalent local names and structures count',
+                            'smallest behavior-preserving migration',
+                            'Never require five folders',
+                            'No interface in scope → N/A'
+                        ]
+                    ],
+                    ['greenfield foundation', readSkill('workflow-greenfield-init'), ['UI foundation (blocking)', 'five-role composition map']],
+                    ['existing project setup', readSkill('project-init'), ['strongly recommend a phased refactor']],
+                    ['architecture', read(SKILLS_DIR, 'architecture', 'references', 'mode-review.md'), ['first consumer to migrate']],
+                    ['prototype catalog', read(SKILLS_DIR, 'shared', 'protocols', 'prototype-design-system.md'), ['Atomic Design composition']]
+                );
                 const missing = [];
                 for (const [label, body, phrases] of expectations) {
                     for (const phrase of phrases) if (!body.includes(phrase)) missing.push(`${label} → ${phrase}`);

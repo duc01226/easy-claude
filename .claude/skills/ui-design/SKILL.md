@@ -124,6 +124,8 @@ When another skill requests a visual direction for an already framed report, rea
 >
 > Skip Steps 0 and 0b ONLY for work with no user-facing surface, stated explicitly.
 
+After the authority read, apply [Atomic Design](../shared/protocols/ui-system-context.md) in the design plan. Show how the selected parts compose the journey and test the layout against contrasting content. In review, check the same path in Phase 2B.
+
 **THEN**, after Steps 0 and 0b, run focused design-intelligence searches — framed by the Journey Report — to gather candidate input:
 
 ```bash

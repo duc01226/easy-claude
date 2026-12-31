@@ -326,6 +326,8 @@ tests.push({
         await fixture(async fx => {
             fs.copyFileSync(path.join(ROOT, '.claude/skills/shared/sync-inline-versions.md'), fx.file);
             const delivered = await fx.fire(fx.event({ hook_event_name: 'PreToolUse', tool_name: 'Skill', tool_input: { skill: 'plan' } }));
+            assert.match(delivered, /Atomic Design.*ui-system-context\.md.*mandatory for new UI projects/);
+            assert.match(delivered, /Strongly recommend refactoring proven brownfield gaps/);
             for (const tag of ['ui-ux-design-principles', 'ui-action-density-gate']) {
                 const route = `.claude/skills/shared/protocols/${tag}.md`;
                 assert.ok(delivered.includes(route), `Plan hook must direct UI work to ${tag}`);

@@ -4,5 +4,6 @@
 > 2. Follow applicable UI architecture/styling references; require BEM, SCSS, stores, API wrappers, or base classes only with config/code evidence.
 > 3. Use documented component ownership; otherwise record actual owners/boundaries without imposing tiers or base abstractions.
 > 4. Reuse/compose components when behavior and platform fit; justify new abstractions or pattern deviations concretely.
+> 5. Apply the Atomic Design lifecycle check in `.claude/skills/shared/protocols/ui-system-context.md` to the actual component tree.
 >
 > App-specific routing: `designSystem.appMappings[]` and `contextGroups[]` in project config.

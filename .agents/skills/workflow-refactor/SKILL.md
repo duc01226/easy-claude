@@ -72,6 +72,8 @@ Classify the refactor before choosing steps and record the result in the workflo
 
 ## Required Quality Gates
 
+For UI refactors, follow [Atomic Design](../shared/protocols/ui-system-context.md). Compare the original and proposed composition, migrate one consumer at a time and prove behavior, accessibility and layout are preserved.
+
 Non-negotiable — `$workflow-end` checks each against its evidence before the run closes:
 
 1. **Baseline green** (`$test`, gate, before any change) — the test command, scope and pass summary for the code the refactor touches, including any characterization tests written just before it. A red existing test stops the refactor: report it, or route the failure to `workflow-bugfix`; never refactor on a red base. A red characterization test written in this run gets a five-way verdict first: a test-authoring fault is corrected and re-run once on the unrefactored tree; a real defect stops the refactor like an existing test.

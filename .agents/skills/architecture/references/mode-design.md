@@ -463,6 +463,8 @@ WebSearch top 3 styling approaches for confirmed frontend framework:
 
 ### 4B-3: Component Library Strategy
 
+Apply [Atomic Design](../../shared/protocols/ui-system-context.md) to a representative journey. Record how each role composes the others, which owner supplies data and which contracts the scaffold must preserve. Block new UI foundation approval without this map. For an existing UI, recommend a staged refactor for each proven gap.
+
 | Decision        | Options                                                                     | Default                    |
 | --------------- | --------------------------------------------------------------------------- | -------------------------- |
 | Library         | Build custom / Headless (Radix, Headless UI) / Full kit (MUI, Ant, PrimeNG) | Based on team and timeline |

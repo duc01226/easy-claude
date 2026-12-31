@@ -177,7 +177,7 @@ Create the index report `tmp/reports/ui-review-{date}-{slug}.md` now, and one fi
 
 For each surface:
 
-1. **Component tree.** Walk from the surface root down to the leaves that the changed files contribute to. Record each node's role and owner (project component, shared primitive, platform element). Stop descending into a shared primitive once its contract is known — review the primitive itself in `components/{component}.md` only when it carries a finding.
+1. **Component tree.** Walk from the surface root down to the leaves that the changed files contribute to. Record each node's role and owner (project component, shared primitive, platform element). Stop descending into a shared primitive once its contract is known — review the primitive itself in `components/{component}.md` only when it carries a finding. Check [Atomic Design](../../shared/protocols/ui-system-context.md) here. Trace one concrete page back to its layout and components. Record missing responsibilities or duplicated behavior with the owner and first safe refactor. Do not infer implementation from a screenshot.
 2. **Style-origin map.** For every node a later finding may cite, record where its effective layout and visual styles come from:
    - its own styles;
    - **ancestor layout context** — the parent layout model (flex/grid track sizing, minimum-size behavior), overflow/clipping, positioning, and any **stacking context** an ancestor creates (transform, opacity, filter, isolation, positioned + stacking value, or the platform's equivalent);
@@ -545,6 +545,7 @@ Update report with final sections:
 | ---- | ------ | -------- |
 | UX-1–UX-10 journeys, priority, interaction cost, wayfinding | PASS / FAIL / N/A | {journey source, walkthrough, counts} |
 | UI-1.1–UI-9.4 floor (applicable) | … | {measured values} |
+| Atomic Design (M6–M10) | … | {Phase 2B composition evidence and any refactor recommendation} |
 | AD-1–AD-6 actions & attention | … | {Phase 3D counts per surface} |
 | DD-1–DD-8 identity | … | … |
 | CL-1–CL-6 checklist | … | {sections swept} |

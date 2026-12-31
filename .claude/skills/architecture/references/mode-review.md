@@ -404,6 +404,8 @@ BLOCKED: {filePath}:{line} violates the documented boundary or data-owner contra
 
 ### Category 8: Frontend Architecture (frontend files only) — Severity: BLOCKED/WARN when the evidenced convention or invariant is violated
 
+Check [Atomic Design](../../shared/protocols/ui-system-context.md) independently of named project tiers. Missing greenfield composition evidence blocks foundation approval. For evidenced legacy gaps, report WARN with the first consumer to migrate and the regression check. Respect the existing severity of any independent correctness issue.
+
 **Applicability:** Classify component bases, state stores, API-service wrappers, subscription/resource cleanup, CSS naming, and layer conventions separately. Mark a check N/A unless frontend references, config, an accepted ADR, or established code shows that convention.
 
 **Think:** How does this frontend stack own state, data access, component lifetimes, and presentation boundaries?
