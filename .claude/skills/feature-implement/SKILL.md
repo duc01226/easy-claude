@@ -313,7 +313,7 @@ mistakes compound through later tasks.
 
 <!-- SYNC:ui-system-context:reminder -->
 
-**IMPORTANT MUST ATTENTION** Before planning, implementing or changing frontend UI, find and read the current project's design system, tokens, shared components/UI controls and related usage examples; follow house conventions and reuse what fits. Start with project config and selected UI references, then inspect the actual component owners. Record searched paths and any gap before adding a control; honor explicit N/A. For UI plans, design systems, mock-ups, prototypes, builds and reviews, first read `.claude/skills/shared/protocols/ui-ux-design-principles.md` and, for actions, `.claude/skills/shared/protocols/ui-action-density-gate.md` (AD-1 to AD-3). A reminder is not proof of discovery.
+**IMPORTANT MUST ATTENTION** Before planning, implementing or changing frontend UI, find and read the current project's design system, tokens, shared components/UI controls and related usage examples; follow house conventions and reuse what fits. Start with project config and selected UI references, then inspect the actual component owners. Record searched paths and any gap before adding a control; honor explicit N/A. For UI plans, design systems, mock-ups, prototypes, builds and reviews, first read `.claude/skills/shared/protocols/ui-ux-design-principles.md` and, for actions, `.claude/skills/shared/protocols/ui-action-density-gate.md` (AD-1 to AD-3). Apply Atomic Design via `.claude/skills/shared/protocols/ui-system-context.md`: mandatory for new UI projects. Strongly recommend refactoring proven brownfield gaps. A reminder is not proof of discovery.
 
 <!-- /SYNC:ui-system-context:reminder -->
 
@@ -397,7 +397,7 @@ mistakes compound through later tasks.
 
 - **End-To-Start Debugger Trace:** Trace observed output backward through every feeder path before fixing.
 - **Source/Test Drift Check:** When source behavior changes, reconcile affected tests from evidence.
-- **UI System Context:** Read frontend, SCSS, and design-system docs before any UI change.
+- **UI System Context:** Read frontend, SCSS, and design-system docs before any UI change. Apply [Atomic Design](../shared/protocols/ui-system-context.md) to the changed component path and verify the assembled view with realistic states.
 - **Graph-Assisted Investigation (optional):** the code graph is a stale-able hint for high-risk blast radius, never required.
 - **Nested Task Creation:** Expand child phase tasks and link the parent when nested.
 - **Task Tracking External Report:** Bootstrap task tracking; persist plan/review findings incrementally to disk.

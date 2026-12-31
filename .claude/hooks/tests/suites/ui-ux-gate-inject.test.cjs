@@ -188,6 +188,8 @@ const tests = [
                         'UI-1.1',
                         'UI-9.4',
                         'SYNC:ui-ux-design-principles',
+                        'Atomic Design',
+                        '.claude/skills/shared/protocols/ui-system-context.md',
                         'AD-1',
                         'AD-6',
                         'SYNC:ui-action-density-gate',
@@ -539,6 +541,7 @@ const tests = [
                 assert.ok(body.includes('SYNC:ux-journey-gate'), `evidence skill ${skill} must carry SYNC:ux-journey-gate`);
                 // The digest also names the action & attention gate, so the skill that stands in for it carries it too
                 assert.ok(body.includes('SYNC:ui-action-density-gate'), `evidence skill ${skill} must carry SYNC:ui-action-density-gate`);
+                assert.ok(body.includes('ui-system-context.md'), `evidence skill ${skill} must route to Atomic Design`);
             }
         }
     },

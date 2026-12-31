@@ -2823,7 +2823,7 @@ And an existing configuration without the switch, or an unreadable one, stays si
 
 **Acceptance Criteria:**
 
-- ✅ Front-end file → design reminder; repeated front-end files in the same context → nothing
+- ✅ Front-end file → design reminder with the Atomic Design reference. Repeated front-end files in the same context → nothing
 - ✅ A read first → conditional reminder; the first change after it → one mandatory reminder; later reads and changes → nothing
 - ✅ Helper agent, reminder distance past the class window, and condensation each re-arm it once
 - ✅ A design skill already loaded counts as present

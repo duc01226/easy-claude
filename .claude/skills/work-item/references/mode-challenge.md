@@ -440,6 +440,22 @@ Follow "Reusing an earlier verdict" in `.claude/skills/shared/m1-m7-gates.md`. W
 > 4. Before planning, implementing or changing frontend UI, find and read the current project's design system, tokens, shared components and UI controls plus related usage examples. Reuse/compose what fits the contract and platform; document the searched paths and any gap before adding a new control. Do not create shared bases/wrappers to satisfy a checklist.
 > 5. Before choosing controls in a UI plan, design system, prototype, implementation or review, read `.claude/skills/shared/protocols/ui-ux-design-principles.md` and, for actions, `.claude/skills/shared/protocols/ui-action-density-gate.md`. Apply the action choices to the shared components and their narrowest supported layout.
 >
+> **Atomic Design — required for new UI projects.** Apply [Brad Frost’s five roles](https://atomicdesign.bradfrost.com/chapter-2/) to the interface, from a real journey down to the parts and back to a working screen. Classify by the UI foundation being created or maintained. Installing the framework in an existing app is brownfield. No interface in scope → N/A with reason.
+>
+> | Role | Responsibility | Example |
+> | --- | --- | --- |
+> | Atoms | Smallest meaningful controls or elements, styled with available tokens | Label, input, button |
+> | Molecules | Elements performing one focused task together | Search form |
+> | Organisms | Distinct sections composed from controls and groups | Header with search and navigation |
+> | Templates | Layout and content slots independent of specific records | Results layout with header, filters and list slots |
+> | Pages | Instances with representative content, state and behavior | Results for a query, including no matches |
+>
+> **Greenfield — BLOCKED without a composition map.** Before approving the initial UI architecture or plan, show all five roles on a representative journey in the existing component inventory or design plan. Name each responsibility, its owner, what it composes and where it is used. Distinguish proposed owners from verified sources. Carry the map into the scaffold and first UI slice. Verify the actual composition with representative content and a contrasting state before accepting that slice. A folder list alone cannot pass.
+>
+> **Brownfield — strongly recommend refactoring gaps.** Trace the changed path through real owners and callers. Equivalent local names and structures count. Treat missing separation, duplicated controls or page-specific behavior leaking into reusable parts as design debt even when customary. Cite the affected consumer and consequence, name the target owner and propose the smallest behavior-preserving migration with regression checks. Adopt it within authorized scope and leave broader work as an explicit recommendation. For a documented constraint, explain the trade-off and recommend a compatible migration or a decision to revisit. Legacy debt alone does not block unrelated work. Missing evidence is unverified, never proof of a defect.
+>
+> **Compose by responsibility.** Reuse the project’s vocabulary and boundaries. Roles can share a file or skip intermediate wrappers. Never require five folders, empty layers or a new library. Keep data loading and journey decisions out of generic controls. Test reusable behavior at its owner and the composed outcome in context. For a small change, show only the affected path. Record the map or gap alongside existing M6–M10 evidence without duplicating reports.
+>
 > Config customization: `contextGroups[].rules`, `workflowPatterns`, `styling`, `componentSystem`, and configured reference docs.
 
 <!-- /SYNC:ui-system-context -->
@@ -452,7 +468,7 @@ Follow "Reusing an earlier verdict" in `.claude/skills/shared/m1-m7-gates.md`. W
 
 <!-- SYNC:ui-system-context:reminder -->
 
-**IMPORTANT MUST ATTENTION** Before planning, implementing or changing frontend UI, find and read the current project's design system, tokens, shared components/UI controls and related usage examples; follow house conventions and reuse what fits. Start with project config and selected UI references, then inspect the actual component owners. Record searched paths and any gap before adding a control; honor explicit N/A. For UI plans, design systems, mock-ups, prototypes, builds and reviews, first read `.claude/skills/shared/protocols/ui-ux-design-principles.md` and, for actions, `.claude/skills/shared/protocols/ui-action-density-gate.md` (AD-1 to AD-3). A reminder is not proof of discovery.
+**IMPORTANT MUST ATTENTION** Before planning, implementing or changing frontend UI, find and read the current project's design system, tokens, shared components/UI controls and related usage examples; follow house conventions and reuse what fits. Start with project config and selected UI references, then inspect the actual component owners. Record searched paths and any gap before adding a control; honor explicit N/A. For UI plans, design systems, mock-ups, prototypes, builds and reviews, first read `.claude/skills/shared/protocols/ui-ux-design-principles.md` and, for actions, `.claude/skills/shared/protocols/ui-action-density-gate.md` (AD-1 to AD-3). Apply Atomic Design via `.claude/skills/shared/protocols/ui-system-context.md`: mandatory for new UI projects. Strongly recommend refactoring proven brownfield gaps. A reminder is not proof of discovery.
 
 <!-- /SYNC:ui-system-context:reminder -->
 

@@ -119,6 +119,8 @@ AI must self-investigate chosen tech stack, produce a checklist covering these c
 
 ## Frontend Scaffolding Categories
 
+For a new UI, require the [Atomic Design](../shared/protocols/ui-system-context.md) map before scaffolding. Implement only the parts needed by the planned slice. Show where the representative page will compose them and how its states will be verified.
+
 ### Core Architecture Candidates
 
 - [ ] Base component or shared lifecycle abstraction — only when the configured architecture or demonstrated shared behavior calls for one

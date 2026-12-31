@@ -157,6 +157,8 @@ Record the applicability evidence either way; when skipped because the market is
 
 ## New-UI Explore Mockup (before the implementation plan)
 
+For UI work, apply [Atomic Design](../shared/protocols/ui-system-context.md) even when exploration is skipped. Carry the affected composition and any bounded migration into the plan.
+
 The `$work-item --mode=mockup --explore` step runs its scope gate first (`work-item --mode=mockup` Step 0 owns the gate, the direction drafts and the pick — main session only, never a delegated sub-agent). Record `Mockup: SKIPPED by user` or the `Selection:` line in the plan or run report; PLAN₂'s UI Layout builds on the selected mockup. A task that only adjusts existing views records the explore exemption (all axes adopted) and builds one direction, unless the owner asks for a new look (a rebrand) or a new layout of those views: that runs option discovery. A new page or flow in a project with a design system takes the option board's **layout** path: layout archetypes for the page type built from the project's own tokens and components, compared with its current screen (`SYNC:visual-option-discovery`, `.claude/skills/ui-design/references/explore/option-discovery.md`). Option discovery needs the scope-gate answer, the task's UI surface, its Journey Report and the design-authority read: once the main session has them for a reviewed task, it may dispatch the researchers itself and continue the other planning steps while they capture, recording the early start in the deviation log; the pick stays in the main session, and the drafts follow it.
 
 ## Architecture Gates Parallel Phase (`architecture --mode=scalability` + design-rationale `$why-review`)

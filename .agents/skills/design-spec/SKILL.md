@@ -152,6 +152,7 @@ For ANY visual input, extract design context FIRST, then generate the spec.
 
 3. **Build component inventory**
     - List needed UI components; classify reusable vs feature-specific; note existing shared-library/design-system components.
+    - Map [Atomic Design](../shared/protocols/ui-system-context.md) roles in the component inventory below. Describe composition in user-facing terms and keep source locations in the owner column.
 
 4. **Define states and interactions**
     - Document applicable default, hover, active, focus, disabled, error, loading and empty states; user interactions, transitions and animations. Mark unsupported platform/input states N/A.
@@ -433,7 +434,7 @@ Standalone (no parent workflow): after the spec is written, suggest `$ui-design 
 
 <!-- SYNC:ui-system-context:reminder -->
 
-**IMPORTANT MUST ATTENTION** Before planning, implementing or changing frontend UI, find and read the current project's design system, tokens, shared components/UI controls and related usage examples; follow house conventions and reuse what fits. Start with project config and selected UI references, then inspect the actual component owners. Record searched paths and any gap before adding a control; honor explicit N/A. For UI plans, design systems, mock-ups, prototypes, builds and reviews, first read `.claude/skills/shared/protocols/ui-ux-design-principles.md` and, for actions, `.claude/skills/shared/protocols/ui-action-density-gate.md` (AD-1 to AD-3). A reminder is not proof of discovery.
+**IMPORTANT MUST ATTENTION** Before planning, implementing or changing frontend UI, find and read the current project's design system, tokens, shared components/UI controls and related usage examples; follow house conventions and reuse what fits. Start with project config and selected UI references, then inspect the actual component owners. Record searched paths and any gap before adding a control; honor explicit N/A. For UI plans, design systems, mock-ups, prototypes, builds and reviews, first read `.claude/skills/shared/protocols/ui-ux-design-principles.md` and, for actions, `.claude/skills/shared/protocols/ui-action-density-gate.md` (AD-1 to AD-3). Apply Atomic Design via `.claude/skills/shared/protocols/ui-system-context.md`: mandatory for new UI projects. Strongly recommend refactoring proven brownfield gaps. A reminder is not proof of discovery.
 
 <!-- /SYNC:ui-system-context:reminder -->
 

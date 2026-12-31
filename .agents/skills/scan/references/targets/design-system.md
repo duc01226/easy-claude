@@ -30,6 +30,7 @@ Step 3 — classify only evidenced branches: documentation/ownership, shared com
 - Scan targets: reusable UI components (shared dirs, exported components); component categories (layout, forms, feedback, navigation, data display); variants (size, color, state); icon sets / asset libraries; accessibility patterns (ARIA roles, keyboard support); per-component documentation.
 
 **Agent 3: Token & Component Source Discovery**
+- Use [Atomic Design](../../../shared/protocols/ui-system-context.md) to trace a representative composition from actual sources and callers. Record project names, responsibilities and evidence gaps. Separate observed structure from recommended refactors. Never claim adoption from folder names.
 - **Think (VERBATIM):** "What design tokens actually exist in source code (not just what's documented)? Which are declarations (authoritative) vs usages (derived)?"
 - **Source scope:** use valid configured token/design roots when present; otherwise identify actual maintained sources from code, build config, and owner docs. Exclude generated/dependency output unless it is the authoritative source.
 - **Discovery:** identify definitions/authoritative inputs separately from generated outputs and usages. Derive search terms/parsers from the actual formats found; CSS custom properties, Sass variables, JSON, design-tool exports, and Storybook are examples only. Group by categories present in this design system; do not impose colors/spacing/type/breakpoints on a system that does not declare them.

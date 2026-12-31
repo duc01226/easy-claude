@@ -267,6 +267,8 @@ For Codex or any environment where the init-prompt gate has not run:
 
 ## Phase 4: Verification
 
+For a new project with a UI, apply [Atomic Design](../shared/protocols/ui-system-context.md) before declaring the UI foundation ready. If the journey is undecided, record the missing map as blocking UI approval and route it to architecture. A setup run on an existing product assesses its current composition as brownfield.
+
 Verify the required project identity, every declared optional property, and each changed or selected output before declaring setup complete. A valid config containing only non-empty `project.name` passes when no optional capability applies.
 
 ```bash
@@ -308,6 +310,7 @@ Rules:
 Report:
 
 - Folder classification: empty, greenfield, existing, or already initialized.
+- For a planned or existing UI, report the [Atomic Design](../shared/protocols/ui-system-context.md) decision. Require the composition map for new UI foundations. For existing apps, identify evidenced gaps and strongly recommend a phased refactor. Setup alone never authorizes product edits.
 - Files created/updated/skipped: configured project config, always-on and selected reference docs, applicable root instructions and host mirrors.
 - Lower-level skills/scripts invoked.
 - Selected reference scans and spec work: outcome plus evidence, or an explicit applicability-based skip/deferral for each.

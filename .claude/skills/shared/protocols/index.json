@@ -435,12 +435,12 @@
       "group": "design",
       "summary": "Executable front-end design review protocol CL-1 to CL-6",
       "when": "reviewing, planning or building front-end work",
-      "chars": 7349,
+      "chars": 7522,
       "file": ".claude/skills/shared/protocols/design-review-checklist.md",
       "parts": [
         {
           "file": ".claude/skills/shared/protocols/design-review-checklist.md",
-          "chars": 7349
+          "chars": 7522
         }
       ]
     },
@@ -449,12 +449,12 @@
       "group": "design",
       "summary": "Resolve design, accessibility and component references before UI work",
       "when": "starting UI work",
-      "chars": 861,
+      "chars": 994,
       "file": ".claude/skills/shared/protocols/design-system-check.md",
       "parts": [
         {
           "file": ".claude/skills/shared/protocols/design-system-check.md",
-          "chars": 861
+          "chars": 994
         }
       ]
     },
@@ -589,12 +589,12 @@
       "group": "design",
       "summary": "Study the existing UI before designing or specifying a screen",
       "when": "designing or specifying a new or updated screen",
-      "chars": 1357,
+      "chars": 1461,
       "file": ".claude/skills/shared/protocols/existing-ui-research.md",
       "parts": [
         {
           "file": ".claude/skills/shared/protocols/existing-ui-research.md",
-          "chars": 1357
+          "chars": 1461
         }
       ]
     },
@@ -981,12 +981,12 @@
       "group": "design",
       "summary": "Prototype design-system page PD-1 to PD-6: tokens and a live catalog of reusable controls beside every mock-up, each control built once and planned before the pages",
       "when": "generating a mock-up or prototype, or planning or building one",
-      "chars": 4234,
+      "chars": 4415,
       "file": ".claude/skills/shared/protocols/prototype-design-system.md",
       "parts": [
         {
           "file": ".claude/skills/shared/protocols/prototype-design-system.md",
-          "chars": 4234
+          "chars": 4415
         }
       ]
     },
@@ -1181,12 +1181,12 @@
       "group": "design",
       "summary": "Scale-ready foundation and brownfield fit",
       "when": "running greenfield init or a big feature",
-      "chars": 7138,
+      "chars": 7268,
       "file": ".claude/skills/shared/protocols/scale-ready-foundation.md",
       "parts": [
         {
           "file": ".claude/skills/shared/protocols/scale-ready-foundation.md",
-          "chars": 7138
+          "chars": 7268
         }
       ]
     },
@@ -1601,12 +1601,12 @@
       "group": "design",
       "summary": "Resolve the project's UI conventions before a UI change",
       "when": "changing a user-interface surface",
-      "chars": 1574,
+      "chars": 4298,
       "file": ".claude/skills/shared/protocols/ui-system-context.md",
       "parts": [
         {
           "file": ".claude/skills/shared/protocols/ui-system-context.md",
-          "chars": 1574
+          "chars": 4298
         }
       ]
     },
@@ -1615,12 +1615,12 @@
       "group": "design",
       "summary": "Forty usability and accessibility clauses, UI-1.1 to UI-9.4",
       "when": "designing, building or reviewing a user-facing interface",
-      "chars": 8698,
+      "chars": 8846,
       "file": ".claude/skills/shared/protocols/ui-ux-design-principles.md",
       "parts": [
         {
           "file": ".claude/skills/shared/protocols/ui-ux-design-principles.md",
-          "chars": 8698
+          "chars": 8846
         }
       ]
     },
