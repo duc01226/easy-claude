@@ -42,6 +42,8 @@ Step 3 — classify only evidenced branches: documentation/ownership, shared com
 Use the selected project's declared sections. If none are declared, document evidenced ownership, source-of-truth paths, token/component/asset branches that exist, consumption guidance, relationships, and verified gaps. Do not require Storybook, token inventories, app maps, or a particular design-system architecture.
 
 ### Content Rules / exceptions
+
+- Map page kinds to shared layouts and navigation. Record control invariants, variants and spacing/type tokens for mobile, tablet and laptop. Use the responsive contract in `.claude/skills/shared/protocols/ui-system-context.md` as discovery questions only. Within applicable declared sections cite observed sources, distinguish gaps from unknowns and never infer runtime proof from declarations.
 - Scan only valid configured or evidence-backed source roots; distinguish authoritative definitions from generated derivatives and usages.
 - Record gaps only against declared capabilities/requirements or an explicitly scoped inventory; do not create speculative missing-work lists.
 - Use source-owner navigation instead of full directory trees unless a verified project consumer requires the structure.

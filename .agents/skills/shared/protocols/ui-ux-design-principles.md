@@ -57,7 +57,7 @@
 > - `UI-7.4` Match the input control and available input aids to the data and target platform; use autocomplete or capitalization hints only where supported and appropriate.
 > - `UI-7.5` NEVER lose entered data. Preserve input across errors, navigation and refresh.
 >
-> **8.0 Mobile & Touch** _(mobile/touch surfaces)_
+> **8.0 Mobile & Touch** _(mobile/touch surfaces)_ Read `.claude/skills/shared/protocols/ui-system-context.md` for the responsive contract before sizing controls.
 >
 > - `UI-8.1` Meet the target-size and spacing requirements of the applicable platform/accessibility standard. The interactive target may exceed the visible icon.
 > - `UI-8.2` Place primary actions where they are reachable for the target device, orientation, handedness, and input mode.

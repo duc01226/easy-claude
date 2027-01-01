@@ -41,6 +41,8 @@
 Use the selected project's declared sections. If no template/profile defines them, document only evidenced Sass capabilities such as entry points/imports, declarations/tokens, themes, responsive rules, and component/global style boundaries. Include naming or UI/UX clause coverage only when those patterns apply. Do not require BEM, a token taxonomy, a breakpoint scheme, or a particular source layout.
 
 ### Content Rules / exceptions
+
+- Trace responsive spacing, type and target tokens through container or viewport rules to the affected controls and shells. Use the responsive contract in `.claude/skills/shared/protocols/ui-system-context.md` as discovery questions only. Within applicable declared sections cite observed sources, distinguish gaps from unknowns and never infer runtime proof from declarations.
 - **Declarations only — NOT usages** when cataloguing variables and mixins (reinforced in Round 2, Phase 4 verify, closing reminder, anti-rationalization).
 - Resolve maintained Sass/token roots from configuration or source evidence; exclude generated/dependency output and preserve component-local Sass when it is an actual style owner.
 - Every variable value, mixin signature, breakpoint MUST come from actual declarations; focus on project conventions NOT generic CSS tutorials.

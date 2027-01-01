@@ -47,6 +47,8 @@ Use headings and required sections from the selected project-reference profile/t
 Trace a representative interaction through the view and its behavior. Apply [reuse evidence](../targets.md#reuse-evidence) to local composition examples, shared components and controls, state helpers and tools. Link the design system when present. Show which supported inputs, states and accessibility behavior a caller must preserve.
 
 ### Content Rules / exceptions
+
+- Trace the shared interface, state and events through control, layout and navigation callers across mobile, tablet and laptop transitions. Use the responsive contract in `.claude/skills/shared/protocols/ui-system-context.md` as discovery questions only. Within applicable declared sections cite observed sources, distinguish gaps from unknowns and never infer runtime proof from declarations.
 Use shared `output-quality-principles`. Write findings incrementally, cite `file:line` for code conventions, and separate verified behavior from inference. Describe accessibility or platform standards from the project's documented owner or the applicable shared baseline; do not infer a standard from framework names.
 
 - **UI/UX clause coverage is a RECORD, not a review.** Apply the shared `SYNC:ui-ux-design-principles` only to relevant surfaces. Record the project rule and `file:line`, or a **GAP** when no project convention is evidenced. A recorded convention may specialize the shared default; surface any conflict with a stricter legal, security, or platform requirement instead of silently treating either rule as waived. Review enforcement belongs to the applicable review skill.

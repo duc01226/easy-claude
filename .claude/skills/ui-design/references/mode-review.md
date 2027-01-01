@@ -172,6 +172,8 @@ Use `--node-mode file` first (10-30x less noise), then `--node-mode function` fo
 
 ## Phase 2B: Surface Composition (MANDATORY per surface — reconstruct what actually renders)
 
+Trace the responsive contract in `.claude/skills/shared/protocols/ui-system-context.md` through the real control API, shell and navigation callers. Compare mobile, tablet and laptop evidence, including a transition with work in progress. Flag lost actions, state or focus and unjustified forks. Separate observed regressions from existing debt and unverified modes.
+
 > **Why:** most real layout defects are caused by an ANCESTOR or a GLOBAL layer, not by the file where they show — truncation that never triggers because a flex/grid track refuses to shrink, an overlay trapped by a parent's stacking context, spacing doubled by parent padding plus child margin, a global reset overriding a component's intent. A review that reads one file judges a fiction.
 
 Create the index report `tmp/reports/ui-review-{date}-{slug}.md` now, and one file per surface at `tmp/reports/ui-review-{date}-{slug}/surfaces/{surface}.md` as you reach it. Append each surface's composition record BEFORE moving to the next surface.

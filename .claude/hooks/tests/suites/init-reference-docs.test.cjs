@@ -770,7 +770,7 @@ const unitTests = [
     },
     {
         // Test (e) — Phase 2: SCAN_SKILL_MAP routes canonical + token filenames
-        name: '[init-reference-docs] SCAN_SKILL_MAP routes design-system canonical and token files',
+        name: '[init-reference-docs] design-system defaults preserve custom sections and route to the owning scan',
         fn: async () => {
             const modulePath = path.resolve(__dirname, '../../session-init-docs.cjs');
             const helpersPath = path.resolve(__dirname, '../../lib/session-init-helpers.cjs');
@@ -778,6 +778,14 @@ const unitTests = [
             delete require.cache[helpersPath];
 
             const { SCAN_SKILL_MAP } = require(modulePath);
+
+            const { mergeReferenceDocs } = require(helpersPath);
+            const filename = 'design-system/README.md';
+            const [design, frontend] = mergeReferenceDocs([{ filename }, { filename: 'frontend-patterns-reference.md' }]);
+            assertTrue(design.sections.includes('Responsive Layout and Navigation'));
+            assertContains(frontend.purpose, 'shared control invariants');
+            const [custom] = mergeReferenceDocs([{ filename, sections: ['Local conventions'] }]);
+            assertEqual(custom.sections.join(), 'Local conventions');
 
             assertEqual(SCAN_SKILL_MAP['design-system/README.md'], 'scan --target=design-system', 'README still routes (no regression)');
             assertEqual(SCAN_SKILL_MAP['design-system/design-system-canonical.md'], 'scan --target=design-system', 'Canonical doc routes');

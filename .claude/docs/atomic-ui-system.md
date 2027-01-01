@@ -7,6 +7,7 @@
 - [Purpose](#purpose)
 - [Atomic layer model](#atomic-layer-model)
 - [Pre-defined layout shells by page kind](#pre-defined-layout-shells-by-page-kind)
+- [Responsive control and navigation contracts](#responsive-control-and-navigation-contracts)
 - [Page composition recipe](#page-composition-recipe)
 - [Design standard and reuse enforcement](#design-standard-and-reuse-enforcement)
 - [Greenfield hand-off](#greenfield-hand-off)
@@ -54,6 +55,40 @@ Define the library in the design-system docs/code and map every route to one she
 | Content / marketing page | Marketing/content shell (when in scope) | Header/nav, hero, content sections, footer, responsive reflow, no app state if static |
 
 If a page genuinely needs a new kind, define ONE new named shell/template with its regions/states/responsive behavior in the design system, map the route, and reuse it for future pages of that kind. Never build an unnamed page shell inline.
+
+## Responsive control and navigation contracts
+
+Read `.claude/skills/shared/protocols/ui-system-context.md` when defining or checking invariants. Add the following mapping to the project's existing catalog. Use the width available to the content. A tablet in split view may use the mobile layout, and a narrow panel may stay compact inside a laptop shell. Choose thresholds where real content stops fitting, then test immediately below, at and above each boundary.
+
+| Shared owner | Mobile / compact | Tablet / intermediate | Laptop / wide | Invariant |
+| --- | --- | --- | --- | --- |
+| App navigation | Short bottom bar with labeled overflow or drawer | Rail if labels and targets fit, otherwise drawer | Sidebar or header | Same permitted destination IDs, names, links, current route and back behavior |
+| Collection and detail | Stack list and routed detail | Reveal a second pane only when both fit | List and detail side by side | Selection, filters, sort, actions and return position survive |
+| Form layout | One column, actions clear of keyboard | Pair short related fields when reading order holds | Bound line length, optional help aside | Labels, values, errors, focus order and submission outcome |
+| Dialog | Full screen or sheet | Constrained dialog | Constrained dialog | Name, modality, dismiss policy, draft and focus return |
+
+**Example interface.** A selection control accepts a labeled set of stable option IDs, selected ID, disabled state and validation message. It emits one change carrying the new ID on user selection. Its caller owns the selected ID. A sheet and an inline list can present that same contract. Opening, rotating, dismissing or resizing emits no change. Keep only the active presentation in the tab order and accessibility tree. Use native semantics appropriate to each presentation.
+
+**Shared layout.** A page supplies a title, content, actions and any optional secondary region to the registered shell. One navigation component consumes destinations (ID, label, target and visibility), active ID and a navigation callback. Keep authorization at the protected operation. Reflow must neither push history nor multiply listeners. Restore focus to the equivalent trigger if a menu disappears. See [Android adaptive navigation](https://developer.android.com/develop/ui/compose/layouts/adaptive/build-adaptive-navigation) for an example of varying navigation by window size.
+
+**Verification example.** Start a draft from a filtered list, trigger validation, switch modes twice with the keyboard open where supported, correct and save once, then go back. Assert the error stayed associated, the value survived, one save occurred and the filtered list returned. Include long translations, zoom, keyboard and touch. Record actual sizes, input, state and observed results. Emulation alone cannot establish device keyboard or safe-area behavior.
+
+### Mobile web sizing and interaction
+
+Read [responsive web design basics](https://web.dev/articles/responsive-web-design-basics) for viewport setup and [GOV.UK spacing](https://design-system.service.gov.uk/styles/spacing/) for the distinction between responsive and fixed spacing. Start with these illustrative semantic tokens only where the project has no established scale. They are design starting points, never pass thresholds.
+
+| Token | Mobile | Tablet | Laptop |
+| --- | --- | --- | --- |
+| Page gutter | 1rem | 1.5rem | 2rem |
+| Section gap | 1.25rem | 1.5rem | 2rem |
+| Related control gap | 0.5rem | 0.5rem | 0.5rem |
+| Body and input text | 1rem | 1rem | 1rem |
+| Page title | 1.5rem | 1.75rem | 2rem |
+
+- Keep the user's default font scale and zoom. Start body line height around 1.5, let labels wrap and let rows grow. Reclaim decorative whitespace first. Preserve grouping and breathing room around competing actions.
+- On the web, check [200% text resize](https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html) and [reflow](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html) at 320 CSS px width for vertically scrolling content. Keep necessary two-dimensional scrolling local to content such as a complex data table.
+- Aim for generous touch areas such as 44 × 44 CSS px. [WCAG 2.2 AA target size](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html) requires 24 × 24 CSS px or a specific exception such as sufficient spacing. Verify the actual hit box and document any exception. Use platform units and guidance for native apps.
+- Respect browser chrome, safe areas and the on-screen keyboard. Keep focused fields, feedback and submit actions reachable. Use suitable input types and autofill, visible pressed and pending feedback, and alternatives to swipes and hover. Preserve browser Back, deep links and scrolling. These checks also apply to ordinary browser tabs without a service worker.
 
 ## Page composition recipe
 

@@ -394,7 +394,7 @@ Every design output closes with this table, in the response or the artifact. It 
 | UX-9 Interaction cost | {journeys} | … | {steps · clicks · view changes · fields · decisions vs baseline} |
 | UX-10 Navigation & wayfinding | {views} | … | {where-am-I / back-path per view} |
 | UI-1.1–UI-9.4 usability & a11y floor | {applicable clauses} | … | {measured contrast, targets, states} |
-| Atomic Design (M6–M10) | {new or existing UI} | … | {composition map or affected path, owner, state evidence, any refactor recommendation per `.claude/skills/shared/protocols/ui-system-context.md`} |
+| Atomic Design (M6–M10) | {new or existing UI} | … | {composition map or affected path, owner, responsive control and navigation invariants, mode and transition evidence, any refactor recommendation per `.claude/skills/shared/protocols/ui-system-context.md`} |
 | AD-1–AD-6 actions & attention | {views} | … | {filled/view · text buttons/view vs budget · max group spread · inline actions/row · meta lines/chars per row · icon-only named+tooltip n/n · grid tile/baseline spread · action edge offset} |
 | DD-1–DD-8 identity | {design plan} | … | {generic-test revision} |
 | VO-1–VO-9 option discovery | {when it ran, else N/A (reason)} | … | {`option-board.md`: board path, options, verbatim pick} |

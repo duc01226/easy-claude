@@ -32,6 +32,7 @@ Connected contracts:
 - Follow the configured project organization for locators/actions; use page/component objects only when the project contract or established reuse calls for them. Derive stable selectors from accessible or stable data/DOM contracts, never positional/generated ones, and keep final behavior assertions visible in the test.
 - Deterministic runs — isolate mutable test data using the project's supported setup; use unique identities when shared state makes collisions possible. Follow the configured runner's native waits or an evidenced project helper for applicable readiness and outcomes. Apply action pacing only when the project contract configures it, and use the auth path the project declares; after fixing failures, record evidence-backed learning in the E2E reference doc.
 - Reusable E2E architecture — follow the project's configured ownership boundaries. Scoped test-local locators, behavior helpers, and page/component objects are alternatives selected from the project contract and existing examples; use cohesive helpers, a single owner for shared selectors/actions/waits, and abstraction only where the convention or demonstrated reuse warrants it.
+- Apply `SYNC:demo-video-quality` only when assigned product demo capture or review. Verify the assigned scenes at the intended viewing sizes and hand off package checks to the producer. Keep ordinary test evidence and runner timing unchanged.
 - Visual review is required for actual UI changes, or when requested or required by the project contract for another applicable visual surface; outside UI-changing work there is no screenshot default. Follow the configured `uiStateCapture.mode` (default `declared-only`): capture the declared matrix when visual review applies, record transition blind spots under `declared-only`, and add transition captures only under opted-in `every-action` when a verified shared boundary exists. `off` disables transition captures, not a visual gate required by the framework or project. Index and preserve required captures as candidate evidence for `$experience-review`; never promote a baseline automatically.
 - Apply `.claude/skills/shared/ui-state-capture-protocol.md` to the project's selected capture mode. Add a `captureUiState(actionDescriptor)` integration at an existing shared action boundary only when the project selects `every-action`; otherwise use its established matrix-capture and evidence pattern. Do not add page-object or base-class architecture solely to host capture. Cover applicable states and actions declared by the project; follow its capture caps, masking, and full-page policy, and never dedupe or cap a failure capture when the contract excludes it.
 
@@ -542,12 +543,91 @@ capability, is `ENVIRONMENT-BLOCKED` — never a pass.
 > 7. **Mismatch rule:** preserve the previous accepted expectation. Classify a difference as `POTENTIAL-REGRESSION`, `INTENDED-CHANGE-PENDING-ACCEPTANCE`, `TEST-CONDITION-INVALID`, `ENVIRONMENT-BLOCKED`, `UNVERIFIED`, or `AMBIGUOUS`. Do not update snapshots, fixtures, assertions, or generated expectations to make a failure green. Intended changes require renewed exercise and explicit acceptance; unaffected cases retain their protection.
 > 8. **Automation boundary:** ordinary regression tests and application operation remain deterministic and model-free. Development-time agent review may create evidence and a report, but it must not silently approve, rewrite expectations, or claim human acceptance. A missing runner/capability is an honest limitation, not a successful verification.
 > 9. **Runtime signals and visual evidence are exercise channels:** capture the configured runtime log stream from BEFORE the first interaction until teardown — browser console messages, uncaught exceptions, unhandled promise rejections, and failed network requests for a web surface; process stdout/stderr and other configured log sources otherwise. Capture visual states and viewports for UI-changing work under clause 10, or when the project evidence contract or an explicitly requested visual review requires them; otherwise use evidence appropriate to the observable contract. Read all required captures: an unread artifact is a file, not an observation, and an empty runtime capture proves nothing unless you show the listener was attached. A runtime ERROR, uncaught exception, unhandled rejection, or journey-critical failed request is a DEFECT even when the output looked correct; a WARNING is advisory and never blocks acceptance on its own. Never silence, filter, level-raise, or swallow a log to clear it, and never invent a measurement the capture cannot give — that is fixing the evidence, not the defect.
-> 10. **UI changes require three proof lenses.** Classify actual rendered-surface effects from scope, configuration and callers, including styling, copy, accessibility and server-rendered output; extensions or changed test files alone do not decide. Every UI-changing task or pull request plans and performs `$ui-design --mode=review` for house design-system/UX/accessibility conventions, the changed journeys through the real E2E/native interface, and `$experience-review --rounds=0` to inspect real final-candidate screenshots and runtime logs. A UI change makes visual review required: an optional screenshot flag never silently waives it. Reuse one final exercise for E2E and runtime inspection; source review runs first, and `--tests=defer` names the later verifier instead of exercising early. Reconcile the affected state/viewport/input matrix and open each required capture; a mock-up, passing command or screenshot's existence is not proof. Keep runtime records tied to `candidateTree`; use `node .claude/scripts/lib/experience-verification.cjs ui-evidence` with `{ candidateTree, uiChange: true, surfaceIds, records }` for structural completeness, never as authentication of browsing, design approval or human acceptance.
+> 10. **UI changes require three proof lenses.** Read `.claude/skills/shared/protocols/ui-system-context.md` for the responsive contract. Exercise mobile, tablet and laptop modes as applicable, including continuity across layout changes. Classify actual rendered-surface effects from scope, configuration and callers, including styling, copy, accessibility and server-rendered output; extensions or changed test files alone do not decide. Every UI-changing task or pull request plans and performs `$ui-design --mode=review` for house design-system/UX/accessibility conventions, the changed journeys through the real E2E/native interface, and `$experience-review --rounds=0` to inspect real final-candidate screenshots and runtime logs. A UI change makes visual review required: an optional screenshot flag never silently waives it. Reuse one final exercise for E2E and runtime inspection; source review runs first, and `--tests=defer` names the later verifier instead of exercising early. Reconcile the affected state/viewport/input matrix and open each required capture; a mock-up, passing command or screenshot's existence is not proof. Keep runtime records tied to `candidateTree`; use `node .claude/scripts/lib/experience-verification.cjs ui-evidence` with `{ candidateTree, uiChange: true, surfaceIds, records }` for structural completeness, never as authentication of browsing, design approval or human acceptance.
 > 11. **Honest UI handoff.** Report source-design review, E2E journey result, screenshot/log inspection, checked scope and remaining gaps separately. An unavailable app, runner, fixture or image-inspection capability permits a clearly marked `UNVERIFIED` handoff with the attempted check, missing proof, reason and next owner/action; no extra bypass question is required for that unavailable check. Missing/stale/unread evidence never becomes PASS or N/A. Actual failed checks/known blocking defects and stricter governing project gates still block their own verdicts. No UI effect → evidence-backed N/A. Say “no blocking issues observed in the checked scope” only after the applicable checks pass, never “no UI issues” without scope. Media upload still needs its existing consent; do not promote baselines automatically.
 >
 > 12. **Accessible navigation.** For new or changed web or native interactions, including semantic changes without a visual delta, read `.claude/skills/shared/protocols/accessible-navigation.md` and include the applicable checks in the same candidate exercise.
 
 <!-- /SYNC:experience-acceptance-contract -->
+
+<!-- SYNC:demo-video-quality -->
+
+> **Demo video quality** — Apply throughout production and review. A passing test proves the actions worked. A demo must also teach a newcomer what happened, why and what to do next. For components and previews, verify your part and hand off outstanding checks. Only the final package can earn release readiness.
+>
+> **Set the scope for each project**
+>
+> Read the request and applicable project rules. Record the audience, key tasks, required languages, capture method, target devices, delivery format, accessibility needs and evidence of success. Keep specific product names, fixed language pairs, tools and local procedures in project settings or instructions. Apply the same quality gates to new recordings, edits, standalone clips and combined videos.
+>
+> **1. Plan a story before recording**
+>
+> - Name the audience, what they already know, the question they bring and the one outcome they should understand. Assume no feature knowledge unless told otherwise.
+> - Start with a person facing a concrete problem. State what success looks like and show where that person starts. Introduce terms when viewers first need them.
+> - Organize chapters around user goals. Map requested stories to chapters, roles and visible proof. Remove unrelated tests, setup and debugging. Keep additional examples only when they teach a new decision.
+> - Follow the same recognizable example across roles. Signal each handoff with the new person, what changed, what they can see and what they need to decide. Announce any switch to a separate example.
+> - Show the normal journey first. Add relevant alternatives such as declining, saving, recovering or losing access. Explain the consequence and how to continue.
+> - Write a scene sheet before capture. For each scene record the role, starting screen, viewer question, reason, focal control, action, expected result, proof, narration, reading pause and transition.
+>
+> **2. Present like a live quality review**
+>
+> Adapt this example to the real task, controls and evidence.
+>
+> 1. Set the scene. “I’m halfway through this draft and need to leave. How can I come back without starting over?”
+> 2. Explain the choice. “Save draft keeps my work unfinished. Publish would make it visible to others.”
+> 3. Point to **Save draft**. Pause so viewers can find it, then select it once.
+> 4. Hold on the confirmation. “It says Saved. Let’s reopen the draft and check the last line we typed.” Show that line.
+> 5. Explain what the result means. “The last line is still here. I can continue editing tomorrow. I’ll need to publish separately when I’m ready.”
+>
+> Use conversational sentences and varied pauses. Describe the reasoning behind choices. Avoid reciting every click, repeating labels, unexplained acronyms and generic claims such as “everything looks good.” Match every example to recorded evidence.
+>
+> **3. Set the pace from comprehension**
+>
+> - Time the edit to the longer of the spoken explanation, the interaction and the reading task. With several languages, allow the longest version to finish. Leave room to absorb the result before moving.
+> - Start with 1–2 seconds to establish the scene, 2–4 seconds after simple changes and 5–10 seconds or more for reports, warnings, choices and comparisons. These are starting points. Read the important content at normal speed and extend the hold when necessary.
+> - For pointer input, move deliberately and pause over the target before clicking. For touch, keyboard or command-line input, identify the target or explain the command before acting. Scroll in short steps and stop at the relevant row. Avoid rapid cuts, aimless motion and simultaneous changes.
+> - Trim setup, idle waits and repetitive entry. Show one representative action in full, explain any omission and resume with the resulting state. Preserve decisions, consent, warnings, confirmations and evidence.
+> - When the runtime is tight, split chapters or reduce repetition. Never speed through decisions or expect viewers to pause or slow playback to understand.
+>
+> **4. Make the evidence readable and truthful**
+>
+> - Use the real product with safe, consistent example data. Use the approved capture method for the target environment. Hide credentials, links granting access, personal data and unrelated notifications. Check frames, audio, captions and downloads.
+> - Keep role, location and focal content legible at the intended viewing size. Use restrained highlighting or zoom. Keep captions and overlays clear of evidence. Show the output where the user will actually use it.
+> - For a calculation, explain the inputs, scale, one worked example, interpretation and limits. For sensitive decisions, distinguish private content, shared evidence, AI suggestions and human authority.
+> - Label synthetic data, scripted responses, simulations, reused footage, time jumps and checks performed off screen where they affect interpretation. Labels never substitute for required live proof. Distinguish an accepted request from a completed operation. Never claim a hidden state from appearance alone.
+>
+> **5. Narration, captions and navigation**
+>
+> - Give every instructional scene an explanation in each required narration language. Check pronunciation, names, numbers, pacing, audio levels and clean starts and endings. Keep speech audible without music competing.
+> - Include synchronized, selectable closed captions in the video for each required language. Cover speech and meaningful sound cues. Break at natural phrases, use one or two short lines, preserve names and numbers, and keep captions visible long enough to read. Burned text, sidecars, transcripts and title cards alone are insufficient. Package labeled tracks and chapters before inspection. Report unsupported requirements as gaps.
+> - Translate meaning naturally. When the screen uses a different language, repeat the visible label as a landmark and explain it in the listener’s language. Check negation, consent, dates, units and technical terms with special care.
+> - Use descriptive chapters and time links. When joining recordings, remove duplicate introductions, bridge role changes, rebuild timestamps and preserve all tracks. End with the outcome, its limits and the viewer’s next step.
+>
+> **Release checks**
+>
+> Record **PASS**, **FAIL** or **UNVERIFIED** for each applicable check against the exact version with a timestamp or test evidence. Explain any exclusion. A failed or unverified required check blocks a ready claim. Fix the source, re-export and recheck the affected scenes, transitions and final package.
+>
+> | Check | Pass when |
+> |---|---|
+> | Story and scope | Every requested main story has a role, purpose, action, outcome and visible proof. Unrelated material is absent. |
+> | First-time comprehension | At normal speed a newcomer can explain who acted, why, what changed and what happens next without coaching or replay. Record whether an independent viewer actually tried it and what they understood. Without an observed newcomer trial, mark comprehension UNVERIFIED. |
+> | Human pace | Review the busiest interaction, longest explanation and densest result at 1×. The viewer can locate the control before activation and finish reading before the next change. |
+> | Truth and privacy | Claims agree with evidence. Permissions, examples, omissions and limitations are clear. No sensitive material appears in any deliverable. |
+> | Visual quality | At intended display size, labels, pointer, results and captions are legible together. No loading screen obscures a key action. |
+> | Listening | Play each voice at the beginning, middle, end and chapter joins. No clipped words, wrong-language segments, unexplained silence or competing sound. |
+> | Muted viewing | Watch key decisions muted with each caption track. The story remains understandable. Check timing, phrase breaks, readability and coverage through the last line. |
+> | Playback | Decode the exported file. Verify durations, track labels and chapters. Seek, pause, resume, and turn captions off and on in the intended player. For multilingual delivery, test every requested voice and caption combination and verify that changing one preserves the other and the playback position. |
+> | Delivery | Open the shared copy or extracted package as a recipient. Check links, chapters, downloads and final frame. Include runtime, language instructions, known gaps and any required compatible player. |
+>
+> Report automated technical checks separately from human comprehension.
+>
+> **Handoff template**
+>
+> - Deliverable, version, runtime and chapter links
+> - Intended audience and tasks demonstrated
+> - Playback instructions, available voices and captions
+> - Check results with supporting timestamps or files
+> - Known limitations, missing evidence and remaining work
+
+<!-- /SYNC:demo-video-quality -->
 
 <!-- SYNC:sequential-thinking-protocol:reminder -->
 
@@ -631,6 +711,12 @@ For UI-changing work, read `.claude/skills/shared/protocols/experience-acceptanc
 **MUST ATTENTION** UI changes require source design/UX review, real changed-journey E2E and opened final-candidate screenshots/logs, even when no E2E file changed. Plan the matrix; defer runtime to the named final verifier; reuse its exercise. Unavailable proof permits a clearly marked UNVERIFIED handoff with reason and next owner, never PASS or N/A; actual failures and stricter project gates remain blocking. Classify surfaces, poll readiness, use native waits, capture/read logs and evidence, preserve expectations and keep OBSERVED/JUDGED/HUMAN-ACCEPTED distinct. Structural `ui-evidence` completeness is not design or human approval. Runtime ERRORs are defects; warnings advisory. Never silence logs, invent measurements, upload media without consent or auto-promote baselines; ordinary tests stay model-free.
 
 <!-- /SYNC:experience-acceptance-contract:reminder -->
+
+<!-- SYNC:demo-video-quality:reminder -->
+
+**IMPORTANT MUST ATTENTION** For product demo videos, follow the scene sheet and verify the final package at normal speed. Report human comprehension separately from technical checks. Any required FAIL or UNVERIFIED blocks release readiness.
+
+<!-- /SYNC:demo-video-quality:reminder -->
 
 ## Closing Reminders
 

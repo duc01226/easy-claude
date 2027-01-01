@@ -88,6 +88,8 @@ Lifecycle requirements: install precaches the shell; activate cleans old caches 
 
 ## 5. Mobile-native interaction and performance
 
+Read [Responsive control and navigation contracts](./atomic-ui-system.md#responsive-control-and-navigation-contracts) when choosing spacing, type, targets and layout transitions across mobile, tablet and laptop modes.
+
 - Mobile-first responsive layout: shell navigation appropriate to viewport (bottom nav/tab bar vs sidebar), safe-area insets, dynamic viewport units, no hover-only affordances, touch target/size per platform/WCAG baseline, thumb-reachable primary actions, predictable back/deep-link behavior, keyboard/input zoom and focus handling, pull-to-refresh only with accessible alternative.
 - Motion: reduced-motion support; transitions that do not block input; skeleton/placeholder states that reserve space to avoid layout shift; optimistic task feedback; clear offline/loading/error/empty/success states.
 - Performance budgets (p75 field metrics where available): Core Web Vitals (LCP, INP, CLS) plus route JS weight, image/font policy, third-party script count. Enforce via CI fitness function where tooling exists; measure on mobile device/network profile; route-level code splitting/lazy loading, optimized images/fonts, proper HTTP cache/CDN headers.
