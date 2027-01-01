@@ -10,6 +10,7 @@ disable-model-invocation: false
 
 > **Protocol guides** — Apply each protocol only when its read-when condition holds. If a protocol's text is not in your context, read its file below before you act on it.
 
+- `demo-video-quality` — Plan scenes and verify viewer understanding and the final package; planning, recording, narrating, editing, combining, exporting or reviewing product demo videos → .claude/skills/shared/protocols/demo-video-quality.md
 - `output-quality-principles` — Readable guidance and verified contents for long skill/doc files; writing, updating or auditing a skill or reference document, or another Markdown artifact over 200 lines → .claude/skills/shared/protocols/output-quality-principles.md
 
 <!-- PROTOCOL-GUIDES:END -->
@@ -78,6 +79,8 @@ Linux:   sudo apt-get install ffmpeg
 Detailed provider setup, `.env` precedence, and OS troubleshooting: read [references/providers-and-models.md](references/providers-and-models.md) when configuring a model, switching languages, or enabling an optional cloud studio provider.
 
 ## Workflow
+
+For product demos, map every language’s cues to the shared scene sheet before synthesis. Hand off mastered timings, verified caption text and listening results per language. Flag any scene that needs more time before the video is cut.
 
 Use a fresh project-root `tmp/voiceover/<run>` output folder (`--out`) for scratch audio and manifests; copy final deliverables only where the user requests.
 
@@ -170,6 +173,12 @@ Exact consumer recipes: [references/manifest-contract.md](references/manifest-co
 **IMPORTANT MUST ATTENTION** lead with useful guidance and readable priorities; preserve action-changing conditions/numbers and required structures. When writing, updating or auditing Markdown skill/doc content, verify top, heading-linked contents over 200 lines (stricter owner thresholds remain); refresh after edits and report gaps in read-only audits. Remove report bulk; judge semantic value rather than word counts.
 
 <!-- /SYNC:output-quality-principles:reminder -->
+
+<!-- SYNC:demo-video-quality:reminder -->
+
+**IMPORTANT MUST ATTENTION** For product demo videos, follow the scene sheet and verify the final package at normal speed. Report human comprehension separately from technical checks. Any required FAIL or UNVERIFIED blocks release readiness.
+
+<!-- /SYNC:demo-video-quality:reminder -->
 
 ## Closing Reminders
 

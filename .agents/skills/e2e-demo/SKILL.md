@@ -14,6 +14,7 @@ disable-model-invocation: false
 
 > **Protocol guides** — Apply each protocol only when its read-when condition holds. If a protocol's text is not in your context, read its file below before you act on it.
 
+- `demo-video-quality` — Plan scenes and verify viewer understanding and the final package; planning, recording, narrating, editing, combining, exporting or reviewing product demo videos → .claude/skills/shared/protocols/demo-video-quality.md
 - `output-quality-principles` — Readable guidance and verified contents for long skill/doc files; writing, updating or auditing a skill or reference document, or another Markdown artifact over 200 lines → .claude/skills/shared/protocols/output-quality-principles.md
 
 <!-- PROTOCOL-GUIDES:END -->
@@ -24,7 +25,7 @@ disable-model-invocation: false
 
 **Summary:** Record the running app from setup through the final check. Explain what to do, what to expect and what actually happens as each action plays. A viewer should be able to repeat the steps and recognize a wrong result.
 
-**Workflow:** Scope → verify tests and record live actions → align narration → export → watch, listen and reconcile coverage.
+**Workflow:** Scope → plan scenes → verify tests and record live actions → align narration → export → watch, listen and reconcile coverage.
 
 **Key Rules:**
 
@@ -66,6 +67,8 @@ List the main use cases from the scoped stories, acceptance criteria and actual 
 
 Trace each use case to canonical cases and executing tests. Record inclusion reasons and freeze the full relevant case/variant set, including affected regressions. Use the whole suite only when requested. Missing tests or unresolved links remain gaps; do not invent IDs. Require the execution target to match the recorded revision/content; a PR diff alone does not establish the running app's build.
 
+Before recording, start [the storyboard ledger](references/storyboard.md) with the demo-video-quality brief and scene sheet. Plan the proof for each case, then reconcile it with actual footage in step 3.
+
 ## 2. Verify evidence and record the live app
 
 Read [the E2E skill](../e2e-test/SKILL.md) when obtaining or validating runner evidence. Reuse an existing run only when its scope, source fingerprint, configured test identity, attempt, results and required artifacts can be verified. Label reused evidence with its original run.
@@ -91,7 +94,7 @@ Keep every case/variant attributable to a chapter and timestamp. An expected rej
 
 Keep the live app visible throughout each action and check. Use captions or highlights to direct attention without covering the result. Split large scopes into chapter videos with an index. Never sample cases to meet a duration or capture cap.
 
-For MP4, read [the voiceover skill](../voiceover/SKILL.md) and [its cue and timing contract](../voiceover/references/manifest-contract.md) before generating speech. Narrate every main use case in the requested language or the user's language by default. Use the owner's local setup, audition, synthesis and mastering steps. If voice is unavailable, report the blocker and retain the storyboard and script as partial work.
+For MP4, read [the voiceover skill](../voiceover/SKILL.md) and [its cue and timing contract](../voiceover/references/manifest-contract.md) before generating speech. Narrate every main use case in each requested language or the user's language by default. Use the owner's local setup, audition, synthesis and mastering steps. If voice is unavailable, report the blocker and retain the storyboard and script as partial work.
 
 ## 4. Export and inspect
 
@@ -103,19 +106,25 @@ node .claude/skills/html-export/scripts/export.cjs --to=mp4 tmp/e2e-demo/<run-id
 
 Use the matching WAV for each video. For an explicit GIF preview use `--to=gif` and omit `--audio`. Follow the owner's trust policy. Use verified local clips and escaped captions. Read exit status and `frames.json` before accepting output. Preserve separate test, visual-review, demo-coverage and export verdicts.
 
-Watch and listen to the exported MP4 using available media tools. Check every main use case from setup through outcome against the ledger. Confirm the viewer sees each action and response in motion while hearing the matching explanation. Retained frames alone cannot verify motion or speech. Repair recording, storyboard, narration or export issues within three attempts. E2E failures remain with their owner. If inspection cannot run, label the affected checks `NOT VERIFIABLE` and retain the available artifact.
+Package the render with the required tracks and chapters, then run the demo-video-quality release checks on the delivered version. Watch and listen to the exported MP4 using available media tools. Check every main use case from setup through outcome against the ledger. Confirm the viewer sees each action and response in motion while hearing the matching explanation. Retained frames alone cannot verify motion or speech. Repair recording, storyboard, narration or export issues within three attempts. E2E failures remain with their owner. If inspection cannot run, record `NOT VERIFIABLE` as `UNVERIFIED` in the release report and retain the available artifact.
 
 ## 5. Completion
 
 Reconcile the original use cases and selected identities against executed results, recorded actions and audible cues. Every case requires an observed result and attributable presentation evidence. Mark the demo partial for zero cases, missing required captures, stale or mixed attempts, omitted cases, missing live actions or unverified narration. A complete MP4 requires a verified narrated live walkthrough of every main use case. Return partial videos with explicit gaps and original failure/skip statuses.
 
-Return video link(s), a timestamped use-case index, `demo-manifest.json`, selected/executed/shown/missing case counts, source/run identity and any coverage or inspection gaps. Label GIF output as a silent preview. Intended hosts are Claude Code, Codex and OpenCode with configured project runners. Verify behavior on each host through an inspected demo run.
+Include the shared handoff and release verdicts in the manifest. Return video link(s), a timestamped use-case index, `demo-manifest.json`, selected/executed/shown/missing case counts, source/run identity and any coverage or inspection gaps. Label GIF output as a silent preview. Intended hosts are Claude Code, Codex and OpenCode with configured project runners. Verify behavior on each host through an inspected demo run.
 
 <!-- SYNC:output-quality-principles:reminder -->
 
 **IMPORTANT MUST ATTENTION** lead with useful guidance and readable priorities; preserve action-changing conditions/numbers and required structures. When writing, updating or auditing Markdown skill/doc content, verify top, heading-linked contents over 200 lines (stricter owner thresholds remain); refresh after edits and report gaps in read-only audits. Remove report bulk; judge semantic value rather than word counts.
 
 <!-- /SYNC:output-quality-principles:reminder -->
+
+<!-- SYNC:demo-video-quality:reminder -->
+
+**IMPORTANT MUST ATTENTION** For product demo videos, follow the scene sheet and verify the final package at normal speed. Report human comprehension separately from technical checks. Any required FAIL or UNVERIFIED blocks release readiness.
+
+<!-- /SYNC:demo-video-quality:reminder -->
 
 ## Closing Reminders
 

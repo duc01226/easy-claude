@@ -112,6 +112,8 @@ $demo-guide [feature-or-scope] [--context] [--output path] [--lang xx] [--html] 
 
 ## Step 0 — Resolve Scope, Load the Contract, Size & Create Todos (cheap — costs seconds)
 
+For a video runbook, capture the demo-video-quality brief here. After the understanding gate, turn the story map and case steps into its scene sheet. Hand off planned proof separately from observed results.
+
 **0.1 Resolve scope (prompt → context → ASK).** Apply this defining precedence:
 
 1. **Prompt names scope** → use it; normalize to a spec, task/story ID, changed files, or keywords; confirm real artifacts.
@@ -390,6 +392,7 @@ Block or file absent → degrade gracefully: default `outputDir` to the project'
 
 > **Protocol guides** — Apply each protocol only when its read-when condition holds. If a protocol's text is not in your context, read its file below before you act on it.
 
+- `demo-video-quality` — Plan scenes and verify viewer understanding and the final package; planning, recording, narrating, editing, combining, exporting or reviewing product demo videos → .claude/skills/shared/protocols/demo-video-quality.md
 - `estimation-framework` — Bottom-up estimation with derived effort points and a min-max range; estimating effort → .claude/skills/shared/protocols/estimation-framework.md
 - `evidence-based-reasoning` — Ground every material claim in file:line, config or source evidence, with stated confidence; making any claim, finding or recommendation → .claude/skills/shared/protocols/evidence-based-reasoning.md
 - `graph-assisted-investigation` — Optional hint: a code-graph query can add callers and dependents when grep may miss a high-risk blast radius, and it can be stale; a high-risk change where grep and reading alone may miss the blast radius → .claude/skills/shared/protocols/graph-assisted-investigation.md
@@ -429,6 +432,12 @@ Block or file absent → degrade gracefully: default `outputDir` to the project'
 
 <!-- /SYNC:estimation-framework:reminder -->
 
+
+<!-- SYNC:demo-video-quality:reminder -->
+
+**IMPORTANT MUST ATTENTION** For product demo videos, follow the scene sheet and verify the final package at normal speed. Report human comprehension separately from technical checks. Any required FAIL or UNVERIFIED blocks release readiness.
+
+<!-- /SYNC:demo-video-quality:reminder -->
 
 ## Closing Reminders
 
