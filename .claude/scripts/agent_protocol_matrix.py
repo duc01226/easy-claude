@@ -264,6 +264,10 @@ AGENT_QUALITY_BLOCKS = {
         # general code reviewer adjudicating visual identity produces noise, not defects. The body
         # is self-gating on "has a user-facing front-end surface", so a backend diff costs one line.
         "design-review-checklist",
+        # The atomic UI and web-app native-experience gates: a UI or web-app diff routed to this
+        # reviewer must be able to check atomic layer/shell reuse, page composition and the
+        # PWA/service-worker/store/sync baseline.
+        "atomic-ui-system-gate", "web-app-mobile-experience-gate",
         # Test-architecture review is a production-quality concern too: this
         # agent is the production face of `architecture --mode=full` and the
         # review owner for seed-test-data.

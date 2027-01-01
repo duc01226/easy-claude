@@ -32,8 +32,8 @@
       ]
     },
     "web-app": {
-      "pattern": "\\b(?:progressive web|pwa|service[- ]?workers?|offline|installable|web ?apps?|mobile[- ]?(?:app|web|experience|first)|native[- ]?app|app shell|background (?:sync|refresh|fetch)|push notifications?|manifest|workbox|indexeddb|stale[- ]while[- ]revalidate|core web vitals|front-?end|single[- ]page app|spa|responsive|cache (?:strategy|invalidation|policy)|localstorage|cache storage)\\b",
-      "pathPattern": "(?:manifest\\.(?:json|webmanifest)|(?:service|sw)[-_]?worker\\.[cm]?[jt]s|sw\\.[cm]?[jt]s|workbox|vite\\.config|next\\.config|nuxt\\.config|angular\\.json|src[\\\\/](?:app|pages|routes)[\\\\/]|\\.(?:html?|tsx|jsx|vue|svelte|astro)\\b)",
+      "pattern": "\\b(?:progressive web|pwa|service[- ]?workers?|offline|installable|web ?apps?(?:lications?)?|mobile[- ]?(?:app|web|experience|first)|native[- ]?app|app shell|background (?:sync|refresh|fetch)|push notifications?|workbox|indexeddb|stale[- ]while[- ]revalidate|core web vitals|front-?end|single[- ]page app|cache (?:strategy|invalidation|policy)|localstorage|cache storage)\\b",
+      "pathPattern": "(?:manifest\\.(?:json|webmanifest)|(?:service|sw)[-_]?worker\\.[cm]?[jt]s|sw\\.[cm]?[jt]s|workbox|vite\\.config|next\\.config|nuxt\\.config|angular\\.json|src[\\\\/](?:app|pages|routes)[\\\\/]|\\.(?:tsx|jsx|vue|svelte|astro)\\b)",
       "skills": []
     },
     "domain-model": {

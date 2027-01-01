@@ -38,7 +38,7 @@
 - **Business rules become interaction (§7).** Prevent errors with constraints, defaults and conditional visibility before you catch them with messages; state machines decide which actions appear.
 - **Validate by walking (§9):** a cognitive walkthrough of every main journey on the produced design, plus a traceability matrix, BEFORE handing off.
 - **Measure interaction cost and wayfinding (§12):** per main journey count steps, clicks, view changes, fields, decisions and waits against a baseline; every view answers where am I, where can I go, and how do I get back. The primary tier sits in the first viewport; there is no "3-click rule".
-- **Close with the UI/UX Gate Report (§13):** one row per gate — `UX-*`, `UI-*`, `AD-*`, `DD-*`, `VO-*` (when option discovery ran), `CL-*`, UI copy — each `PASS` / `FAIL → fixed` / `N/A` with evidence; an unresolved `FAIL` blocks hand-off.
+- **Close with the UI/UX Gate Report (§13):** one row per gate — `UX-*`, `UI-*`, `AD-*`, `DD-*`, `VO-*` (when option discovery ran), `AU-*` (atomic UI system & layout shells), `PM-*` (web-app native experience, when applicable), `CL-*`, UI copy — each `PASS` / `FAIL → fixed` / `N/A` with evidence; an unresolved `FAIL` blocks hand-off.
 - **Depth scales with scope (§10)** — a one-component tweak gets a three-line journey note; a new flow gets the full report. Never zero for a new or reshaped view.
 
 ## Contents
@@ -131,7 +131,7 @@ Apply §7 per rule and per step. For every view, list the states the journey can
 
 ### S9 Validate and hand off
 
-Run §9: a cognitive walkthrough of main journeys and distinct in-scope variants, with the traceability matrix. Then run §12: the interaction-cost table per journey and the wayfinding checklist per view. Then write the §13 UI/UX Gate Report, covering `UX-*`, applicable `UI-*`, `AD-*`, `DD-*`, a `CL-5` triage (or the full `CL-*` sweep for a review deliverable) and UI copy. Hand off with the Journey Report, the traceability matrix, the interaction-cost table, the Gate Report, the states per view, the open questions, and the success metric.
+Run §9: a cognitive walkthrough of main journeys and distinct in-scope variants, with the traceability matrix. Then run §12: the interaction-cost table per journey and the wayfinding checklist per view. Then write the §13 UI/UX Gate Report, covering `UX-*`, applicable `UI-*`, `AD-*`, `DD-*`, `AU-*`, `PM-*` (when applicable), a `CL-5` triage (or the full `CL-*` sweep for a review deliverable) and UI copy. Hand off with the Journey Report, the traceability matrix, the interaction-cost table, the Gate Report, the states per view, the open questions, and the success metric.
 
 ---
 
@@ -398,6 +398,8 @@ Every design output closes with this table, in the response or the artifact. It 
 | AD-1–AD-6 actions & attention | {views} | … | {filled/view · text buttons/view vs budget · max group spread · inline actions/row · meta lines/chars per row · icon-only named+tooltip n/n · grid tile/baseline spread · action edge offset} |
 | DD-1–DD-8 identity | {design plan} | … | {generic-test revision} |
 | VO-1–VO-9 option discovery | {when it ran, else N/A (reason)} | … | {`option-board.md`: board path, options, verbatim pick} |
+| AU-1–AU-9 atomic UI system & layout shells | {catalog, shells, page→shell map, reuse} | … | {findings and owners; no page without a registered shell} |
+| PM-1–PM-10 web-app native experience | {when a web app UI, else N/A (reason)} | … | {PWA, cache/offline, data/UI stores, refresh/sync, mobile/perf, isolation} |
 | CL-1–CL-6 review checklist | {full sweep or CL-5 triage} | … | {findings by P0–P3} |
 | UI copy (`SYNC:ui-copywriting`) | {strings} | … | … |
 ```
@@ -416,7 +418,7 @@ Result values: `PASS` · `FAIL → fixed` (name the fix) · `FAIL — open` (blo
 
 **IMPORTANT MUST ATTENTION** compute information priority per decision point (§6) and let the visual hierarchy implement it; turn business rules into prevention, not error messages (§7).
 
-**IMPORTANT MUST ATTENTION** measure interaction cost per main journey and check wayfinding on every view (§12), then close every design output with the UI/UX Gate Report covering `UX-*`, `UI-*`, `AD-*`, `DD-*`, `CL-*` and UI copy (§13). An unlisted gate was not checked, and an unresolved `FAIL` blocks hand-off.
+**IMPORTANT MUST ATTENTION** measure interaction cost per main journey and check wayfinding on every view (§12), then close every design output with the UI/UX Gate Report covering `UX-*`, `UI-*`, `AD-*`, `DD-*`, `AU-*`, `PM-*` (when applicable), `CL-*` and UI copy (§13). An unlisted gate was not checked, and an unresolved `FAIL` blocks hand-off.
 
 **IMPORTANT MUST ATTENTION** walk every main journey through the produced design (§9) and fix every unserved step and orphan element before hand-off. Scale depth to scope (§10), but never to zero for a new or reshaped view.
 

@@ -1250,16 +1250,28 @@ const tests = [
                 const withPrompt = (name, prompts, transcript = '') => plan(fx, skillLoad(name), 'design', { triggerContext: () => ({ prompts, transcript }) });
                 for (const name of carriers) {
                     // When the task is about a web app, the full text arrives exactly once
-                    const webApp = withPrompt(name, 'build the installable PWA with an offline service worker cache');
-                    assert.deepEqual([...webApp.tags], [gate], `${name} with web-app wording: tags`);
-                    assert.equal(count(webApp.text, marker(gate)), 1, `${name}: the gate's full text exactly once`);
+                    for (const prompt of [
+                        'build the installable PWA with an offline service worker cache',
+                        'add offline support to the web application',
+                        'improve the web apps mobile experience'
+                    ]) {
+                        const webApp = withPrompt(name, prompt);
+                        assert.deepEqual([...webApp.tags], [gate], `${name} with web-app wording "${prompt}": tags`);
+                        assert.equal(count(webApp.text, marker(gate)), 1, `${name}: the gate's full text exactly once`);
+                    }
                     // And a web-app path in the transcript triggers it too
                     const byPath = withPrompt(name, '', JSON.stringify({ file_path: 'web/src/app/dashboard.tsx' }));
                     assert.deepEqual([...byPath.tags], [gate], `${name} with a web-app path: tags`);
                     // When the task is unrelated, the gate is neither delivered nor named
-                    const none = withPrompt(name, 'plan a database migration');
-                    assertTags(none, [], `${name} without web-app wording`);
-                    assert.ok(!none.text.includes(gate), `${name}: the withheld gate was named for a non-web task`);
+                    for (const prompt of [
+                        'plan a database migration',
+                        'document the browser extension manifest format',
+                        'design a spa booking screen with responsive layout'
+                    ]) {
+                        const none = withPrompt(name, prompt);
+                        assertTags(none, [], `${name} without web-app wording "${prompt}"`);
+                        assert.ok(!none.text.includes(gate), `${name}: the withheld gate was named for a non-web task "${prompt}"`);
+                    }
                 }
             })
     },

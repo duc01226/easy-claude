@@ -15,7 +15,7 @@
 
 **Goal:** Validate in-scope user interfaces for content fit, adaptation to supported view sizes and input methods, layout sizing, platform-appropriate layering and styling, accessibility, and async feedback. Apply CSS-specific checks only to CSS-based surfaces and the project's own conventions; skip when the project or change has no UI.
 
-**Summary:** Load project UI rules → resolve scope and affected surfaces → trace consumers → reconstruct composition/render evidence → walk task, forms and journeys → review six categories, nine UI dimensions, four DD passes and one action-density pass → report → validate findings → fix and fully re-review to the round bar. `--report-only` stops after validation with no fixes, fan-out or questions; absent UI is skipped.
+**Summary:** Load project UI rules → resolve scope and affected surfaces → trace consumers → reconstruct composition/render evidence → walk task, forms and journeys → review six categories, nine UI dimensions, four DD passes, one action-density pass and the atomic UI/web-app native-experience pass (`AU-*`, `PM-*`) → report → validate findings → fix and fully re-review to the round bar. `--report-only` stops after validation with no fixes, fan-out or questions; absent UI is skipped.
 
 **Default scope:** User-facing effects of all uncommitted changes (staged + unstaged). Configured UI/frontend paths and extensions help find affected surfaces. Override: specify files, directories, surfaces, or the full UI codebase.
 
@@ -36,7 +36,7 @@
 3. **Phase 2: Blast Radius** — assess by grep/read; an optional graph trace can hint at upstream edges for the surface map
 4. **Phase 2B: Surface Composition** — Per surface: component tree, style-origin map, and rendered evidence or a named handoff under Phase 2B.
 5. **Phase 2C: Surface UX Pass** — Per surface: task effort trace, Field Necessity Matrix, container fit, complexity budget (checklist B12–B15, E9–E11, §R, K10), then the journey walkthrough + traceability check (`UX-8`)
-6. **Phases 3–3D: Focused Review Passes** — Check each file in its surface context against six categories, then nine UI/UX dimensions, four design-distinctiveness passes and one action-density pass
+6. **Phases 3–3E: Focused Review Passes** — Check each file in its surface context against six categories, then nine UI/UX dimensions, four design-distinctiveness passes, one action-density pass and the atomic UI/web-app native-experience pass (`AU-*`, `PM-*`)
 7. **Phase 4: Finalize** — Generate the index report plus one report per surface / per shared component with findings, PASS/BLOCKED/WARN verdicts
 8. **Phases 5–6: Validate → Fix → Full UI Re-Review** — validate findings first (Phase 5 still runs under review-only); standalone fix-loop repairs validated blocking findings, then freshly reviews the full UI target after every applied fix, including LOW repairs. Use authorized specialists when the review plan warrants them. Round 1 blocks on every open validated severity; Round 2 blocks only CRITICAL/HIGH/MEDIUM, LOW-only is recorded as deferred, and binary accessibility/security gates always block. Review-only and caller-owned leaves return findings without repairs.
 
@@ -562,6 +562,8 @@ Update report with final sections:
 | Atomic Design (M6–M10) | … | {Phase 2B composition evidence and any refactor recommendation} |
 | AD-1–AD-6 actions & attention | … | {Phase 3D counts per surface} |
 | DD-1–DD-8 identity | … | … |
+| AU-1–AU-9 atomic UI system & layout shells | … | {Phase 3E catalog, shells, route map, reuse findings} |
+| PM-1–PM-10 web-app native experience | … | {Phase 3E PWA/offline/stores/sync/mobile/perf findings, or N/A} |
 | CL-1–CL-6 checklist | … | {sections swept} |
 | UI copy | … | … |
 ```
