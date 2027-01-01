@@ -22,4 +22,6 @@
 >
 > **Compose by responsibility.** Reuse the project’s vocabulary and boundaries. Roles can share a file or skip intermediate wrappers. Never require five folders, empty layers or a new library. Keep data loading and journey decisions out of generic controls. Test reusable behavior at its owner and the composed outcome in context. For a small change, show only the affected path. Record the map or gap alongside existing M6–M10 evidence without duplicating reports.
 >
+> 6. For a web-app UI, also apply `SYNC:atomic-ui-system-gate` (tokens → atomic layers → registered layout shells/templates → thin pages; strongly recommended full system and reuse enforcement) and `SYNC:web-app-mobile-experience-gate` (PWA/manifest/service worker, state/data caches, background refresh/sync, mobile-native experience; strongly recommended for web apps). Both are evidence-gated and never impose absent frameworks or synthetic architecture.
+>
 > Config customization: `contextGroups[].rules`, `workflowPatterns`, `styling`, `componentSystem`, and configured reference docs.

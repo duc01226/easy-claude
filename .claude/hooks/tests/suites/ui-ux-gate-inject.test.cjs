@@ -207,6 +207,14 @@ const tests = [
                         'K10',
                         CHECKLIST,
                         KNOWLEDGE,
+                        '.claude/docs/atomic-ui-system.md',
+                        '.claude/docs/web-app-mobile-experience.md',
+                        'AU-1',
+                        'AU-9',
+                        'SYNC:atomic-ui-system-gate',
+                        'PM-1',
+                        'PM-10',
+                        'SYNC:web-app-mobile-experience-gate',
                         '.claude/docs/design-review-calibration.md',
                         'sync-inline-versions.md'
                     ]) {
@@ -542,6 +550,9 @@ const tests = [
                 // The digest also names the action & attention gate, so the skill that stands in for it carries it too
                 assert.ok(body.includes('SYNC:ui-action-density-gate'), `evidence skill ${skill} must carry SYNC:ui-action-density-gate`);
                 assert.ok(body.includes('ui-system-context.md'), `evidence skill ${skill} must route to Atomic Design`);
+                // And the atomic UI-system and web-app native-experience protocols the digest names
+                assert.ok(body.includes('SYNC:atomic-ui-system-gate'), `evidence skill ${skill} must carry SYNC:atomic-ui-system-gate`);
+                assert.ok(body.includes('SYNC:web-app-mobile-experience-gate'), `evidence skill ${skill} must carry SYNC:web-app-mobile-experience-gate`);
             }
         }
     },

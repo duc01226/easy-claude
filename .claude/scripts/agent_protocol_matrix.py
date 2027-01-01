@@ -370,6 +370,10 @@ AGENT_QUALITY_BLOCKS = {
         "bug-detection", "design-patterns-quality", "logic-and-intention-review",
         "rationalization-prevention", "spec-tests-code-triangulation", "test-spec-verification",
         "review-principle-awareness",
+        # Plan-time UI/web-app foundation and page-reuse gates (twin: architecture --mode=design
+        # and scaffold): plans must order PWA/state/sync foundation and atomic shells/components
+        # before screens.
+        "web-app-mobile-experience-gate", "atomic-ui-system-gate",
     ],
     "architect": [
         "review-decision-autonomy",  # Applies only to review/audit decisions.
@@ -391,6 +395,10 @@ AGENT_QUALITY_BLOCKS = {
         # AI agents are a potential system actor; this is relevant to the
         # `architecture --mode=review` / `architecture --mode=design` agent's evidence-based audit.
         "ai-agent-as-user-access",
+        # Web-app native experience (PWA/service worker/caches/background sync) and atomic UI
+        # system/layout shells: strongly recommended foundation decisions in greenfield design,
+        # advisory prioritized recommendations in brownfield review/audit.
+        "web-app-mobile-experience-gate", "atomic-ui-system-gate",
         "review-principle-awareness",
     ],
     "solution-architect": [
@@ -410,6 +418,8 @@ AGENT_QUALITY_BLOCKS = {
         # Greenfield architecture must decide whether and how non-human agents
         # can use the application before feature fan-out.
         "ai-agent-as-user-access",
+        # Greenfield inception creates the web/PWA and atomic UI foundations the same way.
+        "web-app-mobile-experience-gate", "atomic-ui-system-gate",
     ],
     # --- test family -----------------------------------------------------
     "performance-tester": [
@@ -513,6 +523,9 @@ AGENT_QUALITY_BLOCKS = {
         # generates a prototype ships its catalog of reusable controls; the roles that implement one build
         # each shared control once, before the pages.
         "prototype-design-system",
+        # Atomic UI system/layout shells + web-app native experience (PWA/offline/state/sync):
+        # the design role authors the shell library/page map and mobile PWA states.
+        "atomic-ui-system-gate", "web-app-mobile-experience-gate",
     ],
     "code-simplifier": [
         "core-engineering-principles",
@@ -580,6 +593,9 @@ AGENT_QUALITY_BLOCKS = {
         # generates a prototype ships its catalog of reusable controls; the roles that implement one build
         # each shared control once, before the pages.
         "prototype-design-system",
+        # Atomic UI system/layout shells + web-app native experience (PWA/offline/state/sync):
+        # the implementer composes pages from shells/catalog and wires the web-app foundations.
+        "atomic-ui-system-gate", "web-app-mobile-experience-gate",
         # /why-review F-M3 -- see the family note above.
         "test-failure-fault-adjudication", "logic-and-intention-review",
     ],
@@ -602,6 +618,9 @@ AGENT_QUALITY_BLOCKS = {
         # generates a prototype ships its catalog of reusable controls; the roles that implement one build
         # each shared control once, before the pages.
         "prototype-design-system",
+        # Atomic UI system/layout shells + web-app native experience (PWA/offline/state/sync):
+        # the fullstack implementer composes pages from shells/catalog and wires the web-app foundations.
+        "atomic-ui-system-gate", "web-app-mobile-experience-gate",
         # /why-review F-M3 -- see the family note above. This is the agent the
         # report's concrete error path routed through.
         "test-failure-fault-adjudication", "logic-and-intention-review",

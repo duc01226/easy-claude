@@ -11,6 +11,7 @@
 - Follow the project's documented styling and class-naming convention; use BEM only when the project selects it. Treat styling classes as styling hooks, not semantic E2E locators.
 - Check responsive states and sizes supported by the target platform; use breakpoints only where that platform supports them.
 - **Pre-read (design authority):** read configured design-system docs and token files when present. Otherwise follow the project's frontend references, accepted ADRs, and observed source; do not invent a shared token system or canonical component classes.
+- **Fix at the owner (`SYNC:atomic-ui-system-gate`, `AU-1`–`AU-9`):** repair a shared control, variant, token or layout shell at its catalog owner instead of patching the page; never add a page-level override, duplicate control or raw style literal to mask the bug. For a browser web app, keep service worker/cache/offline and store/refresh/sync fixes inside the `PM-*` architecture (no cache-busting hacks or ad hoc local storage); new violations of an adopted UI/PWA system or ADR are findings to fix at the owner (`SYNC:web-app-mobile-experience-gate`).
 
 **Required skills (when applicable):** `ui-design` (local design-intelligence search + implementation patterns) → `web-design-guidelines` for web surfaces or the target platform's accessibility guidance for non-web UI (use project guidance when present, otherwise its native standard) → `ui-design --mode=review` (source-level review when applicable).
 

@@ -31,6 +31,11 @@
         "workflow-spec-to-mockup"
       ]
     },
+    "web-app": {
+      "pattern": "\\b(?:progressive web|pwa|service[- ]?workers?|offline|installable|web ?apps?|mobile[- ]?(?:app|web|experience|first)|native[- ]?app|app shell|background (?:sync|refresh|fetch)|push notifications?|manifest|workbox|indexeddb|stale[- ]while[- ]revalidate|core web vitals|front-?end|single[- ]page app|spa|responsive|cache (?:strategy|invalidation|policy)|localstorage|cache storage)\\b",
+      "pathPattern": "(?:manifest\\.(?:json|webmanifest)|(?:service|sw)[-_]?worker\\.[cm]?[jt]s|sw\\.[cm]?[jt]s|workbox|vite\\.config|next\\.config|nuxt\\.config|angular\\.json|src[\\\\/](?:app|pages|routes)[\\\\/]|\\.(?:html?|tsx|jsx|vue|svelte|astro)\\b)",
+      "skills": []
+    },
     "domain-model": {
       "pattern": "\\b(?:entit(?:y|ies)|aggregates?|value[- ]?objects?|domain[- ](?:models?|entit\\w*|events?|logic)|ddd|domain[- ]driven|bounded[- ]contexts?)\\b",
       "pathPattern": "[\\\\/](?:domain|entities|aggregates|value[-_]?objects)[\\\\/]",
@@ -565,6 +570,16 @@
           "when": "generating a mock-up or prototype, or planning or building one",
           "trigger": "ui"
         },
+        "web-app-mobile-experience-gate": {
+          "summary": "Web-app native mobile experience PM-1 to PM-10: installable PWA shell, service worker and cache strategies, persisted data/UI stores, background refresh and sync with idempotent outbox, mobile performance, isolation and proof",
+          "when": "creating, reviewing or auditing a web application with user-facing UI, especially mobile or offline-capable apps",
+          "trigger": "web-app"
+        },
+        "atomic-ui-system-gate": {
+          "summary": "Atomic UI system and layout shells AU-1 to AU-9: tokens, primitives to organisms, registered page shells for every page kind, thin reusable pages, enforcement and brownfield migration",
+          "when": "designing, building or reviewing a user-facing UI with reusable components, layout shells or pages",
+          "trigger": "ui"
+        },
         "ui-copywriting": {
           "summary": "User-visible strings are design content",
           "when": "writing or reviewing UI text",
@@ -728,6 +743,8 @@
         "prototype-design-system",
         "visual-option-discovery",
         "e2e-visual-design-contract",
+        "web-app-mobile-experience-gate",
+        "atomic-ui-system-gate",
         "graph-assisted-investigation"
       ],
       "frontend-developer": [
@@ -741,7 +758,9 @@
         "ux-journey-gate",
         "ui-action-density-gate",
         "prototype-design-system",
-        "e2e-visual-design-contract"
+        "e2e-visual-design-contract",
+        "web-app-mobile-experience-gate",
+        "atomic-ui-system-gate"
       ],
       "fullstack-developer": [
         "ui-system-context",
@@ -754,7 +773,9 @@
         "ux-journey-gate",
         "ui-action-density-gate",
         "prototype-design-system",
-        "e2e-visual-design-contract"
+        "e2e-visual-design-contract",
+        "web-app-mobile-experience-gate",
+        "atomic-ui-system-gate"
       ],
       "debugger": [
         "fix-layer-accountability",
@@ -824,16 +845,22 @@
       "planner": [
         "behavioral-delta-matrix",
         "fix-layer-accountability",
-        "graph-assisted-investigation"
+        "graph-assisted-investigation",
+        "web-app-mobile-experience-gate",
+        "atomic-ui-system-gate"
       ],
       "architect": [
         "cross-service-check",
         "measured-capacity-engineering",
         "fix-layer-accountability",
-        "graph-assisted-investigation"
+        "graph-assisted-investigation",
+        "web-app-mobile-experience-gate",
+        "atomic-ui-system-gate"
       ],
       "solution-architect": [
-        "fix-layer-accountability"
+        "fix-layer-accountability",
+        "web-app-mobile-experience-gate",
+        "atomic-ui-system-gate"
       ]
     }
   }

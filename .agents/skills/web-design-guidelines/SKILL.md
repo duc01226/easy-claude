@@ -30,6 +30,7 @@ description: '[Code Quality] Use when reviewing UI code for accessibility, respo
 - Check categories in priority order (accessibility first)
 - Resolve the project's configured styling reference when applicable; do not assume SCSS or BEM.
 - Apply [UI System Context](../shared/protocols/ui-system-context.md) before reviewing project conventions.
+- For any UI, apply `SYNC:atomic-ui-system-gate` (`AU-1`–`AU-9`, `.claude/docs/atomic-ui-system.md`): tokens, owned atomic catalog, registered layout shell per page kind, thin reusable pages and no duplicated/restyled controls or page-level overrides. For a browser web app, apply `SYNC:web-app-mobile-experience-gate` (`PM-1`–`PM-10`, `.claude/docs/web-app-mobile-experience.md`): installable PWA shell, service worker/cache/offline fallback, UI/data stores, background refresh/sync/outbox, mobile performance/UX, cache isolation and proof. Pre-existing brownfield gaps are strongly recommended advisory findings with priority/owner/next step; new/changed code bypassing an adopted system/ADR is a normal finding.
 
 **Evidence:** Cite traced proof and confidence percentages for every claim; >80% confidence to act.
 
@@ -83,7 +84,8 @@ description: '[Code Quality] Use when reviewing UI code for accessibility, respo
     - **Forms** -- labels, validation, error display, autocomplete, paste not blocked
     - **Async states & feedback** — apply `UI-1.5` and `UI-9.1`–`UI-9.4`. Verify perceivable feedback appropriate to the work, safe reconciliation of optimistic updates, recovery from failures, and a useful empty state where a collection can be empty. For submits that could create duplicates, check that repeat activation cannot produce duplicate effects.
     - **Actions & attention** — apply `AD-1`–`AD-6` (`C14`–`C20`, `B16`) to the actual view, roles, and inputs. Distinguish configured budgets, heuristic defaults, and binding accessibility criteria.
-    - **Component architecture / reuse** *(when source code is in scope)* — follow documented tiers and base abstractions where they exist. Otherwise trace actual owners and reuse boundaries. Report duplicated behavior when an evidenced shared owner fits.
+    - **Component architecture / reuse** *(when source code is in scope)* — follow documented tiers and base abstractions where they exist. Otherwise trace actual owners and reuse boundaries. Report duplicated behavior when an evidenced shared owner fits. Apply `AU-*`: tokens, atomic catalog ownership, layout shell per page kind, route→shell coverage, thin pages without duplicated controls/page-level overrides, documented/enforced design standard.
+    - **Web-app native experience** *(when a browser web app is in scope)* — apply `PM-*`: PWA/installability, service worker lifecycle/cache strategy/offline fallback, UI/data stores + persistence/logout wipe, refresh coordinator + offline outbox/conflict, mobile-first performance/UX, cache auth/tenant isolation, versioning/observability and proof. Report prioritized advisory gaps for legacy code; flag new/changed unsafe cache/offline/auth paths as findings.
     - **Animation** -- `prefers-reduced-motion` respected, no `transition: all`, GPU-safe properties only
     - **Performance** -- image dimensions set, lazy loading, no layout thrashing, virtualization for large lists
     - **Touch/Mobile** — measure actual hit areas and spacing against the applicable criterion and its exceptions. Distinguish platform recommendations and check safe areas and reachability on supported devices.
@@ -176,6 +178,7 @@ Group by file. Use `file:line` format. Terse findings. No preamble.
 
 > **Protocol guides** — Apply each protocol only when its read-when condition holds. If a protocol's text is not in your context, read its file below before you act on it.
 
+- `atomic-ui-system-gate` — Atomic UI system and layout shells AU-1 to AU-9: tokens, primitives to organisms, registered page shells for every page kind, thin reusable pages, enforcement and brownfield migration; designing, building or reviewing a user-facing UI with reusable components, layout shells or pages → .claude/skills/shared/protocols/atomic-ui-system-gate.md
 - `design-distinctiveness-gate` — Design identity gate DD-1 to DD-8: subject, design plan, generic test, restraint; designing, implementing or reviewing a visual surface → .claude/skills/shared/protocols/design-distinctiveness-gate.md
 - `design-review-checklist` — Executable front-end design review protocol CL-1 to CL-6; reviewing, planning or building front-end work → .claude/skills/shared/protocols/design-review-checklist.md
 - `review-decision-autonomy` — Choose supported review decisions and ask before extending the round budget; running any review or audit skill or mode → .claude/skills/shared/protocols/review-decision-autonomy.md
@@ -183,6 +186,7 @@ Group by file. Use `file:line` format. Terse findings. No preamble.
 - `ui-action-density-gate` — Action and attention gate AD-1 to AD-6: one primary text button, lighter forms for other actions, uniform groups, named icons, a copy budget, regular aligned grids; designing, mocking up, building or reviewing a user-facing surface with actions or text → .claude/skills/shared/protocols/ui-action-density-gate.md
 - `ui-copywriting` — User-visible strings are design content; writing or reviewing UI text → .claude/skills/shared/protocols/ui-copywriting.md
 - `ui-ux-design-principles` — Forty usability and accessibility clauses, UI-1.1 to UI-9.4; designing, building or reviewing a user-facing interface → .claude/skills/shared/protocols/ui-ux-design-principles.md
+- `web-app-mobile-experience-gate` — Web-app native mobile experience PM-1 to PM-10: installable PWA shell, service worker and cache strategies, persisted data/UI stores, background refresh and sync with idempotent outbox, mobile performance, isolation and proof; creating, reviewing or auditing a web application with user-facing UI, especially mobile or offline-capable apps → .claude/skills/shared/protocols/web-app-mobile-experience-gate.md
 
 <!-- PROTOCOL-GUIDES:END -->
 
@@ -222,6 +226,18 @@ Apply `UI-1.1`–`UI-9.4` only to applicable user-interface work. Resolve platfo
 - **MUST ATTENTION** actions and attention (`AD-1`–`AD-6`): at most ONE filled text button per view, dialog, screenful or independent region, for the commit of its main task (parallel options may each carry it), with a fixed min-width; every other action takes the lightest form that keeps its meaning — prefer named icon buttons with tooltips for frequent, recognizable secondary actions in dense or narrow groups. Keep visible labels for ambiguous or high-stakes decisions. Use quieter buttons, links, row targets or labelled overflow where appropriate; destructive actions are never a bare icon (`AD-1`) · text-button groups share height, style, alignment and width, no filled/outlined mix in a repeated list (a footer, action bar or hero may add same-size quieter buttons), no filled or boxed button per row, by default one inline icon action per row (`AD-2`) · one icon family; every icon-only control has an accessible name, a tooltip on hover AND focus, the selected standard's minimum target and ≥ 3:1 contrast (`AD-3`) · one focal point; a row = title + by default one short meta line; no paragraph walls (`AD-4`) · measure per view and report the `AD` row of the UI/UX Gate Report; a finding resting only on an undeclared default caps at P3 (`AD-5`) · tiles in one collection grid share one size and baseline, the grid fills its width, actions align to their content edge (`AD-6`). Checks: checklist `B16`, `C14`–`C20`. Platform guidelines and the project design system outrank; report a defect once. Skip ONLY with no user-facing actions or text, stated.
 
 <!-- /SYNC:ui-action-density-gate:reminder -->
+
+<!-- SYNC:web-app-mobile-experience-gate:reminder -->
+
+- **MUST ATTENTION** web app UI → apply `PM-1`–`PM-10` (`.claude/docs/web-app-mobile-experience.md`): strongly recommended full native-like PWA baseline — installable manifest/app shell (`PM-1`), versioned service worker + per-resource cache strategy + offline fallback (`PM-2`), separate query/data cache + persisted UI state with migration/logout wipe (`PM-3`), refresh coordinator (focus/visibility/online/SWR) + idempotent offline outbox/conflict resolution combined with SW (`PM-4`), mobile-first touch/safe-area + p75 Core Web Vitals budgets (`PM-5`), cache-auth/tenant isolation + replay security (`PM-6`), versioned releases/rollback/observability (`PM-7`), tests incl. offline→online/update/cache isolation (`PM-8`). Greenfield: decision matrix + ADRs + scaffold hand-off, warranted omission needs explicit approval (`PM-9`). Brownfield audit: advisory prioritized matrix with owners/next steps; never edit source in a read-only audit (`PM-10`). Skip ONLY when the target is not a browser web app with user-facing UI, stated.
+
+<!-- /SYNC:web-app-mobile-experience-gate:reminder -->
+
+<!-- SYNC:atomic-ui-system-gate:reminder -->
+
+- **MUST ATTENTION** UI surface → apply `AU-1`–`AU-9` (`.claude/docs/atomic-ui-system.md`): one atomic system — tokens (`AU-2`), atoms/primitives → molecules → organisms (`AU-1`), registered layout shells for every page kind (auth, onboarding, dashboard, collection, detail, form, settings, search, profile, inbox, error/offline/empty, content) with regions/states/responsive/a11y (`AU-3`, `AU-5`), thin pages composing shell + shared components only, no copies/overrides/raw styles (`AU-4`), documented design standard + mechanical/review enforcement (`AU-6`). Greenfield: design + scaffold hand-off verified by foundation review (`AU-7`). Brownfield: inventory, ratchet new/changed pages, own migration plan, preserve existing system (`AU-8`); audit emits advisory prioritized matrix with owners/next steps, no source edits (`AU-9`). Skip ONLY when no user-facing UI, stated.
+
+<!-- /SYNC:atomic-ui-system-gate:reminder -->
 
 ## Closing Reminders
 

@@ -438,7 +438,7 @@ WebSearch top 3 frontend architecture styles. Candidates:
 
 Before choosing UI primitives, follow [UI system context](../../shared/protocols/ui-system-context.md). For action controls, identify which shared button, icon, tooltip and menu components support `AD-1`–`AD-3` across input modes and where the system has gaps.
 
-Research and recommend design-system architecture; ask the user each decision via `ask user question tool`.
+Research and recommend design-system architecture; ask the user each decision via `ask user question tool`. **Strongly recommended default (`SYNC:atomic-ui-system-gate`, `.claude/docs/atomic-ui-system.md`):** apply Atomic Design's five roles and decide ONE atomic design system — tokens; atoms/primitives; molecules; organisms; named layout shells/templates for EVERY page kind the product has (auth, onboarding, dashboard, collection/list, detail, create/edit form, settings, search/results, profile, inbox, error/not-found/offline/forbidden, empty/first-run, content if in scope) with regions, responsive behavior, state slots and accessibility; route→shell mapping; page composition/reuse rules; living catalog/docs; enforcement. Any scoped omission needs evidence and explicit user approval.
 
 ### 4B-1: Styling Approach
 
@@ -471,6 +471,8 @@ Apply [Atomic Design](../../shared/protocols/ui-system-context.md) to a represen
 | Component tiers | Common → Domain-Shared → Page (per ui-wireframe-protocol)                   | Standard 3-tier            |
 | Documentation   | Storybook / Docusaurus / In-code only                                       | Based on team size         |
 
+Add the concrete **atomic catalog + layout shell map** to this decision: atom/molecule/organism inventory with one owner each, named layout shells per page kind (regions, responsive behavior, state slots, accessibility), route→shell map, page composition/reuse rule, catalog/docs and enforcement (route→shell tests, token/style lint, import boundaries). Brownfield: preserve and extend the existing system, map existing pages/components and migrate by ratchet; never create a parallel library.
+
 ### 4B-4: Responsive Strategy
 
 | Decision    | Options                                 | Default            |
@@ -479,7 +481,20 @@ Apply [Atomic Design](../../shared/protocols/ui-system-context.md) to a represen
 | Breakpoints | 320/768/1024/1280 / Custom              | Standard           |
 | Grid system | CSS Grid / Flexbox / Framework grid     | CSS Grid + Flexbox |
 
-**MANDATORY IMPORTANT MUST ATTENTION** validate all UI system decisions with user via `ask user question tool` before proceeding to Step 5.
+### 4B-5: Web-App Native Mobile Experience (`SYNC:web-app-mobile-experience-gate`)
+
+> **Skip if:** Not a browser-delivered web application with user-facing UI. For a web app, **strongly recommended default is the full baseline** (`.claude/docs/web-app-mobile-experience.md`): installable PWA shell/manifest/icons/safe-area; versioned service worker with per-resource cache strategy table + offline fallback + update lifecycle; query/data-cache store separated from preserved UI store with schema migration/logout wipe; refresh coordinator (focus/visibility/online/SWR) + idempotent offline outbox/conflict handling combined with Background Sync/Push where supported; mobile-first touch/performance budgets (p75 Core Web Vitals, route JS/images/fonts); cache auth/tenant isolation; release/versioning/observability/rollback; verification matrix. Decide PM-1–PM-8 explicitly, record ADRs for hard-to-reverse choices and an evidence-backed scoped omission if the user rejects part of the baseline.
+
+| Decision | Options / selection | Default |
+| --- | --- | --- |
+| PWA/installability | Full installable shell / lighter subset / N/A with evidence | Full installable shell |
+| Service worker & cache policy | Maintained generator/framework integration / custom SW; per-resource strategy table | Versioned SW + explicit cache table + offline fallback |
+| Data/UI state & persistence | Query cache layer + persisted UI store / framework native; schema/migration/logout wipe | Query cache + minimal versioned persisted UI store |
+| Background refresh/sync | Coordinator + outbox/conflict policy; Background Sync/Push/Periodic where supported | Coordinator + idempotent outbox + conflict resolution |
+| Mobile UX & performance budgets | Mobile-first shells/safe-area/touch; p75 CWV/route budgets | Mobile-first + enforced p75 budgets |
+| Security/observability/proof | Cache isolation/replay auth; telemetry/update/rollback; test matrix | Enforced isolation + telemetry + automated proof |
+
+**MANDATORY IMPORTANT MUST ATTENTION** validate all UI system and web-app mobile experience decisions with user via `ask user question tool` before proceeding to Step 5.
 
 ---
 
@@ -498,6 +513,7 @@ For each concern below, WebSearch top 3 library options for the confirmed stack.
 | **State Management**        | Global store, local state, server state caching             | DevTools, SSR support, bundle size             |
 | **Utilities / Helpers**     | Date/time, collections, deep clone, string manipulation     | Tree-shakability, size, native alternatives    |
 | **Caching**                 | In-memory cache, distributed cache, HTTP cache, query cache | TTL, invalidation, persistence                 |
+| **PWA / Offline / Sync**    | Service worker tooling, manifest/PWA plugin, background sync/queue, IndexedDB wrapper, query cache persistence | Browser support, maintenance, cache-version/update ergonomics, bundle cost, security/cache isolation |
 | **Logging**                 | Structured logging, log levels, log aggregation             | Structured output, transports, performance     |
 | **Error Handling**          | Global error boundary, error tracking, crash reporting      | Source maps, breadcrumbs, alerting integration |
 | **Authentication / AuthZ**  | JWT, OAuth, RBAC/ABAC, session management                   | Standards compliance, SSO, token refresh       |
@@ -697,6 +713,10 @@ After code-quality research, add this handoff table to the architecture report. 
 | Arch rules / fitness | {tool: ArchUnit / NetArchTest / Dependency-Cruiser} | {filename} | {layer + dependency rules and Step-2 NFR budgets to enforce} |
 | Error handling | {pattern}         | {files}     | {why}     |
 | Loading state  | {pattern}         | {files}     | {why}     |
+| PWA / service worker / cache policy | {generator or custom SW + cache strategy table + offline fallback} | {files} | {why / PM-1..PM-8 decision} |
+| Data/UI stores & persistence | {query cache + persisted UI store + migration/logout wipe} | {files} | {why} |
+| Background refresh & sync | {coordinator + outbox/conflict resolution + push/periodic policy} | {files} | {why} |
+| Atomic UI system & layout shells | {catalog + shell library + route map + catalog docs/enforcement} | {files} | {why / AU-1..AU-7 decision} |
 | Docker         | {compose pattern} | {files}     | {why}     |
 ```
 
@@ -710,7 +730,7 @@ After code-quality research, add this handoff table to the architecture report. 
 | Layer     | Example patterns (one worked `*.example.*` each)                                                        |
 | --------- | ------------------------------------------------------------------------------------------------------ |
 | Backend   | command · query · command/query handler · entity-with-invariants · value-object · repository (concrete) · domain event + event handler |
-| Frontend  | form component · list component · state store · API service  *(only if a UI stack is present)*          |
+| Frontend  | layout shell + page composed from catalog · form component · list component · state store · API service · service worker/cache strategy · query/persisted store · refresh/outbox example  *(only for patterns the plan selects; UI stack required)* |
 | Tests     | one integration test exercising an example command/query on BOTH the happy path AND a failure path      |
 ```
 
@@ -774,6 +794,8 @@ Write `{plan-dir}/research/architecture-design.md` with:
 4. **Data & consistency architecture — stores/substrates per access pattern, dataset writer ownership, replication/failover semantics, consistency model + staleness budget per read path, cache contract, transaction/aggregate boundaries, tenancy model + isolation enforcement mechanism, keys/partitioning, migration strategy, retention/residency, RPO/RTO per dataset (Step 3C)**
 5. **Integration & API architecture — sync-vs-async per boundary, API style per consumer, versioning + deprecation policy, contract tests, outbox/CDC, idempotency strategy, event granularity + schema evolution, queue hygiene, resilience config, degradation modes (Step 3D)**
 6. Frontend architecture — style comparison + recommended patterns (Step 4)
+6a. **Web-app native mobile experience (Step 4B-5, when web app UI applies)** — PM-1–PM-10 decision matrix: PWA/installability, service worker lifecycle/cache policy/offline fallback, data/UI stores + persistence, background refresh/sync/outbox/conflict, mobile UX/performance budgets, cache security/isolation, versioning/observability/rollback, proof plan; ADRs for hard-to-reverse choices; scoped omission evidence/user approval if any.
+6b. **Atomic UI system & layout shells (Step 4B, when UI applies)** — AU-1–AU-9: tokens, atom/molecule/organism catalog and owners, named layout shell per page kind with regions/responsive/state slots/accessibility, route→shell map, thin page composition/reuse rule, catalog/docs and enforcement; brownfield preserve/extend + migration ratchet.
 7. Library ecosystem — per-concern recommendations with alternatives (Step 5)
 8. Testing architecture — pyramid, tools, coverage targets, **contract tests + tenant-isolation test** (Step 6)
 9. CI/CD & deployment — pipeline design, deployment strategy, **expand–contract migration plan + rolling-deploy compatibility** (Step 7)
@@ -864,6 +886,8 @@ graph TB
 12. **Code quality + fitness functions** — "Enforcement: {linter + formatter + hooks + architecture tests}. Team ready for CI to BLOCK on boundary violations?"
 13. **Dependency risk** — "Found {N} high-risk dependencies. Accept or find alternatives?"
 14. **Cost + complexity check** — "Estimated {$/request or $/tenant}; {N} concerns addressed. Appropriate for team size and budget?"
+15. **Web-app native experience (when web app UI applies)** — "Strongly recommended baseline: installable PWA shell, versioned service worker/cache strategy + offline fallback, query/data cache + persisted UI state, background refresh/sync with idempotent outbox/conflict policy, mobile-first UX + p75 performance budgets, cache isolation and proof. Adopt the full baseline, or tell me which scope to omit with the accepted trade-off and revisit trigger?"
+16. **Atomic UI system & layout shells (when UI applies)** — "Strongly recommended: one atomic catalog (tokens → primitives → molecules → organisms), named layout shells for every page kind ({list}), route→shell map, thin reusable pages and enforcement. Adopt the full system, or which pages/layers are out of scope and why?"
 
 Ask the **one-way-door questions first** — they are the ones the user actually owns. Two-way doors do not deserve a validation slot.
 
@@ -910,6 +934,8 @@ Validate architecture against these principles; flag violations in the report �
 | **Complexity is BOUGHT**       | Every layer, service, store and abstraction traced to a named quality attribute with a number | ✅/⚠️  |
 | **Conservation of complexity** | Where complexity MOVED is stated (client / runbook / data layer), not claimed to have vanished | ✅/⚠️  |
 | **Enforceability**             | Every architectural rule has a fitness function; none rely on review discipline alone | ✅/⚠️  |
+| **Web-app native baseline**    | Web app UI: PWA/service worker/cache/offline, data+UI stores, background refresh/sync/outbox, mobile UX/perf, cache isolation decided with ADRs and proof (`PM-1`–`PM-10`) | ✅/⚠️  |
+| **Atomic UI & shells**         | Tokens + atomic catalog + named layout shell per page kind + route map + thin pages + reuse enforcement decided (`AU-1`–`AU-9`) | ✅/⚠️  |
 | **Operability**                | Debuggable, monitorable, rollback-able — traces, structured logs, correlation IDs, graceful shutdown | ✅/⚠️  |
 | **Cost efficiency**            | Unit economics modeled; unit cost does not rise with scale  | ✅/⚠️  |
 

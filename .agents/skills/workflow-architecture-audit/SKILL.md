@@ -35,7 +35,7 @@ Regenerate this block with `node .claude/scripts/lib/workflow-skill-contract.cjs
 
 **Goal:** Audit architecture, scalability and production readiness without changing code; deliver ONE validated Architecture Health Report with follow-up owners.
 
-**Summary:** Triage scope/size/risk → map scope when needed → run the three-face `architecture --mode=full --defer=validate` engine inline → validate its `FINISHED` report once with `$why-review`, face by face → update contradictory docs when applicable → close with the handoff. Retain three sub-scores, the worst-case combined verdict and merged advisory Technique Applicability and Scenario Stress matrices.
+**Summary:** Triage scope/size/risk → map scope when needed → run the three-face `architecture --mode=full --defer=validate` engine inline → validate its `FINISHED` report once with `$why-review`, face by face → update contradictory docs when applicable → close with the handoff. Retain three sub-scores, the worst-case combined verdict and merged advisory Technique Applicability, Scenario Stress, Web-App Native Experience (PWA/mobile) and Atomic UI System & Layout Shell matrices.
 
 **Use when:** project/path architecture health, production readiness or scalability/coupling audit. **Adjacent requests:** single-change compliance → `$architecture --mode=review`; standalone consolidated report without run closure → `$architecture --mode=full`; change-set review → `workflow-review-changes`.
 
@@ -43,7 +43,7 @@ Regenerate this block with `node .claude/scripts/lib/workflow-skill-contract.cjs
 
 **Workflow:** The parsed chain above follows `$start-workflow` → Step Execution Protocol — `gate` steps always run, a step that runs is started through the host's skill call, or read in full and followed when the host refuses that call, and every other deviation is logged. NEVER batch-complete validation gates.
 
-**Key Rules:** Keep source/config read-only, validate findings with evidence, and route fixes to follow-up owners. Advisory matrices never change scores, verdicts or gates.
+**Key Rules:** Keep source/config read-only, validate findings with evidence, and route fixes to follow-up owners. Advisory matrices never change scores, verdicts or gates. For a web app or UI product, strongly recommend the complete native-like PWA/offline/state/sync baseline (`SYNC:web-app-mobile-experience-gate`, `PM-1`–`PM-10`) and the atomic UI system + pre-defined layout shells for every page kind + page reuse standard (`SYNC:atomic-ui-system-gate`, `AU-1`–`AU-9`) in the advisory matrices, with prioritized smallest next steps, owners and revisit triggers; never edit source during the audit.
 
 Activate with `$start-workflow workflow-architecture-audit`, passing the user's prompt as context.
 
@@ -80,14 +80,15 @@ Before `$workflow-end`, verify every gate with evidence:
 - Migration harness — when evidenced in scope, retain the migration specialist's read-only history and local runner proof findings from the quality-tooling face. Missing proof is unverified and can never certify promotion. This audit grants no database connection or execution authority.
 - Evidence bar — Every finding carries `file:line` proof and a confidence; findings below 60% are flagged and never recommended.
 - Read-only — This workflow edits no source or config. Every validated finding names its follow-up owner: `$plan` for large or cross-module fixes, a feature or refactor workflow otherwise.
-- Advisory stays advisory — The technique and scenario matrices and any coverage gaps never change a sub-score, the combined verdict, or a gate.
+- Advisory stays advisory — The technique, scenario, web-app native experience and atomic UI system matrices and any coverage gaps never change a sub-score, the combined verdict, or a gate.
+- UI/web-app advisory matrices — When a web app UI is in scope, the `FINISHED` report carries the merged **Web-App Native Experience Matrix** (`PM-*`: installability, service worker/cache policy, offline fallback, UI/data stores, refresh/sync/outbox, mobile UX/perf, cache isolation, versioning/observability, proof) and the **Atomic UI System & Layout Shell Matrix** (`AU-*`: tokens, atom/molecule/organism catalog, layout shell per page kind, page→shell coverage, duplicates/overrides/raw styles, states/responsive/a11y, catalog/docs, enforcement), each with prioritized recommendations, owners and next steps. Record `N/A — {evidence}` when no UI/web app applies. These are strongly recommended advisory roadmaps, not score mutations.
 - Docs truthful (when applicable) — When the audit finds project docs contradicting the code, `$docs-manager --mode=update` ran and its non-trivial doc diff received its own `$why-review`.
 - Run closed (`run-closed`) — `$workflow-end` ran last.
 
 ## Recommended Skills
 
 - `$investigate` (optional) — The prompt does not pin the audit scope to an explicit path or the current diff, or the scope is medium or larger (more than about 15 files) so modules, boundaries and hotspots must be mapped before the reviewers fan out. Skip reason: The prompt pins a small audit scope to an explicit path or the current diff, so `architecture --mode=full` resolves the scope itself without a separate map. · Evidence: Scope map for the engine and for the final scope check.
-- `$architecture --mode=full --defer=validate` (gate) — Always. · Evidence: Three non-overlapping faces (`architecture --mode=scalability`, `architecture --mode=review`, `production-readiness-review`), progressive dedup synthesis, finalized verdict → `review-converged`. `--defer=validate` skips the engine's own Step 5 findings validation and hands it to the next gate (`.claude/skills/architecture/references/mode-full.md` → `--defer=validate`).
+- `$architecture --mode=full --defer=validate` (gate) — Always. · Evidence: Three non-overlapping faces (`architecture --mode=scalability`, `architecture --mode=review`, `production-readiness-review`), progressive dedup synthesis, finalized verdict + merged advisory matrices (technique, scenario, web-app native experience, atomic UI system) → `review-converged`. `--defer=validate` skips the engine's own Step 5 findings validation and hands it to the next gate (`.claude/skills/architecture/references/mode-full.md` → `--defer=validate`).
 - `$why-review` (gate) — Always, after the report is `FINISHED`. · Evidence: The run's one findings validation: it walks each face exactly as the engine's Step 5 describes, then validates the report level, so the merged findings are validated once, never twice.
 - `$docs-manager --mode=update` (optional) — The validated audit found project documentation (reference docs, project config, README, ADR status) that contradicts the audited code. Skip reason: The validated audit found no project documentation contradicting the audited code, and a read-only audit leaves no diff for docs-manager --mode=update to sync. · Evidence: Docs truthful.
 - `$workflow-end` (gate) — Always, last. · Evidence: `run-closed`.
@@ -121,16 +122,17 @@ Recommended: XS/S → inline `$investigate` or engine scope resolution; L/XL →
 
 > **Protocol guides** — Apply each protocol only when its read-when condition holds. If a protocol's text is not in your context, read its file below before you act on it.
 
+- `atomic-ui-system-gate` — Atomic UI system and layout shells AU-1 to AU-9: tokens, primitives to organisms, registered page shells for every page kind, thin reusable pages, enforcement and brownfield migration; designing, building or reviewing a user-facing UI with reusable components, layout shells or pages → .claude/skills/shared/protocols/atomic-ui-system-gate.md
 - `harness-setup` — Local quality harness for correctness, security and performance; designing, setting up or auditing a project quality harness → .claude/skills/shared/protocols/harness-setup.md
 - `incremental-persistence` — Persist results per file or section while the work proceeds; a sub-agent or heavy step processes more than three files → .claude/skills/shared/protocols/incremental-persistence.md
 - `review-decision-autonomy` — Choose supported review decisions and ask before extending the round budget; running any review or audit skill or mode → .claude/skills/shared/protocols/review-decision-autonomy.md
 - `security-harness-gate` — Practical security controls with boundary proof, proportional CI checks and safe brownfield adoption; creating foundations or changing code, dependencies, data, execution or trust → .claude/skills/shared/protocols/security-harness-gate.md
 - `session-goal-ledger` — Keep the original goal and every user prompt of the session; running a long or multi-prompt session → .claude/skills/shared/protocols/session-goal-ledger.md
 - `subagent-return-contract` — Sub-agents return a structured envelope and a report path, never an inline report; spawning a sub-agent → .claude/skills/shared/protocols/subagent-return-contract.md
+- `web-app-mobile-experience-gate` — Web-app native mobile experience PM-1 to PM-10: installable PWA shell, service worker and cache strategies, persisted data/UI stores, background refresh and sync with idempotent outbox, mobile performance, isolation and proof; creating, reviewing or auditing a web application with user-facing UI, especially mobile or offline-capable apps → .claude/skills/shared/protocols/web-app-mobile-experience-gate.md
 - `workflow-registry-binding` — Read the workflow registry entry and the workflow skill together, since they must agree; executing or editing a workflow → .claude/skills/shared/protocols/workflow-registry-binding.md
 
 <!-- PROTOCOL-GUIDES:END -->
-
 
 <!-- SYNC:session-goal-ledger:reminder -->
 
@@ -144,6 +146,18 @@ Recommended: XS/S → inline `$investigate` or engine scope resolution; L/XL →
 
 <!-- /SYNC:review-decision-autonomy:reminder -->
 
+<!-- SYNC:web-app-mobile-experience-gate:reminder -->
+
+- **MUST ATTENTION** web app UI → apply `PM-1`–`PM-10` (`.claude/docs/web-app-mobile-experience.md`): strongly recommended full native-like PWA baseline — installable manifest/app shell (`PM-1`), versioned service worker + per-resource cache strategy + offline fallback (`PM-2`), separate query/data cache + persisted UI state with migration/logout wipe (`PM-3`), refresh coordinator (focus/visibility/online/SWR) + idempotent offline outbox/conflict resolution combined with SW (`PM-4`), mobile-first touch/safe-area + p75 Core Web Vitals budgets (`PM-5`), cache-auth/tenant isolation + replay security (`PM-6`), versioned releases/rollback/observability (`PM-7`), tests incl. offline→online/update/cache isolation (`PM-8`). Greenfield: decision matrix + ADRs + scaffold hand-off, warranted omission needs explicit approval (`PM-9`). Brownfield audit: advisory prioritized matrix with owners/next steps; never edit source in a read-only audit (`PM-10`). Skip ONLY when the target is not a browser web app with user-facing UI, stated.
+
+<!-- /SYNC:web-app-mobile-experience-gate:reminder -->
+
+<!-- SYNC:atomic-ui-system-gate:reminder -->
+
+- **MUST ATTENTION** UI surface → apply `AU-1`–`AU-9` (`.claude/docs/atomic-ui-system.md`): one atomic system — tokens (`AU-2`), atoms/primitives → molecules → organisms (`AU-1`), registered layout shells for every page kind (auth, onboarding, dashboard, collection, detail, form, settings, search, profile, inbox, error/offline/empty, content) with regions/states/responsive/a11y (`AU-3`, `AU-5`), thin pages composing shell + shared components only, no copies/overrides/raw styles (`AU-4`), documented design standard + mechanical/review enforcement (`AU-6`). Greenfield: design + scaffold hand-off verified by foundation review (`AU-7`). Brownfield: inventory, ratchet new/changed pages, own migration plan, preserve existing system (`AU-8`); audit emits advisory prioritized matrix with owners/next steps, no source edits (`AU-9`). Skip ONLY when no user-facing UI, stated.
+
+<!-- /SYNC:atomic-ui-system-gate:reminder -->
+
 ## Closing Reminders
 
 **IMPORTANT MUST ATTENTION Goal:** Audit architecture, scalability and production readiness without changing code; deliver ONE validated Architecture Health Report with follow-up owners.
@@ -153,6 +167,7 @@ Recommended: XS/S → inline `$investigate` or engine scope resolution; L/XL →
 - **MUST ATTENTION** triage scope, size and risk FIRST and record them. Depth follows the triage: a small pinned scope does not need a separate `$investigate` map, and L/XL targets batch per module.
 - **MUST ATTENTION** run `architecture --mode=full` INLINE (it owns the fan-out and the all-return barrier), then the `$why-review` gate over the `FINISHED` report. Every finding carries `file:line` proof and a confidence.
 - **NEVER** apply source fixes in this workflow. Route each validated finding to `$plan` or a feature/refactor workflow; the advisory matrices never move a score or the verdict.
+- **MUST ATTENTION** for UI/web-app scope, the consolidated report includes the advisory Web-App Native Experience Matrix (`PM-*`) and Atomic UI System & Layout Shell Matrix (`AU-*`) with strongly recommended full baselines, priorities, owners and smallest next steps (or `N/A — evidence`). Validate their findings like any other; keep them advisory.
 - **MUST ATTENTION** write the workflow report first, append per step, and re-read it with the current task list after compaction. `$workflow-end` runs last.
 
 | Evasion | Required action |

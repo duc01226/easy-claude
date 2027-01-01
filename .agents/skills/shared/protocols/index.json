@@ -165,6 +165,20 @@
       ]
     },
     {
+      "tag": "atomic-ui-system-gate",
+      "group": "design",
+      "summary": "Atomic UI system and layout shells AU-1 to AU-9: tokens, primitives to organisms, registered page shells for every page kind, thin reusable pages, enforcement and brownfield migration",
+      "when": "designing, building or reviewing a user-facing UI with reusable components, layout shells or pages",
+      "chars": 7822,
+      "file": ".claude/skills/shared/protocols/atomic-ui-system-gate.md",
+      "parts": [
+        {
+          "file": ".claude/skills/shared/protocols/atomic-ui-system-gate.md",
+          "chars": 7822
+        }
+      ]
+    },
+    {
       "tag": "ba-team-decision-model",
       "group": "spec-test",
       "summary": "Two-of-three BA vote and its escalation path",
@@ -1601,12 +1615,12 @@
       "group": "design",
       "summary": "Resolve the project's UI conventions before a UI change",
       "when": "changing a user-interface surface",
-      "chars": 4298,
+      "chars": 4758,
       "file": ".claude/skills/shared/protocols/ui-system-context.md",
       "parts": [
         {
           "file": ".claude/skills/shared/protocols/ui-system-context.md",
-          "chars": 4298
+          "chars": 4758
         }
       ]
     },
@@ -1719,6 +1733,20 @@
         {
           "file": ".claude/skills/shared/protocols/visual-option-discovery.md",
           "chars": 6707
+        }
+      ]
+    },
+    {
+      "tag": "web-app-mobile-experience-gate",
+      "group": "design",
+      "summary": "Web-app native mobile experience PM-1 to PM-10: installable PWA shell, service worker and cache strategies, persisted data/UI stores, background refresh and sync with idempotent outbox, mobile performance, isolation and proof",
+      "when": "creating, reviewing or auditing a web application with user-facing UI, especially mobile or offline-capable apps",
+      "chars": 8964,
+      "file": ".claude/skills/shared/protocols/web-app-mobile-experience-gate.md",
+      "parts": [
+        {
+          "file": ".claude/skills/shared/protocols/web-app-mobile-experience-gate.md",
+          "chars": 8964
         }
       ]
     },

@@ -15,7 +15,7 @@
 - **Purpose/ownership:** score 10 areas, apply G1-G7 and TVC, route sibling-owned depth, and emit one report; this skill owns the scorecard, not sibling checklists.
 - **Ordered run:** (1) resolve `mode=init`/`mode=audit` + scope; (2) load context/evidence; (3) read `references/scorecard.md`; (4) score all 10 areas 0-2; (5) run G1-G7, then TVC; (6) emit the report under `tmp/reports/`; (7) validate sub-80/risk findings with `$why-review` (max 10 passes), or record the zero-risk skip.
 - **Evidence/TVC:** every score needs `file:line`, command/artifact proof, or `N/A - reason`; otherwise score `0`. Resolve Unit/Integration/System/E2E applicability plus owner/root/data, full+focused commands, zero-match behavior, CI/simple Windows/macOS/Linux entry, unique run/data identity, and repeat proof; unresolved applicable fields block handoff.
-- **Modes/advisories:** `init` scores planned greenfield evidence; `audit` scores existing evidence. Self-audit 11 red flags before emission; treat `— VERIFY` rows/section banners as unverified and confirm named sources or project docs. Technique + Scenario are advice-only and never change `/20`, verdict, or gates; new tools require user confirmation.
+- **Modes/advisories:** `init` scores planned greenfield evidence; `audit` scores existing evidence. Self-audit 11 red flags before emission; treat `— VERIFY` rows/section banners as unverified and confirm named sources or project docs. Technique, Scenario, Web-App Native Experience (PWA/mobile) and Atomic UI System & Layout Shell advisories are advice-only and never change `/20`, verdict, or gates; new tools require user confirmation.
 
 **Workflow (run in order):**
 
@@ -93,8 +93,10 @@ Read these before scoring:
 | Abstraction / Easy-to-Change | init / audit + every-change conformance | Score swappable technical concerns, stable contracts, and interface boundaries where they reduce future change cost | `architecture --mode=design`, `architecture --mode=review`, `scaffold` |
 | Clean Architecture | init / audit + every-change | Score dependency-rule fit, business logic placement, and architecture style enforcement | `architecture --mode=review`, `scaffold` |
 | Observability & Delivery | init / audit + production readiness | Score monitoring, logging, metrics, DevOps/deployment, CI/CD, IaC, rollback posture | `production-readiness-review`, `linter-setup` |
+| Web-App Native Experience (advisory, non-scoring) | init / audit | Emit the Web-App Native Experience Matrix for browser web app UI: PWA/installable shell, service worker/cache policy/offline fallback, data/UI stores, background refresh/sync/outbox, mobile UX/perf budgets, cache isolation, release/observability, proof (`SYNC:web-app-mobile-experience-gate`) | `architecture --mode=design` (decide), `scaffold` (build), `ui-design --mode=review` (surface UX) |
+| Atomic UI System & Layout Shells (advisory, non-scoring) | init / audit | Emit the Atomic UI System & Layout Shell Matrix for any UI: tokens, atoms/molecules/organisms catalog, layout shell per page kind, page→shell coverage, duplicates/overrides/raw styles, states/responsive/a11y, catalog/docs, enforcement (`SYNC:atomic-ui-system-gate`) | `architecture --mode=design` (decide), `scaffold` (build), `ui-design --mode=review` (surface review) |
 
-When a concern belongs to a sibling, record a one-line route pointer and continue scoring from evidence; NEVER expand into the sibling's checklist.
+When a concern belongs to a sibling, record a one-line route pointer and continue scoring from evidence; NEVER expand into the sibling's checklist. The last two rows are **advisory matrices only** — they never enter the ten-area `/20` math, verdict bands or G1–G7.
 
 ## Workflow
 
@@ -118,6 +120,8 @@ Use narrow grep/glob searches first. For brownfield audits, collect:
 - Message bus, event, API, and cross-context communication patterns
 - Deployment, IaC, observability, and runtime config
 - ADRs and architecture reports
+- For web app UI: manifest/PWA config, service worker/registration/cache code, offline states, store/persistence/refresh/sync layer, mobile/perf budgets/tests, cache auth/tenant isolation
+- For UI: token/style source, component inventory/ownership, layout shells/templates and route→shell mapping, page composition/duplication/overrides, design-system docs and enforcement checks
 
 Optional: when `.code-graph/graph.db` exists, a graph trace on key architecture/module-boundary files can hint at coupling grep misses (it may be stale — verify by reading). Continue with grep/file evidence when it is absent.
 
@@ -142,6 +146,14 @@ Total score: `/20`.
 After scoring, invoke `SYNC:scale-technique-gate`: derive the scale tier from users/RPS, SLO, data volume, tenancy, and topology with `file:line`/config/infra evidence + confidence; emit the **Technique Applicability Matrix** (`technique | tier-warranted? | present? | verdict | advice | evidence`) for all 10 concern groups; advise on warranted gaps and flag unwarranted `OVER-ENGINEERED` techniques.
 
 > **Advisory only — does NOT change the `/20` score or any verdict band.** A `MISSING-WARRANTED` technique is guidance, never a deduction; a correctly-lean small system stays a PASS. Full catalog → `.claude/docs/scale-technique-catalog.md`.
+
+#### Web-App Native Experience & Atomic UI System (advisory — NON-SCORING)
+
+For a web app UI, apply `SYNC:web-app-mobile-experience-gate` (`.claude/docs/web-app-mobile-experience.md`) and emit the **Web-App Native Experience Matrix**: `capability | applicable? | present? | verdict | priority | recommendation | owner | next step | evidence`. Cover at least installability/manifest, service worker lifecycle + cache strategies + offline fallback, data/UI stores + persistence/migration/logout wipe, background refresh/sync/outbox/conflict, mobile shell/touch/performance budgets, cache isolation/security, versioning/observability, and verification. Strongly recommend the full baseline in prioritized increments; call out the smallest independently valuable first step.
+
+For any UI, apply `SYNC:atomic-ui-system-gate` (`.claude/docs/atomic-ui-system.md`) and emit the **Atomic UI System & Layout Shell Matrix**: `layer_or_page_kind | expected | present? | verdict | priority | recommendation | owner | next step | evidence`. Cover tokens, atoms/primitives, molecules, organisms, each observed page kind/shell, page→shell mapping coverage, duplicate/one-off components, page overrides/raw styles, state/responsive/a11y consistency, catalog/docs and enforcement. Strongly recommend the complete atomic + shell system and reuse enforcement with prioritized increments.
+
+Both are advisory and never change the `/20`, G1–G7, TVC or verdict bands; if no UI/web app applies, record `N/A — {evidence}`.
 
 ### Step 4: Run Pass/Fail Gates
 
@@ -212,6 +224,18 @@ This section is copied from the owner evidence and remains separate from the sco
 | Area | Init/on-demand home | Every-change home | Rationale |
 | ---- | ------------------- | ----------------- | --------- |
 
+## Advisory UI & Web-App Matrices (non-scoring)
+
+### Web-App Native Experience Matrix (PWA/mobile/offline/state/sync)
+
+| Capability | Applicable? | Present? | Verdict | Priority | Recommendation | Owner | Next step | Evidence |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+
+### Atomic UI System & Layout Shell Matrix
+
+| Layer / page kind | Expected | Present? | Verdict | Priority | Recommendation | Owner | Next step | Evidence |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+
 ## Findings
 
 ### Critical / High
@@ -248,6 +272,7 @@ List only user-confirmed recommendations or mark `N/A`.
 - Sibling deep checks are routed, not duplicated.
 - TVC has a resolved Unit/Integration/System/E2E matrix with evidence-backed applicability or N/A, commands, owners, data/run policy, and repeat proof.
 - TVC remains non-scoring and does not alter the `/20` score, verdict band, G1-G7, or advisory semantics.
+- For applicable web-app/UI scope, the advisory Web-App Native Experience and Atomic UI System & Layout Shell matrices are emitted with evidence, priorities and next steps; `N/A — {evidence}` otherwise; they never alter `/20`, gates or verdict bands.
 
 ## Mode protocols
 

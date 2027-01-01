@@ -302,6 +302,8 @@ Run before presenting any design, mockup, or implemented UI surface.
 | Action hierarchy, icon discipline, copy budget `AD-1`–`AD-6` | `SYNC:ui-action-density-gate` + checklist `B16`, `C14`–`C20` | this file (referenced only) |
 | Tech-agnostic spec interaction layer                      | `SYNC:ui-intent-layer`                                                                     | design artifacts (they own fidelity, the spec owns behavior) |
 | Existing-UI inventory before designing                    | `SYNC:existing-ui-research`                                                                | —                                                            |
+| Atomic UI system, layout shells, page reuse               | `SYNC:atomic-ui-system-gate` + `.claude/docs/atomic-ui-system.md`                          | this file (referenced only)                                  |
+| Web-app native mobile experience (PWA/offline/state/sync) | `SYNC:web-app-mobile-experience-gate` + `.claude/docs/web-app-mobile-experience.md`        | this file (referenced only)                                  |
 | Project tokens, components, icons, BEM                    | `design-system/` + `configured styling reference`, both in the project-reference docs root | this file (this file NEVER names project-specific values)    |
 
 ---

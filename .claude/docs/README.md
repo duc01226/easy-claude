@@ -107,6 +107,8 @@ Project-owned branches below sit at their DEFAULT roots; `docs/project-config.js
 | Session lifecycle (init → compact → resume) | [hooks/README.md#session-lifecycle](./hooks/README.md#session-lifecycle)                                        |
 | Workflow detection and routing              | Default-on `workflow-route-inject.cjs` (gate) and `workflow-catalog-inject.cjs` (catalog), the only carriers of the route; per-person mode `ask` / `auto` / `off` (project default, `~/.claude/.ck.json`, `.claude/.ck.local.json`, env `CK_WORKFLOW_ROUTE_MODE`); definitions in `.claude/workflows.json` |
 | What a tool-using AI assistant must handle  | [assistant gate](../skills/shared/protocols/ai-assistant-gate.md) — rules `AS-1`–`AS-8`; then the [case catalog](./ai-assistant-cases.md) when writing its evals |
+| Native-like web app / PWA architecture     | [web-app-mobile-experience.md](./web-app-mobile-experience.md) — installable shell, service worker caches, UI/data stores, background refresh/sync, mobile UX/perf and proof (`PM-1`–`PM-10`) |
+| Atomic UI system, layout shells, page reuse | [atomic-ui-system.md](./atomic-ui-system.md) — tokens, atoms to organisms, registered layout shells for every page kind, thin reusable pages and enforcement (`AU-1`–`AU-9`) |
 | How to create custom hooks                  | [hooks/extending-hooks.md](./hooks/extending-hooks.md)                                                          |
 | How to configure output                     | [configuration/output-styles.md](./configuration/output-styles.md)                                              |
 | Manual tracker maintenance and shell discovery | [manual-operations.md](../skills/task-track/references/manual-operations.md) — exact requests, placing a record in context, catalogue, authority and recovery |
@@ -147,6 +149,8 @@ Unprefixed filenames resolve inside the project-reference docs root — default 
 | `.claude/skills/performance-review/references/performance-knowledge.md` §6.1, §10.1 | Read when proving safe cache placement or designing a workload-defined capacity experiment |
 | [configuration/README.md](./configuration/README.md)         | Settings schema, permissions, hooks config                  |
 | [ux-journey-process.md](./ux-journey-process.md)             | Read FIRST when generating, planning or reviewing any user-facing surface — journey-first `UX-1`–`UX-11` (Journey Report, design-authority read), before [design-knowledge.md](./design-knowledge.md) (`DD-*`) and [design-review-checklist.md](./design-review-checklist.md) (`CL-*`), with `AD-*` (`SYNC:ui-action-density-gate`) measured by checklist `B16`, `C14`–`C20` |
+| [atomic-ui-system.md](./atomic-ui-system.md)                 | Read when designing, planning, building or auditing a UI — atomic tokens/primitives/molecules/organisms, pre-defined layout shells for every page kind, thin page composition and reuse enforcement (`AU-1`–`AU-9`) |
+| [web-app-mobile-experience.md](./web-app-mobile-experience.md) | Read when creating, amplifying or auditing a web app — installable PWA, service worker/cache strategy, persisted UI/data stores, background refresh/sync with outbox, mobile performance, cache isolation, proof (`PM-1`–`PM-10`) |
 
 ## Complete Guides (Large Reference Docs)
 

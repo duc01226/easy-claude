@@ -1145,6 +1145,125 @@ const tests = [
             })
     },
     {
+        name: '[protocol-delivery] the atomic UI system gate reaches design, planning, build and audit entrypoints only for UI work (BR-PDL-16)',
+        fn: () =>
+            withFixture(fx => {
+                // Given the shipped trigger data and the shipped SKILL.md of every skill that declares the gate
+                const frameworkRoot = path.resolve(__dirname, '..', '..', '..');
+                const shipped = JSON.parse(fs.readFileSync(path.join(frameworkRoot, 'skills', 'shared', 'protocol-groups.json'), 'utf8'));
+                const gate = 'atomic-ui-system-gate';
+                const entry = shipped.groups.design.tags[gate];
+                assert.ok(entry && entry.trigger === 'ui', 'the shipped data gates atomic-ui-system-gate on the ui trigger');
+                const carriers = [
+                    'architecture',
+                    'workflow-greenfield-init',
+                    'workflow-big-feature',
+                    'workflow-architecture-audit',
+                    'scaffold',
+                    'plan',
+                    'ui-design',
+                    'design-spec',
+                    'web-design-guidelines',
+                    'feature-implement',
+                    'fix',
+                    'workflow-spec-to-mockup',
+                    'workflow-planned-work',
+                    'production-readiness-review',
+                    'changes-review'
+                ];
+                const owners = new Set(shipped.deliveryTriggers.ui.skills);
+                fx.projection([{ tag: gate, group: 'design' }], []);
+                fx.write(
+                    '.claude/skills/shared/protocol-groups.json',
+                    JSON.stringify({
+                        version: 1,
+                        deliveryTriggers: { ui: shipped.deliveryTriggers.ui },
+                        groups: { design: { tags: { [gate]: { summary: 's', when: 'w', trigger: 'ui' } } } },
+                        inlineSkills: []
+                    })
+                );
+                for (const name of carriers) {
+                    const text = fs.readFileSync(path.join(frameworkRoot, 'skills', name, 'SKILL.md'), 'utf8');
+                    fx.write(`.claude/skills/${name}/SKILL.md`, text);
+                    fx.write(`.agents/skills/${name}/SKILL.md`, text);
+                    assert.ok((delivery.declaredTags(text) || []).includes(gate), `${name} must declare the ${gate} guide line`);
+                }
+                const withPrompt = (name, prompts) => plan(fx, skillLoad(name), 'design', { triggerContext: () => ({ prompts, transcript: '' }) });
+                for (const name of carriers) {
+                    // When the task is about a user-facing surface, the full text arrives exactly once
+                    const ui = withPrompt(name, 'build the settings screen and its form layout');
+                    assert.deepEqual([...ui.tags], [gate], `${name} with UI wording: tags`);
+                    assert.equal(count(ui.text, marker(gate)), 1, `${name}: the gate's full text exactly once`);
+                    if (owners.has(name)) continue;
+                    // When the task has no UI wording, a non-owner skill neither receives nor names the gate
+                    const none = withPrompt(name, 'plan a database migration');
+                    assertTags(none, [], `${name} without UI wording`);
+                    assert.ok(!none.text.includes(gate), `${name}: the withheld gate was named for a non-UI task`);
+                }
+            })
+    },
+    {
+        name: '[protocol-delivery] the web-app mobile experience gate reaches web-app entrypoints only under web-app wording (BR-PDL-16)',
+        fn: () =>
+            withFixture(fx => {
+                // Given the shipped trigger data and the shipped SKILL.md of every skill that declares the gate
+                const frameworkRoot = path.resolve(__dirname, '..', '..', '..');
+                const shipped = JSON.parse(fs.readFileSync(path.join(frameworkRoot, 'skills', 'shared', 'protocol-groups.json'), 'utf8'));
+                const gate = 'web-app-mobile-experience-gate';
+                const entry = shipped.groups.design.tags[gate];
+                assert.ok(entry && entry.trigger === 'web-app', 'the shipped data gates web-app-mobile-experience-gate on the web-app trigger');
+                const trigger = shipped.deliveryTriggers['web-app'];
+                assert.ok(trigger && trigger.pattern && trigger.pathPattern, 'the web-app trigger is shipped with prompt and path patterns');
+                const carriers = [
+                    'architecture',
+                    'workflow-greenfield-init',
+                    'workflow-big-feature',
+                    'workflow-architecture-audit',
+                    'scaffold',
+                    'plan',
+                    'ui-design',
+                    'design-spec',
+                    'web-design-guidelines',
+                    'feature-implement',
+                    'fix',
+                    'workflow-spec-to-mockup',
+                    'workflow-planned-work',
+                    'production-readiness-review',
+                    'changes-review'
+                ];
+                fx.projection([{ tag: gate, group: 'design' }], []);
+                fx.write(
+                    '.claude/skills/shared/protocol-groups.json',
+                    JSON.stringify({
+                        version: 1,
+                        deliveryTriggers: { 'web-app': trigger },
+                        groups: { design: { tags: { [gate]: { summary: 's', when: 'w', trigger: 'web-app' } } } },
+                        inlineSkills: []
+                    })
+                );
+                for (const name of carriers) {
+                    const text = fs.readFileSync(path.join(frameworkRoot, 'skills', name, 'SKILL.md'), 'utf8');
+                    fx.write(`.claude/skills/${name}/SKILL.md`, text);
+                    fx.write(`.agents/skills/${name}/SKILL.md`, text);
+                    assert.ok((delivery.declaredTags(text) || []).includes(gate), `${name} must declare the ${gate} guide line`);
+                }
+                const withPrompt = (name, prompts, transcript = '') => plan(fx, skillLoad(name), 'design', { triggerContext: () => ({ prompts, transcript }) });
+                for (const name of carriers) {
+                    // When the task is about a web app, the full text arrives exactly once
+                    const webApp = withPrompt(name, 'build the installable PWA with an offline service worker cache');
+                    assert.deepEqual([...webApp.tags], [gate], `${name} with web-app wording: tags`);
+                    assert.equal(count(webApp.text, marker(gate)), 1, `${name}: the gate's full text exactly once`);
+                    // And a web-app path in the transcript triggers it too
+                    const byPath = withPrompt(name, '', JSON.stringify({ file_path: 'web/src/app/dashboard.tsx' }));
+                    assert.deepEqual([...byPath.tags], [gate], `${name} with a web-app path: tags`);
+                    // When the task is unrelated, the gate is neither delivered nor named
+                    const none = withPrompt(name, 'plan a database migration');
+                    assertTags(none, [], `${name} without web-app wording`);
+                    assert.ok(!none.text.includes(gate), `${name}: the withheld gate was named for a non-web task`);
+                }
+            })
+    },
+    {
         name: '[protocol-delivery] entity quality reaches planning, implementation, fixes and review only for relevant domain work (BR-PDL-16)',
         fn: () =>
             withFixture(fx => {

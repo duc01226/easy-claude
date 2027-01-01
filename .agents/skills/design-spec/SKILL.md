@@ -43,6 +43,7 @@ description: '[Project Management] Use when a workflow step or the user asks for
 - **[BLOCKING] Journey-first order:** Journey Report (`UX-1`) → design-authority read (`UX-2`) → only then spec sections; every view hosts a journey step (`UX-3`) and §1b priority is computed per decision point (`UX-4`). Catalog: `.claude/docs/ux-journey-process.md`.
 - Input routing: design link (e.g. a Figma URL)→ask the user to export the frames as images, then visual analysis; wireframe/sketch→`--mode=wireframe`; screenshot→visual analysis.
 - Reuse `design-system/` tokens and `frontend-patterns-reference.md` component patterns from the reference-docs root (default `docs/project-reference`; `docsRoots.projectReference.path` in `docs/project-config.json` overrides); include keyboard navigation, ARIA labels, and contrast.
+- Apply `SYNC:atomic-ui-system-gate` (`AU-1`–`AU-9`, `.claude/docs/atomic-ui-system.md`): classify every component by atomic layer/owner, name the registered layout shell/template for each view/page kind (or specify a new shared shell once), and keep pages as thin compositions of shell + shared components (no bespoke chrome, duplicated controls or page-level overrides). Apply `SYNC:web-app-mobile-experience-gate` (`PM-1`–`PM-10`, `.claude/docs/web-app-mobile-experience.md`) for a web app: specify offline/stale/loading/error/partial/optimistic/pending/sync states, install/update reminders, mobile safe-area/touch behavior and performance expectations. Record `N/A — {evidence}` when no UI/web app applies.
 - **[BLOCKING] Tech-agnostic output:** spec prose/headings follow `spec-principles.md` §3 under the reference-docs root (default `docs/project-reference`; `docsRoots.projectReference.path` in `docs/project-config.json` overrides) — describe components by UX role, not framework/library names; source paths and class names appear ONLY in evidence fields (`**Evidence**`, `[Source:]`), frontmatter, and Mermaid.
 - **[BLOCKING] Releasable UI surface:** apply `.claude/skills/shared/releasable-task-contract.md`; the design spec must deepen, not reduce, the task/mockup page/view, navigation, component, state, and full-flow inventories.
 
@@ -151,17 +152,17 @@ For ANY visual input, extract design context FIRST, then generate the spec.
     ```
 
 3. **Build component inventory**
-    - List needed UI components; classify reusable vs feature-specific; note existing shared-library/design-system components.
-    - Map [Atomic Design](../shared/protocols/ui-system-context.md) roles in the component inventory below. Describe composition in user-facing terms and keep source locations in the owner column.
+    - List needed UI components; classify reusable vs feature-specific, atomic layer (token/atom/molecule/organism/template-shell/page) and existing owner; note existing shared-library/design-system components.
+    - Map [Atomic Design](../shared/protocols/ui-system-context.md) roles in the component inventory below. Describe composition in user-facing terms and keep source locations in the owner column. Name the registered layout shell for every view/page kind (or propose one shared shell once) and map view → shell — never leave a view with bespoke unnamed chrome.
 
 4. **Define states and interactions**
-    - Document applicable default, hover, active, focus, disabled, error, loading and empty states; user interactions, transitions and animations. Mark unsupported platform/input states N/A.
+    - Document applicable default, hover, active, focus, disabled, error, loading and empty states; user interactions, transitions and animations. Mark unsupported platform/input states N/A. For a web app add offline/stale/freshness, partial/no-network, optimistic rollback, pending/failed/conflict mutation and service-worker update states as applicable (`PM-2`–`PM-5`).
 
 5. **Extract design tokens**
-    - Colors, typography, spacing, shadows, and border-radius; reference existing design-system tokens where possible.
+    - Colors, typography, spacing, shadows, and border-radius; reference existing design-system tokens where possible — no page-level raw literal or shared-component override; add a variant/token at its owner instead (`AU-2`).
 
 6. **Document responsive behavior**
-    - Use configured/content-driven breakpoints; mobile 320–767px, tablet 768–1023px and desktop 1024px+ are web starting examples, not universal thresholds. Document layout, visibility and sizing changes at each applicable breakpoint.
+    - Use configured/content-driven breakpoints; mobile 320–767px, tablet 768–1023px and desktop 1024px+ are web starting examples, not universal thresholds. Document layout, visibility and sizing changes at each applicable breakpoint, including shell navigation (bottom nav/sidebar), safe-area insets, touch targets, standalone/PWA viewport and keyboard/deep-link/back behavior (`AU-3`, `AU-5`, `PM-5`).
     - **Small-screen minimum bar (spec it explicitly):** the layout MUST stay usable on mobile. Preferred = reflow (rows `flex-wrap` / `row → column`, grids collapse to one column). Where a component genuinely can't reflow (data tables, canvases, wide grids), specify a `min-width`/`min-height` + `overflow: auto` scroll as the accepted fallback — scrolling is OK. Hard requirement = nothing broken (no clipped, cut-off, or unreachable content/controls). If a component needs a large redesign to work on mobile, flag it for the user rather than assuming a rewrite.
 
 6b. **Walk the journeys (`UX-8`)** — step through every §0a main journey on the spec as the named actor and answer the four walkthrough questions per step (knows the step is needed? sees the action? links it to the goal? sees progress?); fill §8 Journey Traceability. Fix every unserved step (no view/element) and orphan element (traces to no step, need or rule) before saving; record any remaining "no" in §7. Then fill §8's interaction-cost row per main journey (`UX-9`) and wayfinding check per view (`UX-10`), and close with §9 UI/UX Gate Report (`UX-11`) — every gate `PASS` / `FAIL → fixed` / `N/A` with evidence; an unresolved `FAIL` blocks saving as `Approved`.
@@ -182,7 +183,7 @@ For ANY visual input, extract design context FIRST, then generate the spec.
 - **Template:** `.claude/docs/team-artifacts/templates/design-spec-template.md` (framework-owned path — NOT the configurable team-artifacts root in `docs/project-config.json`)
 - **Naming:** `{YYMMDD}-ux-{type}-{slug}.md` (general artifact-path pattern: `{YYMMDD}-{role}-{type}-{slug}.md`)
 - **Context:** DESIGN SPEC — include component states, design tokens, accessibility requirements.
-- **Quality checklist:** `- [ ]` Journey Report (§0a, `UX-1`) precedes every other section, claims `SOURCED`/`INFERRED` · `- [ ]` `Design authority read:` recorded or `N/A` (`UX-2`) · `- [ ]` Every view hosts a journey step; information priority (`UX-4` tiers) + container recorded per view · `- [ ]` §8 traceability matrix: no unserved step, no orphan element (`UX-8`) · `- [ ]` Interaction cost per journey + wayfinding per view (`UX-9`, `UX-10`) · `- [ ]` §9 UI/UX Gate Report complete, no open `FAIL` (`UX-11`) · `- [ ]` Action forms per view + `AD-5` counts recorded (`AD-1`–`AD-6`) ·  `- [ ]` All states documented · `- [ ]` Design tokens specified · `- [ ]` Accessibility notes included · `- [ ]` Responsive breakpoints defined
+- **Quality checklist:** `- [ ]` Journey Report (§0a, `UX-1`) precedes every other section, claims `SOURCED`/`INFERRED` · `- [ ]` `Design authority read:` recorded or `N/A` (`UX-2`) · `- [ ]` Every view hosts a journey step; information priority (`UX-4` tiers) + container recorded per view · `- [ ]` §8 traceability matrix: no unserved step, no orphan element (`UX-8`) · `- [ ]` Interaction cost per journey + wayfinding per view (`UX-9`, `UX-10`) · `- [ ]` §9 UI/UX Gate Report complete, no open `FAIL` (`UX-11`) · `- [ ]` Action forms per view + `AD-5` counts recorded (`AD-1`–`AD-6`) ·  `- [ ]` All states documented · `- [ ]` Design tokens specified · `- [ ]` Accessibility notes included · `- [ ]` Responsive breakpoints defined · `- [ ]` Atomic layer/owner + layout shell per page kind + no overrides/duplicates (`AU-*`) · `- [ ]` Web-app offline/stale/update/optimistic/pending states + mobile/PWA behavior specified when applicable (`PM-*`)
 
 ## Mode: wireframe (image → spec)
 
@@ -258,20 +259,23 @@ Read [references/wireframe.md](references/wireframe.md) in full when `--mode=wir
 
 ## 2. Component Inventory
 
-| Component | Type     | Owner (source path or `new — build once`) | Used in | Notes                       |
-| --------- | -------- | ----------------------------------------- | ------- | --------------------------- |
-| UserCard  | New      | new — build once                          | {views} | Displays user avatar + name |
-| DataTable | Existing | {shared library path}                     | {views} | Reuse with custom columns   |
+| Component | Type     | Atomic layer / owner (source path or `new — build once`) | Used in | Notes                       |
+| --------- | -------- | -------------------------------------------------------- | ------- | --------------------------- |
+| UserCard  | New      | Organism — new — build once                              | {views} | Displays user avatar + name |
+| DataTable | Existing | Organism — {shared library path}                         | {views} | Reuse with custom columns   |
 
-Each reusable component here becomes an entry of the mock-up's design-system page (`PD-2`).
+Each reusable component here becomes an entry of the mock-up's design-system page (`PD-2`). No page-only control or local override of an existing catalog control; extend variants at the owner (`AU-1`, `AU-4`, `AU-6`).
+
+**Layout shells:** each view maps to a named registered shell/template from `.claude/docs/atomic-ui-system.md` (or a new shared shell defined once, with its regions/states/responsive behavior) — list `View → Shell → regions/states used`. Every page kind must have a shell; no bespoke unnamed page chrome.
 
 ## 3. Layout
 
-{Description or ASCII wireframe of layout structure}
+{Description or ASCII wireframe of layout structure} — {View → Layout shell/template name}
 
 - Desktop: {layout description}
 - Tablet: {layout changes}
-- Mobile: {layout changes}
+- Mobile: {layout changes, shell nav switch, safe-area/touch}
+- Offline/stale/update states (web apps): {state placement, indicators, recovery}
 
 ## 4. Design Tokens
 
@@ -325,6 +329,8 @@ Every token traces to a §0 Design Plan decision. Names evoke this product's wor
 | AD-1–AD-6 actions & attention | … | {§1b action forms · counts per view} |
 | DD-1–DD-8 identity | … | {§0 generic test} |
 | CL-1–CL-6 checklist (CL-5 triage minimum) | … | {findings} |
+| AU-1–AU-9 atomic UI system & layout shells | PASS / FAIL → fixed / N/A | {catalog, shells, overrides, reuse} |
+| PM-1–PM-10 web-app native experience (when web app) | PASS / FAIL → fixed / N/A | {PWA/offline/stores/sync/mobile/perf/isolation} |
 | UI copy | … | … |
 ```
 
@@ -345,7 +351,7 @@ The spec is where the 40 UI/UX Design Principles (`UI-1.1`–`UI-9.4`, the `SYNC
 | **§6 Accessibility** | Preserve perceivable focus for supported focus navigation (`UI-5.5`); never convey meaning by colour alone (`UI-3.3`). On touch/mobile surfaces, meet the selected platform/accessibility target-size and spacing requirements; place actions where reachable, provide required alternatives to gesture-only actions, and respect safe areas and keyboards (`UI-8.1`–`UI-8.4`). Record applicable constraints and evidence; unsupported capabilities are N/A. |
 | **§7 Open Questions** | Every clause deliberately deviated from, with the project doc or user decision that authorises it — an undocumented deviation is a spec defect, not a style choice. |
 | **§8 Journey Traceability** | One row per §0a journey step: view → element → information tier → rule → states → walkthrough result from the four cognitive-walkthrough questions (`UX-8`). An unserved step or an orphan element FAILS this gate until fixed or justified; Quick Spec walks only the journeys §0a covers. Also carries the interaction-cost table (`UX-9`) and per-view wayfinding check (`UX-10`). |
-| **§9 UI/UX Gate Report** | One row per gate family — `UX-*`, applicable `UI-*`, `AD-*`, `DD-*`, `CL-*` (at least the `CL-5` triage), UI copy — with result and evidence (`UX-11`). A gate missing from the table counts as not checked; an unresolved `FAIL` blocks `Approved`. |
+| **§9 UI/UX Gate Report** | One row per gate family — `UX-*`, applicable `UI-*`, `AD-*`, `DD-*`, `CL-*` (at least the `CL-5` triage), `AU-*` atomic system/layout shells, `PM-*` web-app native experience (when applicable), UI copy — with result and evidence (`UX-11`). A gate missing from the table counts as not checked; an unresolved `FAIL` blocks `Approved`. |
 
 Keep every clause obligation written in observable UX language so it survives the M1-M5/M7 gate below — state the visible outcome, never a CSS property or framework prop.
 
@@ -417,6 +423,7 @@ Standalone (no parent workflow): after the spec is written, suggest `$ui-design 
 
 > **Protocol guides** — Apply each protocol only when its read-when condition holds. If a protocol's text is not in your context, read its file below before you act on it.
 
+- `atomic-ui-system-gate` — Atomic UI system and layout shells AU-1 to AU-9: tokens, primitives to organisms, registered page shells for every page kind, thin reusable pages, enforcement and brownfield migration; designing, building or reviewing a user-facing UI with reusable components, layout shells or pages → .claude/skills/shared/protocols/atomic-ui-system-gate.md
 - `design-distinctiveness-gate` — Design identity gate DD-1 to DD-8: subject, design plan, generic test, restraint; designing, implementing or reviewing a visual surface → .claude/skills/shared/protocols/design-distinctiveness-gate.md
 - `design-review-checklist` — Executable front-end design review protocol CL-1 to CL-6; reviewing, planning or building front-end work → .claude/skills/shared/protocols/design-review-checklist.md
 - `existing-ui-research` — Study the existing UI before designing or specifying a screen; designing or specifying a new or updated screen → .claude/skills/shared/protocols/existing-ui-research.md
@@ -429,12 +436,13 @@ Standalone (no parent workflow): after the spec is written, suggest `$ui-design 
 - `ui-ux-design-principles` — Forty usability and accessibility clauses, UI-1.1 to UI-9.4; designing, building or reviewing a user-facing interface → .claude/skills/shared/protocols/ui-ux-design-principles.md
 - `ui-wireframe-protocol` — Wireframe protocol: inputs, representation and component inventory; writing the wireframe of a design spec → .claude/skills/shared/protocols/ui-wireframe-protocol.md
 - `ux-journey-gate` — Journey-first UX gate UX-1 to UX-11: report journeys, read the design authority, generate, then check every UI/UX gate; generating, specifying, planning, mocking up or reviewing a user-facing surface → .claude/skills/shared/protocols/ux-journey-gate.md
+- `web-app-mobile-experience-gate` — Web-app native mobile experience PM-1 to PM-10: installable PWA shell, service worker and cache strategies, persisted data/UI stores, background refresh and sync with idempotent outbox, mobile performance, isolation and proof; creating, reviewing or auditing a web application with user-facing UI, especially mobile or offline-capable apps → .claude/skills/shared/protocols/web-app-mobile-experience-gate.md
 
 <!-- PROTOCOL-GUIDES:END -->
 
 <!-- SYNC:ui-system-context:reminder -->
 
-**IMPORTANT MUST ATTENTION** Before planning, implementing or changing frontend UI, find and read the current project's design system, tokens, shared components/UI controls and related usage examples; follow house conventions and reuse what fits. Start with project config and selected UI references, then inspect the actual component owners. Record searched paths and any gap before adding a control; honor explicit N/A. For UI plans, design systems, mock-ups, prototypes, builds and reviews, first read `.claude/skills/shared/protocols/ui-ux-design-principles.md` and, for actions, `.claude/skills/shared/protocols/ui-action-density-gate.md` (AD-1 to AD-3). Apply Atomic Design via `.claude/skills/shared/protocols/ui-system-context.md`: mandatory for new UI projects. Strongly recommend refactoring proven brownfield gaps. A reminder is not proof of discovery.
+**IMPORTANT MUST ATTENTION** Before planning, implementing or changing frontend UI, find and read the current project's design system, tokens, shared components/UI controls and related usage examples; follow house conventions and reuse what fits; inspect actual component owners. Record searched paths and any gap before adding a control; honor explicit N/A. For UI work first read `.claude/skills/shared/protocols/ui-ux-design-principles.md` and `.claude/skills/shared/protocols/ui-action-density-gate.md` (AD-1 to AD-3). Apply Atomic Design via `.claude/skills/shared/protocols/ui-system-context.md`: mandatory for new UI projects. Strongly recommend refactoring proven brownfield gaps. For web-app UI apply `SYNC:atomic-ui-system-gate` (atomic layers, layout shell per page kind, page reuse) and `SYNC:web-app-mobile-experience-gate` (PWA/SW/caches, stores, refresh/sync, mobile UX) — strongly recommended. A reminder is not proof of discovery.
 
 <!-- /SYNC:ui-system-context:reminder -->
 
@@ -510,6 +518,18 @@ Apply `UI-1.1`–`UI-9.4` only to applicable user-interface work. Resolve platfo
 - **MUST ATTENTION** every mock-up or prototype ships a self-contained design-system page beside it, in its medium (HTML mock-up: `<name>-design-system.html`), linking to the project's living component catalog when one exists (`PD-1`): the tokens plus a live catalog of every reusable control and component (buttons, inputs, tables, grids, lists, cards, icons, states), each with its variants, states, a plain contract, the views that use it and its owner, an existing source path or `new — build once` (`PD-2`) · the prototype defines each recurring control once and reuses it in every view (`PD-3`) · brownfield entries are extracted from the project's own design system and components, found from repository evidence (`PD-4`) · a plan builds the shared components in a phase before the screens, and a control implemented twice is a finding (`M10`, `PD-5`) · a one-component change lists only the touched entries; explore drafts and decks get none (`PD-6`). Skip ONLY when no user-facing prototype is generated or implemented, stated.
 
 <!-- /SYNC:prototype-design-system:reminder -->
+
+<!-- SYNC:web-app-mobile-experience-gate:reminder -->
+
+- **MUST ATTENTION** web app UI → apply `PM-1`–`PM-10` (`.claude/docs/web-app-mobile-experience.md`): strongly recommended full native-like PWA baseline — installable manifest/app shell (`PM-1`), versioned service worker + per-resource cache strategy + offline fallback (`PM-2`), separate query/data cache + persisted UI state with migration/logout wipe (`PM-3`), refresh coordinator (focus/visibility/online/SWR) + idempotent offline outbox/conflict resolution combined with SW (`PM-4`), mobile-first touch/safe-area + p75 Core Web Vitals budgets (`PM-5`), cache-auth/tenant isolation + replay security (`PM-6`), versioned releases/rollback/observability (`PM-7`), tests incl. offline→online/update/cache isolation (`PM-8`). Greenfield: decision matrix + ADRs + scaffold hand-off, warranted omission needs explicit approval (`PM-9`). Brownfield audit: advisory prioritized matrix with owners/next steps; never edit source in a read-only audit (`PM-10`). Skip ONLY when the target is not a browser web app with user-facing UI, stated.
+
+<!-- /SYNC:web-app-mobile-experience-gate:reminder -->
+
+<!-- SYNC:atomic-ui-system-gate:reminder -->
+
+- **MUST ATTENTION** UI surface → apply `AU-1`–`AU-9` (`.claude/docs/atomic-ui-system.md`): one atomic system — tokens (`AU-2`), atoms/primitives → molecules → organisms (`AU-1`), registered layout shells for every page kind (auth, onboarding, dashboard, collection, detail, form, settings, search, profile, inbox, error/offline/empty, content) with regions/states/responsive/a11y (`AU-3`, `AU-5`), thin pages composing shell + shared components only, no copies/overrides/raw styles (`AU-4`), documented design standard + mechanical/review enforcement (`AU-6`). Greenfield: design + scaffold hand-off verified by foundation review (`AU-7`). Brownfield: inventory, ratchet new/changed pages, own migration plan, preserve existing system (`AU-8`); audit emits advisory prioritized matrix with owners/next steps, no source edits (`AU-9`). Skip ONLY when no user-facing UI, stated.
+
+<!-- /SYNC:atomic-ui-system-gate:reminder -->
 
 ## Closing Reminders
 
