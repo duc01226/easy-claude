@@ -119,6 +119,11 @@ const tests = [
             // Default authoring still runs its own contract
             assert.match(text, /## Framework Detection \(SECOND STEP\)/);
             assert.match(text, /spawn the `e2e-runner` sub-agent|Spawn `e2e-runner` sub-agent/);
+            // Delegated test authoring must never inherit demo pacing from the runner's video contract.
+            const runner = read(REPO_ROOT, '.claude', 'agents', 'e2e-runner.md');
+            assert.match(runner, /<!-- SYNC:demo-video-quality -->/);
+            assert.match(runner, /only when assigned product demo capture or review/);
+            assert.match(runner, /ordinary test evidence and runner timing unchanged/);
             assert.match(text, /## Workflow Modes/);
         }
     },

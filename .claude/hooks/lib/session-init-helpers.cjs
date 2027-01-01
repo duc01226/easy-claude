@@ -296,7 +296,7 @@ const REFERENCE_DOC_CATALOG = [
     },
     {
         filename: 'frontend-patterns-reference.md',
-        purpose: 'UI composition, state/data flow, lifecycle, constraints and verified discovery.',
+        purpose: 'UI composition, shared control invariants across mobile, tablet and laptop, state/data flow, lifecycle, constraints and verified discovery.',
         sections: ['Purpose & Boundaries', 'Intended Practice', 'Preconditions & Exceptions', 'Discovery']
     },
     {
@@ -380,7 +380,7 @@ const REFERENCE_DOC_CATALOG = [
     {
         filename: 'design-system/README.md',
         purpose: 'Design system index: app-to-doc mapping, design tokens overview, component inventory.',
-        sections: ['Design System Overview', 'App Documentation Map', 'Design Tokens', 'Component Inventory']
+        sections: ['Design System Overview', 'App Documentation Map', 'Design Tokens', 'Component Inventory', 'Responsive Layout and Navigation']
     },
     {
         filename: 'e2e-test-reference.md',

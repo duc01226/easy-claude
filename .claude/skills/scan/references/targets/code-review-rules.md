@@ -38,6 +38,8 @@ Read the selected doc/template and valid project config. In Sync mode preserve i
 Use the selected project's declared sections. If none are declared, group verified review rules by actual source area and quality gate, distinguish required checks from recommendations, and include observed defects only when found. Do not require backend/UI/architecture sections or a fixed number of rules for projects that do not have those surfaces.
 
 ### Content Rules / exceptions
+
+- For UI review, capture adopted control invariants, shared shell/navigation reuse and transition checks. Use the responsive contract in `.claude/skills/shared/protocols/ui-system-context.md` as discovery questions only. Within applicable declared sections cite observed sources, distinguish gaps from unknowns and never infer runtime proof from declarations.
 - Ground every rule in project-owned source, configuration, CI, a test/sensor, an ADR, or an authoritative project document. Cite the actual path and relevant lines.
 - Add examples only when they clarify a non-obvious rule. Label inferred examples; never present hypothetical anti-patterns as observed violations.
 - Prioritize checks by impact and the project’s declared quality goals. Standard `output-quality-principles` applies.

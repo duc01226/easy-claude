@@ -169,12 +169,12 @@
       "group": "design",
       "summary": "Atomic UI system and layout shells AU-1 to AU-9: tokens, primitives to organisms, registered page shells for every page kind, thin reusable pages, enforcement and brownfield migration",
       "when": "designing, building or reviewing a user-facing UI with reusable components, layout shells or pages",
-      "chars": 7822,
+      "chars": 7961,
       "file": ".claude/skills/shared/protocols/atomic-ui-system-gate.md",
       "parts": [
         {
           "file": ".claude/skills/shared/protocols/atomic-ui-system-gate.md",
-          "chars": 7822
+          "chars": 7961
         }
       ]
     },
@@ -631,12 +631,12 @@
       "group": "spec-test",
       "summary": "Review and evidence contract for a user-facing or observable surface",
       "when": "a change creates or changes a user-facing or observable surface",
-      "chars": 8607,
+      "chars": 8796,
       "file": ".claude/skills/shared/protocols/experience-acceptance-contract.md",
       "parts": [
         {
           "file": ".claude/skills/shared/protocols/experience-acceptance-contract.md",
-          "chars": 8607
+          "chars": 8796
         }
       ]
     },
@@ -1009,12 +1009,12 @@
       "group": "design",
       "summary": "Prototype design-system page PD-1 to PD-6: tokens and a live catalog of reusable controls beside every mock-up, each control built once and planned before the pages",
       "when": "generating a mock-up or prototype, or planning or building one",
-      "chars": 4415,
+      "chars": 4544,
       "file": ".claude/skills/shared/protocols/prototype-design-system.md",
       "parts": [
         {
           "file": ".claude/skills/shared/protocols/prototype-design-system.md",
-          "chars": 4415
+          "chars": 4544
         }
       ]
     },
@@ -1629,12 +1629,12 @@
       "group": "design",
       "summary": "Resolve the project's UI conventions before a UI change",
       "when": "changing a user-interface surface",
-      "chars": 4758,
+      "chars": 6346,
       "file": ".claude/skills/shared/protocols/ui-system-context.md",
       "parts": [
         {
           "file": ".claude/skills/shared/protocols/ui-system-context.md",
-          "chars": 4758
+          "chars": 6346
         }
       ]
     },
@@ -1643,12 +1643,12 @@
       "group": "design",
       "summary": "Forty usability and accessibility clauses, UI-1.1 to UI-9.4",
       "when": "designing, building or reviewing a user-facing interface",
-      "chars": 8846,
+      "chars": 8958,
       "file": ".claude/skills/shared/protocols/ui-ux-design-principles.md",
       "parts": [
         {
           "file": ".claude/skills/shared/protocols/ui-ux-design-principles.md",
-          "chars": 8846
+          "chars": 8958
         }
       ]
     },
@@ -1755,12 +1755,12 @@
       "group": "design",
       "summary": "Web-app native mobile experience PM-1 to PM-10: installable PWA shell, service worker and cache strategies, persisted data/UI stores, background refresh and sync with idempotent outbox, mobile performance, isolation and proof",
       "when": "creating, reviewing or auditing a web application with user-facing UI, especially mobile or offline-capable apps",
-      "chars": 8964,
+      "chars": 8881,
       "file": ".claude/skills/shared/protocols/web-app-mobile-experience-gate.md",
       "parts": [
         {
           "file": ".claude/skills/shared/protocols/web-app-mobile-experience-gate.md",
-          "chars": 8964
+          "chars": 8881
         }
       ]
     },

@@ -362,7 +362,7 @@ Resolve the applicable law, project policy, and platform accessibility standard 
 | M9  | Tests cover reusable behavior and surface composition according to the project's test organization and capabilities                             | P2      |
 | M10 | New or changed work implements no control twice: shared controls and components come from one catalog entry or shared component, and a screen adds a variant instead of overriding one's look; a legacy duplicate outside the change is `M8` (`PD-5`, `SYNC:prototype-design-system`) | P2      |
 
-For M6–M10, read `.claude/skills/shared/protocols/ui-system-context.md` and apply its Atomic Design gate. Check the composed journey. Missing greenfield mapping blocks approval. Report proven brownfield gaps with a strong refactor recommendation even where they follow local practice. Group one cause under one finding.
+For M6–M10, read `.claude/skills/shared/protocols/ui-system-context.md` and apply its Atomic Design gate. Check the composed journey against its responsive contract. Compare mobile, tablet and laptop behavior for the same control, shared layout and navigation. Verify state continuity during resize and inspect type, spacing and hit areas in each supported mode. Missing greenfield mapping blocks approval. Report proven brownfield gaps with a strong refactor recommendation even where they follow local practice. Group one cause under one finding.
 
 ---
 

@@ -302,14 +302,15 @@ const UI_UX_GATE = Object.freeze({
         '.claude/docs/design-review-calibration.md'
     ]),
     rules: Object.freeze([
-        'UI/UX gate: load UX-*, UI-*, AD-*, DD-*, CL-*, AU-*, PM-* before edit',
-        'UX-1–UX-11 journey-first (SYNC:ux-journey-gate): rank journeys/requirements, walk result, Gate Report',
+        'UI/UX gate: load before edit',
+        'UX-1–UX-11 journey-first (SYNC:ux-journey-gate): rank, walk, Gate Report',
         'UI-1.1–UI-9.4: SYNC:ui-ux-design-principles (sync-inline-versions.md). Atomic Design: .claude/skills/shared/protocols/ui-system-context.md',
-        'AD-1–AD-6 (SYNC:ui-action-density-gate): one filled/view; else icon(named+tooltip)/link/row; uniform groups; one tile size',
+        'AD-1–AD-6 (SYNC:ui-action-density-gate): one filled/view, named icons+tips, links/rows, uniform groups/tiles',
         'DD-1–DD-8: subject/job, Design Plan, generic test',
         'CL-1–CL-6: §0.5 B12–B16 C14–C20 E9–E11 §R I15 K10',
-        'AU-1–AU-9 atomic UI (SYNC:atomic-ui-system-gate): tokens→organisms, shell/page kind, thin pages, no overrides; strongly recommended',
-        'PM-1–PM-10 web-app (SYNC:web-app-mobile-experience-gate): PWA/SW/cache/offline, stores, sync/outbox, perf; strongly recommended',
+        'mobile, tablet and laptop invariants: shared control API, layout/navigation, spacing and type tokens',
+        'AU-1–AU-9 (SYNC:atomic-ui-system-gate): tokens→shell/page kind, thin pages, no overrides',
+        'PM-1–PM-10 (SYNC:web-app-mobile-experience-gate): PWA/SW/cache/offline, stores, sync/outbox, perf. Strongly recommend AU + PM',
         'Brief > design system/ADRs > rules; no visual change = skip'
     ]),
     reinjectAfterTokens: 150000,

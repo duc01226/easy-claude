@@ -328,6 +328,25 @@ tests.push({
             const delivered = await fx.fire(fx.event({ hook_event_name: 'PreToolUse', tool_name: 'Skill', tool_input: { skill: 'plan' } }));
             assert.match(delivered, /Atomic Design.*ui-system-context\.md.*mandatory for new UI projects/);
             assert.match(delivered, /Strongly recommend refactoring proven brownfield gaps/);
+            assert.match(delivered, /mobile, tablet and laptop invariants/);
+            assert.match(delivered, /one control API, shared layout\/navigation/);
+            assert.match(delivered, /adaptive spacing and readable type/);
+            assert.match(full, /one project-native public interface/);
+            assert.match(full, /one destination model/);
+            assert.match(full, /exactly one effect per activation/);
+            assert.match(full, /draft, selection, route, logical focus/);
+            assert.match(full, /live transition and back/);
+            // The same contract must reach hook-free design, build, review and reference discovery.
+            const read = file => fs.readFileSync(path.join(ROOT, '.claude/skills', file), 'utf8').replace(/\r\n/g, '\n');
+            for (const tag of ['atomic-ui-system-gate', 'ui-ux-design-principles', 'web-app-mobile-experience-gate', 'experience-acceptance-contract']) {
+                assert.match(read(`shared/protocols/${tag}.md`), /ui-system-context\.md` for the responsive contract/, tag);
+            }
+            assert.match(read('shared/protocols/prototype-design-system.md'), /responsive contract from `SYNC:ui-system-context`/);
+            assert.match(read('ui-design/references/mode-review.md'), /transition with work in progress/);
+            assert.match(plan, /mobile, tablet and laptop acceptance checks/);
+            for (const target of ['design-system', 'frontend-patterns', 'scss-styling', 'code-review-rules']) {
+                assert.match(read(`scan/references/targets/${target}.md`), /ui-system-context\.md` as discovery questions only/, target);
+            }
             for (const tag of ['ui-ux-design-principles', 'ui-action-density-gate']) {
                 const route = `.claude/skills/shared/protocols/${tag}.md`;
                 assert.ok(delivered.includes(route), `Plan hook must direct UI work to ${tag}`);
