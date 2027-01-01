@@ -27,6 +27,8 @@ Tags propagated (each with its `:reminder` sibling):
         procedure but not the taste clauses. Every body is self-gating on "has a UI surface".
   - SYNC:ui-action-density-gate       -> 8 skills that author, mock up, build or review a surface's actions and text
   - SYNC:prototype-design-system      -> 7 skills that generate a mock-up, plan or build from one (design-system page, controls built once)
+  - SYNC:web-app-mobile-experience-gate -> architecture, init/audit, design, mock-up, build and review entrypoints for web apps (native-like PWA/offline/state/sync baseline)
+  - SYNC:atomic-ui-system-gate         -> architecture, init/audit, design, mock-up, build and review entrypoints for UI (atomic layers, layout shells, page reuse)
   - SYNC:e2e-visual-design-contract    -> the E2E/visual-review skill carriers
         (design authority + component/reuse + runtime/source ownership + baseline gates).
   - SYNC:ai-feature-framing-gate        -> ai-engineering-review ONLY
@@ -267,6 +269,27 @@ PROTOTYPE_DESIGN_SYSTEM = [
     "feature-implement", "fix",
 ]
 
+# The PM-1..PM-10 web-app native mobile experience gate (catalog:
+# .claude/docs/web-app-mobile-experience.md). Binds architecture, greenfield/brownfield
+# workflows, design, mock-up, build and review entrypoints for browser-delivered web apps:
+# installability, service worker/cache strategy, UI/data stores, background refresh/sync
+# with outbox, mobile performance, isolation, proof. Trigger-gated on web-app wording or
+# paths, so non-web work pays only one guide line; the protocol itself skips non-web work.
+WEB_APP_MOBILE_EXPERIENCE = [
+    "architecture",
+    "workflow-greenfield-init", "workflow-big-feature", "workflow-architecture-audit",
+    "scaffold", "plan",
+    "ui-design", "design-spec", "web-design-guidelines",
+    "feature-implement", "fix",
+    "workflow-spec-to-mockup", "workflow-planned-work",
+    "production-readiness-review", "changes-review",
+]
+
+# The AU-1..AU-9 atomic UI system, layout shells and page reuse gate (catalog:
+# .claude/docs/atomic-ui-system.md). Same carrier population as the web-app gate so design,
+# plan, build and audit see one UI system standard; trigger-gated on UI work.
+ATOMIC_UI_SYSTEM = list(WEB_APP_MOBILE_EXPERIENCE)
+
 # The E2E visual-design handoff. It is deliberately a separate bridge from the
 # full UI/DD/CL populations: E2E skills need the same design authority, tier/reuse,
 # runtime-vs-source ownership, and baseline gates, but most E2E invocations are
@@ -360,6 +383,8 @@ MATRIX = [
     ("SYNC:design-review-checklist", DESIGN_REVIEW_CHECKLIST),
     ("SYNC:ui-action-density-gate", UI_ACTION_DENSITY),
     ("SYNC:prototype-design-system", PROTOTYPE_DESIGN_SYSTEM),
+    ("SYNC:web-app-mobile-experience-gate", WEB_APP_MOBILE_EXPERIENCE),
+    ("SYNC:atomic-ui-system-gate", ATOMIC_UI_SYSTEM),
     ("SYNC:e2e-visual-design-contract", E2E_VISUAL_DESIGN),
     ("SYNC:test-architecture-execution-contract", TEST_ARCHITECTURE_CONTRACT),
     ("SYNC:ai-feature-framing-gate", AI_FEATURE_FRAMING),

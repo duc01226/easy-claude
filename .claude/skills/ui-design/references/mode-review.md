@@ -15,7 +15,7 @@
 
 **Goal:** Validate in-scope user interfaces for content fit, adaptation to supported view sizes and input methods, layout sizing, platform-appropriate layering and styling, accessibility, and async feedback. Apply CSS-specific checks only to CSS-based surfaces and the project's own conventions; skip when the project or change has no UI.
 
-**Summary:** Load project UI rules → resolve scope and affected surfaces → trace consumers → reconstruct composition/render evidence → walk task, forms and journeys → review six categories, nine UI dimensions, four DD passes and one action-density pass → report → validate findings → fix and fully re-review to the round bar. `--report-only` stops after validation with no fixes, fan-out or questions; absent UI is skipped.
+**Summary:** Load project UI rules → resolve scope and affected surfaces → trace consumers → reconstruct composition/render evidence → walk task, forms and journeys → review six categories, nine UI dimensions, four DD passes, one action-density pass and the atomic UI/web-app native-experience pass (`AU-*`, `PM-*`) → report → validate findings → fix and fully re-review to the round bar. `--report-only` stops after validation with no fixes, fan-out or questions; absent UI is skipped.
 
 **Default scope:** User-facing effects of all uncommitted changes (staged + unstaged). Configured UI/frontend paths and extensions help find affected surfaces. Override: specify files, directories, surfaces, or the full UI codebase.
 
@@ -36,7 +36,7 @@
 3. **Phase 2: Blast Radius** — assess by grep/read; an optional graph trace can hint at upstream edges for the surface map
 4. **Phase 2B: Surface Composition** — Per surface: component tree, style-origin map, and rendered evidence or a named handoff under Phase 2B.
 5. **Phase 2C: Surface UX Pass** — Per surface: task effort trace, Field Necessity Matrix, container fit, complexity budget (checklist B12–B15, E9–E11, §R, K10), then the journey walkthrough + traceability check (`UX-8`)
-6. **Phases 3–3D: Focused Review Passes** — Check each file in its surface context against six categories, then nine UI/UX dimensions, four design-distinctiveness passes and one action-density pass
+6. **Phases 3–3E: Focused Review Passes** — Check each file in its surface context against six categories, then nine UI/UX dimensions, four design-distinctiveness passes, one action-density pass and the atomic UI/web-app native-experience pass (`AU-*`, `PM-*`)
 7. **Phase 4: Finalize** — Generate the index report plus one report per surface / per shared component with findings, PASS/BLOCKED/WARN verdicts
 8. **Phases 5–6: Validate → Fix → Full UI Re-Review** — validate findings first (Phase 5 still runs under review-only); standalone fix-loop repairs validated blocking findings, then freshly reviews the full UI target after every applied fix, including LOW repairs. Use authorized specialists when the review plan warrants them. Round 1 blocks on every open validated severity; Round 2 blocks only CRITICAL/HIGH/MEDIUM, LOW-only is recorded as deferred, and binary accessibility/security gates always block. Review-only and caller-owned leaves return findings without repairs.
 
@@ -67,6 +67,7 @@
 - [Phase 3B: UI/UX Design Principles Pass (9 dimensions)](#phase-3b-uiux-design-principles-pass-9-dimensions)
 - [Phase 3C: Design Distinctiveness Pass (`DD-1`–`DD-8`)](#phase-3c-design-distinctiveness-pass-dd-1dd-8)
 - [Phase 3D: Action & Density Pass (`AD-1`–`AD-6`)](#phase-3d-action--density-pass-ad-1ad-6)
+- [Phase 3E: Atomic UI System & Web-App Native Experience Pass (`AU-*`, `PM-*`)](#phase-3e-atomic-ui-system--web-app-native-experience-pass-au--pm-)
 - [Phase 4: Finalize — UI Compliance Report](#phase-4-finalize--ui-compliance-report)
 - [Systematic Review Strategy (never under `--report-only`)](#systematic-review-strategy-never-under---report-only)
 - [Phase 5: Why-Review Findings Validation Gate (MANDATORY when findings exist)](#phase-5-why-review-findings-validation-gate-mandatory-when-findings-exist)
@@ -377,6 +378,7 @@ Apply fixes per the resolved project styling rules doc.
 - A raw error shown to the user (stack trace, raw JSON, unmapped exception) → WARN
 - A list or collection surface with no meaningful empty state → WARN (BLOCKED when the collection is the screen's primary content)
 - Repeat submission can cause harmful duplicate effects → WARN (BLOCKED for payment / create / irreversible actions). Verify the effect of repeated activation, including any in-flight or downstream guard. An evidenced guard can keep the trigger enabled.
+- **Web app offline/refresh states (`PM-3`/`PM-4`):** a cached/stale/offline/partial result with no freshness/retry affordance, or an offline/pending/failed/conflict mutation with no visible state → WARN (BLOCKED when it hides data loss or lets the user believe a failed write succeeded); never require offline states on a non-web or non-app surface.
 
 > **Check centralized feedback before flagging a missing-feedback blocker.** Verify whether a shared progress or status owner, request handler, error boundary, or reusable UI component already gives the user the required feedback. Accept shared feedback when it covers the operation. Assess duplicate effects independently of feedback.
 
@@ -464,6 +466,16 @@ The 6 clauses of `SYNC:ui-action-density-gate` (carried by `ui-design/SKILL.md`:
 
 ---
 
+## Phase 3E: Atomic UI System & Web-App Native Experience Pass (`AU-*`, `PM-*`)
+
+Apply `SYNC:atomic-ui-system-gate` (`AU-1`–`AU-9`, `.claude/docs/atomic-ui-system.md`) and, for a browser web app, `SYNC:web-app-mobile-experience-gate` (`PM-1`–`PM-10`, `.claude/docs/web-app-mobile-experience.md`); read each published protocol file when its text is not in context. Record one row per check in the report (or `N/A — {evidence}` when no UI/web app applies).
+
+- **Atomic system (`AU-*`)**: tokens as the only styling vocabulary (`AU-2`); one owned catalog of atoms/primitives → molecules → organisms (`AU-1`); a registered layout shell/template for every page kind with regions, responsive behavior, state slots and accessibility (`AU-3`, `AU-5`); thin pages that compose shell + shared components without copies, page-level overrides or raw style literals (`AU-4`); documented design standard + mechanical/review enforcement (`AU-6`). A duplicated control (`M10`), page-level override, missing shell mapping or bespoke page chrome is a finding with `AU-*` + `file:line`; pre-existing brownfield gaps are advisory WARN/recommendations with priority/owner/next step, while new/changed pages bypassing an adopted system/ADR are BLOCKED/WARN.
+- **Web-app native experience (`PM-*`)**: installability/manifest/app shell/safe-area (`PM-1`); service worker lifecycle + cache policy/offline fallback + bypass rules (`PM-2`); query/data store separated from persisted UI state with migration/logout wipe (`PM-3`); refresh coordinator + idempotent offline outbox/conflict resolution combined with SW (`PM-4`); mobile-first touch/safe-area + performance budgets (`PM-5`); cache auth/tenant isolation + replay security (`PM-6`); release/versioning/observability (`PM-7`); tests incl. offline→online/cache isolation (`PM-8`). Unsafe cache/auth paths or new code bypassing adopted architecture/ADR are BLOCKED/WARN; pre-existing gaps are advisory WARN/recommendations with prioritized increments, owners and smallest next step.
+- **Report additions**: append the **Atomic UI System & Layout Shell Matrix** (`layer/page kind | expected | present? | evidence | gap | priority | recommendation | owner | next step`) and, for a web app, the **Web-App Native Experience Matrix** (`capability | applicable? | present? | evidence | priority | recommendation | owner | next step`). Report each defect ONCE across categories and protocols.
+
+---
+
 ## Phase 4: Finalize — UI Compliance Report
 
 Update report with final sections:
@@ -537,6 +549,8 @@ Update report with final sections:
 - Surface load & forms (B12–B15, §R): {PASS/WARN/BLOCKED/N/A}
 - Container fit (E9–E11): {PASS/WARN/BLOCKED/N/A}
 - Actions & attention (C14–C20, B16): {PASS/WARN/BLOCKED/N/A}
+- Atomic UI system & layout shells (`AU-1`–`AU-9`): {PASS/WARN/BLOCKED/N/A}
+- Web-app native experience (`PM-1`–`PM-10`): {PASS/WARN/BLOCKED/N/A}
 - Composition fidelity (tree + style origins + render): {COMPLETE / PARTIAL — render evidence gap and owner}
 
 ### UI/UX Gate Report (`UX-11`)
@@ -548,6 +562,8 @@ Update report with final sections:
 | Atomic Design (M6–M10) | … | {Phase 2B composition evidence and any refactor recommendation} |
 | AD-1–AD-6 actions & attention | … | {Phase 3D counts per surface} |
 | DD-1–DD-8 identity | … | … |
+| AU-1–AU-9 atomic UI system & layout shells | … | {Phase 3E catalog, shells, route map, reuse findings} |
+| PM-1–PM-10 web-app native experience | … | {Phase 3E PWA/offline/stores/sync/mobile/perf findings, or N/A} |
 | CL-1–CL-6 checklist | … | {sections swept} |
 | UI copy | … | … |
 ```

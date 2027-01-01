@@ -1015,6 +1015,8 @@ For domain tasks: detect module from the directory names under the business spec
 >
 > **Compose by responsibility.** Reuse the project’s vocabulary and boundaries. Roles can share a file or skip intermediate wrappers. Never require five folders, empty layers or a new library. Keep data loading and journey decisions out of generic controls. Test reusable behavior at its owner and the composed outcome in context. For a small change, show only the affected path. Record the map or gap alongside existing M6–M10 evidence without duplicating reports.
 >
+> 6. For a web-app UI, also apply `SYNC:atomic-ui-system-gate` (tokens → atomic layers → registered layout shells/templates → thin pages; strongly recommended full system and reuse enforcement) and `SYNC:web-app-mobile-experience-gate` (PWA/manifest/service worker, state/data caches, background refresh/sync, mobile-native experience; strongly recommended for web apps). Both are evidence-gated and never impose absent frameworks or synthetic architecture.
+>
 > Config customization: `contextGroups[].rules`, `workflowPatterns`, `styling`, `componentSystem`, and configured reference docs.
 
 <!-- /SYNC:ui-system-context -->
@@ -1033,7 +1035,7 @@ For domain tasks: detect module from the directory names under the business spec
 
 <!-- SYNC:ui-system-context:reminder -->
 
-**IMPORTANT MUST ATTENTION** Before planning, implementing or changing frontend UI, find and read the current project's design system, tokens, shared components/UI controls and related usage examples; follow house conventions and reuse what fits. Start with project config and selected UI references, then inspect the actual component owners. Record searched paths and any gap before adding a control; honor explicit N/A. For UI plans, design systems, mock-ups, prototypes, builds and reviews, first read `.claude/skills/shared/protocols/ui-ux-design-principles.md` and, for actions, `.claude/skills/shared/protocols/ui-action-density-gate.md` (AD-1 to AD-3). Apply Atomic Design via `.claude/skills/shared/protocols/ui-system-context.md`: mandatory for new UI projects. Strongly recommend refactoring proven brownfield gaps. A reminder is not proof of discovery.
+**IMPORTANT MUST ATTENTION** Before planning, implementing or changing frontend UI, find and read the current project's design system, tokens, shared components/UI controls and related usage examples; follow house conventions and reuse what fits; inspect actual component owners. Record searched paths and any gap before adding a control; honor explicit N/A. For UI work first read `.claude/skills/shared/protocols/ui-ux-design-principles.md` and `.claude/skills/shared/protocols/ui-action-density-gate.md` (AD-1 to AD-3). Apply Atomic Design via `.claude/skills/shared/protocols/ui-system-context.md`: mandatory for new UI projects. Strongly recommend refactoring proven brownfield gaps. For web-app UI apply `SYNC:atomic-ui-system-gate` (atomic layers, layout shell per page kind, page reuse) and `SYNC:web-app-mobile-experience-gate` (PWA/SW/caches, stores, refresh/sync, mobile UX) — strongly recommended. A reminder is not proof of discovery.
 
 <!-- /SYNC:ui-system-context:reminder -->
 

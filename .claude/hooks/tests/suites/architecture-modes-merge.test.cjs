@@ -391,8 +391,8 @@ const tests = [
             const skillText = skill();
             assert.deepEqual(
                 guideTags(skillText),
-                ['review-decision-autonomy', 'review-policy'],
-                'shared decision and mode policies are routed at entry; domain-specific protocols stay isolated'
+                ['atomic-ui-system-gate', 'review-decision-autonomy', 'review-policy', 'web-app-mobile-experience-gate'],
+                'shared decision, mode and UI foundation policies are routed at entry; domain-specific protocols stay isolated'
             );
             assert.ok(skillText.includes('<!-- SYNC:review-decision-autonomy:reminder -->'), 'the review policy reminder remains discoverable');
             assert.ok(skillText.includes('<!-- SYNC:review-policy:reminder -->'), 'the shared modes/rounds reminder remains discoverable');
@@ -404,8 +404,8 @@ const tests = [
             );
             assert.deepEqual(
                 [...skillText.matchAll(/<!-- SYNC:([a-z-]+(?::reminder)?) -->/g)].map(match => match[1]),
-                ['review-decision-autonomy:reminder', 'review-policy:reminder'],
-                'entrypoint carries shared review reminders, no domain-specific body'
+                ['review-decision-autonomy:reminder', 'web-app-mobile-experience-gate:reminder', 'atomic-ui-system-gate:reminder', 'review-policy:reminder'],
+                'entrypoint carries shared reminders, no domain-specific body'
             );
             for (const [name, tags] of Object.entries(expected)) {
                 const text = mode(name);

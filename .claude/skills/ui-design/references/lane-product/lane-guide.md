@@ -29,6 +29,7 @@
 - Run 5 mandate checks before showing output to user
 - **Where the project already has a design system, `interface-system.md` or existing UI, ADOPT it and record the adoption** — re-decide an axis only with a stated reason; surface genuine conflicts to the user, never resolve silently
 - Save reusable patterns to `docs/design-system/interface-system.md` when 2+ uses
+- **Reuse the atomic system and layout shells (`SYNC:atomic-ui-system-gate`):** tokens → primitives → molecules → organisms; a registered layout shell/template for every page kind; pages are thin compositions of shell + shared components (no bespoke chrome, duplicated controls or page-level overrides). For a web app, design the mobile-native PWA states too (`SYNC:web-app-mobile-experience-gate`): offline/stale/loading/error/optimistic/pending states, safe-area/touch behaviour and performance budgets.
 Both live under the reference-docs root (default `docs/project-reference`; a `docsRoots.projectReference.path` entry in `docs/project-config.json` overrides the path):
 
 - Component patterns: `frontend-patterns-reference.md`

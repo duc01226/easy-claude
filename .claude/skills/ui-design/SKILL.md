@@ -19,7 +19,7 @@ disable-model-invocation: false
 
 - **Route:** first use the [Report direction handoff](#report-direction-handoff) for an explicit report-owner request without a user-selected mode. Otherwise parse `--mode={fast|good|explore|describe|screenshot|video|review}` and `--lane={product|marketing}`; default to `fast` × `product`, except that a request to see or choose between design options with no explicit mode routes to `explore`. `review` replaces the design spine with `references/mode-review.md` (`--lane` does not apply).
 - **Spine (BLOCKING order, every design mode — not `review`):** Journey Report (`UX-1`) → design authority read — principles, design system, existing UI (`UX-2`) → design-intelligence search (candidates only) → ingest visual evidence when applicable → low-fi structure walked against the journeys (`UX-7`) → design with `ui-ux-designer` (`DD-3` plan + `UI-*`/`DD-*`) → implement unless `describe` → validate by walking the journeys + traceability (`UX-8`) → report and seek approval.
-- **Quality floor:** apply project tokens/components plus `UI-*`/`AD-*`/`DD-*`/`CL-*`; design states, interaction feedback, declared scales, measured contrast, touch targets, responsive reflow, and subject-grounded copy before the happy path.
+- **Quality floor:** apply project tokens/components plus `UI-*`/`AD-*`/`DD-*`/`AU-*`/`PM-*`/`CL-*`; design states, interaction feedback, declared scales, measured contrast, touch targets, responsive reflow, layout shells/reuse, and subject-grounded copy before the happy path.
 - **Ownership:** the design modes author the visual direction and implementation contract; `--mode=review` owns source findings and review evidence; the local index supplies candidates only.
 
 **Command routing:** Use `/ui-design` with these values; the old commands do not resolve.
@@ -58,7 +58,7 @@ disable-model-invocation: false
 6. **Design** — Use `ui-ux-designer` subagent to layer the `DD-3` Design Plan and visual design (or, for `describe`, an implementation plan) on the validated structure, applying `UI-*`/`DD-*` and the selected lane's craft body.
 7. **Implement** — Build as code following the selected lane guide: `references/lane-product/lane-guide.md` (product UIs) or `references/lane-marketing/lane-guide.md` (marketing/creative). Skipped in `describe` mode.
 8. **Validate (`UX-8`)** — Cognitive walkthrough of every main journey on the produced design plus a traceability matrix (journey step → view → element → information tier → rule → states); fix every unserved step and orphan element before hand-off. Measure interaction cost per main journey (`UX-9`) and check wayfinding on every view (`UX-10`) (catalog §12).
-9. **Report** — Close with the **UI/UX Gate Report** (`UX-11`, catalog §13): one row per gate (`UX-*`, applicable `UI-*`, `AD-*`, `DD-*`, `CL-*` with at least the `CL-5` triage, UI copy), each `PASS` / `FAIL → fixed` / `N/A` with evidence; an unresolved `FAIL` blocks hand-off. Present to user for approval with the Journey Report, walkthrough result, matrix and Gate Report; update `./docs/design-guidelines.md` if needed.
+9. **Report** — Close with the **UI/UX Gate Report** (`UX-11`, catalog §13): one row per gate (`UX-*`, applicable `UI-*`, `AD-*`, `DD-*`, `AU-*`, `PM-*` when a web app UI is in scope, `CL-*` with at least the `CL-5` triage, UI copy), each `PASS` / `FAIL → fixed` / `N/A` with evidence; an unresolved `FAIL` blocks hand-off. Present to user for approval with the Journey Report, walkthrough result, matrix and Gate Report; update `./docs/design-guidelines.md` if needed.
 
 **Key Rules:**
 
@@ -82,6 +82,7 @@ disable-model-invocation: false
 - [Design Principles Contract (all design modes)](#design-principles-contract-all-design-modes)
 - [Action & Attention Contract (all design modes)](#action--attention-contract-all-design-modes)
 - [Design-System Page Contract (prototype-producing modes)](#design-system-page-contract-prototype-producing-modes)
+- [Atomic UI System, Layout Shells & Web-App Native Experience Contract](#atomic-ui-system-layout-shells--web-app-native-experience-contract)
 - [Mode Branches](#mode-branches)
 - [Notes (all design modes)](#notes-all-design-modes)
 - [Closing Reminders](#closing-reminders)
@@ -193,11 +194,20 @@ The action & attention gate (`AD-1`–`AD-6`, `SYNC:ui-action-density-gate`; mea
 
 The prototype design-system page (`PD-1`–`PD-6`, `SYNC:prototype-design-system`) binds every mode that emits a working design. When its text is not in context, read `.claude/skills/shared/protocols/prototype-design-system.md` first.
 
-- **`fast`, `good`, `screenshot`, `video` producing a prototype or mock-up (the default pure HTML/CSS/JS):** build the design from one catalog of tokens and reusable controls, each control defined once and reused in every view (`PD-3`), and save the design-system page beside the design, in the design's medium (HTML by default: `<design file name>-design-system.html`): the tokens plus a live catalog of every reusable control and component with its variants, states, plain contract, the views that use it, and its owner (existing source path, or `new — build once`) (`PD-2`). Brownfield entries come from the project's own design system and components, found from repository evidence (`PD-4`). Link the page in the report.
+- **`fast`, `good`, `screenshot`, `video` producing a prototype or mock-up (the default pure HTML/CSS/JS):** build the design from one catalog of tokens and reusable controls, each control defined once and reused in every view (`PD-3`), and save the design-system page beside the design, in the design's medium (HTML by default: `<design file name>-design-system.html`): the tokens plus a live catalog of every reusable control and component with its variants, states, plain contract, the views that use it, and its owner (existing source path, or `new — build once`) (`PD-2`), **plus the named layout shells/templates (regions, responsive behavior, states) and the page→shell map (`AU-1`–`AU-9`)**. Brownfield entries come from the project's own design system and components, found from repository evidence (`PD-4`). Link the page in the report.
 - **Production code in the project's stack:** no page beside the source; add or update the shared components and the project's living catalog (when it keeps one) instead, each control built once (`PD-1`, `PD-5`).
 - **`describe`:** no page; the implementation plan lists the same catalog (each entry with its owner) and orders the shared components before the pages (`PD-5`).
 - **`explore`:** drafts get no page (`PD-6`); the build after the pick ships one.
 - **`review`:** a control implemented twice, or a catalog control re-styled locally, is checklist `M10`.
+
+## Atomic UI System, Layout Shells & Web-App Native Experience Contract
+
+Two protocols bind every UI design mode and are strongly recommended defaults for every product UI and web app:
+
+- **Atomic UI system, layout shells and page reuse (`AU-1`–`AU-9`, `SYNC:atomic-ui-system-gate`; `.claude/docs/atomic-ui-system.md`)** — generative modes build pages ONLY from the atomic catalog (tokens; primitives/atoms; molecules; organisms) and a registered layout shell/template for every page kind (auth, onboarding, dashboard, collection/list, detail, form, settings, search, profile, inbox, error/offline/empty, content when in scope). A page never invents bespoke page chrome, duplicates a control or overrides a shared control's look; it composes shell + shared components + content/config. The design-system page and report list the shells and page→shell map. Brownfield: preserve/extend the existing system and map/extract; never create a parallel library. Review mode reports missing shells/duplicates/overrides/raw styles as `AU-*` findings (advisory for pre-existing brownfield, blocking/warn for new/changed pages bypassing an adopted system/ADR).
+- **Web-app native mobile experience (`PM-1`–`PM-10`, `SYNC:web-app-mobile-experience-gate`; `.claude/docs/web-app-mobile-experience.md`)** — for a browser web app, strongly recommend the full baseline: installable PWA shell/manifest, versioned service worker/cache policy + offline fallback, query/data store + persisted UI state, refresh coordinator + idempotent offline outbox/conflict resolution combined with the SW, mobile-first touch/safe-area/performance budgets, cache isolation and proof. Prototypes/design specs include offline, loading, error, empty, partial/stale and optimistic/pending states plus mobile/standalone shell behavior; brownfield reviews emit prioritized advisory recommendations with owners/next steps.
+
+When a protocol's full text is not in context, read `.claude/skills/shared/protocols/atomic-ui-system-gate.md` and `.claude/skills/shared/protocols/web-app-mobile-experience-gate.md` before generating or reviewing.
 
 ## Mode Branches
 
@@ -312,6 +322,7 @@ Think hard to plan & start working on these tasks follow the Orchestration Proto
 
 > **Protocol guides** — Apply each protocol only when its read-when condition holds. If a protocol's text is not in your context, read its file below before you act on it.
 
+- `atomic-ui-system-gate` — Atomic UI system and layout shells AU-1 to AU-9: tokens, primitives to organisms, registered page shells for every page kind, thin reusable pages, enforcement and brownfield migration; designing, building or reviewing a user-facing UI with reusable components, layout shells or pages → .claude/skills/shared/protocols/atomic-ui-system-gate.md
 - `design-distinctiveness-gate` — Design identity gate DD-1 to DD-8: subject, design plan, generic test, restraint; designing, implementing or reviewing a visual surface → .claude/skills/shared/protocols/design-distinctiveness-gate.md
 - `design-review-checklist` — Executable front-end design review protocol CL-1 to CL-6; reviewing, planning or building front-end work → .claude/skills/shared/protocols/design-review-checklist.md
 - `existing-ui-research` — Study the existing UI before designing or specifying a screen; designing or specifying a new or updated screen → .claude/skills/shared/protocols/existing-ui-research.md
@@ -323,6 +334,7 @@ Think hard to plan & start working on these tasks follow the Orchestration Proto
 - `ui-ux-design-principles` — Forty usability and accessibility clauses, UI-1.1 to UI-9.4; designing, building or reviewing a user-facing interface → .claude/skills/shared/protocols/ui-ux-design-principles.md
 - `ux-journey-gate` — Journey-first UX gate UX-1 to UX-11: report journeys, read the design authority, generate, then check every UI/UX gate; generating, specifying, planning, mocking up or reviewing a user-facing surface → .claude/skills/shared/protocols/ux-journey-gate.md
 - `visual-option-discovery` — Research top styles and layouts, build options that each pair a different style with a different layout, and the owner picks or mixes; choosing the look, feel or layout of a new brand, product, page, flow or deck → .claude/skills/shared/protocols/visual-option-discovery.md
+- `web-app-mobile-experience-gate` — Web-app native mobile experience PM-1 to PM-10: installable PWA shell, service worker and cache strategies, persisted data/UI stores, background refresh and sync with idempotent outbox, mobile performance, isolation and proof; creating, reviewing or auditing a web application with user-facing UI, especially mobile or offline-capable apps → .claude/skills/shared/protocols/web-app-mobile-experience-gate.md
 
 <!-- PROTOCOL-GUIDES:END -->
 
@@ -354,7 +366,7 @@ Apply `UI-1.1`–`UI-9.4` only to applicable user-interface work. Resolve platfo
 
 <!-- SYNC:ux-journey-gate:reminder -->
 
-- **MUST ATTENTION** journey-first, BLOCKING order: REPORT the main user journeys (`UX-1`, evidence-tagged; confirm an inferred actor/job/outcome, or with no question tool record it `INFERRED — unconfirmed` and continue) → READ project design principles, design system, existing UI (`UX-2`) → generate → CHECK all gates. Checks: views = journey steps (`UX-3`) · important information first — one focal point, one primary action = next step, first viewport holds the primary tier (`UX-4`) · rules become prevention, states, recovery (`UX-5`) · the user's mental model (`UX-6`) · low-fi first (`UX-7`) · walkthrough + traceability, no unserved step or orphan (`UX-8`) · interaction cost per journey measured — steps, clicks, view changes, fields, decisions — every click confident, not a 3-click rule (`UX-9`) · wayfinding: where am I, where can I go, how do I get back, no dead ends (`UX-10`) · close with the **UI/UX Gate Report** covering `UX-*`, `UI-*`, `AD-*`, `DD-*`, `CL-*` and UI copy — an unresolved `FAIL` blocks hand-off (`UX-11`). Catalog: `.claude/docs/ux-journey-process.md`. Skip ONLY with no user-facing surface, stated.
+- **MUST ATTENTION** journey-first, BLOCKING order: REPORT the main user journeys (`UX-1`, evidence-tagged; confirm an inferred actor/job/outcome, or with no question tool record it `INFERRED — unconfirmed` and continue) → READ project design principles, design system, existing UI (`UX-2`) → generate → CHECK all gates. Checks: views = journey steps (`UX-3`) · important information first — one focal point, one primary action = next step, first viewport holds the primary tier (`UX-4`) · rules become prevention, states, recovery (`UX-5`) · the user's mental model (`UX-6`) · low-fi first (`UX-7`) · walkthrough + traceability, no unserved step or orphan (`UX-8`) · interaction cost per journey measured — steps, clicks, view changes, fields, decisions — every click confident, not a 3-click rule (`UX-9`) · wayfinding: where am I, where can I go, how do I get back, no dead ends (`UX-10`) · close with the **UI/UX Gate Report** covering `UX-*`, `UI-*`, `AD-*`, `DD-*`, `AU-*`, `PM-*` (when applicable), `CL-*` and UI copy — an unresolved `FAIL` blocks hand-off (`UX-11`). Catalog: `.claude/docs/ux-journey-process.md`. Skip ONLY with no user-facing surface, stated.
 
 <!-- /SYNC:ux-journey-gate:reminder -->
 
@@ -383,6 +395,18 @@ Apply `UI-1.1`–`UI-9.4` only to applicable user-interface work. Resolve platfo
 
 <!-- /SYNC:prototype-design-system:reminder -->
 
+<!-- SYNC:web-app-mobile-experience-gate:reminder -->
+
+- **MUST ATTENTION** web app UI → apply `PM-1`–`PM-10` (`.claude/docs/web-app-mobile-experience.md`): strongly recommended full native-like PWA baseline — installable manifest/app shell (`PM-1`), versioned service worker + per-resource cache strategy + offline fallback (`PM-2`), separate query/data cache + persisted UI state with migration/logout wipe (`PM-3`), refresh coordinator (focus/visibility/online/SWR) + idempotent offline outbox/conflict resolution combined with SW (`PM-4`), mobile-first touch/safe-area + p75 Core Web Vitals budgets (`PM-5`), cache-auth/tenant isolation + replay security (`PM-6`), versioned releases/rollback/observability (`PM-7`), tests incl. offline→online/update/cache isolation (`PM-8`). Greenfield: decision matrix + ADRs + scaffold hand-off, warranted omission needs explicit approval (`PM-9`). Brownfield audit: advisory prioritized matrix with owners/next steps; never edit source in a read-only audit (`PM-10`). Skip ONLY when the target is not a browser web app with user-facing UI, stated.
+
+<!-- /SYNC:web-app-mobile-experience-gate:reminder -->
+
+<!-- SYNC:atomic-ui-system-gate:reminder -->
+
+- **MUST ATTENTION** UI surface → apply `AU-1`–`AU-9` (`.claude/docs/atomic-ui-system.md`): one atomic system — tokens (`AU-2`), atoms/primitives → molecules → organisms (`AU-1`), registered layout shells for every page kind (auth, onboarding, dashboard, collection, detail, form, settings, search, profile, inbox, error/offline/empty, content) with regions/states/responsive/a11y (`AU-3`, `AU-5`), thin pages composing shell + shared components only, no copies/overrides/raw styles (`AU-4`), documented design standard + mechanical/review enforcement (`AU-6`). Greenfield: design + scaffold hand-off verified by foundation review (`AU-7`). Brownfield: inventory, ratchet new/changed pages, own migration plan, preserve existing system (`AU-8`); audit emits advisory prioritized matrix with owners/next steps, no source edits (`AU-9`). Skip ONLY when no user-facing UI, stated.
+
+<!-- /SYNC:atomic-ui-system-gate:reminder -->
+
 ## Closing Reminders
 
 **[BLOCKING] Consumer project design system first.** For interface work, read the applicable design-system reference and reuse the project's tokens, components and patterns. Framework defaults fill only verified gaps for new needs and must fit the established visual language. Follow `explore` for style changes the owner explicitly opens. For a report handoff, preserve the style selected by the report owner.
@@ -391,7 +415,7 @@ Apply `UI-1.1`–`UI-9.4` only to applicable user-interface work. Resolve platfo
 
 **IMPORTANT MUST ATTENTION** route `--mode={fast|good|explore|describe|screenshot|video}` × `--lane={product|marketing}` (`--mode=review` → read `references/mode-review.md` in full first and follow it instead) → Journey Report (`UX-1`) → design authority/existing UI (`UX-2`) → query local design intelligence → ingest visual evidence when applicable → low-fi walked against journeys (`UX-7`) → design → implement unless `describe` → walk journeys + traceability (`UX-8`) → report and seek approval; project authority outranks candidates, `--mode=review` owns source review evidence.
 
-**IMPORTANT MUST ATTENTION** journey-first order is BLOCKING in EVERY design mode: (1) present the Journey Report (`UX-1`) and confirm an inferred primary actor/job/outcome (no question tool → record it `INFERRED — unconfirmed` and continue) → (2) read and record the project's design principles, design system and existing UI, or `N/A` with the paths checked (`UX-2`) → (3) only then search, sketch, design or build; walk every main journey (`UX-8`), measure interaction cost and wayfinding (`UX-9`, `UX-10`) and close with the UI/UX Gate Report covering `UX-*`/`UI-*`/`AD-*`/`DD-*`/`CL-*`/copy (`UX-11`) before reporting — why: a screen designed before its journey is known answers the brief's layout, not the user's job.
+**IMPORTANT MUST ATTENTION** journey-first order is BLOCKING in EVERY design mode: (1) present the Journey Report (`UX-1`) and confirm an inferred primary actor/job/outcome (no question tool → record it `INFERRED — unconfirmed` and continue) → (2) read and record the project's design principles, design system and existing UI, or `N/A` with the paths checked (`UX-2`) → (3) only then search, sketch, design or build; walk every main journey (`UX-8`), measure interaction cost and wayfinding (`UX-9`, `UX-10`) and close with the UI/UX Gate Report covering `UX-*`/`UI-*`/`AD-*`/`DD-*`/`AU-*`/`PM-*`/`CL-*`/copy (`UX-11`) before reporting — why: a screen designed before its journey is known answers the brief's layout, not the user's job.
 
 **MUST ATTENTION — Protocols in force (concise digest of the SYNC/shared blocks this skill carries):**
 

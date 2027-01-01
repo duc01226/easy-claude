@@ -297,16 +297,20 @@ const UI_UX_GATE = Object.freeze({
         '.claude/docs/ux-journey-process.md',
         '.claude/docs/design-review-checklist.md',
         '.claude/docs/design-knowledge.md',
+        '.claude/docs/atomic-ui-system.md',
+        '.claude/docs/web-app-mobile-experience.md',
         '.claude/docs/design-review-calibration.md'
     ]),
     rules: Object.freeze([
-        'UI/UX gate: read UX-*, UI-*, AD-*, DD-* and CL-* BEFORE editing unless already loaded',
-        'UX-1–UX-11 journey-first (SYNC:ux-journey-gate): report actors, jobs, ranked journeys and requirements before design. Walk journeys on the result. Close with the UI/UX Gate Report',
-        'UI-1.1–UI-9.4 usability/a11y: SYNC:ui-ux-design-principles in .claude/skills/shared/sync-inline-versions.md. Atomic Design: .claude/skills/shared/protocols/ui-system-context.md',
-        'AD-1–AD-6 actions (SYNC:ui-action-density-gate): at most one filled button per view; others icon (named, tooltip), link or row target; uniform groups; row = title + 1 meta line; one tile size per collection grid',
-        'DD-1–DD-8 identity (design-knowledge.md): name subject/audience/job, write the Design Plan, pass the generic test',
-        'CL-1–CL-6 (checklist): §0.5 scope, B12–B16 load, C14–C20 actions, E9–E11 containers, §R forms, I15 dialog focus, K10 dead controls',
-        'Calibrate severity with design-review-calibration.md; brief > project design system/ADRs > these rules; no visual change = say skip'
+        'UI/UX gate: load UX-*, UI-*, AD-*, DD-*, CL-*, AU-*, PM-* before edit',
+        'UX-1–UX-11 journey-first (SYNC:ux-journey-gate): rank journeys/requirements, walk result, Gate Report',
+        'UI-1.1–UI-9.4: SYNC:ui-ux-design-principles (sync-inline-versions.md). Atomic Design: .claude/skills/shared/protocols/ui-system-context.md',
+        'AD-1–AD-6 (SYNC:ui-action-density-gate): one filled/view; else icon(named+tooltip)/link/row; uniform groups; one tile size',
+        'DD-1–DD-8: subject/job, Design Plan, generic test',
+        'CL-1–CL-6: §0.5 B12–B16 C14–C20 E9–E11 §R I15 K10',
+        'AU-1–AU-9 atomic UI (SYNC:atomic-ui-system-gate): tokens→organisms, shell/page kind, thin pages, no overrides; strongly recommended',
+        'PM-1–PM-10 web-app (SYNC:web-app-mobile-experience-gate): PWA/SW/cache/offline, stores, sync/outbox, perf; strongly recommended',
+        'Brief > design system/ADRs > rules; no visual change = skip'
     ]),
     reinjectAfterTokens: 150000,
     evidenceDocs: Object.freeze(['.claude/docs/ux-journey-process.md', '.claude/docs/design-review-checklist.md', '.claude/docs/design-knowledge.md']),

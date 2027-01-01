@@ -140,13 +140,29 @@ For a new UI, require the [Atomic Design](../shared/protocols/ui-system-context.
 
 ### UI Foundation
 
-> **Apply only when:** the plan includes a user-facing UI. Select items for the configured web, mobile, desktop, or other UI platform; skip the entire section for projects or changes without a UI.
+> **Apply only when:** the plan includes a user-facing UI. Select items for the configured web, mobile, desktop, or other UI platform; skip the entire section for projects or changes without a UI. **Strong recommendation:** for a web app UI, scaffold the full atomic UI system + layout shells and the PWA/native mobile experience baseline below (`SYNC:atomic-ui-system-gate`, `SYNC:web-app-mobile-experience-gate`); record any scoped omission with rationale, owner and revisit trigger.
 
 #### Design Tokens (only when the plan establishes a shared system)
 
 - [ ] Create a token source in the project's chosen format only when a shared design system is in scope
 - [ ] Define only the color, spacing, typography, layout, motion, or layering values the target needs; do not impose a minimum token catalog
 - [ ] Add theme support only when the product requires it and its platform has a relevant theming mechanism
+
+#### Atomic UI System & Layout Shells (`SYNC:atomic-ui-system-gate`, strongly recommended)
+
+- [ ] Build the atomic catalog from the plan: design tokens; shared primitives/atoms (controls, typography, icons, feedback); molecules (form field, search, card, dialog/sheet, toast, empty/error state); core organisms (app header/nav/sidebar, page header, data table/list, form, filter bar)
+- [ ] Pre-define named layout shells/templates for EVERY page kind the product has (for example authentication, onboarding, home/dashboard, collection/list/table, detail, create/edit form, settings/preferences, search/results, profile, notifications/inbox, error/not-found/offline/forbidden, empty/first-run, content/marketing when in scope) with regions, responsive behavior, state slots, accessibility and route→shell map; no page builds bespoke chrome
+- [ ] Make pages thin compositions (route + shell + feature blocks + state/data adapter); add page golden-path examples per core page kind; no page-level overrides of shared component looks, duplicated controls, copy-pasted pages or raw style literals — add a variant/extension at the owner
+- [ ] Ship the living catalog/design-system doc (entries, owners, contracts, variants/states, views using them) and enforce reuse where tooling supports it (route→shell tests, token/style lint, import boundaries, duplicate/orphan control checks); brownfield extends the existing system and ratchets new/changed pages, never creates a parallel system
+
+#### Web-App Mobile Experience / PWA Foundation (`SYNC:web-app-mobile-experience-gate`, strongly recommended for web apps)
+
+- [ ] Record the web-app profile (devices/browsers, install/standalone intent, offline need, data sensitivity, deployment) and decide PM-1–PM-8 in the architecture/scaffold handoff; a warranted omission needs explicit approval/rationale
+- [ ] Installable PWA shell: manifest (name/short_name/icons incl. maskable/start_url/scope/display/theme/background), HTTPS, registered service worker, install affordance, iOS/meta/splash parity, standalone safe-area/viewport handling, shortcuts/share target only for real jobs; never claim PWA support without manifest + SW + install evidence
+- [ ] Service worker foundation: versioned lifecycle (precache app shell, activate/cleanup old caches, waiting/update prompt or controlled activation + coordinated reload, no blind skipWaiting), offline fallback route, explicit per-resource cache strategy table (navigation/static/assets/API reads/images/mutations/auth+private by bypass); cache keys include identity/tenant/permission where scoped; never cache failed/opaque or auth/PII responses as success
+- [ ] UI/data state foundation: query/data-cache layer for server state (TTL, invalidation, dedupe, retry/backoff, cancellation, optimistic rollback) separated from a minimal persisted UI store (schema version/migration, bounded size/eviction, logout/session/role/tenant wipe, stale/offline indicators, no secrets in unencrypted storage)
+- [ ] Background refresh & sync coordinator: navigation/focus/visibility/online/reconnect/SW-message triggers, cross-tab coordination (BroadcastChannel/Web Locks or equivalent), request dedupe/cancel/backoff, stale-while-revalidate; offline mutation outbox with stable client ID/idempotency key + server dedupe, Background Sync where supported or online/focus replay, conflict detection/resolution and visible pending/failed/conflict states
+- [ ] Mobile-native UX/performance/security: mobile-first touch targets, safe areas, dvh/viewport, no hover-only, keyboard/deep-link/back/reduced-motion; p75 Core Web Vitals/route JS/image/font budgets; CSP/cache-auth isolation/replay validation; observability/update/rollback hooks; golden-path examples and tests covering offline→online, cache strategies/update, store migration/wipes, replay/idempotency/conflict and auth isolation
 
 #### Layout and Size Adaptation (where supported)
 
@@ -181,7 +197,7 @@ For a new UI, require the [Atomic Design](../shared/protocols/ui-system-context.
 ### One worked example per selected, applicable pattern (no fixed count)
 
 - **Backend:** include only patterns selected by the architecture (for example, a use-case entry point, domain invariant, repository boundary, or event consumer).
-- **Frontend (only for patterns established by the plan):** one representative UI example using the selected component/state/request architecture; do not generate a store, API service, or base component unless the project has chosen one.
+- **Frontend (only for patterns established by the plan):** one representative layout shell + page example composed from shared components, plus representative service worker/cache-policy, query store/persisted UI state and refresh/outbox examples when selected; use the chosen component/state/request architecture and do not generate a store, API service, base component or PWA layer unless the plan has chosen one.
 - **Tests:** include examples only for test layers the project actually has; follow its configured test style and cover important success/failure outcomes when relevant.
 - **Absent/unselected pattern skips:** omit patterns that are not selected, not useful at the project's scale, or belong to an absent layer; record the reason in the scaffold report without inventing architecture.
 
@@ -348,6 +364,8 @@ Verify each selected, applicable foundation from the project readiness protocol:
 - [ ] Real outbound/integration boundaries and their important success/failure outcomes are covered.
 - [ ] `/linter-setup` and `/harness-setup` complete the controls selected for this project.
 - [ ] Golden-path examples are present only for selected patterns where they improve adoption, and follow the project's build/test conventions.
+- [ ] For a UI product, the atomic system + layout shells are scaffolded or reused with every planned page kind mapped to a registered shell and page examples composed from the catalog (`AU-*`), or an evidence-backed `N/A`/approved scope decision is recorded.
+- [ ] For a web app UI, the PWA/mobile foundation (manifest, service worker/cache policy, stores/persistence, refresh/sync/outbox, mobile/perf/observability hooks, tests) is scaffolded or reused, or an evidence-backed `N/A`/approved scope decision is recorded (`PM-*`).
 - [ ] The testability contract records applicable tiers, commands, environment reach, data policy, and evidence.
 
 **BLOCK proceeding to `/feature-implement` if a selected verification fails or a material applicability decision is unresolved.** Fix issues first, then re-verify.
@@ -370,6 +388,7 @@ Verify each selected, applicable foundation from the project readiness protocol:
 
 > **Protocol guides** — Apply each protocol only when its read-when condition holds. If a protocol's text is not in your context, read its file below before you act on it.
 
+- `atomic-ui-system-gate` — Atomic UI system and layout shells AU-1 to AU-9: tokens, primitives to organisms, registered page shells for every page kind, thin reusable pages, enforcement and brownfield migration; designing, building or reviewing a user-facing UI with reusable components, layout shells or pages → .claude/skills/shared/protocols/atomic-ui-system-gate.md
 - `design-distinctiveness-gate` — Design identity gate DD-1 to DD-8: subject, design plan, generic test, restraint; designing, implementing or reviewing a visual surface → .claude/skills/shared/protocols/design-distinctiveness-gate.md
 - `design-review-checklist` — Executable front-end design review protocol CL-1 to CL-6; reviewing, planning or building front-end work → .claude/skills/shared/protocols/design-review-checklist.md
 - `engineering-foundation-gate` — Seven engineering-foundation dimensions judged by project profile; creating or reviewing how a project is built, run, tested or checked → .claude/skills/shared/protocols/engineering-foundation-gate.md
@@ -382,6 +401,7 @@ Verify each selected, applicable foundation from the project readiness protocol:
 - `ui-action-density-gate` — Action and attention gate AD-1 to AD-6: one primary text button, lighter forms for other actions, uniform groups, named icons, a copy budget, regular aligned grids; designing, mocking up, building or reviewing a user-facing surface with actions or text → .claude/skills/shared/protocols/ui-action-density-gate.md
 - `understand-code-first` — Read and trace the target and existing patterns before changing code; planning or editing code → .claude/skills/shared/protocols/understand-code-first.md
 - `ux-journey-gate` — Journey-first UX gate UX-1 to UX-11: report journeys, read the design authority, generate, then check every UI/UX gate; generating, specifying, planning, mocking up or reviewing a user-facing surface → .claude/skills/shared/protocols/ux-journey-gate.md
+- `web-app-mobile-experience-gate` — Web-app native mobile experience PM-1 to PM-10: installable PWA shell, service worker and cache strategies, persisted data/UI stores, background refresh and sync with idempotent outbox, mobile performance, isolation and proof; creating, reviewing or auditing a web application with user-facing UI, especially mobile or offline-capable apps → .claude/skills/shared/protocols/web-app-mobile-experience-gate.md
 
 <!-- PROTOCOL-GUIDES:END -->
 
@@ -461,12 +481,25 @@ Assess quality, error handling, async interaction, runtime/deployment, and integ
 
 <!-- /SYNC:prototype-design-system:reminder -->
 
+<!-- SYNC:web-app-mobile-experience-gate:reminder -->
+
+- **MUST ATTENTION** web app UI → apply `PM-1`–`PM-10` (`.claude/docs/web-app-mobile-experience.md`): strongly recommended full native-like PWA baseline — installable manifest/app shell (`PM-1`), versioned service worker + per-resource cache strategy + offline fallback (`PM-2`), separate query/data cache + persisted UI state with migration/logout wipe (`PM-3`), refresh coordinator (focus/visibility/online/SWR) + idempotent offline outbox/conflict resolution combined with SW (`PM-4`), mobile-first touch/safe-area + p75 Core Web Vitals budgets (`PM-5`), cache-auth/tenant isolation + replay security (`PM-6`), versioned releases/rollback/observability (`PM-7`), tests incl. offline→online/update/cache isolation (`PM-8`). Greenfield: decision matrix + ADRs + scaffold hand-off, warranted omission needs explicit approval (`PM-9`). Brownfield audit: advisory prioritized matrix with owners/next steps; never edit source in a read-only audit (`PM-10`). Skip ONLY when the target is not a browser web app with user-facing UI, stated.
+
+<!-- /SYNC:web-app-mobile-experience-gate:reminder -->
+
+<!-- SYNC:atomic-ui-system-gate:reminder -->
+
+- **MUST ATTENTION** UI surface → apply `AU-1`–`AU-9` (`.claude/docs/atomic-ui-system.md`): one atomic system — tokens (`AU-2`), atoms/primitives → molecules → organisms (`AU-1`), registered layout shells for every page kind (auth, onboarding, dashboard, collection, detail, form, settings, search, profile, inbox, error/offline/empty, content) with regions/states/responsive/a11y (`AU-3`, `AU-5`), thin pages composing shell + shared components only, no copies/overrides/raw styles (`AU-4`), documented design standard + mechanical/review enforcement (`AU-6`). Greenfield: design + scaffold hand-off verified by foundation review (`AU-7`). Brownfield: inventory, ratchet new/changed pages, own migration plan, preserve existing system (`AU-8`); audit emits advisory prioritized matrix with owners/next steps, no source edits (`AU-9`). Skip ONLY when no user-facing UI, stated.
+
+<!-- /SYNC:atomic-ui-system-gate:reminder -->
+
 ## Closing Reminders
 
 **IMPORTANT MUST ATTENTION** Testability contract: resolve evidence-backed Unit/Integration/System/E2E rows, copy-ready full/focused commands, explicit-filter zero-match failures, owner/root/data, CI/simple Windows/macOS/Linux entry, unique run identity, and repeat proof before claiming setup, review, or test completion.
 **IMPORTANT MUST ATTENTION Goal:** Generate a copy-ready architecture foundation that follows the project's chosen paradigm, conventions, and applicable quality gates before feature implementation.
 
 **MUST ATTENTION — Main steps (execute ALL, in order; AI keeps forgetting these):** (1) Read Plan → (2) Generate the applicable Backend and/or Frontend/UI checklist → (3) Validate Against Plan → (4) Present to User via `ask user question tool` → (5) Scaffold only the abstractions and foundations selected by the plan → (6) Verify the project build, chosen architecture, and Verification Gate → invoke `/linter-setup` → `/harness-setup` → `ask user question tool` handoff. NEVER skip, reorder, or merge a step without explicit user approval.
+**MUST ATTENTION — Web-app & UI foundation defaults:** For a web app UI, strongly scaffold the atomic UI system with pre-defined layout shells for every page kind and thin reusable pages (`SYNC:atomic-ui-system-gate`), plus the installable PWA/service-worker/cache/state-store/background-refresh/sync baseline (`SYNC:web-app-mobile-experience-gate`); record any scoped omission with evidence, rationale, owner and revisit trigger — never silently skip.
 
 **MUST ATTENTION — Protocols in force (concise digest of the SYNC/shared blocks this skill carries):**
 
