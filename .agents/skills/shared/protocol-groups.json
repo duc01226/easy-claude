@@ -3,6 +3,10 @@
   "version": 1,
   "binChars": 9500,
   "deliveryTriggers": {
+    "demo-video": {
+      "pattern": "\\b(?:demo(?:nstration)?s?|walk[- ]?throughs?)\\b",
+      "skills": ["e2e-demo"]
+    },
     "review-dispatch": {
       "pattern": "\\b(?:spawn(?:ing)?|delegat(?:e|ed|ing|ion)|fresh reviewer|sub[- ]?agents?|parallel reviewers?)\\b",
       "skills": [
@@ -365,6 +369,11 @@
           "summary": "Evidence and baseline rules for visual review in E2E and human QC",
           "when": "handling visual-review evidence or visual baseline updates",
           "trigger": "ui"
+        },
+        "demo-video-quality": {
+          "summary": "Plan scenes and verify viewer understanding and the final package",
+          "when": "planning, recording, narrating, editing, combining, exporting or reviewing product demo videos",
+          "trigger": "demo-video"
         },
         "experience-acceptance-contract": {
           "summary": "Review and evidence contract for a user-facing or observable surface",

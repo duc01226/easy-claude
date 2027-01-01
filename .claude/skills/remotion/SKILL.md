@@ -14,6 +14,14 @@ disable-model-invocation: true
 
 ---
 
+<!-- PROTOCOL-GUIDES:START -->
+
+> **Protocol guides** — Apply each protocol only when its read-when condition holds. If a protocol's text is not in your context, read its file below before you act on it.
+
+- `demo-video-quality` — Plan scenes and verify viewer understanding and the final package; planning, recording, narrating, editing, combining, exporting or reviewing product demo videos → .claude/skills/shared/protocols/demo-video-quality.md
+
+<!-- PROTOCOL-GUIDES:END -->
+
 ## Quick Summary
 
 **Goal:** Create new Remotion video project, add/update scenes in existing one, or launch local Remotion Studio preview server.
@@ -61,6 +69,8 @@ disable-model-invocation: true
 - [Closing Reminders](#closing-reminders)
 
 ## Phase 0: Mode Detection
+
+For product demos, use the demo-video-quality scene sheet to set composition timing. Keep recorded evidence visible through overlays and transitions. Separate preview findings from release checks on the packaged render.
 
 Classify prompt:
 
@@ -369,6 +379,12 @@ Before implementing beyond basic scene creation, read the relevant sections of `
 Keep animations frame-driven and use Remotion media components and `staticFile()` for public assets. Copy specialized implementations from the `refs/` owners listed above.
 
 ---
+
+<!-- SYNC:demo-video-quality:reminder -->
+
+**IMPORTANT MUST ATTENTION** For product demo videos, follow the scene sheet and verify the final package at normal speed. Report human comprehension separately from technical checks. Any required FAIL or UNVERIFIED blocks release readiness.
+
+<!-- /SYNC:demo-video-quality:reminder -->
 
 ## Closing Reminders
 

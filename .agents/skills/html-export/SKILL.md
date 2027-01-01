@@ -10,6 +10,14 @@ disable-model-invocation: false
 > - Map foreign tool names to available host capabilities. A name mismatch needs no approval; an actually unavailable required capability stops with its step/evidence and a user question before adaptation.
 > - Subagent authorization: when a skill is user-invoked or AI-detected and its protocol requires subagents, that skill activation authorizes use of the required `spawn_agent` subagent(s) for that task.
 > - Preserve protocol order unless the user approves a deviation. Workflows use `$start-workflow`: gates stay fixed; other steps may flex with logged reasons and evidence.
+<!-- PROTOCOL-GUIDES:START -->
+
+> **Protocol guides** — Apply each protocol only when its read-when condition holds. If a protocol's text is not in your context, read its file below before you act on it.
+
+- `demo-video-quality` — Plan scenes and verify viewer understanding and the final package; planning, recording, narrating, editing, combining, exporting or reviewing product demo videos → .claude/skills/shared/protocols/demo-video-quality.md
+
+<!-- PROTOCOL-GUIDES:END -->
+
 ## Quick Summary
 
 **Goal:** Turn a local HTML file into PNG screenshots with a page-error and blank-capture check, a vector PDF, an MP4 or a GIF, through one entry point that reports the result as an exit code.
@@ -188,6 +196,8 @@ Invoke the skill, or run `node .claude/skills/html-export/scripts/export.cjs ...
 
 ## What exit 0 proves
 
+For product demo videos, pass the render and timing evidence to the packaging step. Apply demo-video-quality before claiming release readiness. A silent GIF remains a preview.
+
 Without `--allow-errors`:
 
 - **png:** each input loaded at each requested viewport; no console error or uncaught exception from load through the last capture; no step failed; every capture held visible text, an image, an SVG or a canvas; with `--slides`, every matched item was shown and captured.
@@ -203,6 +213,12 @@ It does **not** prove the page looks right, that interaction works, anything bel
 - [`references/live-site-capture.md`](references/live-site-capture.md) — `scripts/capture-sites.cjs`: targets file, manifest, safety rules, exit codes
 - [`references/animation-recording.md`](references/animation-recording.md) — the recording contract: time rule, `window.__ready` / `__seek` / `__duration` / `__recording`, `data-export-hide`, `frames.json`
 - Tests: `node .claude/skills/html-export/tests/run-tests.cjs` (browser cases report `ENVIRONMENT-BLOCKED` when Chromium or ffmpeg is absent)
+
+<!-- SYNC:demo-video-quality:reminder -->
+
+**IMPORTANT MUST ATTENTION** For product demo videos, follow the scene sheet and verify the final package at normal speed. Report human comprehension separately from technical checks. Any required FAIL or UNVERIFIED blocks release readiness.
+
+<!-- /SYNC:demo-video-quality:reminder -->
 
 ## Closing Reminders
 

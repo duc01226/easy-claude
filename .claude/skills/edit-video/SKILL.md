@@ -8,6 +8,14 @@ argument-hint: "<video file | folder of numbered clips>"
 
 # Edit video
 
+<!-- PROTOCOL-GUIDES:START -->
+
+> **Protocol guides** — Apply each protocol only when its read-when condition holds. If a protocol's text is not in your context, read its file below before you act on it.
+
+- `demo-video-quality` — Plan scenes and verify viewer understanding and the final package; planning, recording, narrating, editing, combining, exporting or reviewing product demo videos → .claude/skills/shared/protocols/demo-video-quality.md
+
+<!-- PROTOCOL-GUIDES:END -->
+
 ## Quick Summary
 
 **Goal:** Turn recorded footage into a finished video the speaker can upload without re-cutting.
@@ -76,6 +84,8 @@ transcription several times faster.
 
 ## Which edit is this?
 
+For product demos, map source clips to the demo-video-quality scene sheet first. Treat reading, pointing and decision pauses as deliberate beats throughout. Review splice candidates individually before applying cuts. Preserve required tracks across joins.
+
 Decide from what the user gave and said. If it is not clear, ask one question.
 
 | Content | Steps | Read |
@@ -120,7 +130,7 @@ providers.
 
 **No recorded footage / narration-from-script gate:** `edit-video` edits recorded video clips (`$ARGUMENTS`). If no recorded video exists or the user wants narration generated from a script/docs, **stop before synthesizing or rendering** — never silently fall back to legacy OS TTS (`/usr/bin/say` on macOS, Windows SAPI5 `System.Speech`) or unofficial scrapers (`edge-tts`). Route narration to the `voiceover` skill (free offline neural `sherpa-onnx` default on macOS and Windows, or explicit cloud studio opt-in) paired with `remotion` or `html-export --to=mp4 --audio=...` for script-to-explainer videos. `fix_word.py` (full mode) repairs a misspoken word or line inside recorded footage only, never full-video narration.
 
-1. **Deliverables:** clean cut, captions, B-roll? One version or variants to compare? Burned captions or an .srt?
+1. **Deliverables:** clean cut, captions, B-roll? One version or variants to compare? For non-demo edits, burned captions or an .srt?
 2. **Approved script?** Copy approved by a client or brand partner is reproduced verbatim. Nothing added (no disclosure
    line, no call to action) unless asked.
 3. **Brand:** neutral dark by default; otherwise colours and fonts go in `<ws>/brand.json` (`examples/brand.json`).
@@ -251,6 +261,8 @@ uv run --project $S python $S/export_final.py <ws> <tag> <dest> <Name>    # tran
 uv run --project $S python $S/insert_segment.py <ws> --check <file> --tag <tag>   # only if a segment was inserted
 ```
 
+For demos, treat the MP4 and SRT as intermediate until packaged and checked against demo-video-quality. Include its release report in the handoff.
+
 Run `captions.py` for the tag first even when nothing is burned in: the .srt comes from it.
 **Pass:** sync `0.0 ms` at all four probes; about -14 LUFS, true peak at or under -1.5 dBTP; duration equals the clean
 cut (plus the 1 s end hold where used); `ffprobe` shows source resolution and fps, H.264 + AAC; frames read from
@@ -298,6 +310,12 @@ anything that only a human can judge (motion feel, sound) as theirs to check.
 - `references/lessons.md`: the lessons behind the rules, grouped by topic.
 - `references/openrouter.md`: the full pipeline: models per step, what each sends out, measured costs, traps.
 - `references/advanced/`: `motion-graphics-3d.md`, `dynamic-screen.md`, `audio-repair.md`.
+
+<!-- SYNC:demo-video-quality:reminder -->
+
+**IMPORTANT MUST ATTENTION** For product demo videos, follow the scene sheet and verify the final package at normal speed. Report human comprehension separately from technical checks. Any required FAIL or UNVERIFIED blocks release readiness.
+
+<!-- /SYNC:demo-video-quality:reminder -->
 
 ## Closing Reminders
 

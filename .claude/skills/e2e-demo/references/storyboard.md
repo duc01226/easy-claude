@@ -4,7 +4,7 @@ Read when composing an E2E demo. Each interactive path needs a continuous record
 
 ## Case ledger
 
-Write `demo-manifest.json` before composing the HTML and update it as chapters are rendered. Use the existing E2E result/capture records as evidence; reference their fields instead of changing their schema.
+Start `demo-manifest.json` before capture with the scene sheet from [demo-video-quality](../../shared/protocols/demo-video-quality.md) and update it as chapters are rendered. Use the existing E2E result/capture records as evidence; reference their fields instead of changing their schema.
 
 | Record | Required information |
 | --- | --- |
@@ -27,7 +27,7 @@ Write the spoken steps and captions from the same redacted evidence. For each ma
 
 For a rejected edit, show the tester typing the invalid value and submitting it. Name the field and explain the expected warning. Point out the actual message, then follow the tester reopening the record and comparing the saved value with the original. If the read is missing, state that persistence is unverified.
 
-For MP4, follow the [voiceover handoff](../../voiceover/references/manifest-contract.md) when preparing cues and timing. Use one track per video. Match spoken steps to the actual action times within the mastered `cue.start` and `cue.end` intervals in seconds. Keep each control or result visible while it is explained. Adjust the script, pauses or recording pace and regenerate timing if needed. Include any slide time in the track. Set `window.__duration = Math.ceil(manifest.duration * 1000)` in milliseconds.
+For MP4, follow the [voiceover handoff](../../voiceover/references/manifest-contract.md) when preparing cues and timing. Use one narration track per exporter invocation. For multiple voices, align all cue sets to one scene timeline, padding shorter cues and the ending before mastering. Use the same timeline for selectable captions and chapters. Keep every required voice in the final package. Match spoken steps to the actual action times within the mastered `cue.start` and `cue.end` intervals in seconds. Keep each control or result visible while it is explained. Adjust the script, pauses or recording pace and regenerate timing if needed. Include any slide time in the track. Set `window.__duration = Math.ceil(manifest.duration * 1000)` in milliseconds.
 
 ## Recordable HTML
 

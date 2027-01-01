@@ -403,6 +403,20 @@
       ]
     },
     {
+      "tag": "demo-video-quality",
+      "group": "spec-test",
+      "summary": "Plan scenes and verify viewer understanding and the final package",
+      "when": "planning, recording, narrating, editing, combining, exporting or reviewing product demo videos",
+      "chars": 8771,
+      "file": ".claude/skills/shared/protocols/demo-video-quality.md",
+      "parts": [
+        {
+          "file": ".claude/skills/shared/protocols/demo-video-quality.md",
+          "chars": 8771
+        }
+      ]
+    },
+    {
       "tag": "dependency-fix-at-owner",
       "group": "evidence-trace",
       "summary": "Fix a vulnerable dependency at the package that decides its version, research every moved version and prove it with a re-scan",
